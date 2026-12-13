@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ghostinit.dev/schemas/project-config.schema.json",
+  "schemaVersion": 2,
+  "name": "turstpay",
+  "mode": "monorepo",
+  "runtime": "bun",
+  "packageManager": {
+    "name": "bun",
+    "version": "1.4.5"
+  },
+  "apps": [
+    {
+      "id": "mobile",
+      "target": "expo",
+      "deploy": "none"
+    },
+    {
+      "id": "web",
+      "target": "nextjs",
+      "deploy": "docker"
+    }
+  ],
+  "backend": {
+    "hostApp": "web",
+    "executionRuntime": "bun",
+    "database": "postgres"
+  },
+  "capabilities": {
+    "transport": true,
+    "auth": true,
+    "billing": false,
+    "messaging": false,
+    "email": true,
+    "storage": true,
+    "cache": "redis",
+    "analytics": false,
+    "i18n": true,
+    "pdf": true,
+    "agent": true,
+    "notifications": true,
+    "featureFlags": false,
+    "jobs": {
+      "userFacingApi": true
+    }
+  }
+}

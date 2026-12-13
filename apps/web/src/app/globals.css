@@ -1,0 +1,3 @@
+@import "@repo/ui/styles/adapters/next/v1.css";
+@source "../../../../node_modules/streamdown/dist/*.js";
+@source "../../../../node_modules/@streamdown/code/dist/*.js";
