@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 const EXPECTED_BUN_VERSION = "1.4.5";
 const FRAMEWORK = "nextjs";
 const HAS_HOSTED_HARNESS = true;
-const HARNESS_PACKAGE_NAME = "turstpay-harness";
+const HARNESS_PACKAGE_NAME = "trustpay-harness";
 
 if (typeof Bun === "undefined" || Bun.version !== EXPECTED_BUN_VERSION) {
   throw new Error(

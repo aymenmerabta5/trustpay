@@ -26,4 +26,4 @@ secrets:
 volumes:
   harness_workflow_data:
     # Stable across container replacement; do not remove it with compose down -v.
-    name: "${COMPOSE_PROJECT_NAME:-turstpay}_harness_workflow_data"
+    name: "${COMPOSE_PROJECT_NAME:-trustpay}_harness_workflow_data"

@@ -1,4 +1,4 @@
-# turstpay
+# trustpay
 
 Generated with ghostinit. Runtime: bun
 

@@ -1,4 +1,4 @@
-# turstpay — Harness Durable Agent
+# trustpay — Harness Durable Agent
 
 Uses eve@0.44.4 filesystem-first durable backend agents.
 Agent directory: agent/agent.ts + instructions.md + tools/ + skills/ + channels/ + schedules/ + subagents/

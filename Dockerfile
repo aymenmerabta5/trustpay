@@ -35,7 +35,7 @@ RUN rm -rf node_modules apps/*/node_modules packages/*/node_modules tooling/*/no
 # still run trusted production dependency lifecycle scripts during the reinstall.
 RUN bun pm pkg delete scripts.prepare
 RUN bun run audit:lock
-RUN bun install --production --frozen-lockfile --filter='./' --filter='web...' --filter='@repo/jobs-runtime...' --filter='@repo/api...' --filter='turstpay-harness...'
+RUN bun install --production --frozen-lockfile --filter='./' --filter='web...' --filter='@repo/jobs-runtime...' --filter='@repo/api...' --filter='trustpay-harness...'
 RUN bun scripts/assert-web-runtime-boundary.mjs
 # Native clients are separate deliverables and never belong in the web runtime image.
 RUN rm -rf apps/mobile

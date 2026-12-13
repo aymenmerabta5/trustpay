@@ -1,7 +1,7 @@
 {
   "$schema": "https://ghostinit.dev/schemas/project-config.schema.json",
   "schemaVersion": 2,
-  "name": "turstpay",
+  "name": "trustpay",
   "mode": "monorepo",
   "runtime": "bun",
   "packageManager": {

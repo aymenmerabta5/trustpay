@@ -22,7 +22,7 @@ docker compose -f compose.production.yml ps
 
 The application service sets `stop_grace_period: 30s` and inherits the image health check at `/api/health`.
 
-The Compose file mounts the stable named volume `turstpay_harness_workflow_data` at `/app/apps/harness/.eve/.workflow-data`. `docker compose down` preserves it; never use `down -v` unless deleting Workflow state is intentional.
+The Compose file mounts the stable named volume `trustpay_harness_workflow_data` at `/app/apps/harness/.eve/.workflow-data`. `docker compose down` preserves it; never use `down -v` unless deleting Workflow state is intentional.
 
 This profile uses process-local admission or Workflow state. Run exactly one application replica until a shared transactional adapter is configured.
 
@@ -31,11 +31,11 @@ This profile uses process-local admission or Workflow state. Run exactly one app
 These commands work from PowerShell, cmd, bash, and zsh (enter the `docker run` command on one line where shell continuation differs):
 
 ```bash
-docker build --secret id=ghostinit_env,src=.env.local -t turstpay .
-docker run -d --name turstpay --env-file .env.local -p 127.0.0.1:3000:3000 \
-  --mount type=volume,src=turstpay_harness_workflow_data,dst=/app/apps/harness/.eve/.workflow-data turstpay
-docker inspect --format "{{json .State.Health}}" turstpay
-docker stop --time 30 turstpay
+docker build --secret id=ghostinit_env,src=.env.local -t trustpay .
+docker run -d --name trustpay --env-file .env.local -p 127.0.0.1:3000:3000 \
+  --mount type=volume,src=trustpay_harness_workflow_data,dst=/app/apps/harness/.eve/.workflow-data trustpay
+docker inspect --format "{{json .State.Health}}" trustpay
+docker stop --time 30 trustpay
 ```
 
 `STOPSIGNAL SIGTERM` selects the signal but does not extend Docker's default

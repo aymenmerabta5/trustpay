@@ -2,10 +2,10 @@
 set -euo pipefail
 
 # start-database.sh — GhostInit quick Postgres starter (alternative to docker compose --env-file .env.local up -d)
-# Container: ${PROJECT}_postgres by default, sanitized project name turstpay_postgres
+# Container: ${PROJECT}_postgres by default, sanitized project name trustpay_postgres
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT="turstpay"
+PROJECT="trustpay"
 ENV_FILE="$SCRIPT_DIR/.env.local"
 CONTAINER="${PROJECT}_postgres"
 

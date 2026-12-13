@@ -1,8 +1,8 @@
 {
-  "name": "turstpay-harness",
+  "name": "trustpay-harness",
   "version": "0.1.0",
   "private": true,
-  "description": "turstpay durable backend agent via eve@0.44.4 filesystem-first framework",
+  "description": "trustpay durable backend agent via eve@0.44.4 filesystem-first framework",
   "type": "module",
   "imports": {
     "#*": "./agent/*",

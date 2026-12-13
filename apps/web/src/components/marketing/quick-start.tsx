@@ -19,7 +19,7 @@ export async function MarketingQuickStart(): Promise<React.JSX.Element> {
         dir="ltr"
       >
         <li className="min-w-0 break-all">
-          <code>cd turstpay</code>
+          <code>cd trustpay</code>
         </li>
         <li className="min-w-0 break-all">
           <code>bun run install:bootstrap</code>

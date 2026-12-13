@@ -364,7 +364,7 @@ const configuredAuth = betterAuth({
     }),
     nextCookies(),
   ],
-  trustedOrigins: [env.BETTER_AUTH_URL, "turstpay://"],
+  trustedOrigins: [env.BETTER_AUTH_URL, "trustpay://"],
 });
 
 export const auth: Auth = configuredAuth;

@@ -29,8 +29,8 @@ export const authClient = createAuthClient({
 
     adminClient(),
     expoClient({
-      scheme: "turstpay",
-      storagePrefix: "turstpay",
+      scheme: "trustpay",
+      storagePrefix: "trustpay",
       storage: SecureStore,
     }),
   ],

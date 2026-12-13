@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "turstpay",
-    "slug": "turstpay",
-    "scheme": "turstpay",
+    "name": "trustpay",
+    "slug": "trustpay",
+    "scheme": "trustpay",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",

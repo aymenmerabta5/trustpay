@@ -48,7 +48,7 @@ export async function MarketingHero(): Promise<React.JSX.Element> {
             className="mb-2 truncate font-mono text-xs font-medium text-muted-foreground"
             dir="ltr"
           >
-            turstpay/
+            trustpay/
           </p>
           <dl className="divide-y divide-border/70">
             {[

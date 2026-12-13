@@ -1,4 +1,4 @@
-# AGENTS.md — turstpay
+# AGENTS.md — trustpay
 
 > Generated for this exact GhostInit configuration. Do not add a package, route, or capability merely because another GhostInit variant has it.
 
