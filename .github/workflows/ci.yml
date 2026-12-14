@@ -33,6 +33,16 @@ jobs:
         run: bun run test
       - name: Build generated project
         run: bun run build
+        env:
+          # Build-time placeholders: pages are collected during `next build`
+          # and the server config validates its shape. Nothing connects to
+          # these services during the build; real values are runtime secrets.
+          POSTGRES_PASSWORD: postgres
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ghostinit
+          BETTER_AUTH_SECRET: ci-build-secret-0123456789abcdefghijklmnop
+          BETTER_AUTH_URL: http://localhost:3000
+          NOTIFICATION_TOKEN_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          HARNESS_INTERNAL_AUTH_SECRET: ci-harness-secret-0123456789abcdefghij
       - name: Run pinned architecture checker
         shell: bash
         run: |
