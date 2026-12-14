@@ -101,6 +101,25 @@ export const recurringPaymentDtoSchema = z.object({
   lastRunAt: z.iso.datetime().nullable(),
   endAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
+  // ADDITIVE (A07, announced): run history rides on the recurring DTO
+  // because the frozen procedure set has no list-runs endpoint.
+  runs: z
+    .array(
+      z.object({
+        id: z.string().nullable(),
+        transferId: z.string().nullable(),
+        recurringId: z.string(),
+        scheduledFor: z.string(),
+        status: z.string(),
+        amountMinor: amountMinorValueSchema,
+        feeMinor: amountMinorValueSchema,
+        netMinor: amountMinorValueSchema,
+        ledgerTransactionId: z.string().nullable(),
+        reason: z.string().nullable(),
+        at: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 export const createRecurringInputSchema = z.object({

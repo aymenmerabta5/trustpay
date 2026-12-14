@@ -1,0 +1,73 @@
+{
+  "lifecycle": {
+    "page": {
+      "title": "Recurring payments & refunds",
+      "description": "Scheduled payments to merchants and the refunds you requested or need to review. All amounts are simulated."
+    },
+    "recurring": {
+      "title": "Your recurring payments",
+      "empty": "No recurring payments yet.",
+      "createTitle": "New recurring payment",
+      "merchantLabel": "Merchant ID",
+      "merchantPlaceholder": "Merchant identifier",
+      "amountLabel": "Amount",
+      "currencyLabel": "Currency",
+      "intervalLabel": "Every",
+      "create": "Create recurring payment",
+      "creating": "Creating…",
+      "pause": "Pause",
+      "resume": "Resume",
+      "cancel": "Cancel",
+      "nextRun": "Next run",
+      "lastRun": "Last run",
+      "history": "Run history",
+      "runReason": "Reason",
+      "unavailable": "Recurring payments could not be loaded.",
+      "intervals": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "year": "Year"
+      }
+    },
+    "refunds": {
+      "title": "Refunds",
+      "empty": "No refunds yet.",
+      "requestAction": "Request a refund",
+      "dialogTitle": "Request a refund",
+      "dialogDescription": "Ask for money back on this completed payment. The other party reviews your request; the original fee is returned pro-rata when the refund covers only part of the payment.",
+      "amountLabel": "Refund amount",
+      "reasonLabel": "Reason (optional)",
+      "submit": "Send refund request",
+      "submitting": "Sending…",
+      "cancel": "Cancel",
+      "approve": "Approve refund",
+      "reject": "Reject",
+      "unavailable": "Refunds could not be loaded."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalidAmount": "Enter a valid amount greater than zero.",
+      "exceedsCaptured": "Refunds cannot exceed the captured amount of the original payment.",
+      "disputed": "An open dispute blocks refunds on this payment.",
+      "forbidden": "You are not allowed to perform this action.",
+      "notEligible": "This payment cannot be refunded.",
+      "riskBlocked": "This action was blocked by risk policy.",
+      "insufficientFunds": "Insufficient available balance.",
+      "merchantNotFound": "Merchant was not found.",
+      "invalidState": "This action is not available in the current state."
+    },
+    "status": {
+      "requested": "Refund requested",
+      "approved": "Refund approved",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "active": "Active",
+      "paused": "Paused",
+      "cancelled": "Cancelled",
+      "ended": "Ended",
+      "failed": "Failed",
+      "pending": "Pending"
+    }
+  }
+}

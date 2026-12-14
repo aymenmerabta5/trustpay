@@ -1,0 +1,73 @@
+{
+  "lifecycle": {
+    "page": {
+      "title": "Paiements récurrents et remboursements",
+      "description": "Paiements programmés vers les marchands et remboursements demandés ou à examiner. Tous les montants sont simulés."
+    },
+    "recurring": {
+      "title": "Vos paiements récurrents",
+      "empty": "Aucun paiement récurrent pour le moment.",
+      "createTitle": "Nouveau paiement récurrent",
+      "merchantLabel": "Identifiant du marchand",
+      "merchantPlaceholder": "Identifiant du marchand",
+      "amountLabel": "Montant",
+      "currencyLabel": "Devise",
+      "intervalLabel": "Tous les",
+      "create": "Créer un paiement récurrent",
+      "creating": "Création…",
+      "pause": "Suspendre",
+      "resume": "Reprendre",
+      "cancel": "Annuler",
+      "nextRun": "Prochaine exécution",
+      "lastRun": "Dernière exécution",
+      "history": "Historique d'exécution",
+      "runReason": "Motif",
+      "unavailable": "Impossible de charger les paiements récurrents.",
+      "intervals": {
+        "day": "Jour",
+        "week": "Semaine",
+        "month": "Mois",
+        "year": "Année"
+      }
+    },
+    "refunds": {
+      "title": "Remboursements",
+      "empty": "Aucun remboursement pour le moment.",
+      "requestAction": "Demander un remboursement",
+      "dialogTitle": "Demander un remboursement",
+      "dialogDescription": "Demandez le remboursement de ce paiement terminé. L'autre partie examine votre demande ; les frais d'origine sont restitués au prorata lorsque le remboursement ne couvre qu'une partie du paiement.",
+      "amountLabel": "Montant du remboursement",
+      "reasonLabel": "Motif (facultatif)",
+      "submit": "Envoyer la demande",
+      "submitting": "Envoi…",
+      "cancel": "Annuler",
+      "approve": "Approuver le remboursement",
+      "reject": "Rejeter",
+      "unavailable": "Impossible de charger les remboursements."
+    },
+    "errors": {
+      "generic": "Une erreur est survenue. Veuillez réessayer.",
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+      "exceedsCaptured": "Les remboursements ne peuvent pas dépasser le montant capturé du paiement d'origine.",
+      "disputed": "Un litige ouvert bloque les remboursements sur ce paiement.",
+      "forbidden": "Vous n'êtes pas autorisé à effectuer cette action.",
+      "notEligible": "Ce paiement ne peut pas être remboursé.",
+      "riskBlocked": "Cette action a été bloquée par la politique de risque.",
+      "insufficientFunds": "Solde disponible insuffisant.",
+      "merchantNotFound": "Marchand introuvable.",
+      "invalidState": "Cette action n'est pas disponible dans l'état actuel."
+    },
+    "status": {
+      "requested": "Remboursement demandé",
+      "approved": "Remboursement approuvé",
+      "completed": "Terminé",
+      "rejected": "Rejeté",
+      "active": "Actif",
+      "paused": "Suspendu",
+      "cancelled": "Annulé",
+      "ended": "Terminé",
+      "failed": "Échoué",
+      "pending": "En attente"
+    }
+  }
+}

@@ -6,6 +6,7 @@ export {
   createRiskPortForRequest,
   createWalletServiceForRequest,
 } from "./composition/ledger";
+export { createLifecycleServiceForRequest } from "./composition/lifecycle";
 export type {
   BillingCheckoutDto,
   BillingCheckoutInput,
