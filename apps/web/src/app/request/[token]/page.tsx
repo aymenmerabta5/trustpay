@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { Suspense } from "react";
-import { TrustpayShellPlaceholder } from "@/features/trustpay-shell/placeholder-screen";
+import { PaymentRequestTokenPage } from "@/features/transfers/page";
 
 async function RequestTokenContent({
   params,
@@ -8,10 +8,10 @@ async function RequestTokenContent({
   params: Promise<{ token: string }>;
 }): Promise<React.JSX.Element> {
   const { token } = await params;
-  return <TrustpayShellPlaceholder route="requestToken" detail={token} />;
+  return <PaymentRequestTokenPage token={token} />;
 }
 
-export default function RequestTokenPage({
+export default function RequestTokenRoute({
   params,
 }: {
   params: Promise<{ token: string }>;

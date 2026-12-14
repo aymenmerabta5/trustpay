@@ -8,6 +8,8 @@ import {
   listTransfersOutputSchema,
   cancelTransferInputSchema,
   cancelTransferOutputSchema,
+  confirmTransferInputSchema,
+  confirmTransferOutputSchema,
   createPaymentRequestInputSchema,
   createPaymentRequestOutputSchema,
   listPaymentRequestsInputSchema,
@@ -53,6 +55,12 @@ export const transfersContract = {
     .errors(transfersContractErrors)
     .input(cancelTransferInputSchema)
     .output(cancelTransferOutputSchema),
+  // Additive (A04): recipient confirms receipt of an escrow-held transfer.
+  confirmTransfer: oc
+    .route({ method: "POST", path: "/payments/transfers/{transferId}/confirm" })
+    .errors(transfersContractErrors)
+    .input(confirmTransferInputSchema)
+    .output(confirmTransferOutputSchema),
 };
 
 export const requestsContract = {

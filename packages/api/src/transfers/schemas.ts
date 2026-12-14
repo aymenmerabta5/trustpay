@@ -58,6 +58,9 @@ export const transferDtoSchema = z.object({
   riskDecision: z.string().nullable(),
   createdAt: z.iso.datetime(),
   completedAt: z.iso.datetime().nullable(),
+  // Additive (A04): set when a step-up challenge is required / funds held.
+  challengeRequired: z.boolean().optional(),
+  holdId: z.string().nullable().optional(),
 });
 
 export const sendTransferInputSchema = z.object({
@@ -66,6 +69,10 @@ export const sendTransferInputSchema = z.object({
   currency: currencyCodeInputSchema,
   note: z.string().trim().max(500).optional(),
   idempotencyKey: idempotencyKeyInputSchema,
+  // Additive (A04): cross-currency send (FX fee applies) / escrow hold.
+  recipientCurrency: currencyCodeInputSchema.optional(),
+  escrowHold: z.boolean().optional(),
+  stepUpCompleted: z.boolean().optional(),
 });
 export const sendTransferOutputSchema = transferDtoSchema;
 export const getTransferInputSchema = z.object({ transferId: idInputSchema });
@@ -78,6 +85,9 @@ export const listTransfersInputSchema = paginationInputSchema.extend({
 export const listTransfersOutputSchema = pageSchema(transferDtoSchema);
 export const cancelTransferInputSchema = z.object({ transferId: idInputSchema });
 export const cancelTransferOutputSchema = transferDtoSchema;
+// Additive (A04): recipient confirms receipt of an escrow-held transfer.
+export const confirmTransferInputSchema = z.object({ transferId: idInputSchema });
+export const confirmTransferOutputSchema = transferDtoSchema;
 
 export const paymentRequestDtoSchema = z.object({
   id: z.string(),
@@ -92,6 +102,8 @@ export const paymentRequestDtoSchema = z.object({
   expiresAt: z.iso.datetime().nullable(),
   paidTransferId: z.string().nullable(),
   createdAt: z.iso.datetime(),
+  // Additive (A04): shareable link token (the request id; see service docs).
+  token: z.string().optional(),
 });
 
 export const createPaymentRequestInputSchema = z.object({
@@ -113,6 +125,8 @@ export const getPaymentRequestOutputSchema = paymentRequestDtoSchema;
 export const payPaymentRequestInputSchema = z.object({
   requestId: idInputSchema,
   idempotencyKey: idempotencyKeyInputSchema,
+  // Additive (A04): caller completed the step-up challenge for this payment.
+  stepUpCompleted: z.boolean().optional(),
 });
 export const payPaymentRequestOutputSchema = z.object({
   request: paymentRequestDtoSchema,
