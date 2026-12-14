@@ -10,6 +10,7 @@ export function AgentHeader(): React.JSX.Element {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
         <Badge variant="secondary">{t("durableBadge")}</Badge>
+        <Badge variant="outline">{t("simulatedBadge")}</Badge>
       </div>
       <p className="max-w-[65ch] text-sm leading-6 text-muted-foreground">{t("webDescription")}</p>
     </div>

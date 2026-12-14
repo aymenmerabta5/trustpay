@@ -42,39 +42,42 @@ export function AgentTranscript({
               <Empty>
                 <EmptyHeader>
                   <EmptyTitle>{t("empty")}</EmptyTitle>
-                  <EmptyDescription>{t("conversationDescription")}</EmptyDescription>
+                  <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (
-              messages.map((message) => (
-                <MessageScrollerItem
-                  key={message.id}
-                  messageId={message.id}
-                  scrollAnchor={message.role === "user"}
-                >
-                  <Message align={message.role === "user" ? "end" : "start"}>
-                    <MessageContent>
-                      <MessageHeader>{message.role}</MessageHeader>
-                      <Bubble
-                        align={message.role === "user" ? "end" : "start"}
-                        variant={message.role === "user" ? "default" : "muted"}
-                      >
-                        <BubbleContent>
-                          {message.parts.map((part, index) =>
-                            part.type === "text" ? (
-                              <AgentMarkdown
-                                key={message.id + "-text-" + String(index)}
-                                text={part.text ?? ""}
-                                streaming={streaming && message.role !== "user"}
-                              />
-                            ) : null,
-                          )}
-                        </BubbleContent>
-                      </Bubble>
-                    </MessageContent>
-                  </Message>
-                </MessageScrollerItem>
-              ))
+              messages.map((message) => {
+                const isUser = message.role === "user";
+                return (
+                  <MessageScrollerItem
+                    key={message.id}
+                    messageId={message.id}
+                    scrollAnchor={isUser}
+                  >
+                    <Message align={isUser ? "end" : "start"}>
+                      <MessageContent>
+                        <MessageHeader>{isUser ? t("userRole") : t("assistantRole")}</MessageHeader>
+                        <Bubble
+                          align={isUser ? "end" : "start"}
+                          variant={isUser ? "default" : "muted"}
+                        >
+                          <BubbleContent>
+                            {message.parts.map((part, index) =>
+                              part.type === "text" ? (
+                                <AgentMarkdown
+                                  key={message.id + "-text-" + String(index)}
+                                  text={part.text ?? ""}
+                                  streaming={streaming && !isUser}
+                                />
+                              ) : null,
+                            )}
+                          </BubbleContent>
+                        </Bubble>
+                      </MessageContent>
+                    </Message>
+                  </MessageScrollerItem>
+                );
+              })
             )}
             {streaming ? (
               <MessageScrollerItem messageId="streaming">

@@ -334,27 +334,82 @@
     }
   },
   "agent": {
-    "waiting": "Agent is waiting for your next action.",
+    "waiting": "TrustPay Guide is waiting for your next question.",
     "requestError": "Agent request failed.",
-    "signInTitle": "Sign in to use Agent",
-    "signInDescription": "The durable agent is available only through the authenticated application boundary.",
+    "signInTitle": "Sign in to use TrustPay Guide",
+    "signInDescription": "The TrustPay assistant is available only through your authenticated account.",
     "signIn": "Sign in",
-    "title": "Agent durable agent",
+    "title": "TrustPay Guide",
     "mobileDescription": "Messages use the application-owned /api/agent facade; the mobile client never receives Agent service credentials.",
     "desktopDescription": "The preload bridge forwards only authenticated /api/agent requests; Agent credentials never enter the renderer.",
-    "conversationLabel": "Conversation with Agent",
-    "empty": "Ask Agent to inspect architecture, scaffold a module, or run a workflow.",
-    "messageLabel": "Message Agent",
-    "workingPlaceholder": "Agent is working…",
-    "messagePlaceholder": "Message Agent",
+    "conversationLabel": "Conversation with TrustPay Guide",
+    "empty": "Ask anything about using TrustPay.",
+    "emptyDescription": "Pick a topic above or ask how to send money, set up a merchant link, export statements, or test risk rules.",
+    "messageLabel": "Ask TrustPay Guide",
+    "workingPlaceholder": "TrustPay Guide is thinking…",
+    "messagePlaceholder": "Ask how to use a feature, or where to find it…",
     "working": "Working…",
     "send": "Send",
     "loadingAccount": "Loading account…",
-    "durableBadge": "durable",
-    "webDescription": "A place to ask questions, explore ideas, and work with your agent.",
-    "conversationTitle": "Conversation",
-    "conversationDescription": "Durable work continues when this page disconnects.",
-    "streaming": "Streaming durable workflow…"
+    "durableBadge": "Platform Guide",
+    "simulatedBadge": "Simulated — no real money",
+    "webDescription": "Learn how TrustPay works, get step-by-step walkthroughs, and jump straight to the right page.",
+    "conversationTitle": "Interactive Guide",
+    "conversationDescription": "Ask questions in plain language. Your conversation continues even if you navigate away.",
+    "streaming": "Writing your answer…",
+    "userRole": "You",
+    "assistantRole": "TrustPay Guide",
+    "startersLabel": "Popular topics to start with",
+    "starters": {
+      "tour": {
+        "title": "Tour TrustPay",
+        "description": "Learn the core features and get a 5-step onboarding path.",
+        "prompt": "Give me a guided tour of TrustPay and a step-by-step checklist to get started."
+      },
+      "walletTransfers": {
+        "title": "Wallet, Send & Request",
+        "description": "How simulated balances, P2P transfers, and request links work.",
+        "prompt": "Teach me how my Wallet, Send Money, and Request Money links work in TrustPay."
+      },
+      "merchantLinks": {
+        "title": "Merchant & Payment Links",
+        "description": "Create products, share /pay links, and track payouts.",
+        "prompt": "How do I set up a Merchant profile, add products, and create a payment link?"
+      },
+      "disputesRisk": {
+        "title": "Disputes & Risk Rules",
+        "description": "Understand chargebacks, fraud review, and the Admin Lab.",
+        "prompt": "Explain how disputes, fraud review, and risk rules work in TrustPay."
+      }
+    },
+    "quickLinksTitle": "Jump to TrustPay",
+    "quickLinksDescription": "Open a feature directly while you learn.",
+    "quickLinks": {
+      "wallet": "Wallet & balances",
+      "send": "Send money",
+      "request": "Request money",
+      "merchant": "Merchant & links",
+      "disputes": "Disputes",
+      "statements": "PDF & CSV statements"
+    },
+    "errors": {
+      "unauthenticated": {
+        "title": "Sign in required",
+        "description": "Please sign in to your TrustPay account to chat with TrustPay Guide."
+      },
+      "rateLimited": {
+        "title": "Too many requests",
+        "description": "Please wait a moment for the current response to finish before sending another."
+      },
+      "configuration": {
+        "title": "Assistant temporarily unavailable",
+        "description": "The AI gateway or harness internal secret is not configured in this environment yet."
+      },
+      "generic": {
+        "title": "Could not reach TrustPay Guide",
+        "description": "Please try again in a moment."
+      }
+    }
   },
   "transactionalEmail": {
     "verification": {
