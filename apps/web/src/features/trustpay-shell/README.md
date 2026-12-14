@@ -39,10 +39,10 @@ Navigation entries live in `routes.ts` (`TRUSTPAY_USER_NAVIGATION`,
 `role === "admin"`, matching the existing guard pattern there; the routes
 themselves inherit the guard in `src/app/admin/layout.tsx`).
 
-> Integrator note: `src/features/app-shell/navigation-model.ts` was outside
-> Wave 0 ownership, so TrustPay routes are not registered there yet.
-> Register them in Wave 3 so the app shell treats them as workspace sections
-> (sidebar/header title) instead of public routes.
+> Integrator note (updated Wave 1, A12-W1): `src/features/app-shell/navigation-model.ts`
+> now registers these routes as workspace sections (`TRUSTPAY_WORKSPACE_SECTIONS`,
+> matched before the base sections) so the app shell shows the workspace
+> sidebar and the TrustPay header title on them instead of the public layout.
 
 ## i18n fragments
 

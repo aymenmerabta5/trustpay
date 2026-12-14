@@ -1,3 +1,9 @@
+import {
+  TRUSTPAY_ADMIN_NAVIGATION,
+  TRUSTPAY_USER_NAVIGATION,
+  type TrustpayNavLabel,
+} from "@/features/trustpay-shell/routes";
+
 export type WorkspaceDestination =
   | "/dashboard"
   | "/profile"
@@ -5,7 +11,21 @@ export type WorkspaceDestination =
   | "/notifications"
   | "/jobs"
   | "/settings"
-  | "/admin/users";
+  | "/admin/users"
+  | "/wallet"
+  | "/send"
+  | "/request"
+  | "/transactions"
+  | "/pay"
+  | "/merchant"
+  | "/recurring"
+  | "/disputes"
+  | "/admin/fraud"
+  | "/admin/risk-rules"
+  | "/admin/disputes"
+  | "/admin/lab"
+  | "/admin/metrics"
+  | "/admin/audit";
 
 export const WORKSPACE_NAVIGATION = [
   { path: "/dashboard", label: "dashboard", match: "subtree" },
@@ -17,6 +37,30 @@ export const WORKSPACE_NAVIGATION = [
   { path: "/admin/users", label: "admin", match: "subtree" },
 ] as const;
 
+export type WorkspaceSectionLabel =
+  | (typeof WORKSPACE_NAVIGATION)[number]["label"]
+  | TrustpayNavLabel;
+
+/**
+ * TrustPay sections registered as workspace sections (Wave 1, A12): the app
+ * shell shows the workspace sidebar/header on these routes instead of the
+ * public layout. Labels are `trustpay.nav.*` keys (the sidebar links already
+ * render from the same `trustpay-shell` route model); base sections keep
+ * their `header.*` labels above.
+ */
+export const TRUSTPAY_WORKSPACE_SECTIONS: readonly { path: string; label: TrustpayNavLabel }[] = [
+  ...TRUSTPAY_USER_NAVIGATION.map((entry) => ({ path: entry.href, label: entry.label })),
+  ...TRUSTPAY_ADMIN_NAVIGATION.map((entry) => ({ path: entry.href, label: entry.label })),
+] as const;
+
+const TRUSTPAY_SECTION_LABELS: ReadonlySet<string> = new Set(
+  TRUSTPAY_WORKSPACE_SECTIONS.map((entry) => entry.label),
+);
+
+export function isTrustpaySectionLabel(label: WorkspaceSectionLabel): label is TrustpayNavLabel {
+  return TRUSTPAY_SECTION_LABELS.has(label);
+}
+
 export function isCurrentPath(
   pathname: string,
   destination: string,
@@ -27,10 +71,19 @@ export function isCurrentPath(
   return normalized === root || (match === "subtree" && normalized.startsWith(root + "/"));
 }
 
+function isTrustpayCurrentPath(pathname: string, href: string): boolean {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  return normalized === href || normalized.startsWith(`${href}/`);
+}
+
 // Register custom protected routes above; unknown routes retain the public layout.
-export function workspaceSection(
-  pathname: string,
-): (typeof WORKSPACE_NAVIGATION)[number]["label"] | undefined {
+// TrustPay sections match first (exact subtree per route) so `/admin/users`
+// keeps its base `admin` section instead of matching an `/admin/*` TrustPay row.
+export function workspaceSection(pathname: string): WorkspaceSectionLabel | undefined {
+  const trustpay = TRUSTPAY_WORKSPACE_SECTIONS.find((entry) =>
+    isTrustpayCurrentPath(pathname, entry.path),
+  );
+  if (trustpay) return trustpay.label;
   return WORKSPACE_NAVIGATION.find((entry) => isCurrentPath(pathname, entry.path, entry.match))
     ?.label;
 }

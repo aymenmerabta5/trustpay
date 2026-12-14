@@ -1,0 +1,15 @@
+{
+  "appShell": {
+    "deepLink": {
+      "payTitle": "جارٍ فتح الدفع",
+      "payOpening": "جارٍ فتح الدفع…",
+      "requestTitle": "جارٍ فتح طلب الدفع",
+      "requestOpening": "جارٍ فتح الطلب…",
+      "tokenLabel": "رمز الرابط",
+      "invalidTitle": "الرابط غير متاح",
+      "invalidDescription": "ينقص هذا الرابط رمز الدفع أو أن الرمز غير صالح. اطلب رابطاً جديداً.",
+      "continueToDashboard": "الانتقال إلى لوحة التحكم",
+      "shellNote": "فتح هذا الرابط هيكل TrustPay. الشاشة الكاملة يربطها المكوّن المسؤول عنها."
+    }
+  }
+}

@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LocaleSwitcher, useTranslations } from "@/lib/i18n";
+import { TRUSTPAY_MOBILE_NAVIGATION } from "./navigation";
 
 export function Header(): React.JSX.Element {
   const t = useTranslations("header");
+  const trustpayT = useTranslations("trustpay");
   const { user, isPending } = useHeaderIdentity();
   const isAuthed = !!user;
   const initials = getInitials(user?.name, user?.email);
@@ -62,6 +64,15 @@ export function Header(): React.JSX.Element {
               <Text>{t("dashboard")}</Text>
             </Button>
           </Link>
+          {TRUSTPAY_MOBILE_NAVIGATION.map((entry) => (
+            <Link key={entry.id} href={entry.href} asChild>
+              <Button variant="ghost" size="sm">
+                <Text>
+                  {entry.id === "profile" ? t("profile") : trustpayT(`nav.${entry.labelKey}`)}
+                </Text>
+              </Button>
+            </Link>
+          ))}
           <Link href="/agent" asChild>
             <Button variant="ghost" size="sm">
               <Text>{t("agent")}</Text>

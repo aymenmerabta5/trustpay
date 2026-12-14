@@ -48,6 +48,21 @@ export function PushNotificationObserver(): null {
   return null;
 }
 
+/**
+ * Additive (A12 Wave 1): return the existing Expo push token only when push
+ * permission was already granted — never prompts. Returns `null` on web,
+ * non-device, ungranted, or missing EAS project id. The token is returned to
+ * the caller for registration and must never be logged.
+ */
+export async function getExistingExpoPushToken(): Promise<string | null> {
+  if (Platform.OS === "web" || !Device.isDevice) return null;
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status !== "granted") return null;
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  if (typeof projectId !== "string" || projectId.length === 0) return null;
+  return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+}
+
 export function usePushNotifications(): {
   expoPushToken: string | null;
   permissionStatus: string | null;

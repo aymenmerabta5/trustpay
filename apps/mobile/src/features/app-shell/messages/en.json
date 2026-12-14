@@ -1,0 +1,15 @@
+{
+  "appShell": {
+    "deepLink": {
+      "payTitle": "Opening checkout",
+      "payOpening": "Opening checkout…",
+      "requestTitle": "Opening payment request",
+      "requestOpening": "Opening request…",
+      "tokenLabel": "Link code",
+      "invalidTitle": "Link unavailable",
+      "invalidDescription": "This link is missing its payment code or the code isn't valid. Ask for a new link.",
+      "continueToDashboard": "Go to dashboard",
+      "shellNote": "This link opened the TrustPay shell. The full screen is wired by its owning slice."
+    }
+  }
+}

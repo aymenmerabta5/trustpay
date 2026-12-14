@@ -1,0 +1,15 @@
+{
+  "appShell": {
+    "deepLink": {
+      "payTitle": "Ouverture du paiement",
+      "payOpening": "Ouverture du paiement…",
+      "requestTitle": "Ouverture de la demande de paiement",
+      "requestOpening": "Ouverture de la demande…",
+      "tokenLabel": "Code du lien",
+      "invalidTitle": "Lien indisponible",
+      "invalidDescription": "Il manque le code de paiement à ce lien ou le code n'est pas valide. Demandez un nouveau lien.",
+      "continueToDashboard": "Aller au tableau de bord",
+      "shellNote": "Ce lien a ouvert le shell TrustPay. L'écran complet est branché par son module propriétaire."
+    }
+  }
+}
