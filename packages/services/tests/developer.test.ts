@@ -217,12 +217,25 @@ describe("developer DB integration (self-skips without a local DB)", () => {
     if (!dbModule || !developerModule || !ledgerModule) return;
     const { wallets } = dbModule;
     const { eq, and } = await import("drizzle-orm");
+    // Throwaway clearing wallet (never the seeded one): cleanup deletes this
+    // suite's ledger transactions, which would otherwise leave the seeded
+    // clearing balance permanently diverged from its entries (the recurring
+    // -7500 delta seen by every other suite). Integrator fix, Wave 3.
     const [clearing] = await dbModule.db
-      .select()
-      .from(wallets)
-      .where(and(eq(wallets.currency, "USD"), eq(wallets.systemKind, "clearing")))
-      .limit(1);
+      .insert(wallets)
+      .values({
+        ownerUserId: null,
+        kind: "system",
+        systemKind: "clearing",
+        label: "A11 test clearing USD",
+        currency: "USD",
+        balanceMinor: 0,
+        heldMinor: 0,
+        status: "active",
+      })
+      .returning();
     expect(clearing).toBeDefined();
+    cleanupWalletIds.push(clearing!.id);
     const [wallet] = await dbModule.db
       .insert(wallets)
       .values({
