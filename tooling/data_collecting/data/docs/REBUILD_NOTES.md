@@ -9,7 +9,7 @@ repair (velocity window unit, negative device ages); both are fixed and document
 - **Environment:** Windows, Python 3.13, pandas 3.1.2, pyarrow 26.0.1
 - **Pre-fix backup:** `C:\Users\Aymen\AppData\Local\Temp\opencode\data_collecting_backup_pre_fixes` (read-only reference, not modified)
 - **Regenerated outputs:** `data/processed/qr_payments_algeria.parquet`, `data/processed/hard_cases.parquet`, `data/processed/dataset_stats.json`
-- **Not touched:** `data/docs/DATA_CARD.md`, `scripts/*.py`, `data/reference/*` (content), `data/raw/*`. The build re-extracts the reference CSVs from the raw PDFs, but their SHA-256 hashes were verified identical before/after this pass.
+- **Not touched by this repair pass:** `scripts/*.py`, `data/reference/*` (content), `data/raw/*`. `data/docs/DATA_CARD.md` was updated separately by the documentation pass (v2 changelog) and now reflects the final rebuild. The build re-extracts the reference CSVs from the raw PDFs, but their SHA-256 hashes were verified identical before/after this pass.
 
 Final output hashes (two consecutive builds produced identical bytes):
 
