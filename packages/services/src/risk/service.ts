@@ -43,7 +43,6 @@ import {
 } from "./pure";
 
 type Database = typeof defaultDb;
-type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 export interface RiskServiceDependencies {
   database?: Database;
@@ -103,7 +102,7 @@ function createVerificationsOtpPort(database: Database): OtpPort {
   };
 }
 
-function persistError<T>(error: unknown): never {
+function persistError(error: unknown): never {
   if (isRiskError(error) || isLedgerError(error)) throw error;
   throw new RiskError("RISK_PERSISTENCE_FAILED", "The risk operation could not be committed", {
     cause: error,
@@ -214,7 +213,12 @@ function metaString(meta: Record<string, unknown>, key: string): string | null {
 
 function normalizeChallengePayload(payload: Record<string, unknown>): Record<string, unknown> {
   const type = typeof payload["type"] === "string" ? payload["type"] : "generic";
-  if (type !== "ledger_post" && type !== "hold_release" && type !== "payment" && type !== "generic") {
+  if (
+    type !== "ledger_post" &&
+    type !== "hold_release" &&
+    type !== "payment" &&
+    type !== "generic"
+  ) {
     throw new RiskError("RISK_INVALID_INPUT", "Challenge payload type is invalid");
   }
   return { ...payload, type };
@@ -301,7 +305,11 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
     const recentPayments = actorId
       ? (
           await database
-            .select({ amountMinor: transfers.amountMinor, createdAt: transfers.createdAt, status: transfers.status })
+            .select({
+              amountMinor: transfers.amountMinor,
+              createdAt: transfers.createdAt,
+              status: transfers.status,
+            })
             .from(transfers)
             .where(
               and(
@@ -318,9 +326,7 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
       ? await database
           .select({ amountMinor: refunds.amountMinor, createdAt: refunds.createdAt })
           .from(refunds)
-          .where(
-            and(eq(refunds.requesterUserId, actorId), gte(refunds.createdAt, since)),
-          )
+          .where(and(eq(refunds.requesterUserId, actorId), gte(refunds.createdAt, since)))
           .orderBy(desc(refunds.createdAt))
           .limit(500)
       : [];
@@ -363,7 +369,9 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
 
     let deviceIsNew = false;
     const knownDeviceIds = Array.isArray(request.meta?.["knownDeviceIds"])
-      ? (request.meta["knownDeviceIds"] as unknown[]).filter((v): v is string => typeof v === "string")
+      ? (request.meta["knownDeviceIds"] as unknown[]).filter(
+          (v): v is string => typeof v === "string",
+        )
       : [];
     if (request.deviceId && knownDeviceIds.includes(request.deviceId)) {
       deviceIsNew = false;
@@ -395,9 +403,7 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
     };
   }
 
-  async function evaluateInternal(
-    input: EvaluateRiskRequest,
-  ): Promise<RiskEvaluationResult> {
+  async function evaluateInternal(input: EvaluateRiskRequest): Promise<RiskEvaluationResult> {
     if (!Number.isSafeInteger(input.amountMinor) || input.amountMinor < 0) {
       throw new RiskError("RISK_INVALID_INPUT", "amountMinor must be a non-negative integer");
     }
@@ -414,8 +420,7 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
         amountMinor: input.amountMinor,
         ipAddress: input.ipAddress ?? undefined,
         userAgent: input.userAgent ?? undefined,
-        deviceId:
-          typeof input.meta?.["deviceId"] === "string" ? input.meta["deviceId"] : undefined,
+        deviceId: typeof input.meta?.["deviceId"] === "string" ? input.meta["deviceId"] : undefined,
         meta: input.meta,
       };
       const signals = await gatherSignals(rules, request);
@@ -429,7 +434,10 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
           .insert(riskEvents)
           .values({
             subjectType: input.action.trim(),
-            subjectId: input.subjectId ?? metaString(input.meta ?? {}, "subjectId") ?? metaString(input.meta ?? {}, "paymentRef"),
+            subjectId:
+              input.subjectId ??
+              metaString(input.meta ?? {}, "subjectId") ??
+              metaString(input.meta ?? {}, "paymentRef"),
             userId: input.actorUserId ?? null,
             ruleId: winner?.ruleId && isUuid(winner.ruleId) ? winner.ruleId : null,
             decision: evaluation.decision,
@@ -444,7 +452,7 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
             userAgent: input.userAgent ?? null,
             labRunId: metaString(input.meta ?? {}, "labRunId"),
             meta: {
-              ...(input.meta ?? {}),
+              ...input.meta,
               kind: "evaluation",
               request: {
                 action: request.action,
@@ -527,9 +535,7 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
         return {
           items,
           nextCursor:
-            rows.length > limit && last
-              ? `${last.createdAt.toISOString()}|${last.id}`
-              : null,
+            rows.length > limit && last ? `${last.createdAt.toISOString()}|${last.id}` : null,
         };
       });
     },
@@ -587,7 +593,8 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
         if (input.scope !== undefined) patch.scope = input.scope.trim();
         if (input.condition !== undefined) patch.condition = input.condition;
         if (input.action !== undefined) patch.action = input.action;
-        if (input.scoreContribution !== undefined) patch.scoreContribution = input.scoreContribution;
+        if (input.scoreContribution !== undefined)
+          patch.scoreContribution = input.scoreContribution;
         if (input.enabled !== undefined) patch.enabled = input.enabled;
         if (input.priority !== undefined) patch.priority = input.priority;
         const [row] = await database
@@ -748,7 +755,8 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
         }
 
         const reviewedAt = now();
-        const nextDecision = input.decision === "allow" || input.decision === "dismiss" ? "allow" : "block";
+        const nextDecision =
+          input.decision === "allow" || input.decision === "dismiss" ? "allow" : "block";
         const nextMeta: Record<string, unknown> = {
           ...existingMeta,
           originalDecision: existing.decision,
@@ -766,10 +774,7 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
             meta: nextMeta,
           })
           .where(
-            and(
-              eq(riskEvents.id, existing.id),
-              sql`${riskEvents.meta} ->> 'reviewedAt' is null`,
-            ),
+            and(eq(riskEvents.id, existing.id), sql`${riskEvents.meta} ->> 'reviewedAt' is null`),
           )
           .returning();
         if (!row) throw new RiskError("RISK_CONFLICT", "Risk event has already been reviewed");
@@ -802,10 +807,7 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
       });
     },
 
-    async addBlacklistEntry(
-      actor: RiskActor,
-      entry: BlacklistEntry,
-    ): Promise<BlacklistEntry> {
+    async addBlacklistEntry(actor: RiskActor, entry: BlacklistEntry): Promise<BlacklistEntry> {
       const admin = requireAdmin(actor);
       const normalized = normalizeBlacklistEntry(entry);
       return await persist(async () => {
@@ -894,7 +896,11 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
           .update(users)
           .set({
             banned: input.locked,
-            banReason: input.locked ? (input.reason?.trim() ? input.reason.trim() : "RISK_LOCKED") : null,
+            banReason: input.locked
+              ? input.reason?.trim()
+                ? input.reason.trim()
+                : "RISK_LOCKED"
+              : null,
             banExpires: null,
             updatedAt: now(),
           })
@@ -1049,10 +1055,7 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
           if (record.status === "locked") return { kind: "locked" as const, record };
           if (record.expiresAt && record.expiresAt.getTime() <= now().getTime()) {
             const nextMeta = { ...(row.meta as Record<string, unknown>), status: "expired" };
-            await tx
-              .update(riskEvents)
-              .set({ meta: nextMeta })
-              .where(eq(riskEvents.id, row.id));
+            await tx.update(riskEvents).set({ meta: nextMeta }).where(eq(riskEvents.id, row.id));
             return { kind: "expired" as const, record };
           }
           return { kind: "pending" as const, record };
@@ -1084,7 +1087,11 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
 
       // Phase 2: OTP check (outside the row lock).
       const ok = await persist(() =>
-        otp.verify({ challengeId: input.challengeId, userId: checked.userId, code: input.code.trim() }),
+        otp.verify({
+          challengeId: input.challengeId,
+          userId: checked.userId,
+          code: input.code.trim(),
+        }),
       );
       if (!ok) {
         await persist(() =>
@@ -1122,7 +1129,8 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
             .for("update");
           if (!row) throw new RiskError("RISK_CHALLENGE_NOT_FOUND", "Challenge was not found");
           const meta = (row.meta ?? {}) as Record<string, unknown>;
-          if (meta["status"] === "consumed") return { already: true, payload: {} as Record<string, unknown> };
+          if (meta["status"] === "consumed")
+            return { already: true, payload: {} as Record<string, unknown> };
           if (meta["status"] !== "pending") {
             throw new RiskError("RISK_CONFLICT", "Challenge is no longer pending");
           }

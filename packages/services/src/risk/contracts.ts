@@ -86,7 +86,12 @@ export type ChallengePayload =
       kind: string;
       currency: string;
       idempotencyKey: string;
-      entries: readonly { walletId: string; amountMinor: number; currency: string; kind?: string }[];
+      entries: readonly {
+        walletId: string;
+        amountMinor: number;
+        currency: string;
+        kind?: string;
+      }[];
     }
   | { type: "hold_release"; holdId: string }
   | {

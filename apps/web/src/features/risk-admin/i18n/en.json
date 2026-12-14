@@ -1,0 +1,100 @@
+{
+  "risk": {
+    "common": {
+      "simulated": "Simulated â€” no real money",
+      "retry": "Retry",
+      "loading": "Loadingâ€¦"
+    },
+    "fraud": {
+      "title": "Fraud review queue",
+      "description": "Payments held, challenged or blocked by risk rules, awaiting an administrator decision.",
+      "empty": "No payments are waiting for review.",
+      "errorTitle": "Could not load the fraud queue",
+      "subject": "Subject",
+      "user": "User",
+      "decision": "Risk decision",
+      "score": "Score",
+      "reason": "Reason",
+      "amount": "Amount",
+      "createdAt": "Detected",
+      "review": "Review",
+      "selectHint": "Select a payment to review it.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "dismiss": "Dismiss",
+      "noteLabel": "Review note",
+      "noteDescription": "Recorded in the audit log with your decision.",
+      "notePlaceholder": "Why are you approving or rejecting this payment?",
+      "noteRequired": "A review note is required",
+      "reviewErrorTitle": "Review failed",
+      "lockTitle": "Account lock",
+      "decisions": {
+        "allow": "Allow",
+        "challenge": "Challenge",
+        "hold": "Hold",
+        "block": "Block"
+      }
+    },
+    "rules": {
+      "title": "Risk rules",
+      "description": "Simulated fraud rules. Changes take effect immediately for new evaluations.",
+      "empty": "No risk rules configured.",
+      "errorTitle": "Could not load risk rules",
+      "codeLabel": "Code",
+      "typeLabel": "Rule type",
+      "scopeLabel": "Scope",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "enable": "Enable",
+      "disable": "Disable",
+      "edit": "Edit",
+      "editing": "Editing",
+      "action": "Action on hit",
+      "score": "Score contribution",
+      "priority": "Priority",
+      "save": "Save rule",
+      "saveErrorTitle": "Could not save the rule",
+      "toggleErrorTitle": "Could not update the rule",
+      "noNumericFields": "This rule has no numeric thresholds to edit.",
+      "invalidNumber": "Enter a whole number",
+      "fields": {
+        "windowMinutes": "Window (minutes)",
+        "maxCount": "Max count in window",
+        "maxAmountMinor": "Max total (minor units)",
+        "thresholdMinor": "Threshold (minor units)",
+        "lowerBandMinor": "Lower band (minor units)",
+        "minCount": "Min count",
+        "maxFailedLogins": "Max failed logins"
+      },
+      "close": "Close"
+    },
+    "blacklist": {
+      "title": "Blacklist",
+      "description": "Blocked users, emails, devices and IP addresses. Matching activity is blocked.",
+      "empty": "The blacklist is empty.",
+      "kindLabel": "Entry kind",
+      "valueLabel": "Value",
+      "valuePlaceholder": "User ID, email, device ID, or IP address",
+      "valueRequired": "A value is required",
+      "add": "Add entry",
+      "remove": "Remove",
+      "errorTitle": "Blacklist action failed",
+      "kinds": {
+        "user": "User",
+        "email": "Email",
+        "device": "Device",
+        "ip": "IP address"
+      }
+    },
+    "lock": {
+      "title": "Lock account",
+      "description": "Locking bans the account until an administrator unlocks it.",
+      "userIdLabel": "User ID",
+      "userIdRequired": "A user ID is required",
+      "reasonLabel": "Reason (optional)",
+      "lock": "Lock account",
+      "unlock": "Unlock account",
+      "errorTitle": "Could not update the account lock"
+    }
+  }
+}

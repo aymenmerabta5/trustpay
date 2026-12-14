@@ -10,7 +10,12 @@ import "server-only";
  * adapter for email delivery later without touching the challenge service.
  */
 export interface OtpPort {
-  issue(input: { challengeId: string; userId: string; code: string; expiresAt: Date }): Promise<void>;
+  issue(input: {
+    challengeId: string;
+    userId: string;
+    code: string;
+    expiresAt: Date;
+  }): Promise<void>;
   verify(input: { challengeId: string; userId: string; code: string }): Promise<boolean>;
   discard(challengeId: string): Promise<void>;
 }

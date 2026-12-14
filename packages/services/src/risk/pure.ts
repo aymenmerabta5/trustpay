@@ -198,7 +198,9 @@ export function ruleFires(
       const windowMinutes = num(condition, "windowMinutes", 10);
       const maxCount = num(condition, "maxCount", 10);
       const maxAmountMinor = num(condition, "maxAmountMinor", 0);
-      const recent = signals.recentPayments.filter((p) => withinWindow(p.createdAt, windowMinutes, now));
+      const recent = signals.recentPayments.filter((p) =>
+        withinWindow(p.createdAt, windowMinutes, now),
+      );
       const countHit = recent.length + 1 >= maxCount;
       const amountHit =
         maxAmountMinor > 0 &&
@@ -265,7 +267,9 @@ export function ruleFires(
     case "refund_velocity": {
       const windowMinutes = num(condition, "windowMinutes", 60);
       const maxCount = num(condition, "maxCount", 5);
-      const recent = signals.recentRefunds.filter((p) => withinWindow(p.createdAt, windowMinutes, now));
+      const recent = signals.recentRefunds.filter((p) =>
+        withinWindow(p.createdAt, windowMinutes, now),
+      );
       return recent.length + 1 >= maxCount;
     }
     case "login_anomaly": {
@@ -311,8 +315,7 @@ export function evaluateRules(input: {
     });
   }
   hits.sort((a, b) => {
-    const byDecision =
-      RISK_DECISION_PRECEDENCE[b.decision] - RISK_DECISION_PRECEDENCE[a.decision];
+    const byDecision = RISK_DECISION_PRECEDENCE[b.decision] - RISK_DECISION_PRECEDENCE[a.decision];
     if (byDecision !== 0) return byDecision;
     if (a.priority !== b.priority) return a.priority - b.priority;
     return a.ruleCode.localeCompare(b.ruleCode);

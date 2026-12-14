@@ -1,0 +1,25 @@
+{
+  "risk": {
+    "challenge": {
+      "title": "Confirm it's you",
+      "description": "This payment needs step-up verification before it can continue.",
+      "amount": "Amount",
+      "reason": "Reason",
+      "score": "Risk score",
+      "expiresAt": "Code expires at {time}",
+      "codeLabel": "6-digit code",
+      "codePlaceholder": "123456",
+      "codeRequired": "Enter the 6-digit code",
+      "verify": "Verify and continue",
+      "success": "Verified. Your payment will continue.",
+      "alreadyVerified": "This challenge was already completed.",
+      "consumed": "This challenge has already been used.",
+      "expired": "This code has expired. Start the payment again.",
+      "locked": "Too many wrong attempts. Start the payment again.",
+      "invalidCode": "That code is incorrect. Try again.",
+      "loadError": "Could not load this verification challenge.",
+      "loading": "Loading verification…",
+      "retry": "Retry"
+    }
+  }
+}

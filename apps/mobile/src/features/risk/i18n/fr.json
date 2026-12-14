@@ -1,0 +1,25 @@
+{
+  "risk": {
+    "challenge": {
+      "title": "Confirmez votre identité",
+      "description": "Ce paiement nécessite une vérification supplémentaire avant de continuer.",
+      "amount": "Montant",
+      "reason": "Motif",
+      "score": "Score de risque",
+      "expiresAt": "Le code expire à {time}",
+      "codeLabel": "Code à 6 chiffres",
+      "codePlaceholder": "123456",
+      "codeRequired": "Saisissez le code à 6 chiffres",
+      "verify": "Vérifier et continuer",
+      "success": "Vérification réussie. Votre paiement va continuer.",
+      "alreadyVerified": "Cette vérification a déjà été effectuée.",
+      "consumed": "Cette vérification a déjà été utilisée.",
+      "expired": "Ce code a expiré. Recommencez le paiement.",
+      "locked": "Trop de tentatives incorrectes. Recommencez le paiement.",
+      "invalidCode": "Ce code est incorrect. Réessayez.",
+      "loadError": "Impossible de charger cette vérification.",
+      "loading": "Chargement de la vérification…",
+      "retry": "Réessayer"
+    }
+  }
+}

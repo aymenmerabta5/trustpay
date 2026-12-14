@@ -1,6 +1,11 @@
 import "server-only";
 
-export { createRiskService, createRiskPort, type RiskService, type RiskServiceDependencies } from "./service";
+export {
+  createRiskService,
+  createRiskPort,
+  type RiskService,
+  type RiskServiceDependencies,
+} from "./service";
 export { RiskError, RISK_ERROR_CODES, isRiskError, type RiskErrorCode } from "./errors";
 export {
   DEFAULT_RISK_RULES,
@@ -25,6 +30,7 @@ export type {
   CreateRuleInput,
   EvaluateRiskRequest,
   ReviewDecision,
+  RiskActor,
   RiskEvaluationResult,
   RiskEventRecord,
   RiskPage,

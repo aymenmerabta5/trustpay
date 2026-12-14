@@ -42,7 +42,9 @@ function request(overrides: Partial<RiskRequestLike> = {}): RiskRequestLike {
   };
 }
 
-function rule(overrides: Partial<RiskRuleLike> & Pick<RiskRuleLike, "code" | "condition">): RiskRuleLike {
+function rule(
+  overrides: Partial<RiskRuleLike> & Pick<RiskRuleLike, "code" | "condition">,
+): RiskRuleLike {
   return {
     id: `rule-${overrides.code}`,
     scope: "payment",
@@ -60,20 +62,38 @@ describe("risk pure evaluation", () => {
       code: "velocity_hold",
       condition: { type: "velocity", windowMinutes: 10, maxCount: 10 },
     });
-    const ninePrior = Array.from({ length: 9 }, () => ({ amountMinor: 100, createdAt: minutesAgo(1) }));
-    const fired = evaluateRules({ rules: [velocity], request: request(), signals: signals({ recentPayments: ninePrior }), now });
+    const ninePrior = Array.from({ length: 9 }, () => ({
+      amountMinor: 100,
+      createdAt: minutesAgo(1),
+    }));
+    const fired = evaluateRules({
+      rules: [velocity],
+      request: request(),
+      signals: signals({ recentPayments: ninePrior }),
+      now,
+    });
     expect(fired.decision).toBe("hold");
     expect(fired.reason).toBe("velocity_hold");
 
     const eightPrior = ninePrior.slice(0, 8);
-    const notFired = evaluateRules({ rules: [velocity], request: request(), signals: signals({ recentPayments: eightPrior }), now });
+    const notFired = evaluateRules({
+      rules: [velocity],
+      request: request(),
+      signals: signals({ recentPayments: eightPrior }),
+      now,
+    });
     expect(notFired.decision).toBe("allow");
 
     // Prior payments older than the window do not count.
     const stale = evaluateRules({
       rules: [velocity],
       request: request(),
-      signals: signals({ recentPayments: Array.from({ length: 20 }, () => ({ amountMinor: 100, createdAt: minutesAgo(11) })) }),
+      signals: signals({
+        recentPayments: Array.from({ length: 20 }, () => ({
+          amountMinor: 100,
+          createdAt: minutesAgo(11),
+        })),
+      }),
       now,
     });
     expect(stale.decision).toBe("allow");
@@ -86,10 +106,20 @@ describe("risk pure evaluation", () => {
       condition: { type: "amount_threshold", thresholdMinor: 200_000 },
     });
     expect(
-      evaluateRules({ rules: [amountRule], request: request({ amountMinor: 200_000 }), signals: signals(), now }).decision,
+      evaluateRules({
+        rules: [amountRule],
+        request: request({ amountMinor: 200_000 }),
+        signals: signals(),
+        now,
+      }).decision,
     ).toBe("challenge");
     expect(
-      evaluateRules({ rules: [amountRule], request: request({ amountMinor: 199_999 }), signals: signals(), now }).decision,
+      evaluateRules({
+        rules: [amountRule],
+        request: request({ amountMinor: 199_999 }),
+        signals: signals(),
+        now,
+      }).decision,
     ).toBe("allow");
   });
 
@@ -100,10 +130,20 @@ describe("risk pure evaluation", () => {
     });
     const fresh = signals({ priorPaymentCountToCounterparty: 0, isKnownContact: false });
     expect(
-      evaluateRules({ rules: [newRecipient], request: request({ amountMinor: 50_000 }), signals: fresh, now }).decision,
+      evaluateRules({
+        rules: [newRecipient],
+        request: request({ amountMinor: 50_000 }),
+        signals: fresh,
+        now,
+      }).decision,
     ).toBe("hold");
     expect(
-      evaluateRules({ rules: [newRecipient], request: request({ amountMinor: 49_999 }), signals: fresh, now }).decision,
+      evaluateRules({
+        rules: [newRecipient],
+        request: request({ amountMinor: 49_999 }),
+        signals: fresh,
+        now,
+      }).decision,
     ).toBe("allow");
     // Known contact or prior payment -> no hit even at/above threshold.
     expect(
@@ -127,14 +167,33 @@ describe("risk pure evaluation", () => {
   it("structuring fires on 5 x $990 (just under $1,000) and not on 4", () => {
     const structuring = rule({
       code: "structuring_hold",
-      condition: { type: "structuring", thresholdMinor: 100_000, lowerBandMinor: 90_000, windowMinutes: 60, minCount: 5 },
+      condition: {
+        type: "structuring",
+        thresholdMinor: 100_000,
+        lowerBandMinor: 90_000,
+        windowMinutes: 60,
+        minCount: 5,
+      },
     });
-    const fourPrior990 = Array.from({ length: 4 }, () => ({ amountMinor: 99_000, createdAt: minutesAgo(5) }));
+    const fourPrior990 = Array.from({ length: 4 }, () => ({
+      amountMinor: 99_000,
+      createdAt: minutesAgo(5),
+    }));
     expect(
-      evaluateRules({ rules: [structuring], request: request({ amountMinor: 99_000 }), signals: signals({ recentPayments: fourPrior990 }), now }).decision,
+      evaluateRules({
+        rules: [structuring],
+        request: request({ amountMinor: 99_000 }),
+        signals: signals({ recentPayments: fourPrior990 }),
+        now,
+      }).decision,
     ).toBe("hold");
     expect(
-      evaluateRules({ rules: [structuring], request: request({ amountMinor: 99_000 }), signals: signals({ recentPayments: fourPrior990.slice(0, 3) }), now }).decision,
+      evaluateRules({
+        rules: [structuring],
+        request: request({ amountMinor: 99_000 }),
+        signals: signals({ recentPayments: fourPrior990.slice(0, 3) }),
+        now,
+      }).decision,
     ).toBe("allow");
     // Amounts outside the just-under band do not count.
     expect(
@@ -155,9 +214,16 @@ describe("risk pure evaluation", () => {
       scoreContribution: 100,
       condition: { type: "blacklist", entries: [{ kind: "user", value: "user-b" }] },
     });
-    expect(evaluateRules({ rules: [blacklist], request: request(), signals: signals(), now }).decision).toBe("block");
     expect(
-      evaluateRules({ rules: [blacklist], request: request({ counterpartyUserId: "user-c" }), signals: signals(), now }).decision,
+      evaluateRules({ rules: [blacklist], request: request(), signals: signals(), now }).decision,
+    ).toBe("block");
+    expect(
+      evaluateRules({
+        rules: [blacklist],
+        request: request({ counterpartyUserId: "user-c" }),
+        signals: signals(),
+        now,
+      }).decision,
     ).toBe("allow");
     expect(
       evaluateRules({
@@ -177,9 +243,16 @@ describe("risk pure evaluation", () => {
       condition: { type: "device_mismatch" },
     });
     expect(
-      evaluateRules({ rules: [device], request: request(), signals: signals({ deviceIsNew: true }), now }).decision,
+      evaluateRules({
+        rules: [device],
+        request: request(),
+        signals: signals({ deviceIsNew: true }),
+        now,
+      }).decision,
     ).toBe("challenge");
-    expect(evaluateRules({ rules: [device], request: request(), signals: signals(), now }).decision).toBe("allow");
+    expect(
+      evaluateRules({ rules: [device], request: request(), signals: signals(), now }).decision,
+    ).toBe("allow");
 
     const login = rule({
       code: "login_anomaly_lockout",
@@ -187,12 +260,26 @@ describe("risk pure evaluation", () => {
       action: "block",
       condition: { type: "login_anomaly", windowMinutes: 60, maxFailedLogins: 10 },
     });
-    const loginRequest = request({ action: "login", amountMinor: 0, counterpartyUserId: undefined });
+    const loginRequest = request({
+      action: "login",
+      amountMinor: 0,
+      counterpartyUserId: undefined,
+    });
     expect(
-      evaluateRules({ rules: [login], request: loginRequest, signals: signals({ failedLoginCount: 10 }), now }).decision,
+      evaluateRules({
+        rules: [login],
+        request: loginRequest,
+        signals: signals({ failedLoginCount: 10 }),
+        now,
+      }).decision,
     ).toBe("block");
     expect(
-      evaluateRules({ rules: [login], request: loginRequest, signals: signals({ failedLoginCount: 9 }), now }).decision,
+      evaluateRules({
+        rules: [login],
+        request: loginRequest,
+        signals: signals({ failedLoginCount: 9 }),
+        now,
+      }).decision,
     ).toBe("allow");
   });
 
@@ -203,27 +290,81 @@ describe("risk pure evaluation", () => {
       condition: { type: "refund_velocity", windowMinutes: 60, maxCount: 5 },
     });
     const refundRequest = request({ action: "refund" });
-    const fourPrior = Array.from({ length: 4 }, () => ({ amountMinor: 100, createdAt: minutesAgo(2) }));
+    const fourPrior = Array.from({ length: 4 }, () => ({
+      amountMinor: 100,
+      createdAt: minutesAgo(2),
+    }));
     expect(
-      evaluateRules({ rules: [refundRule], request: refundRequest, signals: signals({ recentRefunds: fourPrior }), now }).decision,
+      evaluateRules({
+        rules: [refundRule],
+        request: refundRequest,
+        signals: signals({ recentRefunds: fourPrior }),
+        now,
+      }).decision,
     ).toBe("hold");
     expect(
-      evaluateRules({ rules: [refundRule], request: refundRequest, signals: signals({ recentRefunds: fourPrior.slice(0, 3) }), now }).decision,
+      evaluateRules({
+        rules: [refundRule],
+        request: refundRequest,
+        signals: signals({ recentRefunds: fourPrior.slice(0, 3) }),
+        now,
+      }).decision,
     ).toBe("allow");
   });
 
   it("precedence is block > hold > challenge > allow regardless of priority order", () => {
     const rules = [
-      rule({ code: "amount_threshold_challenge", action: "challenge", priority: 1, condition: { type: "amount_threshold", thresholdMinor: 100_000 } }),
-      rule({ code: "structuring_hold", action: "hold", priority: 99, condition: { type: "structuring", thresholdMinor: 100_000, lowerBandMinor: 90_000, windowMinutes: 60, minCount: 1 } }),
-      rule({ code: "blacklist_global", scope: "*", action: "block", scoreContribution: 100, priority: 50, condition: { type: "blacklist", entries: [{ kind: "user", value: "user-b" }] } }),
+      rule({
+        code: "amount_threshold_challenge",
+        action: "challenge",
+        priority: 1,
+        condition: { type: "amount_threshold", thresholdMinor: 100_000 },
+      }),
+      rule({
+        code: "structuring_hold",
+        action: "hold",
+        priority: 99,
+        condition: {
+          type: "structuring",
+          thresholdMinor: 100_000,
+          lowerBandMinor: 90_000,
+          windowMinutes: 60,
+          minCount: 1,
+        },
+      }),
+      rule({
+        code: "blacklist_global",
+        scope: "*",
+        action: "block",
+        scoreContribution: 100,
+        priority: 50,
+        condition: { type: "blacklist", entries: [{ kind: "user", value: "user-b" }] },
+      }),
     ];
-    const result = evaluateRules({ rules, request: request({ amountMinor: 99_000 }), signals: signals(), now });
+    // amount_threshold fires at >= 100_000; structuring needs in-band priors
+    // whose aggregate reaches the 100_000 threshold (2 x $990 priors).
+    const contested = signals({
+      recentPayments: Array.from({ length: 2 }, () => ({
+        amountMinor: 99_000,
+        createdAt: minutesAgo(5),
+      })),
+    });
+    const result = evaluateRules({
+      rules,
+      request: request({ amountMinor: 100_000 }),
+      signals: contested,
+      now,
+    });
     expect(result.decision).toBe("block");
     expect(result.reason).toBe("blacklist_global");
     expect(result.score).toBe(50 + 50 + 100);
 
-    const withoutBlacklist = evaluateRules({ rules: rules.slice(0, 2), request: request({ amountMinor: 99_000 }), signals: signals(), now });
+    const withoutBlacklist = evaluateRules({
+      rules: rules.slice(0, 2),
+      request: request({ amountMinor: 100_000 }),
+      signals: contested,
+      now,
+    });
     expect(withoutBlacklist.decision).toBe("hold");
   });
 
@@ -231,9 +372,20 @@ describe("risk pure evaluation", () => {
     const structuring = rule({
       code: "structuring_hold",
       enabled: false,
-      condition: { type: "structuring", thresholdMinor: 100_000, lowerBandMinor: 90_000, windowMinutes: 60, minCount: 1 },
+      condition: {
+        type: "structuring",
+        thresholdMinor: 100_000,
+        lowerBandMinor: 90_000,
+        windowMinutes: 60,
+        minCount: 1,
+      },
     });
-    const result = evaluateRules({ rules: [structuring], request: request({ amountMinor: 99_000 }), signals: signals(), now });
+    const result = evaluateRules({
+      rules: [structuring],
+      request: request({ amountMinor: 99_000 }),
+      signals: signals(),
+      now,
+    });
     expect(result.decision).toBe("allow");
     expect(result.ruleHits).toHaveLength(0);
   });
@@ -292,22 +444,77 @@ afterAll(async () => {
   const events = await db
     .select({ id: dbModule.riskEvents.id })
     .from(dbModule.riskEvents)
-    .where(sql`${dbModule.riskEvents.meta} ->> 'testRunId' = ${runId}`);
+    .where(
+      createdUserIds.length > 0
+        ? sql`(${dbModule.riskEvents.meta} ->> 'testRunId' = ${runId} or ${dbModule.riskEvents.userId} in (${sql.join(
+            createdUserIds.map((id) => sql`${id}`),
+            sql`, `,
+          )}))`
+        : sql`${dbModule.riskEvents.meta} ->> 'testRunId' = ${runId}`,
+    );
   const eventIds = events.map((e) => e.id);
   if (eventIds.length > 0) {
-    await db.delete(dbModule.auditLogs).where(sql`${dbModule.auditLogs.entityId} in (${sql.join(eventIds.map((id) => sql`${id}`), sql`, `)})`);
-    await db.delete(dbModule.riskEvents).where(sql`${dbModule.riskEvents.id} in (${sql.join(eventIds.map((id) => sql`${id}`), sql`, `)})`);
+    await db.delete(dbModule.auditLogs).where(
+      sql`${dbModule.auditLogs.entityId} in (${sql.join(
+        eventIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    );
+    await db.delete(dbModule.riskEvents).where(
+      sql`${dbModule.riskEvents.id} in (${sql.join(
+        eventIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    );
   }
   if (createdRuleIds.length > 0) {
-    await db.delete(dbModule.riskRules).where(sql`${dbModule.riskRules.id} in (${sql.join(createdRuleIds.map((id) => sql`${id}`), sql`, `)})`);
+    await db.delete(dbModule.riskRules).where(
+      sql`${dbModule.riskRules.id} in (${sql.join(
+        createdRuleIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    );
   }
-  await db.delete(dbModule.walletHolds).where(sql`${dbModule.walletHolds.walletId} in (${sql.join(createdWalletIds.map((id) => sql`${id}`), sql`, `)})`).catch(() => undefined);
-  await db.delete(dbModule.ledgerTransactions).where(sql`${dbModule.ledgerTransactions.idempotencyKey} like '${runId}%'`);
+  await db
+    .delete(dbModule.walletHolds)
+    .where(
+      sql`${dbModule.walletHolds.walletId} in (${sql.join(
+        createdWalletIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    )
+    .catch(() => undefined);
+  await db
+    .delete(dbModule.ledgerTransactions)
+    .where(sql`${dbModule.ledgerTransactions.idempotencyKey} like ${`${runId}%`}`);
   if (createdWalletIds.length > 0) {
-    await db.delete(dbModule.wallets).where(sql`${dbModule.wallets.id} in (${sql.join(createdWalletIds.map((id) => sql`${id}`), sql`, `)})`);
+    await db.delete(dbModule.wallets).where(
+      sql`${dbModule.wallets.id} in (${sql.join(
+        createdWalletIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    );
   }
   if (createdUserIds.length > 0) {
-    await db.delete(dbModule.users).where(sql`${dbModule.users.id} in (${sql.join(createdUserIds.map((id) => sql`${id}`), sql`, `)})`);
+    // Transfers reference users with RESTRICT FKs; remove test transfers first.
+    await db.delete(dbModule.transfers).where(
+      sql`${dbModule.transfers.senderUserId} in (${sql.join(
+        createdUserIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    );
+    await db.delete(dbModule.transfers).where(
+      sql`${dbModule.transfers.recipientUserId} in (${sql.join(
+        createdUserIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    );
+    await db.delete(dbModule.users).where(
+      sql`${dbModule.users.id} in (${sql.join(
+        createdUserIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    );
   }
 });
 
@@ -359,7 +566,13 @@ describe("risk DB integration (local dev database)", () => {
       action: "hold",
       scoreContribution: 80,
       priority: 10,
-      condition: { type: "structuring", thresholdMinor: 100_000, lowerBandMinor: 90_000, windowMinutes: 60, minCount: 2 },
+      condition: {
+        type: "structuring",
+        thresholdMinor: 100_000,
+        lowerBandMinor: 90_000,
+        windowMinutes: 60,
+        minCount: 2,
+      },
     });
     createdRuleIds.push(created.id);
 
