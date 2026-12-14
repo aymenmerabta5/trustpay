@@ -272,3 +272,213 @@ export const setAccountLockedOutputSchema = z.object({
   locked: z.boolean(),
   banned: z.boolean(),
 });
+
+// --- C1 QR fraud detection: model scoring, analyst queue, decision log ---
+
+export const fraudDecisionValueSchema = z.enum(["approve", "review", "block"]);
+export const analystDispositionSchema = z.enum(["confirmed_fraud", "legitimate", "escalated"]);
+export const analystQueueStatusSchema = z.enum([
+  "pending",
+  "in_review",
+  "decided",
+  "escalated",
+  "expired",
+]);
+export const fraudEnvironmentSchema = z.enum(["production", "sandbox", "benchmark"]);
+
+export const fraudReasonCodeDtoSchema = z.object({
+  code: z.string(),
+  label: z.string(),
+  detail: z.string(),
+  source: z.enum(["model", "rule", "signal"]),
+});
+
+export const scoreQrPaymentInputSchema = z
+  .object({
+    amountDzd: z.number().positive().max(1_000_000).optional(),
+    amountMinor: z.number().int().positive().max(100_000_000).optional(),
+    currency: currencyCodeInputSchema.optional(),
+    channel: z.enum(["tpe", "internet", "mobile", "p2p"]),
+    subjectId: idInputSchema.optional(),
+    environment: fraudEnvironmentSchema.optional(),
+    merchantId: idInputSchema.optional(),
+    merchantSectorNaa: z.string().trim().min(1).max(16).optional(),
+    merchantWilaya: z.string().trim().min(1).max(64).optional(),
+    scfRevenueAccount: z.string().trim().min(1).max(16).optional(),
+    payerUserId: idInputSchema.optional(),
+    payerHomeWilaya: z.string().trim().min(1).max(64).optional(),
+    ipWilaya: z.string().trim().min(1).max(64).optional(),
+    ipAddress: z.string().trim().max(64).optional(),
+    deviceId: z.string().trim().max(128).optional(),
+    deviceOs: z.string().trim().min(1).max(32).optional(),
+    deviceAgeDays: z.number().min(0).max(100_000).optional(),
+    failedPins1h: z.number().int().min(0).max(100).optional(),
+    eventTime: z.iso.datetime({ offset: true }).optional(),
+    timezoneOffsetMinutes: z.number().int().min(-720).max(840).optional(),
+    velocity: z
+      .object({
+        payerTxnCount1h: z.number().int().min(0).optional(),
+        payerAmountSum1h: z.number().min(0).optional(),
+        deviceTxnCount1h: z.number().int().min(0).optional(),
+        merchantTxnCount1h: z.number().int().min(0).optional(),
+      })
+      .optional(),
+  })
+  .refine((value) => value.amountDzd !== undefined || value.amountMinor !== undefined, {
+    message: "amountDzd or amountMinor is required",
+  });
+
+export const scoreQrPaymentOutputSchema = z.object({
+  assessmentId: z.string(),
+  queueId: z.string().nullable(),
+  decision: fraudDecisionValueSchema,
+  modelDecision: fraudDecisionValueSchema,
+  ruleDecision: fraudDecisionValueSchema,
+  score: z.number(),
+  thresholds: z.object({ review: z.number(), block: z.number() }),
+  reasonCodes: z.array(fraudReasonCodeDtoSchema),
+  explanations: z.array(z.string()),
+  modelName: z.string(),
+  modelVersion: z.string(),
+});
+
+export const analystQueueItemDtoSchema = z.object({
+  id: z.string(),
+  assessmentId: z.string().nullable(),
+  txnId: z.string(),
+  environment: z.string(),
+  flaggedAt: z.iso.datetime(),
+  flaggedBy: z.string(),
+  modelName: z.string().nullable(),
+  modelVersion: z.string().nullable(),
+  score: z.number().nullable(),
+  decision: z.string(),
+  thresholdReview: z.number().nullable(),
+  thresholdBlock: z.number().nullable(),
+  reasonCodes: z.array(z.string()),
+  explanations: z.array(z.string()),
+  priority: z.number().int(),
+  status: z.string(),
+  assignedAnalystId: z.string().nullable(),
+  assignedAt: z.iso.datetime().nullable(),
+  slaDueAt: z.iso.datetime().nullable(),
+  disposition: z.string().nullable(),
+  dispositionSource: z.string().nullable(),
+  analystId: z.string().nullable(),
+  dispositionReasonCodes: z.array(z.string()).nullable(),
+  decidedAt: z.iso.datetime().nullable(),
+  finalLabel: z.number().int().nullable(),
+  notes: z.string().nullable(),
+  supersededByQueueId: z.string().nullable(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const listAnalystQueueInputSchema = paginationInputSchema.extend({
+  status: analystQueueStatusSchema.optional(),
+  disposition: analystDispositionSchema.optional(),
+  decision: fraudDecisionValueSchema.optional(),
+  source: z.enum(["analyst", "simulated", "imported_external"]).optional(),
+});
+export const listAnalystQueueOutputSchema = pageSchema(analystQueueItemDtoSchema);
+
+export const analystQueueIdInputSchema = z.object({ queueId: idInputSchema });
+export const analystQueueItemOutputSchema = analystQueueItemDtoSchema;
+
+export const assignAnalystQueueInputSchema = z.object({
+  queueId: idInputSchema,
+  analystId: idInputSchema,
+});
+
+export const setAnalystDispositionInputSchema = z.object({
+  queueId: idInputSchema,
+  disposition: analystDispositionSchema,
+  reasonCodes: z.array(z.string().trim().min(1).max(64)).max(20).optional(),
+  notes: z.string().trim().max(2000).optional(),
+  /** Records a clearly-labelled simulated disposition (non-production only). */
+  simulated: z.boolean().optional(),
+});
+
+export const escalateAnalystQueueInputSchema = z.object({
+  queueId: idInputSchema,
+  reasonCodes: z.array(z.string().trim().min(1).max(64)).max(20).optional(),
+  notes: z.string().trim().max(2000).optional(),
+});
+
+export const reopenAnalystQueueInputSchema = z.object({
+  queueId: idInputSchema,
+  notes: z.string().trim().max(2000).optional(),
+});
+
+export const overrideAnalystDispositionInputSchema = z.object({
+  queueId: idInputSchema,
+  disposition: analystDispositionSchema,
+  reasonCodes: z.array(z.string().trim().min(1).max(64)).max(20).optional(),
+  notes: z.string().trim().max(2000).optional(),
+});
+
+export const analystDecisionRecordDtoSchema = z.object({
+  id: z.string(),
+  queueId: z.string(),
+  txnId: z.string(),
+  actorType: z.string(),
+  actorId: z.string(),
+  action: z.string(),
+  fromStatus: z.string().nullable(),
+  toStatus: z.string().nullable(),
+  dispositionBefore: z.string().nullable(),
+  dispositionAfter: z.string().nullable(),
+  reasonCodes: z.array(z.string()).nullable(),
+  scoreSnapshot: z.number().nullable(),
+  notes: z.string().nullable(),
+  occurredAt: z.iso.datetime(),
+  requestId: z.string().nullable(),
+  prevHash: z.string().nullable(),
+  entryHash: z.string().nullable(),
+});
+
+export const listAnalystDecisionsInputSchema = paginationInputSchema.extend({
+  queueId: idInputSchema.optional(),
+  txnId: idInputSchema.optional(),
+});
+export const listAnalystDecisionsOutputSchema = pageSchema(analystDecisionRecordDtoSchema);
+
+export const getFraudMetricsInputSchema = z.object({
+  days: z.number().int().min(1).max(365).optional(),
+});
+export const getFraudMetricsOutputSchema = z.object({
+  windowDays: z.number().int(),
+  assessments: z.object({
+    total: z.number().int(),
+    approve: z.number().int(),
+    review: z.number().int(),
+    block: z.number().int(),
+  }),
+  queue: z.object({
+    open: z.number().int(),
+    decided: z.number().int(),
+    escalated: z.number().int(),
+    oldestOpenAgeHours: z.number().nullable(),
+  }),
+  human: z.object({
+    confirmedFraud: z.number().int(),
+    legitimate: z.number().int(),
+    escalated: z.number().int(),
+    precisionAtReview: z.number().nullable(),
+    confirmationRate: z.number().nullable(),
+  }),
+  simulated: z.object({
+    confirmedFraud: z.number().int(),
+    legitimate: z.number().int(),
+    escalated: z.number().int(),
+  }),
+  falseAlarms: z.number().int(),
+  pendingReview: z.number().int(),
+  modelBenchmark: z.object({
+    modelVersion: z.string(),
+    publishedTestPrAuc: z.number(),
+    publishedTestAuc: z.number(),
+    refitTestPrAuc: z.number(),
+    noScenarioTestPrAuc: z.number(),
+    caveat: z.string(),
+  }),
+});

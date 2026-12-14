@@ -4,16 +4,19 @@ import type { Metadata } from "next";
 import { AppProviders } from "../components/providers";
 import { AppShell } from "../components/app-shell";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { getLocale, getMessages } from "next-intl/server";
 import { connection } from "next/server";
 import { StandaloneLocaleLoadingFallback } from "../lib/translations.standalone";
 import { localeDirection, type Locale } from "../i18n/routing";
 import "./globals.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("trustpay");
-  return { title: t("siteTitle"), description: t("siteDescription") };
-}
+// Static metadata: Next 16 Cache Components blocks request-scoped data
+// (locale via headers) inside generateMetadata. The page body stays localized;
+// the document title uses the default brand copy.
+export const metadata: Metadata = {
+  title: "TrustPay - Simulated payments platform",
+  description: "TrustPay is a simulated payments platform. No real money is involved.",
+};
 
 const localeBootstrapScript =
   '(function(){try{var match=document.cookie.match(/(?:^|; )NEXT_LOCALE=([^;]*)/);var locale=match?decodeURIComponent(match[1]):"en";if(locale!=="en"&&locale!=="fr"&&locale!=="ar")locale="en";document.documentElement.lang=locale;document.documentElement.dir=locale==="ar"?"rtl":"ltr";}catch{}})();';

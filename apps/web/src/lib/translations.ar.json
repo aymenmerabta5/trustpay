@@ -334,27 +334,82 @@
     }
   },
   "agent": {
-    "waiting": "ينتظر Agent إجراءك التالي.",
-    "requestError": "فشل طلب Agent.",
-    "signInTitle": "سجّل الدخول لاستخدام Agent",
-    "signInDescription": "يتوفر الوكيل الدائم فقط عبر حد التطبيق الموثق.",
+    "waiting": "دليل TrustPay بانتظار سؤالك التالي.",
+    "requestError": "فشل الطلب.",
+    "signInTitle": "سجّل الدخول لاستخدام دليل TrustPay",
+    "signInDescription": "يتوفر مساعد TrustPay فقط عبر حسابك الموثق.",
     "signIn": "تسجيل الدخول",
-    "title": "وكيل Agent الدائم",
+    "title": "دليل TrustPay",
     "mobileDescription": "تمر الرسائل عبر واجهة /api/agent التي يملكها التطبيق، ولا يتلقى تطبيق الهاتف بيانات اعتماد Agent.",
     "desktopDescription": "يمرر جسر التحميل المسبق طلبات /api/agent الموثقة فقط، ولا تدخل بيانات اعتماد Agent إلى العارض.",
-    "conversationLabel": "محادثة مع Agent",
-    "empty": "اطلب من Agent فحص البنية أو إنشاء وحدة أو تشغيل سير عمل.",
-    "messageLabel": "مراسلة Agent",
-    "workingPlaceholder": "يعمل Agent…",
-    "messagePlaceholder": "رسالة إلى Agent",
+    "conversationLabel": "محادثة مع دليل TrustPay",
+    "empty": "اسأل عن أي شيء حول استخدام TrustPay.",
+    "emptyDescription": "اختر موضوعًا أعلاه أو اسأل عن كيفية إرسال الأموال، إنشاء رابط تاجر، تصدير الكشوفات، أو اختبار قواعد المخاطر.",
+    "messageLabel": "اسأل دليل TrustPay",
+    "workingPlaceholder": "يفكر دليل TrustPay…",
+    "messagePlaceholder": "اسأل عن كيفية استخدام ميزة أو مكان وجودها…",
     "working": "جارٍ العمل…",
     "send": "إرسال",
     "loadingAccount": "جارٍ تحميل الحساب…",
-    "durableBadge": "دائم",
-    "webDescription": "مساحة لطرح الأسئلة واستكشاف الأفكار والعمل مع وكيلك.",
-    "conversationTitle": "المحادثة",
-    "conversationDescription": "يستمر العمل الدائم عند انقطاع اتصال هذه الصفحة.",
-    "streaming": "جارٍ بث سير العمل الدائم…"
+    "durableBadge": "دليل المنصة",
+    "simulatedBadge": "محاكاة — بدون أموال حقيقية",
+    "webDescription": "تعلّم كيفية عمل TrustPay، واحصل على شروحات خطوة بخطوة، وانتقل مباشرة إلى الصفحة المناسبة.",
+    "conversationTitle": "الدليل التفاعلي",
+    "conversationDescription": "اطرح أسئلتك بلغة طبيعية. تستمر محادثتك حتى لو انتقلت إلى صفحة أخرى.",
+    "streaming": "جارٍ كتابة الإجابة…",
+    "userRole": "أنت",
+    "assistantRole": "دليل TrustPay",
+    "startersLabel": "مواضيع شائعة للبدء",
+    "starters": {
+      "tour": {
+        "title": "جولة في TrustPay",
+        "description": "تعرّف على الميزات الأساسية واحصل على مسار بدء من 5 خطوات.",
+        "prompt": "قدّم لي جولة إرشادية في TrustPay وقائمة خطوات للبدء."
+      },
+      "walletTransfers": {
+        "title": "المحفظة والإرسال والطلب",
+        "description": "كيف تعمل الأرصدة المحاكاة والتحويلات وروابط طلب الدفع.",
+        "prompt": "علّمني كيف تعمل المحفظة وإرسال الأموال وروابط طلب الدفع في TrustPay."
+      },
+      "merchantLinks": {
+        "title": "التاجر وروابط الدفع",
+        "description": "إنشاء المنتجات ومشاركة روابط /pay ومتابعة المدفوعات.",
+        "prompt": "كيف أُنشئ ملف تاجر وأضيف منتجات وأنشئ رابط دفع؟"
+      },
+      "disputesRisk": {
+        "title": "النزاعات وقواعد المخاطر",
+        "description": "افهم النزاعات ومراجعة الاحتيال ومختبر الإدارة.",
+        "prompt": "اشرح لي كيف تعمل النزاعات ومراجعة الاحتيال وقواعد المخاطر في TrustPay."
+      }
+    },
+    "quickLinksTitle": "انتقل إلى TrustPay",
+    "quickLinksDescription": "افتح الميزة مباشرة أثناء التعلم.",
+    "quickLinks": {
+      "wallet": "المحفظة والأرصدة",
+      "send": "إرسال الأموال",
+      "request": "طلب الأموال",
+      "merchant": "التاجر والروابط",
+      "disputes": "النزاعات",
+      "statements": "كشوفات PDF و CSV"
+    },
+    "errors": {
+      "unauthenticated": {
+        "title": "تسجيل الدخول مطلوب",
+        "description": "يرجى تسجيل الدخول إلى حسابك في TrustPay للتحدث مع دليل TrustPay."
+      },
+      "rateLimited": {
+        "title": "طلبات كثيرة جدًا",
+        "description": "يرجى الانتظار قليلًا حتى تكتمل الإجابة الحالية قبل إرسال سؤال آخر."
+      },
+      "configuration": {
+        "title": "المساعد غير متاح مؤقتًا",
+        "description": "بوابة الذكاء الاصطناعي أو المفتاح الداخلي غير مهيأ في هذه البيئة بعد."
+      },
+      "generic": {
+        "title": "تعذر الوصول إلى دليل TrustPay",
+        "description": "يرجى المحاولة مرة أخرى بعد لحظة."
+      }
+    }
   },
   "transactionalEmail": {
     "verification": {

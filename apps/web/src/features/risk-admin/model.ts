@@ -151,3 +151,65 @@ export function formatEventTime(iso: string, locale: string): string {
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
+
+// --- C1 QR fraud console message-key selection ---
+
+export function queueStatusMessageKey(value: string): RiskMessageKey {
+  switch (value) {
+    case "in_review":
+      return "queue.status.in_review";
+    case "decided":
+      return "queue.status.decided";
+    case "escalated":
+      return "queue.status.escalated";
+    case "expired":
+      return "queue.status.expired";
+    default:
+      return "queue.status.pending";
+  }
+}
+
+export function queueDecisionMessageKey(value: string): RiskMessageKey {
+  switch (value) {
+    case "block":
+      return "queue.decision.block";
+    case "review":
+      return "queue.decision.review";
+    default:
+      return "queue.decision.approve";
+  }
+}
+
+export function dispositionMessageKey(value: string): RiskMessageKey {
+  switch (value) {
+    case "confirmed_fraud":
+      return "queue.disposition.confirmed_fraud";
+    case "escalated":
+      return "queue.disposition.escalated";
+    default:
+      return "queue.disposition.legitimate";
+  }
+}
+
+export function queueActionMessageKey(value: string): RiskMessageKey {
+  switch (value) {
+    case "claim":
+      return "queue.action.claim";
+    case "assign":
+      return "queue.action.assign";
+    case "release":
+      return "queue.action.release";
+    case "set_disposition":
+      return "queue.action.set_disposition";
+    case "escalate":
+      return "queue.action.escalate";
+    case "reopen":
+      return "queue.action.reopen";
+    case "override":
+      return "queue.action.override";
+    case "expire":
+      return "queue.action.expire";
+    default:
+      return "queue.action.import";
+  }
+}

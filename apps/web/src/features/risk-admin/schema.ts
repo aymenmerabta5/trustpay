@@ -55,3 +55,43 @@ export type ReviewFormValues = z.infer<ReturnType<typeof reviewRiskEventSchema>>
 export type BlacklistFormValues = z.infer<ReturnType<typeof blacklistEntrySchema>>;
 export type AccountLockValues = z.infer<ReturnType<typeof accountLockSchema>>;
 export type { BlacklistKind, ReviewDecision, RiskDecision };
+
+// --- C1 QR fraud detection ---
+
+export const analystDispositionSchema = z.enum(["confirmed_fraud", "legitimate", "escalated"]);
+
+export function analystDispositionFormSchema() {
+  return z.object({
+    disposition: analystDispositionSchema,
+    reasonCodes: z.string().trim().max(300),
+    notes: z.string().trim().max(2000),
+    simulated: z.boolean(),
+  });
+}
+export type AnalystDispositionFormValues = z.infer<ReturnType<typeof analystDispositionFormSchema>>;
+
+function wholeNumberField(translate: RiskTranslate) {
+  return z.string().trim().regex(/^\d+$/, translate("scorer.invalidNumber"));
+}
+
+export function qrPaymentFormSchema(translate: RiskTranslate) {
+  return z.object({
+    channel: z.enum(["tpe", "internet", "mobile", "p2p"]),
+    amountDzd: z
+      .string()
+      .trim()
+      .regex(/^\d+(\.\d{1,2})?$/, translate("scorer.invalidAmount")),
+    merchantWilaya: z.string().trim().min(1, translate("scorer.required")),
+    payerHomeWilaya: z.string().trim().min(1, translate("scorer.required")),
+    ipWilaya: z.string().trim().min(1, translate("scorer.required")),
+    deviceOs: z.enum(["android", "ios", "feature_phone"]),
+    deviceAgeDays: wholeNumberField(translate),
+    failedPins1h: wholeNumberField(translate),
+    payerTxnCount1h: wholeNumberField(translate),
+    deviceTxnCount1h: wholeNumberField(translate),
+    merchantTxnCount1h: wholeNumberField(translate),
+  });
+}
+export type QrPaymentFormValues = z.infer<ReturnType<typeof qrPaymentFormSchema>>;
+
+export { analystDispositionSchema as analystDispositionValueSchema };

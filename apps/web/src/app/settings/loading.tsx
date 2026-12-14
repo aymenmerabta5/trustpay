@@ -1,1 +1,1 @@
-export { SettingsRouteSkeleton as default } from "@/features/system/workspace-route-skeletons";
+export { SettingsRouteSkeleton as default } from "@/features/system/settings-route-skeleton";

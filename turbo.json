@@ -53,7 +53,11 @@
     "S3_ENDPOINT",
     "S3_PUBLIC_URL",
     "UPLOADS_DIR",
-    "SITE_URL"
+    "SITE_URL",
+    "AI_GATEWAY_BASE_URL",
+    "NEO4J_*",
+    "RETRIEVAL_*",
+    "TRUSTPAY_APP_ORIGIN"
   ],
   "tasks": {
     "build": {

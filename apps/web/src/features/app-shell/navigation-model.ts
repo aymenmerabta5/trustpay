@@ -9,7 +9,6 @@ export type WorkspaceDestination =
   | "/profile"
   | "/agent"
   | "/notifications"
-  | "/jobs"
   | "/settings"
   | "/admin/users"
   | "/wallet"
@@ -32,7 +31,6 @@ export const WORKSPACE_NAVIGATION = [
   { path: "/profile", label: "profile", match: "subtree" },
   { path: "/agent", label: "agent", match: "subtree" },
   { path: "/notifications", label: "notifications", match: "subtree" },
-  { path: "/jobs", label: "jobs", match: "subtree" },
   { path: "/settings", label: "settings", match: "subtree" },
   { path: "/admin", label: "admin", match: "subtree" },
 ] as const;

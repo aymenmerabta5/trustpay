@@ -12,6 +12,7 @@ const SKIPPED_DIRECTORIES = new Set([
   ".git",
   ".next",
   ".nitro",
+  ".eve",
   ".output",
   ".turbo",
   "coverage",

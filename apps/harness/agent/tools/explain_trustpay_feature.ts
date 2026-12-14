@@ -78,7 +78,8 @@ const FEATURES = {
   merchant: {
     title: "Merchant Storefront & Payment Links",
     routes: ["/merchant", "/merchant/products", "/pay/[token]"],
-    summary: "Set up a merchant profile, manage products, generate payment links, and track payouts.",
+    summary:
+      "Set up a merchant profile, manage products, generate payment links, and track payouts.",
     steps: [
       "Visit /merchant to configure or review your merchant account.",
       "Go to /merchant/products to create products with pricing.",
@@ -170,7 +171,8 @@ const FEATURES = {
   "admin-fraud": {
     title: "Admin Fraud Review & Risk Rules",
     routes: ["/admin/fraud", "/admin/risk-rules", "/admin/metrics", "/admin/audit"],
-    summary: "Review flagged transactions, tune automated risk rules, and inspect platform audit logs.",
+    summary:
+      "Review flagged transactions, tune automated risk rules, and inspect platform audit logs.",
     steps: [
       "Open /admin/risk-rules to view or adjust velocity and amount thresholds.",
       "Check /admin/fraud to inspect flagged payments and approve or block them.",

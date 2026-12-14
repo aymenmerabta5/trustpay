@@ -1,1 +1,1 @@
-export { ProfileRouteSkeleton as default } from "@/features/system/route-skeletons";
+export { ProfileRouteSkeleton as default } from "@/features/system/profile-route-skeleton";

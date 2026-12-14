@@ -1,5 +1,11 @@
 import { ORPCError } from "@orpc/server";
-import { createRiskService, type RiskActor } from "@repo/services/risk";
+import {
+  createFraudService,
+  createRiskService,
+  type AnalystDecisionRecord,
+  type AnalystQueueItem,
+  type RiskActor,
+} from "@repo/services/risk";
 import { createServiceORPCError } from "../utils/service-error";
 import type { RiskTransportContext } from "./context";
 
@@ -13,9 +19,11 @@ const riskErrorCodeMap = {
   RISK_EVENT_NOT_FOUND: "NOT_FOUND",
   RISK_CHALLENGE_NOT_FOUND: "NOT_FOUND",
   RISK_ACCOUNT_NOT_FOUND: "NOT_FOUND",
+  RISK_QUEUE_NOT_FOUND: "NOT_FOUND",
   RISK_CHALLENGE_EXPIRED: "CONFLICT",
   RISK_CHALLENGE_CONSUMED: "CONFLICT",
   RISK_CHALLENGE_LOCKED: "CONFLICT",
+  RISK_QUEUE_CONFLICT: "CONFLICT",
   RISK_CONFLICT: "CONFLICT",
   RISK_PERSISTENCE_FAILED: "INTERNAL_SERVER_ERROR",
   LEDGER_HOLD_NOT_ACTIVE: "CONFLICT",
@@ -129,8 +137,64 @@ function eventDto(event: {
   };
 }
 
+function queueDto(item: AnalystQueueItem) {
+  return {
+    id: item.id,
+    assessmentId: item.assessmentId,
+    txnId: item.txnId,
+    environment: item.environment,
+    flaggedAt: item.flaggedAt.toISOString(),
+    flaggedBy: item.flaggedBy,
+    modelName: item.modelName,
+    modelVersion: item.modelVersion,
+    score: item.score,
+    decision: item.decision,
+    thresholdReview: item.thresholdReview,
+    thresholdBlock: item.thresholdBlock,
+    reasonCodes: item.reasonCodes,
+    explanations: item.explanations,
+    priority: item.priority,
+    status: item.status,
+    assignedAnalystId: item.assignedAnalystId,
+    assignedAt: item.assignedAt?.toISOString() ?? null,
+    slaDueAt: item.slaDueAt?.toISOString() ?? null,
+    disposition: item.disposition,
+    dispositionSource: item.dispositionSource,
+    analystId: item.analystId,
+    dispositionReasonCodes: item.dispositionReasonCodes,
+    decidedAt: item.decidedAt?.toISOString() ?? null,
+    finalLabel: item.finalLabel,
+    notes: item.notes,
+    supersededByQueueId: item.supersededByQueueId,
+    updatedAt: item.updatedAt.toISOString(),
+  };
+}
+
+function decisionDto(record: AnalystDecisionRecord) {
+  return {
+    id: record.id,
+    queueId: record.queueId,
+    txnId: record.txnId,
+    actorType: record.actorType,
+    actorId: record.actorId,
+    action: record.action,
+    fromStatus: record.fromStatus,
+    toStatus: record.toStatus,
+    dispositionBefore: record.dispositionBefore,
+    dispositionAfter: record.dispositionAfter,
+    reasonCodes: record.reasonCodes,
+    scoreSnapshot: record.scoreSnapshot,
+    notes: record.notes,
+    occurredAt: record.occurredAt.toISOString(),
+    requestId: record.requestId,
+    prevHash: record.prevHash,
+    entryHash: record.entryHash,
+  };
+}
+
 export function createRiskActions<TContext extends RiskTransportContext>() {
   const service = createRiskService();
+  const fraud = createFraudService();
   return {
     evaluateRisk: async ({
       context,
@@ -430,5 +494,168 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
         reason?: string;
       }
     >) => await invokeRisk(async () => service.setAccountLocked(requireAdminActor(context), input)),
+
+    // --- C1 QR fraud detection ---
+
+    scoreQrPayment: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        amountDzd?: number;
+        amountMinor?: number;
+        currency?: string;
+        channel: "tpe" | "internet" | "mobile" | "p2p";
+        subjectId?: string;
+        environment?: "production" | "sandbox" | "benchmark";
+        merchantId?: string;
+        merchantSectorNaa?: string;
+        merchantWilaya?: string;
+        scfRevenueAccount?: string;
+        payerUserId?: string;
+        payerHomeWilaya?: string;
+        ipWilaya?: string;
+        ipAddress?: string;
+        deviceId?: string;
+        deviceOs?: string;
+        deviceAgeDays?: number;
+        failedPins1h?: number;
+        eventTime?: string;
+        timezoneOffsetMinutes?: number;
+        velocity?: {
+          payerTxnCount1h?: number;
+          payerAmountSum1h?: number;
+          deviceTxnCount1h?: number;
+          merchantTxnCount1h?: number;
+        };
+      }
+    >) =>
+      await invokeRisk(async () => {
+        const actor = actorOf(context);
+        assertOwnActor(actor, input.payerUserId);
+        const result = await fraud.scorePayment(actor, input);
+        return {
+          assessmentId: result.assessmentId,
+          queueId: result.queueId,
+          decision: result.decision,
+          modelDecision: result.modelDecision,
+          ruleDecision: result.ruleDecision,
+          score: result.score,
+          thresholds: result.thresholds,
+          reasonCodes: result.reasonCodes.map((reason) => ({ ...reason })),
+          explanations: result.explanations,
+          modelName: result.modelName,
+          modelVersion: result.modelVersion,
+        };
+      }),
+
+    listAnalystQueue: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        limit?: number;
+        cursor?: string;
+        status?: "pending" | "in_review" | "decided" | "escalated" | "expired";
+        disposition?: "confirmed_fraud" | "legitimate" | "escalated";
+        decision?: "approve" | "review" | "block";
+        source?: "analyst" | "simulated" | "imported_external";
+      }
+    >) =>
+      await invokeRisk(async () => {
+        const page = await fraud.listQueue(requireAdminActor(context), input);
+        return { items: page.items.map(queueDto), nextCursor: page.nextCursor };
+      }),
+
+    getAnalystQueueItem: async ({ context, input }: Call<TContext, { queueId: string }>) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.getQueueItem(requireAdminActor(context), input.queueId)),
+      ),
+
+    claimAnalystQueueItem: async ({ context, input }: Call<TContext, { queueId: string }>) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.claimQueueItem(requireAdminActor(context), input)),
+      ),
+
+    assignAnalystQueueItem: async ({
+      context,
+      input,
+    }: Call<TContext, { queueId: string; analystId: string }>) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.assignQueueItem(requireAdminActor(context), input)),
+      ),
+
+    releaseAnalystQueueItem: async ({ context, input }: Call<TContext, { queueId: string }>) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.releaseQueueItem(requireAdminActor(context), input)),
+      ),
+
+    setAnalystDisposition: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        queueId: string;
+        disposition: "confirmed_fraud" | "legitimate" | "escalated";
+        reasonCodes?: string[];
+        notes?: string;
+        simulated?: boolean;
+      }
+    >) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.setDisposition(requireAdminActor(context), input)),
+      ),
+
+    escalateAnalystQueueItem: async ({
+      context,
+      input,
+    }: Call<TContext, { queueId: string; reasonCodes?: string[]; notes?: string }>) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.escalateQueueItem(requireAdminActor(context), input)),
+      ),
+
+    reopenAnalystQueueItem: async ({
+      context,
+      input,
+    }: Call<TContext, { queueId: string; notes?: string }>) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.reopenQueueItem(requireAdminActor(context), input)),
+      ),
+
+    overrideAnalystDisposition: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        queueId: string;
+        disposition: "confirmed_fraud" | "legitimate" | "escalated";
+        reasonCodes?: string[];
+        notes?: string;
+      }
+    >) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.overrideDisposition(requireAdminActor(context), input)),
+      ),
+
+    expireAnalystQueueItem: async ({ context, input }: Call<TContext, { queueId: string }>) =>
+      await invokeRisk(async () =>
+        queueDto(await fraud.expireQueueItem(requireAdminActor(context), input)),
+      ),
+
+    listAnalystDecisions: async ({
+      context,
+      input,
+    }: Call<TContext, { queueId?: string; txnId?: string; limit?: number; cursor?: string }>) =>
+      await invokeRisk(async () => {
+        const page = await fraud.listDecisionLog(requireAdminActor(context), input);
+        return { items: page.items.map(decisionDto), nextCursor: page.nextCursor };
+      }),
+
+    getFraudMetrics: async ({ context, input }: Call<TContext, { days?: number }>) =>
+      await invokeRisk(async () => fraud.getMetrics(requireAdminActor(context), input)),
   };
 }

@@ -14,6 +14,17 @@ PostgreSQL + Drizzle, typed oRPC API, Better Auth). Internal identifiers
 (`@repo/*` packages, workspace names) are unchanged from the generated base;
 only the product brand, routes, and copy are TrustPay's.
 
+## Fraud detection (C1)
+
+QR payment fraud detection is integrated end to end: a CatBoost model scores
+each payment in-process (TypeScript runtime, no Python sidecar), two thresholds
+turn the score into `approve / review / block`, and flagged payments land in an
+analyst queue with `confirmed_fraud / legitimate / escalated` dispositions and
+an append-only, hash-chained decision log. Model flags, human-confirmed fraud
+and false alarms are reported separately. See
+[`docs/trustpay/FRAUD-DETECTION.md`](docs/trustpay/FRAUD-DETECTION.md) and the
+benchmark in [`docs/trustpay/fraud-evaluation.json`](docs/trustpay/fraud-evaluation.json).
+
 ## Run TrustPay locally
 
 From the repository root:

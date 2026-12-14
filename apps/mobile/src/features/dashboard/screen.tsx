@@ -114,7 +114,6 @@ export function DashboardScreen(): React.JSX.Element {
         <MoreToolsCard
           t={model.t}
           onNotifications={navigation.openNotifications}
-          onJobs={navigation.openJobs}
           onAgent={navigation.openAgent}
         />
       </View>

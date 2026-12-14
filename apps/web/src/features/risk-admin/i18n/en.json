@@ -105,6 +105,167 @@
       "lock": "Lock account",
       "unlock": "Unlock account",
       "errorTitle": "Could not update the account lock"
+    },
+    "console": {
+      "tabs": {
+        "alerts": "Risk alerts",
+        "scorer": "QR detector",
+        "queue": "Analyst queue",
+        "metrics": "Metrics"
+      }
+    },
+    "queue": {
+      "title": "Analyst queue",
+      "description": "QR payments flagged for review or blocked by the fraud model. A review flag is a candidate, not a confirmed fraud.",
+      "empty": "No flagged payments match this filter.",
+      "errorTitle": "Could not load the analyst queue",
+      "actionErrorTitle": "The queue action failed",
+      "selectHint": "Select a flagged payment to review it.",
+      "reviewTitle": "Case review",
+      "filterAll": "All",
+      "filterOpen": "Open",
+      "filterDecided": "Decided",
+      "filterEscalated": "Escalated",
+      "filterSimulated": "Simulated dispositions",
+      "status": {
+        "pending": "Pending",
+        "in_review": "In review",
+        "decided": "Decided",
+        "escalated": "Escalated",
+        "expired": "Expired"
+      },
+      "decision": {
+        "approve": "Approve",
+        "review": "Review",
+        "block": "Block"
+      },
+      "dispositionLabel": "Disposition",
+      "disposition": {
+        "confirmed_fraud": "Confirmed fraud",
+        "legitimate": "Legitimate",
+        "escalated": "Escalated"
+      },
+      "score": "Model score",
+      "priority": "Priority",
+      "txnId": "Payment",
+      "assignedTo": "Assigned to",
+      "unassigned": "Unassigned",
+      "slaDue": "SLA due",
+      "environment": "Environment",
+      "modelVersion": "Model",
+      "claim": "Claim",
+      "release": "Release",
+      "reopen": "Reopen",
+      "escalate": "Escalate",
+      "override": "Override",
+      "decide": "Record disposition",
+      "notesLabel": "Analyst note",
+      "notesPlaceholder": "What did you verify? Never paste card numbers, PINs or tokens.",
+      "reasonCodesLabel": "Reason codes",
+      "reasonCodesPlaceholder": "Comma-separated, e.g. RC_NEW_DEVICE, RC_VELOCITY_1H",
+      "simulatedLabel": "Simulated disposition",
+      "simulatedHint": "For demos only: recorded with source=simulated and excluded from human metrics.",
+      "decisionLogTitle": "Decision log",
+      "decisionLogEmpty": "No logged actions for this item yet.",
+      "actor": "Actor",
+      "occurredAt": "When",
+      "outcomeLabel": "Outcome",
+      "finalLabel": {
+        "confirmed": "Fraud confirmed by a human",
+        "legitimate": "Legitimate per a human",
+        "open": "Open / not final",
+        "simulated": "Simulated disposition (not a human decision)"
+      },
+      "action": {
+        "claim": "Claimed",
+        "assign": "Assigned",
+        "release": "Released",
+        "set_disposition": "Disposition set",
+        "escalate": "Escalated",
+        "reopen": "Reopened",
+        "override": "Overridden",
+        "expire": "Expired",
+        "import": "Flagged by model"
+      }
+    },
+    "scorer": {
+      "title": "QR payment detector",
+      "description": "Score a payment with the CatBoost fraud model and the transparent rules, then see the explained approve / review / block decision.",
+      "presetTitle": "Try a scenario",
+      "preset": {
+        "ordinary": "Ordinary payment",
+        "hardCase": "Hard case: small burst, new device",
+        "simSwap": "SIM-swap pattern",
+        "newMerchantBurst": "New device + merchant burst"
+      },
+      "channel": "Channel",
+      "channels": {
+        "tpe": "Terminal (TPE)",
+        "internet": "Internet",
+        "mobile": "Mobile",
+        "p2p": "P2P"
+      },
+      "amount": "Amount (DZD)",
+      "merchantWilaya": "Merchant wilaya",
+      "payerHomeWilaya": "Payer home wilaya",
+      "ipWilaya": "Connection wilaya (IP)",
+      "deviceOs": "Device OS",
+      "deviceOsValues": {
+        "android": "Android",
+        "ios": "iOS",
+        "feature_phone": "Feature phone"
+      },
+      "deviceAgeDays": "Device age (days)",
+      "failedPins": "Failed PINs (1h)",
+      "payerTxnCount": "Payer payments (1h)",
+      "deviceTxnCount": "Device payments (1h)",
+      "merchantTxnCount": "Merchant payments (1h)",
+      "submit": "Score payment",
+      "resultTitle": "Decision",
+      "decision": {
+        "approve": "Approve",
+        "review": "Review",
+        "block": "Block"
+      },
+      "score": "Fraud score",
+      "thresholds": "Review / block thresholds",
+      "explanations": "What the analyst sees",
+      "reasonsTitle": "Main signals",
+      "candidateNote": "A review flag is a candidate caught by the system, not a confirmed fraud.",
+      "empty": "Score a payment to see the decision and its reasons.",
+      "invalidAmount": "Enter an amount with at most two decimals",
+      "invalidNumber": "Enter a whole number",
+      "required": "This field is required",
+      "errorTitle": "Could not score the payment"
+    },
+    "metrics": {
+      "title": "Fraud metrics",
+      "description": "Model flags over the last 30 days, separated from what a human actually confirmed.",
+      "assessments": "Assessments",
+      "approve": "Approved",
+      "review": "Sent to review",
+      "block": "Blocked",
+      "openQueue": "Open queue",
+      "decided": "Decided",
+      "escalated": "Escalated",
+      "confirmedFraud": "Confirmed fraud (human)",
+      "legitimate": "Legitimate (human)",
+      "falseAlarms": "False alarms",
+      "pendingReview": "Pending review",
+      "humanOnly": "Human dispositions only",
+      "simulatedOnly": "Simulated dispositions (excluded from human metrics)",
+      "precision": "Precision at review",
+      "confirmationRate": "Confirmation rate",
+      "benchmarkTitle": "Model benchmark (time-split test)",
+      "prAuc": "Test PR-AUC",
+      "rocAuc": "Test ROC-AUC",
+      "refitPrAuc": "Refit train+val PR-AUC",
+      "noScenarioPrAuc": "No-scenario ablation PR-AUC",
+      "caveat": "Trained on a calibrated simulation. device_is_new and the *_1h velocity features are scenario-generated, so the headline PR-AUC is optimistic; quote the no-scenario number as the production expectation.",
+      "oldestOpen": "Oldest open item",
+      "hoursHint": "hours",
+      "empty": "No metrics yet.",
+      "errorTitle": "Could not load fraud metrics"
     }
   }
 }

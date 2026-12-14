@@ -8,6 +8,20 @@
       "when": 1797213587811,
       "tag": "0000_numerous_hex",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797272535996,
+      "tag": "0001_milky_wildside",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797272779184,
+      "tag": "0002_spicy_the_executioner",
+      "breakpoints": true
     }
   ]
 }

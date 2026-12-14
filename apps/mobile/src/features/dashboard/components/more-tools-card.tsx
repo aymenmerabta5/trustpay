@@ -8,18 +8,15 @@ import type { DashboardTranslator } from "../use-dashboard-translations";
 export function MoreToolsCard({
   t,
   onNotifications,
-  onJobs,
   onAgent,
 }: {
   t: DashboardTranslator;
   onNotifications(): void;
-  onJobs(): void;
   onAgent(): void;
 }): React.JSX.Element {
   const navigationT = useTranslations("navigation");
   const tools = [
     { key: "notifications", label: navigationT("notifications"), onPress: onNotifications },
-    { key: "jobs", label: navigationT("jobs"), onPress: onJobs },
     { key: "agent", label: navigationT("agent"), onPress: onAgent },
   ] as const;
 

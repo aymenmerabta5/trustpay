@@ -22,7 +22,8 @@
     "./insights": "./src/insights/index.ts",
     "./checkout": "./src/checkout/index.ts",
     "./lab": "./src/lab/index.ts",
-    "./merchant": "./src/merchant/index.ts"
+    "./merchant": "./src/merchant/index.ts",
+    "./retrieval": "./src/retrieval/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -34,6 +35,7 @@
     "@repo/auth": "workspace:*",
     "@repo/database": "workspace:*",
     "@repo/kernel": "workspace:*",
+    "@repo/modules": "workspace:*",
     "@repo/observability": "workspace:*",
     "drizzle-orm": "0.45.4",
     "server-only": "0.0.1",

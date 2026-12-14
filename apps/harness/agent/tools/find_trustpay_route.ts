@@ -43,21 +43,24 @@ const ROUTES: readonly RouteEntry[] = [
     label: "Transactions",
     audience: "user",
     keywords: ["transaction", "history", "receipt", "activity", "ledger", "refund"],
-    description: "Browse simulated payment history and inspect transaction details at /transactions/[id].",
+    description:
+      "Browse simulated payment history and inspect transaction details at /transactions/[id].",
   },
   {
     route: "/pay",
     label: "Pay",
     audience: "user",
     keywords: ["pay", "checkout", "invoice", "qr", "payment link", "token"],
-    description: "Pay a merchant payment link (/pay/[token]), QR code (/pay/qr), or invoice (/invoices/[id]).",
+    description:
+      "Pay a merchant payment link (/pay/[token]), QR code (/pay/qr), or invoice (/invoices/[id]).",
   },
   {
     route: "/merchant",
     label: "Merchant",
     audience: "merchant",
     keywords: ["merchant", "store", "product", "sell", "payout", "payment link", "checkout link"],
-    description: "Manage merchant profile, payouts, payment links, and products (/merchant/products).",
+    description:
+      "Manage merchant profile, payouts, payment links, and products (/merchant/products).",
   },
   {
     route: "/recurring",

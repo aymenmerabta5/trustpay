@@ -64,3 +64,12 @@ Thumbs.db
 /.ghostinit-staging/
 /.ghostinit.lock
 .playwright-mcp
+
+# Generated retrieval artifacts (the committed corpus and graph seed are the source of truth)
+data/retrieval/
+
+# Python caches and generated model intermediates
+__pycache__/
+*.pyc
+/tooling/models/catboost/runs/best_model.json
+/tooling/models/catboost/runs/best_model_export.py

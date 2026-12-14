@@ -1,0 +1,158 @@
+import "server-only";
+
+import type { FraudDecisionValue, FraudReasonCode } from "./fraud/policy";
+
+export type { FraudDecisionValue, FraudReasonCode };
+
+export type FraudEnvironment = "production" | "sandbox" | "benchmark";
+
+export type AnalystQueueStatus = "pending" | "in_review" | "decided" | "escalated" | "expired";
+
+export type AnalystDisposition = "confirmed_fraud" | "legitimate" | "escalated";
+
+export type DispositionSource = "analyst" | "simulated" | "imported_external";
+
+export type AnalystDecisionAction =
+  | "claim"
+  | "assign"
+  | "release"
+  | "request_info"
+  | "set_disposition"
+  | "escalate"
+  | "reopen"
+  | "override"
+  | "expire"
+  | "import";
+
+export interface FraudVelocitySignals {
+  payerTxnCount1h?: number;
+  payerAmountSum1h?: number;
+  deviceTxnCount1h?: number;
+  merchantTxnCount1h?: number;
+}
+
+/** Payment fields accepted by the QR fraud detector. */
+export interface ScoreQrPaymentInput {
+  /** Amount in DZD (major units). Either this or amountMinor is required. */
+  amountDzd?: number;
+  /** Amount in minor units (centimes), converted to DZD for the model. */
+  amountMinor?: number;
+  currency?: string;
+  channel: string;
+  subjectId?: string;
+  environment?: FraudEnvironment;
+  merchantId?: string;
+  merchantSectorNaa?: string;
+  merchantWilaya?: string;
+  scfRevenueAccount?: string;
+  payerUserId?: string;
+  payerHomeWilaya?: string;
+  ipWilaya?: string;
+  ipAddress?: string;
+  deviceId?: string;
+  deviceOs?: string;
+  deviceAgeDays?: number;
+  failedPins1h?: number;
+  /** ISO-8601 payment time; defaults to now. */
+  eventTime?: string;
+  timezoneOffsetMinutes?: number;
+  velocity?: FraudVelocitySignals;
+}
+
+export interface FraudScoreResult {
+  assessmentId: string;
+  queueId: string | null;
+  decision: FraudDecisionValue;
+  modelDecision: FraudDecisionValue;
+  ruleDecision: FraudDecisionValue;
+  score: number;
+  thresholds: { review: number; block: number };
+  reasonCodes: FraudReasonCode[];
+  explanations: string[];
+  modelName: string;
+  modelVersion: string;
+}
+
+export interface AnalystQueueItem {
+  id: string;
+  assessmentId: string | null;
+  txnId: string;
+  environment: string;
+  flaggedAt: Date;
+  flaggedBy: string;
+  modelName: string | null;
+  modelVersion: string | null;
+  score: number | null;
+  decision: string;
+  thresholdReview: number | null;
+  thresholdBlock: number | null;
+  reasonCodes: string[];
+  explanations: string[];
+  priority: number;
+  status: string;
+  assignedAnalystId: string | null;
+  assignedAt: Date | null;
+  slaDueAt: Date | null;
+  disposition: string | null;
+  dispositionSource: string | null;
+  analystId: string | null;
+  dispositionReasonCodes: string[] | null;
+  decidedAt: Date | null;
+  finalLabel: number | null;
+  notes: string | null;
+  supersededByQueueId: string | null;
+  updatedAt: Date;
+}
+
+export interface AnalystDecisionRecord {
+  id: string;
+  queueId: string;
+  txnId: string;
+  actorType: string;
+  actorId: string;
+  action: string;
+  fromStatus: string | null;
+  toStatus: string | null;
+  dispositionBefore: string | null;
+  dispositionAfter: string | null;
+  reasonCodes: string[] | null;
+  scoreSnapshot: number | null;
+  notes: string | null;
+  occurredAt: Date;
+  requestId: string | null;
+  prevHash: string | null;
+  entryHash: string | null;
+}
+
+export interface FraudMetrics {
+  windowDays: number;
+  assessments: { total: number; approve: number; review: number; block: number };
+  queue: {
+    open: number;
+    decided: number;
+    escalated: number;
+    oldestOpenAgeHours: number | null;
+  };
+  /** Human analyst dispositions only. */
+  human: {
+    confirmedFraud: number;
+    legitimate: number;
+    escalated: number;
+    precisionAtReview: number | null;
+    confirmationRate: number | null;
+  };
+  /** Clearly-labelled simulated dispositions; never counted as ground truth. */
+  simulated: { confirmedFraud: number; legitimate: number; escalated: number };
+  /** Legit payments incorrectly flagged, as far as human review has decided. */
+  falseAlarms: number;
+  /** Review/block flags that are still unconfirmed candidates. */
+  pendingReview: number;
+  modelBenchmark: {
+    modelVersion: string;
+    publishedTestPrAuc: number;
+    publishedTestAuc: number;
+    refitTestPrAuc: number;
+    noScenarioTestPrAuc: number;
+    caveat: string;
+  };
+}

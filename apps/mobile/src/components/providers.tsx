@@ -70,7 +70,6 @@ function AppNavigation() {
 
             <Stack.Screen name="agent" options={{ title: t("agent") }} />
             <Stack.Screen name="notifications" options={{ title: t("notifications") }} />
-            <Stack.Screen name="jobs" options={{ title: t("jobs") }} />
             {/* Wave 1 deep-link shells (A12); A04/A05 replace the screens. */}
             <Stack.Screen name="pay/[token]" options={{ title: trustpayT("nav.pay") }} />
             <Stack.Screen name="request/[token]" options={{ title: trustpayT("nav.request") }} />

@@ -21,3 +21,4 @@ export * from "./risk";
 export * from "./disputes";
 export * from "./lab";
 export * from "./developer";
+export * from "./retrieval";

@@ -1,0 +1,1228 @@
+import "server-only";
+
+import { createHash, randomUUID } from "node:crypto";
+import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
+import {
+  analystDecisions,
+  analystQueue,
+  db as defaultDb,
+  fraudAssessments,
+  riskRules,
+  transfers,
+  users,
+} from "@repo/database";
+import type { AuditPort } from "../ledger/ports";
+import type { RiskActor } from "../ledger/contracts";
+import { RiskError } from "./errors";
+import {
+  FRAUD_MODEL_BUNDLE,
+  FRAUD_MODEL_VERSION,
+  detectQrFraud,
+  type FraudDetectionResult,
+} from "./fraud/model";
+import type {
+  AnalystDecisionRecord,
+  AnalystDisposition,
+  AnalystQueueItem,
+  FraudEnvironment,
+  FraudMetrics,
+  FraudScoreResult,
+  ScoreQrPaymentInput,
+} from "./fraud-contracts";
+
+type Database = typeof defaultDb;
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+type Executor = Database | Transaction;
+
+export interface FraudServiceDependencies {
+  database?: Database;
+  now?: () => Date;
+  audit?: AuditPort;
+}
+
+const HOUR_MS = 3_600_000;
+const QUEUE_PAGE_LIMIT = 50;
+const METRICS_MIN_DAYS = 1;
+const METRICS_MAX_DAYS = 365;
+const OPEN_STATUSES = ["pending", "in_review", "escalated"] as const;
+const DISPOSITIONS: readonly string[] = ["confirmed_fraud", "legitimate", "escalated"];
+const STATUSES: readonly string[] = ["pending", "in_review", "decided", "escalated", "expired"];
+const ENVIRONMENTS: readonly string[] = ["production", "sandbox", "benchmark"];
+
+function requireActor(actor: RiskActor | null | undefined): RiskActor {
+  if (!actor?.userId?.trim()) {
+    throw new RiskError("RISK_UNAUTHENTICATED", "Authentication is required");
+  }
+  return actor;
+}
+
+function requireAdmin(actor: RiskActor | null | undefined): RiskActor {
+  const checked = requireActor(actor);
+  if (checked.role !== "admin" && checked.role !== "superAdmin") {
+    throw new RiskError("RISK_FORBIDDEN", "Administrator role is required");
+  }
+  return checked;
+}
+
+function requireSupervisor(actor: RiskActor | null | undefined): RiskActor {
+  const checked = requireActor(actor);
+  if (checked.role !== "superAdmin") {
+    throw new RiskError("RISK_FORBIDDEN", "Supervisor role is required");
+  }
+  return checked;
+}
+
+function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+function cursorWhere(
+  column: typeof analystQueue.flaggedAt,
+  id: typeof analystQueue.id,
+  cursor?: string,
+) {
+  if (!cursor) return undefined;
+  const [iso, value] = cursor.split("|");
+  if (!iso || !value) return undefined;
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return undefined;
+  return sql`((${column}, ${id}) < (${at}, ${value}) OR (${column} < ${at}))`;
+}
+
+function logCursorWhere(cursor?: string) {
+  if (!cursor) return undefined;
+  const [iso, value] = cursor.split("|");
+  if (!iso || !value) return undefined;
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return undefined;
+  return sql`((${analystDecisions.occurredAt}, ${analystDecisions.id}) < (${at}, ${value}) OR (${analystDecisions.occurredAt} < ${at}))`;
+}
+
+function stablePayload(parts: Record<string, unknown>): string {
+  return JSON.stringify(parts, Object.keys(parts).sort());
+}
+
+function normalizeNotes(notes?: string): string | null {
+  const value = notes?.trim();
+  if (!value) return null;
+  if (value.length > 2000) {
+    throw new RiskError("RISK_INVALID_INPUT", "notes must be at most 2000 characters");
+  }
+  return value;
+}
+
+function normalizeReasonCodes(codes?: string[]): string[] | null {
+  if (!codes?.length) return null;
+  if (codes.length > 20) {
+    throw new RiskError("RISK_INVALID_INPUT", "at most 20 reason codes are allowed");
+  }
+  const normalized = [...new Set(codes.map((code) => code.trim()).filter(Boolean))];
+  if (normalized.some((code) => code.length > 64)) {
+    throw new RiskError("RISK_INVALID_INPUT", "reason codes must be at most 64 characters");
+  }
+  return normalized.length > 0 ? normalized : null;
+}
+
+function toDisposition(disposition: AnalystDisposition): {
+  finalLabel: number | null;
+  status: "decided" | "escalated";
+} {
+  if (disposition === "confirmed_fraud") return { finalLabel: 1, status: "decided" };
+  if (disposition === "legitimate") return { finalLabel: 0, status: "decided" };
+  return { finalLabel: null, status: "escalated" };
+}
+
+function parseBlacklist(condition: Record<string, unknown>): { kind: string; value: string }[] {
+  const out: { kind: string; value: string }[] = [];
+  const entries = condition["entries"];
+  if (Array.isArray(entries)) {
+    for (const entry of entries) {
+      if (!entry || typeof entry !== "object") continue;
+      const { kind, value } = entry as { kind?: unknown; value?: unknown };
+      if (typeof kind === "string" && typeof value === "string" && value.trim()) {
+        out.push({ kind: kind.trim().toLowerCase(), value: value.trim() });
+      }
+    }
+  }
+  for (const [kind, key] of [
+    ["user", "userIds"],
+    ["email", "emails"],
+    ["device", "deviceIds"],
+    ["ip", "ipAddresses"],
+  ] as const) {
+    const list = condition[key];
+    if (Array.isArray(list)) {
+      for (const value of list) {
+        if (typeof value === "string" && value.trim()) out.push({ kind, value: value.trim() });
+      }
+    }
+  }
+  return out;
+}
+
+export function createFraudService(deps: FraudServiceDependencies = {}) {
+  const database = deps.database ?? defaultDb;
+  const now = deps.now ?? (() => new Date());
+  const audit: AuditPort | null = deps.audit ?? null;
+  const layout = FRAUD_MODEL_BUNDLE.pipeline;
+
+  async function auditRecord(entry: Parameters<AuditPort["record"]>[0]): Promise<void> {
+    if (audit) await audit.record(entry);
+  }
+
+  function pickCategory(feature: string, value: string | undefined, fallback: string): string {
+    const allowed = layout.catFeatureValues[feature] ?? [];
+    const chosen = value?.trim() ? value.trim() : fallback;
+    if (allowed.length > 0 && !allowed.includes(chosen)) {
+      throw new RiskError("RISK_INVALID_INPUT", `Unknown ${feature} value: ${chosen}`);
+    }
+    return chosen;
+  }
+
+  async function isBlacklisted(input: {
+    userId: string | null;
+    deviceId: string | null;
+    ipAddress: string | null;
+    email: string | null;
+  }): Promise<boolean> {
+    const [rule] = await database
+      .select()
+      .from(riskRules)
+      .where(and(eq(riskRules.code, "blacklist_global"), eq(riskRules.enabled, true)))
+      .limit(1);
+    if (!rule) return false;
+    const condition =
+      rule.condition && typeof rule.condition === "object" && !Array.isArray(rule.condition)
+        ? (rule.condition as Record<string, unknown>)
+        : {};
+    const entries = parseBlacklist(condition);
+    const values: Record<string, (string | null)[]> = {
+      user: [input.userId],
+      email: [input.email?.toLowerCase() ?? null],
+      device: [input.deviceId],
+      ip: [input.ipAddress],
+    };
+    return entries.some((entry) => {
+      const candidates = values[entry.kind] ?? [];
+      const target = entry.kind === "email" ? entry.value.toLowerCase() : entry.value;
+      return candidates.some((candidate) => candidate !== null && candidate === target);
+    });
+  }
+
+  async function appendDecision(
+    tx: Transaction,
+    input: {
+      queueId: string;
+      txnId: string;
+      actorType: "analyst" | "supervisor" | "system" | "simulator";
+      actorId: string;
+      action: string;
+      fromStatus: string | null;
+      toStatus: string | null;
+      dispositionBefore: string | null;
+      dispositionAfter: string | null;
+      reasonCodes?: string[];
+      scoreSnapshot?: number | null;
+      notes?: string | null;
+      requestId?: string | null;
+    },
+  ): Promise<void> {
+    // Serialize the chain tail across concurrent transactions.
+    await tx.execute(sql`select pg_advisory_xact_lock(741852963::bigint)`);
+    const [previous] = await tx
+      .select({ entryHash: analystDecisions.entryHash })
+      .from(analystDecisions)
+      .orderBy(desc(analystDecisions.occurredAt), desc(analystDecisions.id))
+      .limit(1);
+    const id = randomUUID();
+    const occurredAt = now();
+    const prevHash = previous?.entryHash ?? null;
+    const reasonCodes = input.reasonCodes ?? null;
+    const scoreSnapshot = input.scoreSnapshot ?? null;
+    const notes = input.notes ?? null;
+    const requestId = input.requestId ?? null;
+    const entryHash = createHash("sha256")
+      .update(
+        stablePayload({
+          id,
+          prevHash,
+          queueId: input.queueId,
+          txnId: input.txnId,
+          actorType: input.actorType,
+          actorId: input.actorId,
+          action: input.action,
+          fromStatus: input.fromStatus,
+          toStatus: input.toStatus,
+          dispositionBefore: input.dispositionBefore,
+          dispositionAfter: input.dispositionAfter,
+          reasonCodes,
+          scoreSnapshot,
+          notes,
+          requestId,
+          occurredAt: occurredAt.toISOString(),
+        }),
+      )
+      .digest("hex");
+    await tx.insert(analystDecisions).values({
+      id,
+      queueId: input.queueId,
+      txnId: input.txnId,
+      actorType: input.actorType,
+      actorId: input.actorId,
+      action: input.action,
+      fromStatus: input.fromStatus,
+      toStatus: input.toStatus,
+      dispositionBefore: input.dispositionBefore,
+      dispositionAfter: input.dispositionAfter,
+      reasonCodes,
+      scoreSnapshot,
+      notes,
+      occurredAt,
+      requestId,
+      prevHash,
+      entryHash,
+    });
+  }
+
+  async function loadQueueRow(executor: Executor, queueId: string, lock = false) {
+    const query = executor.select().from(analystQueue).where(eq(analystQueue.id, queueId)).limit(1);
+    const [row] = lock ? await query.for("update") : await query;
+    if (!row) throw new RiskError("RISK_QUEUE_NOT_FOUND", "Analyst queue item was not found");
+    return row;
+  }
+
+  function queueItem(
+    row: typeof analystQueue.$inferSelect,
+    explanations: string[],
+  ): AnalystQueueItem {
+    return {
+      id: row.id,
+      assessmentId: row.assessmentId,
+      txnId: row.txnId,
+      environment: row.environment,
+      flaggedAt: row.flaggedAt,
+      flaggedBy: row.flaggedBy,
+      modelName: row.modelName,
+      modelVersion: row.modelVersion,
+      score: row.score,
+      decision: row.decision,
+      thresholdReview: row.thresholdReview,
+      thresholdBlock: row.thresholdBlock,
+      reasonCodes: row.reasonCodes,
+      explanations,
+      priority: row.priority,
+      status: row.status,
+      assignedAnalystId: row.assignedAnalystId,
+      assignedAt: row.assignedAt,
+      slaDueAt: row.slaDueAt,
+      disposition: row.disposition,
+      dispositionSource: row.dispositionSource,
+      analystId: row.analystId,
+      dispositionReasonCodes: row.dispositionReasonCodes,
+      decidedAt: row.decidedAt,
+      finalLabel: row.finalLabel,
+      notes: row.notes,
+      supersededByQueueId: row.supersededByQueueId,
+      updatedAt: row.updatedAt,
+    };
+  }
+
+  function decisionRecord(row: typeof analystDecisions.$inferSelect): AnalystDecisionRecord {
+    return { ...row };
+  }
+
+  async function scorePayment(
+    actor: RiskActor,
+    input: ScoreQrPaymentInput,
+  ): Promise<FraudScoreResult> {
+    const checked = requireActor(actor);
+    const payerUserId = input.payerUserId ?? checked.userId;
+    const isAdmin = checked.role === "admin" || checked.role === "superAdmin";
+    if (payerUserId !== checked.userId && !isAdmin) {
+      throw new RiskError("RISK_FORBIDDEN", "Payments can only be scored for your own account");
+    }
+    if (
+      input.amountDzd !== undefined &&
+      input.amountMinor !== undefined &&
+      Math.round(input.amountDzd * 100) !== input.amountMinor
+    ) {
+      throw new RiskError("RISK_INVALID_INPUT", "amountDzd and amountMinor disagree");
+    }
+    const amountDzd =
+      input.amountDzd ?? (input.amountMinor !== undefined ? input.amountMinor / 100 : undefined);
+    if (amountDzd === undefined || !Number.isFinite(amountDzd) || amountDzd <= 0) {
+      throw new RiskError("RISK_INVALID_INPUT", "amountDzd or amountMinor must be positive");
+    }
+    const amountMinor = Math.round(amountDzd * 100);
+    const currency = (input.currency ?? "DZD").trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(currency)) {
+      throw new RiskError("RISK_INVALID_INPUT", "currency must be a 3-letter code");
+    }
+    // Only an admin may label events production/benchmark; everyone else is sandbox.
+    const environment: FraudEnvironment = isAdmin ? (input.environment ?? "sandbox") : "sandbox";
+    if (!ENVIRONMENTS.includes(environment)) {
+      throw new RiskError("RISK_INVALID_INPUT", "environment is invalid");
+    }
+
+    const channel = pickCategory("channel", input.channel, "mobile");
+    const payerHomeWilaya = pickCategory("payer_home_wilaya", input.payerHomeWilaya, "Alger");
+    const merchantWilaya = pickCategory("merchant_wilaya", input.merchantWilaya, payerHomeWilaya);
+    const ipWilaya = pickCategory("ip_wilaya", input.ipWilaya, payerHomeWilaya);
+    const merchantSectorNaa = pickCategory("merchant_sector_naa", input.merchantSectorNaa, "G");
+    const scfRevenueAccount = pickCategory("scf_revenue_account", input.scfRevenueAccount, "700");
+    const deviceOs = pickCategory("device_os", input.deviceOs, "android");
+
+    // Non-admins cannot backdate the event or supply their own velocity:
+    // those values drive the decision and must come from server state.
+    const eventTime = isAdmin && input.eventTime ? new Date(input.eventTime) : now();
+    if (Number.isNaN(eventTime.getTime())) {
+      throw new RiskError("RISK_INVALID_INPUT", "eventTime is not a valid timestamp");
+    }
+    const since = new Date(eventTime.getTime() - HOUR_MS);
+    const deviceAgeDays = input.deviceAgeDays ?? 365;
+    const failedPins1h = input.failedPins1h ?? 0;
+    if (!Number.isFinite(deviceAgeDays) || deviceAgeDays < 0) {
+      throw new RiskError("RISK_INVALID_INPUT", "deviceAgeDays must be non-negative");
+    }
+    if (!Number.isInteger(failedPins1h) || failedPins1h < 0) {
+      throw new RiskError("RISK_INVALID_INPUT", "failedPins1h must be a non-negative integer");
+    }
+
+    const supplied = isAdmin ? input.velocity : undefined;
+    for (const [name, value] of Object.entries(supplied ?? {})) {
+      if (value !== undefined && (!Number.isFinite(value) || value < 0)) {
+        throw new RiskError("RISK_INVALID_INPUT", `${name} must be non-negative`);
+      }
+    }
+    let payerTxnCount1h = supplied?.payerTxnCount1h;
+    let payerAmountSum1h = supplied?.payerAmountSum1h;
+    let deviceTxnCount1h = supplied?.deviceTxnCount1h;
+    let merchantTxnCount1h = supplied?.merchantTxnCount1h;
+
+    if (payerTxnCount1h === undefined || payerAmountSum1h === undefined) {
+      const rows = await database
+        .select({ amountMinor: transfers.amountMinor, createdAt: transfers.createdAt })
+        .from(transfers)
+        .where(
+          and(
+            eq(transfers.senderUserId, payerUserId),
+            gte(transfers.createdAt, since),
+            sql`${transfers.createdAt} <= ${eventTime}`,
+          ),
+        )
+        .orderBy(desc(transfers.createdAt))
+        .limit(500);
+      payerTxnCount1h ??= rows.length + 1;
+      payerAmountSum1h ??= rows.reduce((sum, row) => sum + row.amountMinor / 100, amountDzd);
+    }
+    if (merchantTxnCount1h === undefined) {
+      if (input.merchantId) {
+        const [row] = await database
+          .select({ total: sql<number>`count(*)` })
+          .from(fraudAssessments)
+          .where(
+            and(
+              eq(fraudAssessments.merchantId, input.merchantId),
+              gte(fraudAssessments.createdAt, since),
+            ),
+          );
+        merchantTxnCount1h = Number(row?.total ?? 0) + 1;
+      } else {
+        merchantTxnCount1h = 1;
+      }
+    }
+    deviceTxnCount1h ??= payerTxnCount1h;
+
+    const [userRow] = await database
+      .select({ email: users.email })
+      .from(users)
+      .where(eq(users.id, payerUserId))
+      .limit(1);
+    const blacklisted = await isBlacklisted({
+      userId: payerUserId,
+      deviceId: input.deviceId ?? null,
+      ipAddress: input.ipAddress ?? null,
+      email: userRow?.email ?? null,
+    });
+
+    const detection: FraudDetectionResult = detectQrFraud(
+      {
+        amountDzd,
+        channel,
+        merchantSectorNaa,
+        merchantWilaya,
+        scfRevenueAccount,
+        payerHomeWilaya,
+        ipWilaya,
+        deviceOs,
+        deviceAgeDays,
+        failedPins1h,
+        eventTime,
+        timezoneOffsetMinutes: input.timezoneOffsetMinutes,
+        payerTxnCount1h,
+        payerAmountSum1h,
+        deviceTxnCount1h,
+        merchantTxnCount1h,
+      },
+      { blacklisted },
+    );
+
+    const reasonCodeStrings = [...new Set(detection.reasonCodes.map((reason) => reason.code))];
+    const persisted = await database.transaction(async (tx) => {
+      const [assessment] = await tx
+        .insert(fraudAssessments)
+        .values({
+          environment,
+          subjectType: "qr_payment",
+          subjectId: input.subjectId ?? null,
+          actorUserId: payerUserId,
+          merchantId: input.merchantId ?? null,
+          deviceId: input.deviceId ?? null,
+          ipAddress: input.ipAddress ?? null,
+          amountMinor,
+          currency,
+          decision: detection.decision,
+          modelDecision: detection.modelDecision,
+          ruleDecision: detection.ruleDecision,
+          score: detection.score,
+          reviewThreshold: detection.thresholds.review,
+          blockThreshold: detection.thresholds.block,
+          reasonCodes: detection.reasonCodes.map((reason) => ({ ...reason })),
+          explanations: detection.explanations,
+          modelName: detection.modelName,
+          modelVersion: detection.modelVersion,
+          features: detection.features,
+        })
+        .returning();
+      if (!assessment) throw new RiskError("RISK_PERSISTENCE_FAILED", "Assessment was not stored");
+
+      let queueId: string | null = null;
+      if (detection.decision !== "approve") {
+        const txnId = input.subjectId ?? assessment.id;
+        const openWhere = and(
+          eq(analystQueue.txnId, txnId),
+          inArray(analystQueue.status, [...OPEN_STATUSES]),
+        );
+        const [existing] = await tx
+          .select({ id: analystQueue.id })
+          .from(analystQueue)
+          .where(openWhere)
+          .limit(1);
+        if (existing) {
+          queueId = existing.id;
+        } else {
+          const priority = detection.decision === "block" ? 1 : 2;
+          const slaHours = detection.decision === "block" ? 2 : 24;
+          const flaggedAt = now();
+          const [queueRow] = await tx
+            .insert(analystQueue)
+            .values({
+              assessmentId: assessment.id,
+              txnId,
+              environment,
+              flaggedAt,
+              flaggedBy: "model",
+              modelName: detection.modelName,
+              modelVersion: detection.modelVersion,
+              score: detection.score,
+              decision: detection.decision,
+              thresholdReview: detection.thresholds.review,
+              thresholdBlock: detection.thresholds.block,
+              reasonCodes: reasonCodeStrings,
+              priority,
+              status: "pending",
+              slaDueAt: new Date(flaggedAt.getTime() + slaHours * HOUR_MS),
+            })
+            .onConflictDoNothing()
+            .returning({ id: analystQueue.id });
+          if (queueRow) {
+            queueId = queueRow.id;
+            await appendDecision(tx, {
+              queueId,
+              txnId,
+              actorType: "system",
+              actorId: "qr-fraud-detector",
+              action: "import",
+              fromStatus: null,
+              toStatus: "pending",
+              dispositionBefore: null,
+              dispositionAfter: null,
+              reasonCodes: reasonCodeStrings,
+              scoreSnapshot: detection.score,
+              notes: `Flagged by ${detection.modelName} (${detection.modelVersion}).`,
+            });
+          } else {
+            // A concurrent score won the unique open-entry index.
+            const [openRow] = await tx
+              .select({ id: analystQueue.id })
+              .from(analystQueue)
+              .where(openWhere)
+              .limit(1);
+            queueId = openRow?.id ?? null;
+          }
+        }
+      }
+      return { assessment, queueId };
+    });
+
+    await auditRecord({
+      actorUserId: checked.userId,
+      action: "fraud.payment_scored",
+      entityType: "fraud_assessment",
+      entityId: persisted.assessment.id,
+      currency,
+      amountMinor,
+      meta: {
+        payerUserId,
+        decision: detection.decision,
+        score: detection.score,
+        queueId: persisted.queueId,
+        reasonCodes: reasonCodeStrings,
+      },
+    });
+
+    return {
+      assessmentId: persisted.assessment.id,
+      queueId: persisted.queueId,
+      decision: detection.decision,
+      modelDecision: detection.modelDecision,
+      ruleDecision: detection.ruleDecision,
+      score: detection.score,
+      thresholds: detection.thresholds,
+      reasonCodes: detection.reasonCodes,
+      explanations: detection.explanations,
+      modelName: detection.modelName,
+      modelVersion: detection.modelVersion,
+    };
+  }
+
+  const service = {
+    scorePayment,
+
+    async listQueue(
+      actor: RiskActor,
+      input: {
+        limit?: number;
+        cursor?: string;
+        status?: string;
+        disposition?: string;
+        decision?: string;
+        source?: string;
+      } = {},
+    ): Promise<{ items: AnalystQueueItem[]; nextCursor: string | null }> {
+      requireAdmin(actor);
+      const limit = Math.min(Math.max(input.limit ?? QUEUE_PAGE_LIMIT, 1), 100);
+      const conditions = [];
+      if (input.status) {
+        if (!STATUSES.includes(input.status)) {
+          throw new RiskError("RISK_INVALID_INPUT", "status is invalid");
+        }
+        conditions.push(eq(analystQueue.status, input.status));
+      }
+      if (input.disposition) {
+        if (!DISPOSITIONS.includes(input.disposition)) {
+          throw new RiskError("RISK_INVALID_INPUT", "disposition is invalid");
+        }
+        conditions.push(eq(analystQueue.disposition, input.disposition));
+      }
+      if (input.decision) conditions.push(eq(analystQueue.decision, input.decision));
+      if (input.source) conditions.push(eq(analystQueue.dispositionSource, input.source));
+      const cw = cursorWhere(analystQueue.flaggedAt, analystQueue.id, input.cursor);
+      if (cw) conditions.push(cw);
+      const rows = await database
+        .select({ queue: analystQueue, explanations: fraudAssessments.explanations })
+        .from(analystQueue)
+        .leftJoin(fraudAssessments, eq(analystQueue.assessmentId, fraudAssessments.id))
+        .where(conditions.length ? and(...conditions) : undefined)
+        .orderBy(desc(analystQueue.flaggedAt), desc(analystQueue.id))
+        .limit(limit + 1);
+      const items = rows.slice(0, limit).map((row) => queueItem(row.queue, row.explanations ?? []));
+      const last = items.at(-1);
+      return {
+        items,
+        nextCursor:
+          rows.length > limit && last ? `${last.flaggedAt.toISOString()}|${last.id}` : null,
+      };
+    },
+
+    async getQueueItem(actor: RiskActor, queueId: string): Promise<AnalystQueueItem> {
+      requireAdmin(actor);
+      if (!isUuid(queueId)) {
+        throw new RiskError("RISK_QUEUE_NOT_FOUND", "Analyst queue item was not found");
+      }
+      const [row] = await database
+        .select({ queue: analystQueue, explanations: fraudAssessments.explanations })
+        .from(analystQueue)
+        .leftJoin(fraudAssessments, eq(analystQueue.assessmentId, fraudAssessments.id))
+        .where(eq(analystQueue.id, queueId))
+        .limit(1);
+      if (!row) throw new RiskError("RISK_QUEUE_NOT_FOUND", "Analyst queue item was not found");
+      return queueItem(row.queue, row.explanations ?? []);
+    },
+
+    async claimQueueItem(actor: RiskActor, input: { queueId: string }): Promise<AnalystQueueItem> {
+      const admin = requireAdmin(actor);
+      return await database.transaction(async (tx) => {
+        const row = await loadQueueRow(tx, input.queueId, true);
+        if (row.status !== "pending") {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "Only pending items can be claimed");
+        }
+        if (row.assignedAnalystId && row.assignedAnalystId !== admin.userId) {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "This item is assigned to another analyst");
+        }
+        const [updated] = await tx
+          .update(analystQueue)
+          .set({
+            status: "in_review",
+            assignedAnalystId: admin.userId,
+            assignedAt: now(),
+            updatedAt: now(),
+          })
+          .where(eq(analystQueue.id, row.id))
+          .returning();
+        await appendDecision(tx, {
+          queueId: row.id,
+          txnId: row.txnId,
+          actorType: admin.role === "superAdmin" ? "supervisor" : "analyst",
+          actorId: admin.userId,
+          action: "claim",
+          fromStatus: row.status,
+          toStatus: "in_review",
+          dispositionBefore: row.disposition,
+          dispositionAfter: row.disposition,
+          scoreSnapshot: row.score,
+        });
+        await auditRecord({
+          actorUserId: admin.userId,
+          action: "fraud.queue_claimed",
+          entityType: "analyst_queue",
+          entityId: row.id,
+        });
+        return queueItem(updated!, []);
+      });
+    },
+
+    async assignQueueItem(
+      actor: RiskActor,
+      input: { queueId: string; analystId: string },
+    ): Promise<AnalystQueueItem> {
+      const supervisor = requireSupervisor(actor);
+      return await database.transaction(async (tx) => {
+        const row = await loadQueueRow(tx, input.queueId, true);
+        if (!OPEN_STATUSES.includes(row.status as (typeof OPEN_STATUSES)[number])) {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "Only open items can be assigned");
+        }
+        const [target] = await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.id, input.analystId))
+          .limit(1);
+        if (!target) {
+          throw new RiskError("RISK_ACCOUNT_NOT_FOUND", "Analyst account was not found");
+        }
+        const [updated] = await tx
+          .update(analystQueue)
+          .set({
+            assignedAnalystId: input.analystId,
+            assignedAt: now(),
+            updatedAt: now(),
+          })
+          .where(eq(analystQueue.id, row.id))
+          .returning();
+        await appendDecision(tx, {
+          queueId: row.id,
+          txnId: row.txnId,
+          actorType: "supervisor",
+          actorId: supervisor.userId,
+          action: "assign",
+          fromStatus: row.status,
+          toStatus: row.status,
+          dispositionBefore: row.disposition,
+          dispositionAfter: row.disposition,
+          notes: `Assigned to ${input.analystId}`,
+          scoreSnapshot: row.score,
+        });
+        return queueItem(updated!, []);
+      });
+    },
+
+    async releaseQueueItem(
+      actor: RiskActor,
+      input: { queueId: string },
+    ): Promise<AnalystQueueItem> {
+      const admin = requireAdmin(actor);
+      return await database.transaction(async (tx) => {
+        const row = await loadQueueRow(tx, input.queueId, true);
+        if (row.status !== "in_review") {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "Only in-review items can be released");
+        }
+        if (row.assignedAnalystId !== admin.userId && admin.role !== "superAdmin") {
+          throw new RiskError("RISK_FORBIDDEN", "Only the assigned analyst can release this item");
+        }
+        const [updated] = await tx
+          .update(analystQueue)
+          .set({ status: "pending", assignedAnalystId: null, assignedAt: null, updatedAt: now() })
+          .where(eq(analystQueue.id, row.id))
+          .returning();
+        await appendDecision(tx, {
+          queueId: row.id,
+          txnId: row.txnId,
+          actorType: "analyst",
+          actorId: admin.userId,
+          action: "release",
+          fromStatus: row.status,
+          toStatus: "pending",
+          dispositionBefore: row.disposition,
+          dispositionAfter: row.disposition,
+          scoreSnapshot: row.score,
+        });
+        return queueItem(updated!, []);
+      });
+    },
+
+    async setDisposition(
+      actor: RiskActor,
+      input: {
+        queueId: string;
+        disposition: AnalystDisposition;
+        reasonCodes?: string[];
+        notes?: string;
+        /** Demo/testing only: records a clearly-labelled simulated disposition. */
+        simulated?: boolean;
+      },
+    ): Promise<AnalystQueueItem> {
+      const admin = requireAdmin(actor);
+      if (!DISPOSITIONS.includes(input.disposition)) {
+        throw new RiskError("RISK_INVALID_INPUT", "disposition is invalid");
+      }
+      const simulated = input.simulated === true;
+      const reasonCodes = normalizeReasonCodes(input.reasonCodes);
+      const notes = normalizeNotes(input.notes);
+      return await database.transaction(async (tx) => {
+        const row = await loadQueueRow(tx, input.queueId, true);
+        if (row.status !== "in_review") {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "Claim the item before deciding it");
+        }
+        if (row.assignedAnalystId !== admin.userId && admin.role !== "superAdmin") {
+          throw new RiskError("RISK_FORBIDDEN", "Only the assigned analyst can decide this item");
+        }
+        if (simulated && row.environment === "production") {
+          throw new RiskError(
+            "RISK_INVALID_INPUT",
+            "Simulated dispositions are not allowed in production",
+          );
+        }
+        const { finalLabel, status } = toDisposition(input.disposition);
+        const decidedAt = now();
+        const [updated] = await tx
+          .update(analystQueue)
+          .set({
+            status,
+            disposition: input.disposition,
+            dispositionSource: simulated ? "simulated" : "analyst",
+            analystId: simulated ? null : admin.userId,
+            dispositionReasonCodes: reasonCodes,
+            decidedAt,
+            finalLabel,
+            notes: notes ?? row.notes,
+            updatedAt: decidedAt,
+          })
+          .where(eq(analystQueue.id, row.id))
+          .returning();
+        await appendDecision(tx, {
+          queueId: row.id,
+          txnId: row.txnId,
+          actorType: simulated
+            ? "simulator"
+            : admin.role === "superAdmin"
+              ? "supervisor"
+              : "analyst",
+          actorId: simulated ? `simulator:${admin.userId}` : admin.userId,
+          action: "set_disposition",
+          fromStatus: row.status,
+          toStatus: status,
+          dispositionBefore: row.disposition,
+          dispositionAfter: input.disposition,
+          reasonCodes: reasonCodes ?? undefined,
+          notes,
+          scoreSnapshot: row.score,
+        });
+        await auditRecord({
+          actorUserId: admin.userId,
+          action: "fraud.disposition_set",
+          entityType: "analyst_queue",
+          entityId: row.id,
+          meta: { disposition: input.disposition, simulated },
+        });
+        return queueItem(updated!, []);
+      });
+    },
+
+    async escalateQueueItem(
+      actor: RiskActor,
+      input: { queueId: string; reasonCodes?: string[]; notes?: string },
+    ): Promise<AnalystQueueItem> {
+      const admin = requireAdmin(actor);
+      const reasonCodes = normalizeReasonCodes(input.reasonCodes);
+      const notes = normalizeNotes(input.notes);
+      return await database.transaction(async (tx) => {
+        const row = await loadQueueRow(tx, input.queueId, true);
+        if (!OPEN_STATUSES.includes(row.status as (typeof OPEN_STATUSES)[number])) {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "Only open items can be escalated");
+        }
+        if (row.assignedAnalystId !== admin.userId && admin.role !== "superAdmin") {
+          throw new RiskError("RISK_FORBIDDEN", "Only the assigned analyst can escalate this item");
+        }
+        const decidedAt = now();
+        const [updated] = await tx
+          .update(analystQueue)
+          .set({
+            status: "escalated",
+            disposition: "escalated",
+            dispositionSource: "analyst",
+            analystId: admin.userId,
+            dispositionReasonCodes: reasonCodes,
+            decidedAt,
+            finalLabel: null,
+            notes: notes ?? row.notes,
+            updatedAt: decidedAt,
+          })
+          .where(eq(analystQueue.id, row.id))
+          .returning();
+        await appendDecision(tx, {
+          queueId: row.id,
+          txnId: row.txnId,
+          actorType: admin.role === "superAdmin" ? "supervisor" : "analyst",
+          actorId: admin.userId,
+          action: "escalate",
+          fromStatus: row.status,
+          toStatus: "escalated",
+          dispositionBefore: row.disposition,
+          dispositionAfter: "escalated",
+          reasonCodes: reasonCodes ?? undefined,
+          notes,
+          scoreSnapshot: row.score,
+        });
+        return queueItem(updated!, []);
+      });
+    },
+
+    async reopenQueueItem(
+      actor: RiskActor,
+      input: { queueId: string; notes?: string },
+    ): Promise<AnalystQueueItem> {
+      const admin = requireAdmin(actor);
+      const notes = normalizeNotes(input.notes);
+      return await database.transaction(async (tx) => {
+        const row = await loadQueueRow(tx, input.queueId, true);
+        if (row.status !== "decided" && row.status !== "escalated" && row.status !== "expired") {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "Only closed items can be reopened");
+        }
+        if (row.analystId && row.analystId !== admin.userId && admin.role !== "superAdmin") {
+          throw new RiskError(
+            "RISK_FORBIDDEN",
+            "Only a supervisor can reopen another analyst's item",
+          );
+        }
+        const [otherOpen] = await tx
+          .select({ id: analystQueue.id })
+          .from(analystQueue)
+          .where(
+            and(
+              eq(analystQueue.txnId, row.txnId),
+              inArray(analystQueue.status, [...OPEN_STATUSES]),
+              ne(analystQueue.id, row.id),
+            ),
+          )
+          .limit(1);
+        if (otherOpen) {
+          throw new RiskError(
+            "RISK_QUEUE_CONFLICT",
+            "Another open queue entry already exists for this payment",
+          );
+        }
+        const [updated] = await tx
+          .update(analystQueue)
+          .set({
+            status: "in_review",
+            disposition: null,
+            dispositionSource: null,
+            analystId: null,
+            dispositionReasonCodes: null,
+            decidedAt: null,
+            finalLabel: null,
+            assignedAnalystId: admin.userId,
+            assignedAt: now(),
+            notes: notes ?? row.notes,
+            updatedAt: now(),
+          })
+          .where(eq(analystQueue.id, row.id))
+          .returning();
+        await appendDecision(tx, {
+          queueId: row.id,
+          txnId: row.txnId,
+          actorType: admin.role === "superAdmin" ? "supervisor" : "analyst",
+          actorId: admin.userId,
+          action: "reopen",
+          fromStatus: row.status,
+          toStatus: "in_review",
+          dispositionBefore: row.disposition,
+          dispositionAfter: null,
+          notes,
+          scoreSnapshot: row.score,
+        });
+        return queueItem(updated!, []);
+      });
+    },
+
+    async overrideDisposition(
+      actor: RiskActor,
+      input: {
+        queueId: string;
+        disposition: AnalystDisposition;
+        reasonCodes?: string[];
+        notes?: string;
+      },
+    ): Promise<AnalystQueueItem> {
+      const supervisor = requireSupervisor(actor);
+      if (!DISPOSITIONS.includes(input.disposition)) {
+        throw new RiskError("RISK_INVALID_INPUT", "disposition is invalid");
+      }
+      const reasonCodes = normalizeReasonCodes(input.reasonCodes);
+      const notes = normalizeNotes(input.notes);
+      return await database.transaction(async (tx) => {
+        const row = await loadQueueRow(tx, input.queueId, true);
+        if (row.status !== "decided" && row.status !== "escalated") {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "Only decided items can be overridden");
+        }
+        if (input.disposition === row.disposition) {
+          throw new RiskError("RISK_CONFLICT", "The item already has this disposition");
+        }
+        if (row.analystId === supervisor.userId) {
+          throw new RiskError(
+            "RISK_FORBIDDEN",
+            "Another supervisor must review your own disposition",
+          );
+        }
+        const { finalLabel, status } = toDisposition(input.disposition);
+        if (status === "escalated") {
+          const [otherOpen] = await tx
+            .select({ id: analystQueue.id })
+            .from(analystQueue)
+            .where(
+              and(
+                eq(analystQueue.txnId, row.txnId),
+                inArray(analystQueue.status, [...OPEN_STATUSES]),
+                ne(analystQueue.id, row.id),
+              ),
+            )
+            .limit(1);
+          if (otherOpen) {
+            throw new RiskError(
+              "RISK_QUEUE_CONFLICT",
+              "Another open queue entry already exists for this payment",
+            );
+          }
+        }
+        const decidedAt = now();
+        const [updated] = await tx
+          .update(analystQueue)
+          .set({
+            status,
+            disposition: input.disposition,
+            dispositionSource: "analyst",
+            analystId: supervisor.userId,
+            dispositionReasonCodes: reasonCodes,
+            decidedAt,
+            finalLabel,
+            notes: notes ?? row.notes,
+            updatedAt: decidedAt,
+          })
+          .where(eq(analystQueue.id, row.id))
+          .returning();
+        await appendDecision(tx, {
+          queueId: row.id,
+          txnId: row.txnId,
+          actorType: "supervisor",
+          actorId: supervisor.userId,
+          action: "override",
+          fromStatus: row.status,
+          toStatus: status,
+          dispositionBefore: row.disposition,
+          dispositionAfter: input.disposition,
+          reasonCodes: reasonCodes ?? undefined,
+          notes,
+          scoreSnapshot: row.score,
+        });
+        await auditRecord({
+          actorUserId: supervisor.userId,
+          action: "fraud.disposition_overridden",
+          entityType: "analyst_queue",
+          entityId: row.id,
+          meta: { from: row.disposition, to: input.disposition },
+        });
+        return queueItem(updated!, []);
+      });
+    },
+
+    async expireQueueItem(
+      actor: RiskActor,
+      input: { queueId: string; notes?: string },
+    ): Promise<AnalystQueueItem> {
+      const admin = requireAdmin(actor);
+      return await database.transaction(async (tx) => {
+        const row = await loadQueueRow(tx, input.queueId, true);
+        if (row.status !== "pending" && row.status !== "in_review") {
+          throw new RiskError("RISK_QUEUE_CONFLICT", "Only open items can expire");
+        }
+        const [updated] = await tx
+          .update(analystQueue)
+          .set({ status: "expired", updatedAt: now() })
+          .where(eq(analystQueue.id, row.id))
+          .returning();
+        await appendDecision(tx, {
+          queueId: row.id,
+          txnId: row.txnId,
+          actorType: "analyst",
+          actorId: admin.userId,
+          action: "expire",
+          fromStatus: row.status,
+          toStatus: "expired",
+          dispositionBefore: row.disposition,
+          dispositionAfter: row.disposition,
+          notes: input.notes,
+          scoreSnapshot: row.score,
+        });
+        return queueItem(updated!, []);
+      });
+    },
+
+    async listDecisionLog(
+      actor: RiskActor,
+      input: { queueId?: string; txnId?: string; limit?: number; cursor?: string } = {},
+    ): Promise<{ items: AnalystDecisionRecord[]; nextCursor: string | null }> {
+      requireAdmin(actor);
+      const limit = Math.min(Math.max(input.limit ?? QUEUE_PAGE_LIMIT, 1), 100);
+      const conditions = [];
+      if (input.queueId) {
+        if (!isUuid(input.queueId)) {
+          throw new RiskError("RISK_INVALID_INPUT", "queueId is invalid");
+        }
+        conditions.push(eq(analystDecisions.queueId, input.queueId));
+      }
+      if (input.txnId) conditions.push(eq(analystDecisions.txnId, input.txnId));
+      const cw = logCursorWhere(input.cursor);
+      if (cw) conditions.push(cw);
+      const rows = await database
+        .select()
+        .from(analystDecisions)
+        .where(conditions.length ? and(...conditions) : undefined)
+        .orderBy(desc(analystDecisions.occurredAt), desc(analystDecisions.id))
+        .limit(limit + 1);
+      const items = rows.slice(0, limit).map(decisionRecord);
+      const last = items.at(-1);
+      return {
+        items,
+        nextCursor:
+          rows.length > limit && last ? `${last.occurredAt.toISOString()}|${last.id}` : null,
+      };
+    },
+
+    async getMetrics(actor: RiskActor, input: { days?: number } = {}): Promise<FraudMetrics> {
+      requireAdmin(actor);
+      const windowDays = Math.min(Math.max(input.days ?? 30, METRICS_MIN_DAYS), METRICS_MAX_DAYS);
+      const from = new Date(now().getTime() - windowDays * 24 * HOUR_MS);
+
+      const [assessmentRow] = await database
+        .select({
+          total: sql<number>`count(*)::int`,
+          approve: sql<number>`count(*) filter (where ${fraudAssessments.decision} = 'approve')::int`,
+          review: sql<number>`count(*) filter (where ${fraudAssessments.decision} = 'review')::int`,
+          block: sql<number>`count(*) filter (where ${fraudAssessments.decision} = 'block')::int`,
+        })
+        .from(fraudAssessments)
+        .where(gte(fraudAssessments.createdAt, from));
+
+      const [openRow] = await database
+        .select({
+          open: sql<number>`count(*)::int`,
+          oldest: sql<string | null>`min(${analystQueue.flaggedAt})`,
+          escalated: sql<number>`count(*) filter (where ${analystQueue.status} = 'escalated')::int`,
+        })
+        .from(analystQueue)
+        .where(inArray(analystQueue.status, [...OPEN_STATUSES]));
+
+      const [decidedRow] = await database
+        .select({ decided: sql<number>`count(*)::int` })
+        .from(analystQueue)
+        .where(and(eq(analystQueue.status, "decided"), gte(analystQueue.flaggedAt, from)));
+
+      const dispositionRows = await database
+        .select({
+          disposition: analystQueue.disposition,
+          source: analystQueue.dispositionSource,
+          total: sql<number>`count(*)::int`,
+        })
+        .from(analystQueue)
+        .where(
+          and(
+            gte(analystQueue.flaggedAt, from),
+            inArray(analystQueue.disposition, [...DISPOSITIONS]),
+          ),
+        )
+        .groupBy(analystQueue.disposition, analystQueue.dispositionSource);
+
+      const human = { confirmedFraud: 0, legitimate: 0, escalated: 0 };
+      const simulated = { confirmedFraud: 0, legitimate: 0, escalated: 0 };
+      for (const row of dispositionRows) {
+        const target =
+          row.source === "analyst" ? human : row.source === "simulated" ? simulated : null;
+        if (!target) continue;
+        if (row.disposition === "confirmed_fraud") target.confirmedFraud += row.total;
+        else if (row.disposition === "legitimate") target.legitimate += row.total;
+        else if (row.disposition === "escalated") target.escalated += row.total;
+      }
+      const humanDecided = human.confirmedFraud + human.legitimate;
+      const humanReviewed = humanDecided + human.escalated;
+      const oldest = openRow?.oldest ? new Date(openRow.oldest) : null;
+
+      return {
+        windowDays,
+        assessments: {
+          total: assessmentRow?.total ?? 0,
+          approve: assessmentRow?.approve ?? 0,
+          review: assessmentRow?.review ?? 0,
+          block: assessmentRow?.block ?? 0,
+        },
+        queue: {
+          open: openRow?.open ?? 0,
+          decided: decidedRow?.decided ?? 0,
+          escalated: openRow?.escalated ?? 0,
+          oldestOpenAgeHours: oldest
+            ? Math.round(((now().getTime() - oldest.getTime()) / HOUR_MS) * 10) / 10
+            : null,
+        },
+        human: {
+          ...human,
+          precisionAtReview: humanReviewed > 0 ? human.confirmedFraud / humanReviewed : null,
+          confirmationRate: humanDecided > 0 ? human.confirmedFraud / humanDecided : null,
+        },
+        simulated,
+        falseAlarms: human.legitimate,
+        pendingReview: openRow?.open ?? 0,
+        modelBenchmark: {
+          modelVersion: FRAUD_MODEL_VERSION,
+          publishedTestPrAuc: layout.publishedTestPrAuc,
+          publishedTestAuc: layout.publishedTestAuc,
+          refitTestPrAuc: layout.refitTestPrAuc,
+          noScenarioTestPrAuc: layout.noScenarioTestPrAuc,
+          caveat: layout.caveat,
+        },
+      };
+    },
+  };
+
+  return service;
+}
+
+export type FraudService = ReturnType<typeof createFraudService>;

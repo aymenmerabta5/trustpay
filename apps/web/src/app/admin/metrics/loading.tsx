@@ -1,1 +1,1 @@
-export { AdminMetricsRouteSkeleton as default } from "@/features/system/admin-placeholder-skeletons";
+export { AdminMetricsRouteSkeleton as default } from "@/features/system/admin-metrics-route-skeleton";

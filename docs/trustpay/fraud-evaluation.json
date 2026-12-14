@@ -1,0 +1,396 @@
+{
+  "model": "trustpay-fraud-catboost (CatBoost, best_model.cbm)",
+  "data": "qr_payments_algeria.parquet (simulated, calibrated on Algerian aggregates)",
+  "protocol": {
+    "split": "temporal: train Jan-May, val Jun-Jul, test Aug-Oct",
+    "thresholdsChosenOn": "validation only",
+    "reviewThreshold": "F2-optimal",
+    "blockThreshold": "smallest val threshold with precision >= 95%",
+    "capacity": 0.005
+  },
+  "thresholds": {
+    "review": 0.16305,
+    "block": 0.247937
+  },
+  "validation": {
+    "prAuc": 0.93711,
+    "rocAuc": 0.98719,
+    "reviewF2": 0.91209,
+    "blockPrecision": 0.95105
+  },
+  "test": {
+    "rows": 138841,
+    "fraudRows": 1327,
+    "prAuc": 0.93137,
+    "rocAuc": 0.98739,
+    "pAtCapacity": 1.0,
+    "rAtCapacity": 0.52298,
+    "decisions": {
+      "approve": 137546,
+      "review": 39,
+      "block": 1256
+    },
+    "fraudFlaggedReviewOrBlock": 1187,
+    "fraudBlocked": 1179,
+    "fraudReviewOnly": 8,
+    "fraudMissed": 140,
+    "legitIncorrectlyFlagged": 108,
+    "legitBlocked": 77,
+    "legitReviewOnly": 31,
+    "precisionAtReview": 0.9166,
+    "precisionAtBlock": 0.93869,
+    "precisionAtReviewTier": 0.20513,
+    "reweightedPrecisionAtReview": 0.77937,
+    "reweightedPrecisionAtBlock": 0.83111,
+    "recallAtReview": 0.8945,
+    "eventLevel": {
+      "events": 407,
+      "recall": 0.87469
+    }
+  },
+  "hardCase": {
+    "fraud_small_burst_new_device": {
+      "rows": 555,
+      "meanScore": 0.94961,
+      "flaggedRate": 0.98739,
+      "blockRate": 0.98378
+    },
+    "legit_small_burst_new_device": {
+      "rows": 486,
+      "meanScore": 0.00951,
+      "flaggedRate": 0.00617,
+      "blockRate": 0.00617
+    }
+  },
+  "hardCaseNoScenario": {
+    "fraud_small_burst_new_device": {
+      "rows": 555,
+      "meanScore": 0.37761,
+      "flaggedRate": 0.98559,
+      "blockRate": 0.07928
+    },
+    "legit_small_burst_new_device": {
+      "rows": 486,
+      "meanScore": 0.36965,
+      "flaggedRate": 0.99588,
+      "blockRate": 0.04938
+    }
+  },
+  "hardCaseNote": "With scenario-generated features the model separates the hard case almost perfectly (see hardCase); the no-scenario ablation (hardCaseNoScenario) is the honest view of how hard a new-device small burst really is.",
+  "simulatedAnalystDispositions": {
+    "source": "simulated",
+    "note": "Noisy simulated analyst (fraud: 85% confirm / 5% escalate / 10% clear; legitimate: 92% clear / 3% escalate / 5% false confirm). Not human ground truth.",
+    "confirmed_fraud": 989,
+    "legitimate": 237,
+    "escalated": 69
+  },
+  "prCurve": [
+    {
+      "threshold": 8e-06,
+      "precision": 0.00956,
+      "recall": 1.0
+    },
+    {
+      "threshold": 1.8e-05,
+      "precision": 0.00972,
+      "recall": 1.0
+    },
+    {
+      "threshold": 2.1e-05,
+      "precision": 0.00989,
+      "recall": 1.0
+    },
+    {
+      "threshold": 2.4e-05,
+      "precision": 0.01007,
+      "recall": 1.0
+    },
+    {
+      "threshold": 2.6e-05,
+      "precision": 0.01025,
+      "recall": 1.0
+    },
+    {
+      "threshold": 2.9e-05,
+      "precision": 0.01044,
+      "recall": 1.0
+    },
+    {
+      "threshold": 3.2e-05,
+      "precision": 0.01064,
+      "recall": 1.0
+    },
+    {
+      "threshold": 3.5e-05,
+      "precision": 0.01084,
+      "recall": 1.0
+    },
+    {
+      "threshold": 3.9e-05,
+      "precision": 0.01106,
+      "recall": 1.0
+    },
+    {
+      "threshold": 4.3e-05,
+      "precision": 0.01128,
+      "recall": 1.0
+    },
+    {
+      "threshold": 5e-05,
+      "precision": 0.01151,
+      "recall": 1.0
+    },
+    {
+      "threshold": 5.9e-05,
+      "precision": 0.01175,
+      "recall": 1.0
+    },
+    {
+      "threshold": 7.4e-05,
+      "precision": 0.012,
+      "recall": 1.0
+    },
+    {
+      "threshold": 9.6e-05,
+      "precision": 0.01225,
+      "recall": 0.99925
+    },
+    {
+      "threshold": 0.000124,
+      "precision": 0.01252,
+      "recall": 0.99925
+    },
+    {
+      "threshold": 0.000148,
+      "precision": 0.01281,
+      "recall": 0.99925
+    },
+    {
+      "threshold": 0.000167,
+      "precision": 0.01309,
+      "recall": 0.99849
+    },
+    {
+      "threshold": 0.000182,
+      "precision": 0.01341,
+      "recall": 0.99849
+    },
+    {
+      "threshold": 0.000195,
+      "precision": 0.01373,
+      "recall": 0.99849
+    },
+    {
+      "threshold": 0.000207,
+      "precision": 0.01407,
+      "recall": 0.99774
+    },
+    {
+      "threshold": 0.000219,
+      "precision": 0.01443,
+      "recall": 0.99774
+    },
+    {
+      "threshold": 0.00023,
+      "precision": 0.01478,
+      "recall": 0.99623
+    },
+    {
+      "threshold": 0.000241,
+      "precision": 0.01517,
+      "recall": 0.99548
+    },
+    {
+      "threshold": 0.000251,
+      "precision": 0.01559,
+      "recall": 0.99548
+    },
+    {
+      "threshold": 0.000262,
+      "precision": 0.01604,
+      "recall": 0.99548
+    },
+    {
+      "threshold": 0.000273,
+      "precision": 0.01651,
+      "recall": 0.99548
+    },
+    {
+      "threshold": 0.000283,
+      "precision": 0.017,
+      "recall": 0.99472
+    },
+    {
+      "threshold": 0.000294,
+      "precision": 0.0175,
+      "recall": 0.99322
+    },
+    {
+      "threshold": 0.000305,
+      "precision": 0.01805,
+      "recall": 0.99246
+    },
+    {
+      "threshold": 0.000317,
+      "precision": 0.01864,
+      "recall": 0.99171
+    },
+    {
+      "threshold": 0.000328,
+      "precision": 0.01928,
+      "recall": 0.99171
+    },
+    {
+      "threshold": 0.000341,
+      "precision": 0.01997,
+      "recall": 0.99171
+    },
+    {
+      "threshold": 0.000354,
+      "precision": 0.02068,
+      "recall": 0.9902
+    },
+    {
+      "threshold": 0.000368,
+      "precision": 0.02147,
+      "recall": 0.9902
+    },
+    {
+      "threshold": 0.000382,
+      "precision": 0.02233,
+      "recall": 0.9902
+    },
+    {
+      "threshold": 0.000396,
+      "precision": 0.02325,
+      "recall": 0.98945
+    },
+    {
+      "threshold": 0.000413,
+      "precision": 0.02426,
+      "recall": 0.98945
+    },
+    {
+      "threshold": 0.00043,
+      "precision": 0.02534,
+      "recall": 0.9887
+    },
+    {
+      "threshold": 0.000449,
+      "precision": 0.02653,
+      "recall": 0.98794
+    },
+    {
+      "threshold": 0.000469,
+      "precision": 0.02783,
+      "recall": 0.98719
+    },
+    {
+      "threshold": 0.00049,
+      "precision": 0.02929,
+      "recall": 0.98719
+    },
+    {
+      "threshold": 0.000513,
+      "precision": 0.0309,
+      "recall": 0.98644
+    },
+    {
+      "threshold": 0.000538,
+      "precision": 0.03264,
+      "recall": 0.98417
+    },
+    {
+      "threshold": 0.000565,
+      "precision": 0.03465,
+      "recall": 0.98342
+    },
+    {
+      "threshold": 0.000594,
+      "precision": 0.03693,
+      "recall": 0.98267
+    },
+    {
+      "threshold": 0.000625,
+      "precision": 0.03954,
+      "recall": 0.98191
+    },
+    {
+      "threshold": 0.00066,
+      "precision": 0.04255,
+      "recall": 0.98116
+    },
+    {
+      "threshold": 0.0007,
+      "precision": 0.04592,
+      "recall": 0.97739
+    },
+    {
+      "threshold": 0.000745,
+      "precision": 0.04993,
+      "recall": 0.97438
+    },
+    {
+      "threshold": 0.000796,
+      "precision": 0.05484,
+      "recall": 0.97287
+    },
+    {
+      "threshold": 0.000855,
+      "precision": 0.06079,
+      "recall": 0.97061
+    },
+    {
+      "threshold": 0.000928,
+      "precision": 0.06828,
+      "recall": 0.9691
+    },
+    {
+      "threshold": 0.00102,
+      "precision": 0.07778,
+      "recall": 0.96609
+    },
+    {
+      "threshold": 0.001143,
+      "precision": 0.09059,
+      "recall": 0.96458
+    },
+    {
+      "threshold": 0.00134,
+      "precision": 0.10827,
+      "recall": 0.96081
+    },
+    {
+      "threshold": 0.001693,
+      "precision": 0.13456,
+      "recall": 0.95554
+    },
+    {
+      "threshold": 0.002342,
+      "precision": 0.17878,
+      "recall": 0.95252
+    },
+    {
+      "threshold": 0.003778,
+      "precision": 0.26627,
+      "recall": 0.9465
+    },
+    {
+      "threshold": 0.014021,
+      "precision": 0.52327,
+      "recall": 0.93218
+    },
+    {
+      "threshold": 0.999982,
+      "precision": 1.0,
+      "recall": 0.00075
+    }
+  ],
+  "caveats": [
+    "Simulated data: market aggregates are real, transaction rows are not.",
+    "device_is_new and the *_1h velocity columns are scenario-generated; PR-AUC with them is optimistic (no-scenario ablation is in eval_catboost.json).",
+    "Row metrics are burst-inflated; event-level recall is reported alongside.",
+    "A review flag is a candidate, not a confirmed fraud; only a human disposition confirms one.",
+    "Simulated dispositions are labelled and must never be counted as human ground truth."
+  ]
+}

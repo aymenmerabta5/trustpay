@@ -81,7 +81,6 @@ export function useDashboardHome() {
       openSettings: () => router.push("/settings"),
       openAdmin: () => router.push("/admin"),
       openNotifications: () => router.push("/notifications"),
-      openJobs: () => router.push("/jobs"),
       openAgent: () => router.push("/agent"),
       openTransaction: (transactionId: string) => router.push(`/transactions/${transactionId}`),
     },

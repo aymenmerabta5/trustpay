@@ -1,1 +1,1 @@
-export { AuthRouteSkeleton as default } from "@/features/system/route-skeletons";
+export { AuthRouteSkeleton as default } from "@/features/system/auth-route-skeleton";

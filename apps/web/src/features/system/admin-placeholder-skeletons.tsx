@@ -48,8 +48,3 @@ function AdminPlaceholderSkeleton(): React.JSX.Element {
 export function AdminAuditRouteSkeleton(): React.JSX.Element {
   return <AdminPlaceholderSkeleton />;
 }
-
-/** /admin/metrics while the TrustPay shell placeholder renders. */
-export function AdminMetricsRouteSkeleton(): React.JSX.Element {
-  return <AdminPlaceholderSkeleton />;
-}

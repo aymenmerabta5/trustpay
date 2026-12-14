@@ -105,6 +105,167 @@
       "lock": "قفل الحساب",
       "unlock": "فتح الحساب",
       "errorTitle": "تعذّر تحديث قفل الحساب"
+    },
+    "console": {
+      "tabs": {
+        "alerts": "تنبيهات المخاطر",
+        "scorer": "كاشف QR",
+        "queue": "قائمة المحلل",
+        "metrics": "المؤشرات"
+      }
+    },
+    "queue": {
+      "title": "قائمة المحلل",
+      "description": "مدفوعات QR مُعلّمة للمراجعة أو محظورة بواسطة نموذج كشف الاحتيال. التعليمة مرشّح وليست احتيالًا مؤكدًا.",
+      "empty": "لا توجد مدفوعات معلّمة تطابق هذا التصفية.",
+      "errorTitle": "تعذّر تحميل قائمة المحلل",
+      "actionErrorTitle": "فشل إجراء القائمة",
+      "selectHint": "اختر دفعة معلّمة لمراجعتها.",
+      "reviewTitle": "مراجعة الحالة",
+      "filterAll": "الكل",
+      "filterOpen": "مفتوحة",
+      "filterDecided": "مقرّرة",
+      "filterEscalated": "مُصعّدة",
+      "filterSimulated": "قرارات محاكاة",
+      "status": {
+        "pending": "قيد الانتظار",
+        "in_review": "قيد المراجعة",
+        "decided": "مقرّر",
+        "escalated": "مُصعّد",
+        "expired": "منتهي"
+      },
+      "decision": {
+        "approve": "موافقة",
+        "review": "مراجعة",
+        "block": "حظر"
+      },
+      "dispositionLabel": "القرار",
+      "disposition": {
+        "confirmed_fraud": "احتيال مؤكد",
+        "legitimate": "شرعي",
+        "escalated": "مُصعّد"
+      },
+      "score": "درجة النموذج",
+      "priority": "الأولوية",
+      "txnId": "الدفعة",
+      "assignedTo": "مسند إلى",
+      "unassigned": "غير مسند",
+      "slaDue": "موعد الاستحقاق",
+      "environment": "البيئة",
+      "modelVersion": "النموذج",
+      "claim": "استلام",
+      "release": "تحرير",
+      "reopen": "إعادة فتح",
+      "escalate": "تصعيد",
+      "override": "تجاوز",
+      "decide": "تسجيل القرار",
+      "notesLabel": "ملاحظة المحلل",
+      "notesPlaceholder": "ماذا تحققت منه؟ لا تلصق أرقام بطاقات أو رموز PIN أو رموزًا سرية.",
+      "reasonCodesLabel": "رموز الأسباب",
+      "reasonCodesPlaceholder": "مفصولة بفواصل، مثل RC_NEW_DEVICE, RC_VELOCITY_1H",
+      "simulatedLabel": "قرار محاكاة",
+      "simulatedHint": "للعروض فقط: يُسجّل بالمصدر simulated ويُستبعد من المؤشرات البشرية.",
+      "decisionLogTitle": "سجل القرارات",
+      "decisionLogEmpty": "لا توجد إجراءات مسجلة لهذا العنصر بعد.",
+      "actor": "المنفّذ",
+      "occurredAt": "متى",
+      "outcomeLabel": "النتيجة",
+      "finalLabel": {
+        "confirmed": "احتيال مؤكد من إنسان",
+        "legitimate": "شرعي وفق إنسان",
+        "open": "مفتوح / غير نهائي",
+        "simulated": "قرار محاكاة (ليس قرارًا بشريًا)"
+      },
+      "action": {
+        "claim": "تم الاستلام",
+        "assign": "تم الإسناد",
+        "release": "تم التحرير",
+        "set_disposition": "تم تسجيل القرار",
+        "escalate": "تم التصعيد",
+        "reopen": "أعيد الفتح",
+        "override": "تم التجاوز",
+        "expire": "انتهى",
+        "import": "عُلّمت بواسطة النموذج"
+      }
+    },
+    "scorer": {
+      "title": "كاشف مدفوعات QR",
+      "description": "قيّم دفعة بنموذج CatBoost لكشف الاحتيال والقواعد الشفافة، ثم اطّلع على قرار الموافقة / المراجعة / الحظر مع تفسيره.",
+      "presetTitle": "جرّب سيناريو",
+      "preset": {
+        "ordinary": "دفعة عادية",
+        "hardCase": "حالة صعبة: رشقة صغيرة، جهاز جديد",
+        "simSwap": "نمط تبديل SIM",
+        "newMerchantBurst": "جهاز جديد + رشقة عند التاجر"
+      },
+      "channel": "القناة",
+      "channels": {
+        "tpe": "الطرفية (TPE)",
+        "internet": "إنترنت",
+        "mobile": "محمول",
+        "p2p": "من شخص لشخص"
+      },
+      "amount": "المبلغ (دج)",
+      "merchantWilaya": "ولاية التاجر",
+      "payerHomeWilaya": "ولاية الدافع",
+      "ipWilaya": "ولاية الاتصال (IP)",
+      "deviceOs": "نظام الجهاز",
+      "deviceOsValues": {
+        "android": "أندرويد",
+        "ios": "iOS",
+        "feature_phone": "هاتف بسيط"
+      },
+      "deviceAgeDays": "عمر الجهاز (أيام)",
+      "failedPins": "رموز PIN فاشلة (ساعة)",
+      "payerTxnCount": "مدفوعات الدافع (ساعة)",
+      "deviceTxnCount": "مدفوعات الجهاز (ساعة)",
+      "merchantTxnCount": "مدفوعات التاجر (ساعة)",
+      "submit": "قيّم الدفعة",
+      "resultTitle": "القرار",
+      "decision": {
+        "approve": "موافقة",
+        "review": "مراجعة",
+        "block": "حظر"
+      },
+      "score": "درجة الاحتيال",
+      "thresholds": "عتبتا المراجعة / الحظر",
+      "explanations": "ما يراه المحلل",
+      "reasonsTitle": "أبرز الإشارات",
+      "candidateNote": "تعليمة المراجعة مرشّح التقطه النظام وليست احتيالًا مؤكدًا.",
+      "empty": "قيّم دفعة لعرض القرار وأسبابه.",
+      "invalidAmount": "أدخل مبلغًا بعشرين عشريين على الأكثر",
+      "invalidNumber": "أدخل عددًا صحيحًا",
+      "required": "هذا الحقل مطلوب",
+      "errorTitle": "تعذّر تقييم الدفعة"
+    },
+    "metrics": {
+      "title": "مؤشرات الاحتيال",
+      "description": "تعليمات النموذج خلال 30 يومًا، منفصلة عمّا أكّده إنسان فعليًا.",
+      "assessments": "التقييمات",
+      "approve": "موافق عليها",
+      "review": "أُرسلت للمراجعة",
+      "block": "محظورة",
+      "openQueue": "القائمة المفتوحة",
+      "decided": "مقرّرة",
+      "escalated": "مُصعّدة",
+      "confirmedFraud": "احتيال مؤكد (إنسان)",
+      "legitimate": "شرعي (إنسان)",
+      "falseAlarms": "إنذارات خاطئة",
+      "pendingReview": "بانتظار المراجعة",
+      "humanOnly": "القرارات البشرية فقط",
+      "simulatedOnly": "قرارات المحاكاة (مستبعدة من المؤشرات البشرية)",
+      "precision": "الدقة عند المراجعة",
+      "confirmationRate": "معدل التأكيد",
+      "benchmarkTitle": "قياس النموذج (اختبار زمني)",
+      "prAuc": "PR-AUC للاختبار",
+      "rocAuc": "ROC-AUC للاختبار",
+      "refitPrAuc": "PR-AUC بعد إعادة التدريب train+val",
+      "noScenarioPrAuc": "PR-AUC بدون ميزات السيناريو",
+      "caveat": "مدرّب على محاكاة معايرة. device_is_new وميزات *_1h مولّدة من السيناريوهات، لذا فإن PR-AUC الرئيسي متفائل؛ استشهد برقم بدون سيناريو كتوقع للإنتاج.",
+      "oldestOpen": "أقدم عنصر مفتوح",
+      "hoursHint": "ساعة",
+      "empty": "لا توجد مؤشرات بعد.",
+      "errorTitle": "تعذّر تحميل مؤشرات الاحتيال"
     }
   }
 }

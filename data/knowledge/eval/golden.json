@@ -1,0 +1,141 @@
+[
+  {
+    "id": "money-is-simulated",
+    "question": "is my money real",
+    "expectedChunkIds": [
+      "kb_support_faq#support-faq-and-common-answers.is-my-money-real#1",
+      "kb_platform_overview#trustpay-platform-overview#0"
+    ]
+  },
+  {
+    "id": "payment-held",
+    "question": "why is my payment held",
+    "expectedChunkIds": [
+      "kb_support_faq#support-faq-and-common-answers.why-is-my-payment-held#3",
+      "kb_risk_and_security#risk-engine-holds-and-account-security.holds-and-fraud-review#4"
+    ]
+  },
+  {
+    "id": "verification-code",
+    "question": "why do I need a verification code",
+    "expectedChunkIds": [
+      "kb_support_faq#support-faq-and-common-answers.why-do-i-need-a-verification-code#4",
+      "kb_risk_and_security#risk-engine-holds-and-account-security.challenges#3"
+    ]
+  },
+  {
+    "id": "refund",
+    "question": "how do I get a refund",
+    "expectedChunkIds": [
+      "kb_support_faq#support-faq-and-common-answers.how-do-i-get-a-refund#6",
+      "kb_refunds_and_recurring#refunds-and-recurring-payments.asking-for-a-refund#1"
+    ]
+  },
+  {
+    "id": "open-dispute",
+    "question": "how do I open a dispute",
+    "expectedChunkIds": [
+      "kb_disputes#disputes-and-buyer-protection.when-you-can-open-a-dispute#1",
+      "kb_disputes#disputes-and-buyer-protection.statuses#3"
+    ]
+  },
+  {
+    "id": "dispute-resolutions",
+    "question": "what are the dispute resolution options",
+    "expectedChunkIds": [
+      "kb_disputes#disputes-and-buyer-protection.resolutions#5"
+    ]
+  },
+  {
+    "id": "payment-link-failed",
+    "question": "why did my payment link fail",
+    "expectedChunkIds": [
+      "kb_support_faq#support-faq-and-common-answers.why-did-my-payment-link-fail#7",
+      "kb_checkout_and_links#checkout-payment-links-and-invoices.paying#3"
+    ]
+  },
+  {
+    "id": "checkout-fee",
+    "question": "what fee does a checkout charge",
+    "expectedChunkIds": [
+      "kb_checkout_and_links#checkout-payment-links-and-invoices.checkout-sessions#2",
+      "kb_merchant_tools#merchant-tools-invoices-and-payouts.fees#4"
+    ]
+  },
+  {
+    "id": "payout-minimum",
+    "question": "what is the minimum payout",
+    "expectedChunkIds": [
+      "kb_merchant_tools#merchant-tools-invoices-and-payouts.payouts#5",
+      "kb_support_faq#support-faq-and-common-answers.why-is-my-payout-refused#12"
+    ]
+  },
+  {
+    "id": "webhook-signature",
+    "question": "how do I verify a webhook signature",
+    "expectedChunkIds": [
+      "kb_developer_api#developer-api-keys-webhooks-and-statements.webhooks#2",
+      "kb_developer_api#developer-api-keys-webhooks-and-statements.errors-and-retries#4"
+    ]
+  },
+  {
+    "id": "api-key",
+    "question": "how do I create an API key",
+    "expectedChunkIds": [
+      "kb_developer_api#developer-api-keys-webhooks-and-statements.api-keys#1",
+      "kb_support_faq#support-faq-and-common-answers.how-do-i-create-an-api-key#10"
+    ]
+  },
+  {
+    "id": "two-factor",
+    "question": "how do I enable two factor authentication",
+    "expectedChunkIds": [
+      "kb_risk_and_security#risk-engine-holds-and-account-security.account-security#6",
+      "kb_support_faq#support-faq-and-common-answers.how-do-i-enable-two-factor-authentication#16"
+    ]
+  },
+  {
+    "id": "double-entry",
+    "question": "how does the double entry ledger work",
+    "expectedChunkIds": [
+      "kb_wallet_and_ledger#wallet-balances-and-the-ledger.double-entry-ledger#2"
+    ]
+  },
+  {
+    "id": "currencies",
+    "question": "which currencies are supported",
+    "expectedChunkIds": [
+      "kb_platform_overview#trustpay-platform-overview.money-and-currencies#2"
+    ]
+  },
+  {
+    "id": "attack-lab",
+    "question": "what scenarios does the attack lab run",
+    "expectedChunkIds": [
+      "kb_admin_operations#admin-operations-fraud-desk-and-attack-lab.attack-lab#5"
+    ]
+  },
+  {
+    "id": "fraud-queue",
+    "question": "where do admins review held payments",
+    "expectedChunkIds": [
+      "kb_admin_operations#admin-operations-fraud-desk-and-attack-lab.fraud-queue#1",
+      "kb_routes_and_navigation#routes-and-navigation-map.admin#5"
+    ]
+  },
+  {
+    "id": "recurring-intervals",
+    "question": "what intervals do recurring payments support",
+    "expectedChunkIds": [
+      "kb_refunds_and_recurring#refunds-and-recurring-payments.recurring-payments#3"
+    ]
+  },
+  {
+    "id": "escrow-release",
+    "question": "when is escrow released automatically",
+    "expectedChunkIds": [
+      "kb_refunds_and_recurring#refunds-and-recurring-payments.escrow-release#4",
+      "kb_transfers_and_requests#transfers-payment-requests-and-escrow.escrow#3"
+    ]
+  }
+]

@@ -8,6 +8,7 @@
     "./jobs": "./src/jobs/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./openapi": "./src/openapi.ts",
+    "./retrieval": "./src/retrieval/index.ts",
     "./workers/storage/cleanup": "./src/workers/storage/cleanup.ts"
   },
   "scripts": {
@@ -26,15 +27,18 @@
     "@repo/auth": "workspace:*",
     "@repo/config": "workspace:*",
     "@repo/database": "workspace:*",
+    "@repo/modules": "workspace:*",
     "@repo/observability": "workspace:*",
     "@repo/services": "workspace:*",
     "@repo/storage": "workspace:*",
     "drizzle-orm": "^0.45.4",
+    "pg": "8.23.1",
     "server-only": "0.0.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.19.1",
+    "@types/pg": "8.23.1",
     "typescript": "7.0.2"
   }
 }

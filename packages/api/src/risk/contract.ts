@@ -33,6 +33,22 @@ import {
   removeBlacklistEntryOutputSchema,
   setAccountLockedInputSchema,
   setAccountLockedOutputSchema,
+  // C1 QR fraud detection
+  scoreQrPaymentInputSchema,
+  scoreQrPaymentOutputSchema,
+  listAnalystQueueInputSchema,
+  listAnalystQueueOutputSchema,
+  analystQueueIdInputSchema,
+  analystQueueItemOutputSchema,
+  assignAnalystQueueInputSchema,
+  setAnalystDispositionInputSchema,
+  escalateAnalystQueueInputSchema,
+  reopenAnalystQueueInputSchema,
+  overrideAnalystDispositionInputSchema,
+  listAnalystDecisionsInputSchema,
+  listAnalystDecisionsOutputSchema,
+  getFraudMetricsInputSchema,
+  getFraudMetricsOutputSchema,
 } from "./schemas";
 
 const riskContractErrors = {
@@ -128,4 +144,70 @@ export const riskContract = {
     .errors(riskContractErrors)
     .input(setAccountLockedInputSchema)
     .output(setAccountLockedOutputSchema),
+  // C1: QR fraud detection, analyst queue and decision log.
+  scoreQrPayment: oc
+    .route({ method: "POST", path: "/payments/risk/qr/score" })
+    .errors(riskContractErrors)
+    .input(scoreQrPaymentInputSchema)
+    .output(scoreQrPaymentOutputSchema),
+  listAnalystQueue: oc
+    .route({ method: "GET", path: "/payments/risk/analyst-queue" })
+    .errors(riskContractErrors)
+    .input(listAnalystQueueInputSchema)
+    .output(listAnalystQueueOutputSchema),
+  getAnalystQueueItem: oc
+    .route({ method: "GET", path: "/payments/risk/analyst-queue/{queueId}" })
+    .errors(riskContractErrors)
+    .input(analystQueueIdInputSchema)
+    .output(analystQueueItemOutputSchema),
+  claimAnalystQueueItem: oc
+    .route({ method: "POST", path: "/payments/risk/analyst-queue/{queueId}/claim" })
+    .errors(riskContractErrors)
+    .input(analystQueueIdInputSchema)
+    .output(analystQueueItemOutputSchema),
+  assignAnalystQueueItem: oc
+    .route({ method: "POST", path: "/payments/risk/analyst-queue/{queueId}/assign" })
+    .errors(riskContractErrors)
+    .input(assignAnalystQueueInputSchema)
+    .output(analystQueueItemOutputSchema),
+  releaseAnalystQueueItem: oc
+    .route({ method: "POST", path: "/payments/risk/analyst-queue/{queueId}/release" })
+    .errors(riskContractErrors)
+    .input(analystQueueIdInputSchema)
+    .output(analystQueueItemOutputSchema),
+  setAnalystDisposition: oc
+    .route({ method: "POST", path: "/payments/risk/analyst-queue/{queueId}/disposition" })
+    .errors(riskContractErrors)
+    .input(setAnalystDispositionInputSchema)
+    .output(analystQueueItemOutputSchema),
+  escalateAnalystQueueItem: oc
+    .route({ method: "POST", path: "/payments/risk/analyst-queue/{queueId}/escalate" })
+    .errors(riskContractErrors)
+    .input(escalateAnalystQueueInputSchema)
+    .output(analystQueueItemOutputSchema),
+  reopenAnalystQueueItem: oc
+    .route({ method: "POST", path: "/payments/risk/analyst-queue/{queueId}/reopen" })
+    .errors(riskContractErrors)
+    .input(reopenAnalystQueueInputSchema)
+    .output(analystQueueItemOutputSchema),
+  overrideAnalystDisposition: oc
+    .route({ method: "POST", path: "/payments/risk/analyst-queue/{queueId}/override" })
+    .errors(riskContractErrors)
+    .input(overrideAnalystDispositionInputSchema)
+    .output(analystQueueItemOutputSchema),
+  expireAnalystQueueItem: oc
+    .route({ method: "POST", path: "/payments/risk/analyst-queue/{queueId}/expire" })
+    .errors(riskContractErrors)
+    .input(analystQueueIdInputSchema)
+    .output(analystQueueItemOutputSchema),
+  listAnalystDecisions: oc
+    .route({ method: "GET", path: "/payments/risk/analyst-decisions" })
+    .errors(riskContractErrors)
+    .input(listAnalystDecisionsInputSchema)
+    .output(listAnalystDecisionsOutputSchema),
+  getFraudMetrics: oc
+    .route({ method: "GET", path: "/payments/risk/fraud-metrics" })
+    .errors(riskContractErrors)
+    .input(getFraudMetricsInputSchema)
+    .output(getFraudMetricsOutputSchema),
 };

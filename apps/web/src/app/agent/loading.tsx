@@ -1,1 +1,1 @@
-export { AgentRouteSkeleton as default } from "@/features/system/admin-route-skeletons";
+export { AgentRouteSkeleton as default } from "@/features/system/agent-route-skeleton";

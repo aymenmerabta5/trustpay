@@ -7,7 +7,7 @@ import { ProfilePage } from "@/features/profile/page";
 import { TrustPayProfileIdentityCard } from "@/features/profiles/profile-identity-card";
 import { TrustPayKycCard } from "@/features/profiles/kyc-card";
 import { TrustPaySecurityCard } from "@/features/profiles/security-card";
-import { ProfileRouteSkeleton } from "@/features/system/route-skeletons";
+import { ProfileRouteSkeleton } from "@/features/system/profile-route-skeleton";
 
 const getCachedSession = cache(async () => {
   const user = await getRequestUser(await headers());

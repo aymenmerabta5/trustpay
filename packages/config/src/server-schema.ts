@@ -1,5 +1,49 @@
 import { z } from "zod";
 
+const emptyToUndefined = (value: unknown) =>
+  typeof value === "string" && (value === "" || value.startsWith("REPLACE_WITH"))
+    ? undefined
+    : value;
+
+const optionalUrl = z.preprocess(emptyToUndefined, z.string().url().optional());
+const optionalString = z.preprocess(emptyToUndefined, z.string().min(1).optional());
+const optionalInt = z.coerce.number().int().positive().optional();
+
+/** Graph RAG settings. Every key is optional: the stack runs offline without them. */
+const retrievalSchema = {
+  AI_GATEWAY_BASE_URL: optionalUrl,
+  NEO4J_HTTP_URL: optionalUrl,
+  NEO4J_USER: optionalString,
+  NEO4J_PASSWORD: optionalString,
+  NEO4J_DATABASE: z.string().min(1).default("neo4j"),
+  RETRIEVAL_EMBEDDING_MODE: z.enum(["openai", "tei", "local"]).optional(),
+  RETRIEVAL_EMBEDDING_URL: optionalUrl,
+  RETRIEVAL_EMBEDDING_API_KEY: optionalString,
+  RETRIEVAL_EMBEDDING_MODEL: optionalString,
+  RETRIEVAL_EMBEDDING_REVISION: optionalString,
+  RETRIEVAL_EMBEDDING_DIMENSIONS: optionalInt,
+  RETRIEVAL_EMBEDDING_BATCH_SIZE: optionalInt,
+  RETRIEVAL_EMBEDDING_TIMEOUT_MS: optionalInt,
+  RETRIEVAL_RERANKER_MODE: z.enum(["off", "heuristic", "http"]).optional(),
+  RETRIEVAL_RERANKER_URL: optionalUrl,
+  RETRIEVAL_RERANKER_API_KEY: optionalString,
+  RETRIEVAL_RERANKER_MODEL: optionalString,
+  RETRIEVAL_RERANKER_TIMEOUT_MS: optionalInt,
+  RETRIEVAL_GRAPH_ENABLED: z.enum(["true", "false"]).optional(),
+  RETRIEVAL_GRAPH_TIMEOUT_MS: optionalInt,
+  RETRIEVAL_GRAPH_ENTITY_LIMIT: optionalInt,
+  RETRIEVAL_GRAPH_NEIGHBOR_LIMIT: optionalInt,
+  RETRIEVAL_GRAPH_EVIDENCE_LIMIT: optionalInt,
+  RETRIEVAL_GRAPH_CANDIDATE_LIMIT: optionalInt,
+  RETRIEVAL_ANSWER_MODE: z.enum(["off", "gateway"]).optional(),
+  RETRIEVAL_ANSWER_URL: optionalUrl,
+  RETRIEVAL_ANSWER_API_KEY: optionalString,
+  RETRIEVAL_ANSWER_MODEL: optionalString,
+  RETRIEVAL_ANSWER_TIMEOUT_MS: optionalInt,
+  RETRIEVAL_ARTIFACT_DIR: optionalString,
+  RETRIEVAL_KNOWLEDGE_DIR: optionalString,
+} as const;
+
 export const serverSchema = {
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   APP_NAME: z.string().min(1).default("GhostInit App"),
@@ -82,4 +126,5 @@ export const serverSchema = {
   S3_ENDPOINT: z.union([z.string().url(), z.literal("")]).optional(),
   S3_PUBLIC_URL: z.union([z.string().url(), z.literal("")]).optional(),
   UPLOADS_DIR: z.string().min(1).default("./data/uploads"),
+  ...retrievalSchema,
 } as const;

@@ -34,7 +34,8 @@ const CHECKLISTS = {
         step: 5,
         title: "Secure your account with 2FA & export a statement",
         route: "/2fa",
-        learn: "Enable two-factor authentication and download PDF/CSV statements at /settings/statements.",
+        learn:
+          "Enable two-factor authentication and download PDF/CSV statements at /settings/statements.",
       },
     ],
   },

@@ -36,10 +36,18 @@ export function formatAgentError(error: unknown): FormattedAgentError {
   const detail = error instanceof Error ? error.message : String(error);
   const normalized = detail.toLowerCase();
 
-  if (normalized.includes("401") || normalized.includes("unauthorized") || normalized.includes("sign in")) {
+  if (
+    normalized.includes("401") ||
+    normalized.includes("unauthorized") ||
+    normalized.includes("sign in")
+  ) {
     return { kind: "unauthenticated", detail };
   }
-  if (normalized.includes("429") || normalized.includes("rate") || normalized.includes("concurrency")) {
+  if (
+    normalized.includes("429") ||
+    normalized.includes("rate") ||
+    normalized.includes("concurrency")
+  ) {
     return { kind: "rateLimited", detail };
   }
   if (

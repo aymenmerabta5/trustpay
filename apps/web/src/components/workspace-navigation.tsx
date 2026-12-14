@@ -1,15 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import {
-  LayoutDashboard,
-  UserRound,
-  Bot,
-  Bell,
-  Workflow,
-  Settings2,
-  ShieldCheck,
-} from "lucide-react";
+import { LayoutDashboard, UserRound, Bot, Bell, Settings2, ShieldCheck } from "lucide-react";
 import { useSurfaceTranslations } from "@/lib/translations";
 import type { WorkspaceIdentity } from "./workspace-identity";
 import { WorkspaceIdentityStatus } from "./workspace-identity-status";
@@ -23,7 +15,6 @@ const ICONS = {
   profile: UserRound,
   agent: Bot,
   notifications: Bell,
-  jobs: Workflow,
   settings: Settings2,
   admin: ShieldCheck,
 } as const;

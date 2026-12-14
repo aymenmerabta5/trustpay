@@ -20,7 +20,7 @@ export function AdminLabRouteSkeleton(): React.JSX.Element {
       <section>
         <Skeleton className="mb-3 h-6 w-40" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: 10 }).map((_, index) => (
             <div key={index} className="rounded-lg border bg-card">
               <div className="flex items-start justify-between gap-2 p-5 sm:p-6">
                 <Skeleton className="h-5 w-32 max-w-full" />

@@ -75,7 +75,7 @@ export function DisputeDetailRouteSkeleton(): React.JSX.Element {
           </div>
           <div className="flex flex-col gap-4 p-5 pt-0 sm:p-6 sm:pt-0">
             <div className="grid gap-2 sm:grid-cols-2">
-              {[0, 1, 2].map((index) => (
+              {[0, 1].map((index) => (
                 <div key={index} className="space-y-1">
                   <Skeleton className="h-3 w-20" />
                   <Skeleton className="h-4 w-32 max-w-full" />
@@ -117,6 +117,19 @@ export function DisputeDetailRouteSkeleton(): React.JSX.Element {
             <div className="flex flex-col gap-2">
               <Skeleton className="h-4 w-28" />
               <Skeleton className="h-10 w-full" />
+            </div>
+            <Skeleton className="h-10 w-32" />
+          </div>
+        </section>
+
+        <section className="rounded-lg border border-border bg-card">
+          <div className="p-5 sm:p-6">
+            <Skeleton className="h-6 w-36 max-w-full" />
+          </div>
+          <div className="flex flex-col gap-6 p-5 pt-0 sm:p-6 sm:pt-0">
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-24 w-full" />
             </div>
             <Skeleton className="h-10 w-32" />
           </div>

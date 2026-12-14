@@ -40,9 +40,15 @@ export function AdminUsersRouteSkeleton(): React.JSX.Element {
             </div>
             <Skeleton className="h-5 w-14" />
             <Skeleton className="h-5 w-16" />
-            <Skeleton className="h-8 w-36 justify-self-end" />
+            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-end">
+              <Skeleton className="h-8 w-16" />
+              <Skeleton className="h-8 w-16" />
+            </div>
           </div>
         ))}
+        <div className="mt-4 px-4 pb-4">
+          <Skeleton className="h-3 w-44 max-w-full" />
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Skeleton className="h-3 w-32" />

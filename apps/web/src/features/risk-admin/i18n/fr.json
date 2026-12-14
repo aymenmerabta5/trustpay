@@ -105,6 +105,167 @@
       "lock": "Verrouiller le compte",
       "unlock": "Déverrouiller le compte",
       "errorTitle": "Impossible de mettre à jour le verrouillage du compte"
+    },
+    "console": {
+      "tabs": {
+        "alerts": "Alertes de risque",
+        "scorer": "Détecteur QR",
+        "queue": "File analyste",
+        "metrics": "Métriques"
+      }
+    },
+    "queue": {
+      "title": "File d'attente analyste",
+      "description": "Paiements QR signalés pour revue ou bloqués par le modèle de fraude. Un signalement est un candidat, pas une fraude confirmée.",
+      "empty": "Aucun paiement signalé ne correspond à ce filtre.",
+      "errorTitle": "Impossible de charger la file analyste",
+      "actionErrorTitle": "L'action sur la file a échoué",
+      "selectHint": "Sélectionnez un paiement signalé pour l'examiner.",
+      "reviewTitle": "Examen du dossier",
+      "filterAll": "Tout",
+      "filterOpen": "Ouverts",
+      "filterDecided": "Décidés",
+      "filterEscalated": "Escaladés",
+      "filterSimulated": "Décisions simulées",
+      "status": {
+        "pending": "En attente",
+        "in_review": "En revue",
+        "decided": "Décidé",
+        "escalated": "Escaladé",
+        "expired": "Expiré"
+      },
+      "decision": {
+        "approve": "Approuver",
+        "review": "Revue",
+        "block": "Bloquer"
+      },
+      "dispositionLabel": "Décision",
+      "disposition": {
+        "confirmed_fraud": "Fraude confirmée",
+        "legitimate": "Légitime",
+        "escalated": "Escaladé"
+      },
+      "score": "Score du modèle",
+      "priority": "Priorité",
+      "txnId": "Paiement",
+      "assignedTo": "Assigné à",
+      "unassigned": "Non assigné",
+      "slaDue": "Échéance SLA",
+      "environment": "Environnement",
+      "modelVersion": "Modèle",
+      "claim": "Prendre",
+      "release": "Libérer",
+      "reopen": "Réouvrir",
+      "escalate": "Escalader",
+      "override": "Remplacer",
+      "decide": "Enregistrer la décision",
+      "notesLabel": "Note de l'analyste",
+      "notesPlaceholder": "Qu'avez-vous vérifié ? Ne collez jamais de numéros de carte, codes PIN ou jetons.",
+      "reasonCodesLabel": "Codes de motif",
+      "reasonCodesPlaceholder": "Séparés par des virgules, ex. RC_NEW_DEVICE, RC_VELOCITY_1H",
+      "simulatedLabel": "Décision simulée",
+      "simulatedHint": "Pour les démos uniquement : enregistrée avec source=simulated et exclue des métriques humaines.",
+      "decisionLogTitle": "Journal des décisions",
+      "decisionLogEmpty": "Aucune action enregistrée pour cet élément.",
+      "actor": "Acteur",
+      "occurredAt": "Quand",
+      "outcomeLabel": "Résultat",
+      "finalLabel": {
+        "confirmed": "Fraude confirmée par un humain",
+        "legitimate": "Légitime selon un humain",
+        "open": "Ouvert / non définitif",
+        "simulated": "Décision simulée (pas une décision humaine)"
+      },
+      "action": {
+        "claim": "Pris en charge",
+        "assign": "Assigné",
+        "release": "Libéré",
+        "set_disposition": "Décision enregistrée",
+        "escalate": "Escaladé",
+        "reopen": "Réouvert",
+        "override": "Remplacé",
+        "expire": "Expiré",
+        "import": "Signalé par le modèle"
+      }
+    },
+    "scorer": {
+      "title": "Détecteur de paiements QR",
+      "description": "Évaluez un paiement avec le modèle de fraude CatBoost et les règles transparentes, puis voyez la décision approuver / revue / bloquer expliquée.",
+      "presetTitle": "Essayer un scénario",
+      "preset": {
+        "ordinary": "Paiement ordinaire",
+        "hardCase": "Cas difficile : petite rafale, nouvel appareil",
+        "simSwap": "Schéma de SIM-swap",
+        "newMerchantBurst": "Nouvel appareil + rafale marchande"
+      },
+      "channel": "Canal",
+      "channels": {
+        "tpe": "Terminal (TPE)",
+        "internet": "Internet",
+        "mobile": "Mobile",
+        "p2p": "P2P"
+      },
+      "amount": "Montant (DZD)",
+      "merchantWilaya": "Wilaya du marchand",
+      "payerHomeWilaya": "Wilaya du payeur",
+      "ipWilaya": "Wilaya de connexion (IP)",
+      "deviceOs": "OS de l'appareil",
+      "deviceOsValues": {
+        "android": "Android",
+        "ios": "iOS",
+        "feature_phone": "Téléphone simple"
+      },
+      "deviceAgeDays": "Âge de l'appareil (jours)",
+      "failedPins": "PIN échoués (1 h)",
+      "payerTxnCount": "Paiements du payeur (1 h)",
+      "deviceTxnCount": "Paiements de l'appareil (1 h)",
+      "merchantTxnCount": "Paiements du marchand (1 h)",
+      "submit": "Évaluer le paiement",
+      "resultTitle": "Décision",
+      "decision": {
+        "approve": "Approuver",
+        "review": "Revue",
+        "block": "Bloquer"
+      },
+      "score": "Score de fraude",
+      "thresholds": "Seuils revue / blocage",
+      "explanations": "Ce que voit l'analyste",
+      "reasonsTitle": "Principaux signaux",
+      "candidateNote": "Un signalement de revue est un candidat détecté par le système, pas une fraude confirmée.",
+      "empty": "Évaluez un paiement pour voir la décision et ses raisons.",
+      "invalidAmount": "Saisissez un montant avec au plus deux décimales",
+      "invalidNumber": "Saisissez un nombre entier",
+      "required": "Ce champ est requis",
+      "errorTitle": "Impossible d'évaluer le paiement"
+    },
+    "metrics": {
+      "title": "Métriques de fraude",
+      "description": "Signalements du modèle sur 30 jours, séparés de ce qu'un humain a réellement confirmé.",
+      "assessments": "Évaluations",
+      "approve": "Approuvés",
+      "review": "Envoyés en revue",
+      "block": "Bloqués",
+      "openQueue": "File ouverte",
+      "decided": "Décidés",
+      "escalated": "Escaladés",
+      "confirmedFraud": "Fraude confirmée (humain)",
+      "legitimate": "Légitime (humain)",
+      "falseAlarms": "Fausses alertes",
+      "pendingReview": "En attente de revue",
+      "humanOnly": "Décisions humaines uniquement",
+      "simulatedOnly": "Décisions simulées (exclues des métriques humaines)",
+      "precision": "Précision à la revue",
+      "confirmationRate": "Taux de confirmation",
+      "benchmarkTitle": "Benchmark du modèle (test temporel)",
+      "prAuc": "PR-AUC test",
+      "rocAuc": "ROC-AUC test",
+      "refitPrAuc": "PR-AUC réajusté train+val",
+      "noScenarioPrAuc": "PR-AUC sans features de scénario",
+      "caveat": "Entraîné sur une simulation calibrée. device_is_new et les variables *_1h sont générées par les scénarios : la PR-AUC affichée est optimiste ; citez le chiffre sans scénario comme attente en production.",
+      "oldestOpen": "Plus ancien élément ouvert",
+      "hoursHint": "heures",
+      "empty": "Aucune métrique pour le moment.",
+      "errorTitle": "Impossible de charger les métriques de fraude"
     }
   }
 }

@@ -2,7 +2,13 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { orpcClient } from "@/lib/orpc";
-import { blacklistQueryKey, fraudQueueQueryKey, riskRulesQueryKey } from "./queries";
+import {
+  blacklistQueryKey,
+  fraudQueueQueryKey,
+  riskRulesQueryKey,
+  analystQueueQueryKey,
+  fraudMetricsQueryKey,
+} from "./queries";
 import type { BlacklistEntry, ReviewDecision } from "./types";
 
 /**
@@ -150,5 +156,212 @@ export function useBlacklistMutations() {
       add.reset();
       remove.reset();
     },
+  };
+}
+
+// --- C1 QR fraud detection ---
+
+function useInvalidateAnalystViews() {
+  const queryClient = useQueryClient();
+  return async (): Promise<void> => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: analystQueueQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: fraudMetricsQueryKey() }),
+    ]);
+  };
+}
+
+export interface AnalystQueueActionInput {
+  queueId: string;
+  disposition?: "confirmed_fraud" | "legitimate" | "escalated";
+  reasonCodes?: string[];
+  notes?: string;
+  simulated?: boolean;
+  analystId?: string;
+}
+
+/** Claim / dispose / escalate / reopen / override for one queue item. */
+export function useAnalystQueueActions() {
+  const invalidate = useInvalidateAnalystViews();
+  const claim = useMutation({
+    retry: false,
+    mutationFn: (input: AnalystQueueActionInput) =>
+      orpcClient.payments.risk.claimAnalystQueueItem({ queueId: input.queueId }),
+    onSuccess: invalidate,
+  });
+  const release = useMutation({
+    retry: false,
+    mutationFn: (input: AnalystQueueActionInput) =>
+      orpcClient.payments.risk.releaseAnalystQueueItem({ queueId: input.queueId }),
+    onSuccess: invalidate,
+  });
+  const dispose = useMutation({
+    retry: false,
+    mutationFn: (input: AnalystQueueActionInput) =>
+      orpcClient.payments.risk.setAnalystDisposition({
+        queueId: input.queueId,
+        disposition: input.disposition ?? "legitimate",
+        reasonCodes: input.reasonCodes,
+        notes: input.notes,
+        simulated: input.simulated,
+      }),
+    onSuccess: invalidate,
+  });
+  const escalate = useMutation({
+    retry: false,
+    mutationFn: (input: AnalystQueueActionInput) =>
+      orpcClient.payments.risk.escalateAnalystQueueItem({
+        queueId: input.queueId,
+        reasonCodes: input.reasonCodes,
+        notes: input.notes,
+      }),
+    onSuccess: invalidate,
+  });
+  const reopen = useMutation({
+    retry: false,
+    mutationFn: (input: AnalystQueueActionInput) =>
+      orpcClient.payments.risk.reopenAnalystQueueItem({
+        queueId: input.queueId,
+        notes: input.notes,
+      }),
+    onSuccess: invalidate,
+  });
+  const override = useMutation({
+    retry: false,
+    mutationFn: (input: AnalystQueueActionInput) =>
+      orpcClient.payments.risk.overrideAnalystDisposition({
+        queueId: input.queueId,
+        disposition: input.disposition ?? "legitimate",
+        reasonCodes: input.reasonCodes,
+        notes: input.notes,
+      }),
+    onSuccess: invalidate,
+  });
+  const assign = useMutation({
+    retry: false,
+    mutationFn: (input: AnalystQueueActionInput) =>
+      orpcClient.payments.risk.assignAnalystQueueItem({
+        queueId: input.queueId,
+        analystId: input.analystId ?? "",
+      }),
+    onSuccess: invalidate,
+  });
+
+  const all = [claim, release, dispose, escalate, reopen, override, assign];
+  return {
+    async claim(input: AnalystQueueActionInput) {
+      claim.reset();
+      try {
+        await claim.mutateAsync(input);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async release(input: AnalystQueueActionInput) {
+      release.reset();
+      try {
+        await release.mutateAsync(input);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async dispose(input: AnalystQueueActionInput) {
+      dispose.reset();
+      try {
+        await dispose.mutateAsync(input);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async escalate(input: AnalystQueueActionInput) {
+      escalate.reset();
+      try {
+        await escalate.mutateAsync(input);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async reopen(input: AnalystQueueActionInput) {
+      reopen.reset();
+      try {
+        await reopen.mutateAsync(input);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async override(input: AnalystQueueActionInput) {
+      override.reset();
+      try {
+        await override.mutateAsync(input);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    pending: all.some((mutation) => mutation.isPending),
+    error: all.find((mutation) => mutation.error)?.error ?? null,
+    resetError: () => {
+      for (const mutation of all) mutation.reset();
+    },
+  };
+}
+
+export interface ScorePaymentInput {
+  amountDzd: number;
+  channel: "tpe" | "internet" | "mobile" | "p2p";
+  merchantWilaya: string;
+  payerHomeWilaya: string;
+  ipWilaya: string;
+  deviceOs: string;
+  deviceAgeDays: number;
+  failedPins1h: number;
+  payerTxnCount1h: number;
+  deviceTxnCount1h: number;
+  merchantTxnCount1h: number;
+  subjectId?: string;
+}
+
+export function useScorePaymentMutation() {
+  const invalidate = useInvalidateAnalystViews();
+  const mutation = useMutation({
+    retry: false,
+    mutationFn: (input: ScorePaymentInput) =>
+      orpcClient.payments.risk.scoreQrPayment({
+        amountDzd: input.amountDzd,
+        channel: input.channel,
+        merchantWilaya: input.merchantWilaya,
+        payerHomeWilaya: input.payerHomeWilaya,
+        ipWilaya: input.ipWilaya,
+        deviceOs: input.deviceOs,
+        deviceAgeDays: input.deviceAgeDays,
+        failedPins1h: input.failedPins1h,
+        subjectId: input.subjectId,
+        velocity: {
+          payerTxnCount1h: input.payerTxnCount1h,
+          deviceTxnCount1h: input.deviceTxnCount1h,
+          merchantTxnCount1h: input.merchantTxnCount1h,
+        },
+      }),
+    onSuccess: invalidate,
+  });
+  return {
+    async run(input: ScorePaymentInput) {
+      mutation.reset();
+      try {
+        return await mutation.mutateAsync(input);
+      } catch {
+        return null;
+      }
+    },
+    data: mutation.data ?? null,
+    pending: mutation.isPending,
+    error: mutation.error,
+    reset: () => mutation.reset(),
+    resetError: () => mutation.reset(),
   };
 }

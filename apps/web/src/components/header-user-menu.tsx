@@ -69,8 +69,6 @@ export function HeaderUserMenu({
           <DropdownMenuItem onClick={() => onNavigate("/notifications")}>
             {t("notifications")}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onNavigate("/jobs")}>{t("jobs")}</DropdownMenuItem>
-
           <DropdownMenuItem onClick={() => onNavigate("/settings")}>
             {t("settings")}
           </DropdownMenuItem>
