@@ -36,7 +36,6 @@ const developerContractErrors = {
   NOT_FOUND: { message: "The resource was not found" },
   BAD_REQUEST: { message: "The request is invalid" },
   CONFLICT: { message: "The request conflicts with current state" },
-  NOT_IMPLEMENTED: { message: "Reserved for Wave 1 implementation" },
   INTERNAL_SERVER_ERROR: { message: "The operation could not be committed" },
 } as const;
 

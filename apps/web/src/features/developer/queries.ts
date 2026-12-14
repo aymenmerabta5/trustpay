@@ -53,6 +53,13 @@ export function useStatementsQuery() {
   return useScopedQuery(["developer", "statements"], listStatements);
 }
 
+export function useInvalidateDeveloperQueries() {
+  const queryClient = useQueryClient();
+  return async (): Promise<void> => {
+    await invalidateDeveloperQueries(queryClient);
+  };
+}
+
 export async function invalidateDeveloperQueries(queryClient: ReturnType<typeof useQueryClient>) {
   await queryClient.invalidateQueries({ queryKey: ["developer"] });
   const scope = currentQueryAuthScope(queryClient);

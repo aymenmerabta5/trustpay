@@ -106,7 +106,7 @@ afterAll(async () => {
   const { apiKeys, ledgerTransactions, webhookDeliveries, webhookEndpoints, wallets } = dbModule;
   await dbModule.db
     .delete(webhookDeliveries)
-    .where(sql`${webhookDeliveries.idempotencyKey} like 'test-dev:%'`);
+    .where(sql`${webhookDeliveries.idempotencyKey} like 'evt:test-dev-%'`);
   await dbModule.db.delete(apiKeys).where(sql`${apiKeys.name} like 'A11 test key%'`);
   await dbModule.db
     .delete(webhookEndpoints)
@@ -190,7 +190,12 @@ describe("developer DB integration (self-skips without a local DB)", () => {
         paymentId: "pay_test_1",
       });
       expect(result.deliveries.length).toBeGreaterThan(0);
-      const delivery = result.deliveries[0]!;
+      // The seed also subscribes alice's demo endpoint to payment.completed;
+      // select the delivery for the endpoint created by this test.
+      const delivery = result.deliveries.find(
+        (candidate) => candidate.endpointId === created.endpoint.id,
+      )!;
+      expect(delivery).toBeDefined();
       expect(delivery.status).toBe("delivered");
       expect(delivery.attempts).toBe(1);
       expect(received.length).toBeGreaterThan(0);

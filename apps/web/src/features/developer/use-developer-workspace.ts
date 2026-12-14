@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useAppForm, useStore } from "@/components/ui/form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import {
@@ -14,10 +13,10 @@ import {
 } from "./mutations";
 import { parseEventList } from "./model";
 import {
-  invalidateDeveloperQueries,
   useDeveloperDeliveriesQuery,
   useDeveloperKeysQuery,
   useDeveloperWebhooksQuery,
+  useInvalidateDeveloperQueries,
 } from "./queries";
 
 type DeveloperAction =
@@ -35,7 +34,7 @@ interface RevealedSecret {
 }
 
 export function useDeveloperWorkspace() {
-  const queryClient = useQueryClient();
+  const invalidateQueries = useInvalidateDeveloperQueries();
   const keysQuery = useDeveloperKeysQuery();
   const webhooksQuery = useDeveloperWebhooksQuery();
   const [selectedEndpointId, setSelectedEndpointId] = useState<string | null>(null);
@@ -116,7 +115,7 @@ export function useDeveloperWorkspace() {
     },
     {
       onSuccess: async (result, _action, isCurrent) => {
-        await invalidateDeveloperQueries(queryClient);
+        await invalidateQueries();
         if (isCurrent() && result.revealed?.value) {
           setRevealed(result.revealed);
         }
@@ -125,43 +124,47 @@ export function useDeveloperWorkspace() {
   );
 
   return {
-    keys: keysQuery.data?.items ?? [],
-    webhooks: webhooksQuery.data?.items ?? [],
-    deliveries: deliveriesQuery.data?.items ?? [],
-    selectedEndpointId,
-    selectEndpoint: setSelectedEndpointId,
-    keyName,
-    setKeyName: (value: string) => keyForm.setFieldValue("name", value),
-    keyScopes,
-    setKeyScopes: (value: string) => keyForm.setFieldValue("scopes", value),
-    webhookUrl,
-    setWebhookUrl: (value: string) => webhookForm.setFieldValue("url", value),
-    webhookDescription,
-    setWebhookDescription: (value: string) => webhookForm.setFieldValue("description", value),
-    webhookEvents,
-    setWebhookEvents: (value: string) => webhookForm.setFieldValue("events", value),
+    apiKeys: {
+      items: keysQuery.data?.items ?? [],
+      name: keyName,
+      setName: (value: string) => keyForm.setFieldValue("name", value),
+      scopes: keyScopes,
+      setScopes: (value: string) => keyForm.setFieldValue("scopes", value),
+      submit: () => {
+        void keyForm.handleSubmit();
+      },
+      revoke: (keyId: string) => {
+        void mutation.run({ kind: "revokeKey", keyId });
+      },
+      rotate: (keyId: string) => {
+        void mutation.run({ kind: "rotateKey", keyId });
+      },
+    },
+    webhooks: {
+      items: webhooksQuery.data?.items ?? [],
+      deliveries: deliveriesQuery.data?.items ?? [],
+      selectedEndpointId,
+      selectEndpoint: setSelectedEndpointId,
+      url: webhookUrl,
+      setUrl: (value: string) => webhookForm.setFieldValue("url", value),
+      description: webhookDescription,
+      setDescription: (value: string) => webhookForm.setFieldValue("description", value),
+      events: webhookEvents,
+      setEvents: (value: string) => webhookForm.setFieldValue("events", value),
+      submit: () => {
+        void webhookForm.handleSubmit();
+      },
+      remove: (endpointId: string) => {
+        void mutation.run({ kind: "deleteWebhook", endpointId });
+      },
+      retry: (deliveryId: string, endpointId: string) => {
+        void mutation.run({ kind: "retryDelivery", deliveryId, endpointId });
+      },
+    },
     revealed,
     dismissRevealed: () => setRevealed(null),
     pending: mutation.isPending,
     error:
       mutation.error?.message ?? keysQuery.error?.message ?? webhooksQuery.error?.message ?? null,
-    submitKey: () => {
-      void keyForm.handleSubmit();
-    },
-    submitWebhook: () => {
-      void webhookForm.handleSubmit();
-    },
-    revokeKey: (keyId: string) => {
-      void mutation.run({ kind: "revokeKey", keyId });
-    },
-    rotateKey: (keyId: string) => {
-      void mutation.run({ kind: "rotateKey", keyId });
-    },
-    removeWebhook: (endpointId: string) => {
-      void mutation.run({ kind: "deleteWebhook", endpointId });
-    },
-    retryDelivery: (deliveryId: string, endpointId: string) => {
-      void mutation.run({ kind: "retryDelivery", deliveryId, endpointId });
-    },
   };
 }
