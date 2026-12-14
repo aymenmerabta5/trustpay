@@ -93,7 +93,10 @@ export const createWebhookInputSchema = z.object({
   description: z.string().trim().max(500).optional(),
   events: z.array(z.string().trim().min(1).max(128)).max(64).optional(),
 });
-export const createWebhookOutputSchema = webhookEndpointDtoSchema;
+// Additive (A11): the signing secret is returned exactly once at creation.
+export const createWebhookOutputSchema = webhookEndpointDtoSchema.extend({
+  signingSecret: z.string().optional(),
+});
 export const updateWebhookInputSchema = z.object({
   endpointId: idInputSchema,
   url: z.string().trim().url().max(2048).optional(),
@@ -167,3 +170,23 @@ export const exportStatementOutputSchema = z.object({
   format: z.enum(["csv", "json"]),
   content: z.string(),
 });
+
+// Additive (A11): receipt data for one completed payment (ledger transaction).
+export const getReceiptInputSchema = z.object({ paymentId: idInputSchema });
+export const paymentReceiptLineDtoSchema = z.object({
+  walletId: z.string(),
+  amountMinor: amountMinorValueSchema,
+  balanceAfterMinor: amountMinorValueSchema,
+  kind: z.string(),
+  sequence: z.number().int(),
+});
+export const paymentReceiptDtoSchema = z.object({
+  paymentId: z.string(),
+  kind: z.string(),
+  currency: currencyValueSchema,
+  createdAt: z.iso.datetime(),
+  referenceType: z.string().nullable(),
+  referenceId: z.string().nullable(),
+  lines: z.array(paymentReceiptLineDtoSchema),
+});
+export const getReceiptOutputSchema = paymentReceiptDtoSchema;

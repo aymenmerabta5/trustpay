@@ -26,6 +26,8 @@ import {
   getStatementOutputSchema,
   exportStatementInputSchema,
   exportStatementOutputSchema,
+  getReceiptInputSchema,
+  getReceiptOutputSchema,
 } from "./schemas";
 
 const developerContractErrors = {
@@ -34,7 +36,6 @@ const developerContractErrors = {
   NOT_FOUND: { message: "The resource was not found" },
   BAD_REQUEST: { message: "The request is invalid" },
   CONFLICT: { message: "The request conflicts with current state" },
-  NOT_IMPLEMENTED: { message: "Reserved for Wave 1 implementation" },
   INTERNAL_SERVER_ERROR: { message: "The operation could not be committed" },
 } as const;
 
@@ -107,4 +108,10 @@ export const statementsContract = {
     .errors(developerContractErrors)
     .input(exportStatementInputSchema)
     .output(exportStatementOutputSchema),
+  // Additive (A11): receipt data by payment (ledger transaction) id.
+  getReceipt: oc
+    .route({ method: "GET", path: "/payments/statements/receipts/{paymentId}" })
+    .errors(developerContractErrors)
+    .input(getReceiptInputSchema)
+    .output(getReceiptOutputSchema),
 };

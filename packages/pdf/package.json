@@ -4,6 +4,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./client/usePdf": "./src/client/usePdf.ts",
+    "./templates/receipt": "./src/templates/receipt.tsx",
+    "./templates/statement": "./src/templates/statement.tsx",
     "./templates/invoice": "./src/templates/invoice.tsx",
     "./templates/certificate": "./src/templates/certificate.tsx",
     "./templates/agreement": "./src/templates/agreement.tsx"
@@ -16,6 +18,7 @@
   },
   "dependencies": {
     "@react-pdf/renderer": "4.9.1",
+    "@repo/kernel": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "dejavu-fonts-ttf": "2.37.3",
     "pdfkit": "0.21.0",

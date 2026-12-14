@@ -7,6 +7,11 @@ export { default as VerifyEmail } from "./templates/VerifyEmail";
 export { default as ResetPasswordEmail } from "./templates/ResetPassword";
 export { default as WelcomeEmail } from "./templates/Welcome";
 export { default as MagicLinkEmail } from "./templates/MagicLink";
+export { default as PaymentReceivedEmail } from "./templates/PaymentReceived";
+export { default as PaymentSentEmail } from "./templates/PaymentSent";
+export { default as SecurityAlertEmail } from "./templates/SecurityAlert";
+export { default as PayoutRefundNoticeEmail } from "./templates/PayoutRefundNotice";
+export type { PayoutRefundNoticeKind } from "./templates/PayoutRefundNotice";
 export {
   EMAIL_LOCALES,
   emailDirection,
