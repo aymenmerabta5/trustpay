@@ -5,7 +5,7 @@ import type { RiskTransportContext } from "./context";
 
 export function createRiskProcedures<TContext extends RiskTransportContext>() {
   const implementer = implement<typeof riskContract, TContext>(riskContract);
-  const actions = createRiskActions();
+  const actions = createRiskActions<TContext>();
   return {
     evaluateRisk: implementer.evaluateRisk.handler(actions.evaluateRisk),
     listRules: implementer.listRules.handler(actions.listRules),
@@ -15,6 +15,14 @@ export function createRiskProcedures<TContext extends RiskTransportContext>() {
     listRiskEvents: implementer.listRiskEvents.handler(actions.listRiskEvents),
     listFraudQueue: implementer.listFraudQueue.handler(actions.listFraudQueue),
     reviewRiskEvent: implementer.reviewRiskEvent.handler(actions.reviewRiskEvent),
+    // Additive (A08)
+    createChallenge: implementer.createChallenge.handler(actions.createChallenge),
+    getChallenge: implementer.getChallenge.handler(actions.getChallenge),
+    verifyChallenge: implementer.verifyChallenge.handler(actions.verifyChallenge),
+    listBlacklist: implementer.listBlacklist.handler(actions.listBlacklist),
+    addBlacklistEntry: implementer.addBlacklistEntry.handler(actions.addBlacklistEntry),
+    removeBlacklistEntry: implementer.removeBlacklistEntry.handler(actions.removeBlacklistEntry),
+    setAccountLocked: implementer.setAccountLocked.handler(actions.setAccountLocked),
   };
 }
 
