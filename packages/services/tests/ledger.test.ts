@@ -67,7 +67,12 @@ beforeAll(async () => {
 afterAll(async () => {
   if (!dbModule || createdWalletIds.length === 0) return;
   const { sql } = await import("drizzle-orm");
-  const { wallets } = dbModule;
+  const { ledgerTransactions, wallets } = dbModule;
+  // ledger_entries.wallet_id is RESTRICT (ledger immutability), so test
+  // transactions must be removed first; entries cascade from transactions.
+  await dbModule.db
+    .delete(ledgerTransactions)
+    .where(sql`${ledgerTransactions.idempotencyKey} like 'test-%'`);
   await dbModule.db.delete(wallets).where(
     sql`${wallets.id} in (${sql.join(
       createdWalletIds.map((id) => sql`${id}`),
