@@ -1,0 +1,122 @@
+{
+  "wallet": {
+    "title": "Portefeuille",
+    "description": "Vos soldes simulés, comptes bancaires de test et mouvements d'argent. Simulation — aucun argent réel.",
+    "balances": "Soldes",
+    "available": "Disponible",
+    "balance": "Solde",
+    "held": "Bloqué",
+    "topup": "Recharger",
+    "withdraw": "Retirer",
+    "unavailable": "Portefeuille indisponible",
+    "unavailableDescription": "Vos soldes n'ont pas pu être chargés. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "noWallets": "Aucun portefeuille",
+    "noWalletsDescription": "Un portefeuille simulé apparaîtra ici une fois votre compte configuré.",
+    "recentActivity": "Activité récente",
+    "recentActivityDescription": "Vos dernières transactions simulées.",
+    "noActivity": "Aucune activité",
+    "noActivityDescription": "Rechargez votre portefeuille pour voir votre première transaction ici."
+  },
+  "topup": {
+    "title": "Recharger le portefeuille",
+    "description": "Transférez de l'argent simulé de votre compte bancaire de test vers votre portefeuille.",
+    "submit": "Recharger"
+  },
+  "withdraw": {
+    "title": "Retirer vers la banque",
+    "description": "Transférez de l'argent simulé de votre portefeuille vers votre compte bancaire de test.",
+    "submit": "Retirer"
+  },
+  "money": {
+    "amountLabel": "Montant",
+    "amountPlaceholder": "500,00",
+    "currencyLabel": "Devise",
+    "bankAccountLabel": "Compte bancaire de test",
+    "defaultBank": "Compte bancaire par défaut",
+    "noBankAccount": "Ajoutez d'abord un compte bancaire de test pour cette devise.",
+    "cancel": "Annuler",
+    "errorTitle": "Une erreur est survenue"
+  },
+  "bank": {
+    "title": "Comptes bancaires de test",
+    "description": "Instruments simulés utilisés pour les recharges et les retraits.",
+    "add": "Ajouter un compte de test",
+    "addTitle": "Ajouter un compte bancaire de test",
+    "addDescription": "Ajoutez un IBAN ou un instrument de carte simulé. Rien de réel n'est conservé.",
+    "labelLabel": "Libellé",
+    "accountNumberLabel": "IBAN / numéro de carte (affichage masqué)",
+    "accountNumberPlaceholder": "DE89 •••• 4821",
+    "default": "Par défaut",
+    "remove": "Supprimer",
+    "empty": "Aucun compte bancaire de test",
+    "emptyDescription": "Ajoutez un compte bancaire simulé pour recharger votre portefeuille."
+  },
+  "holds": {
+    "title": "Blocages",
+    "description": "Fonds réservés sur vos portefeuilles et indisponibles pour le moment.",
+    "expires": "expire le",
+    "empty": "Aucun blocage actif",
+    "emptyDescription": "Les fonds bloqués apparaîtront ici pendant leur réservation."
+  },
+  "transactions": {
+    "title": "Transactions",
+    "description": "Votre historique de paiements simulés. Sélectionnez une transaction pour son reçu.",
+    "filters": "Filtres",
+    "kindLabel": "Type",
+    "currencyLabel": "Devise",
+    "fromLabel": "Du",
+    "toLabel": "Au",
+    "allKinds": "Tous les types",
+    "allCurrencies": "Toutes les devises",
+    "empty": "Aucune transaction ne correspond",
+    "emptyDescription": "Essayez d'autres filtres, ou rechargez votre portefeuille pour en créer une.",
+    "loadMore": "Charger plus",
+    "loadingMore": "Chargement…",
+    "unavailable": "Transactions indisponibles"
+  },
+  "detail": {
+    "back": "Retour aux transactions",
+    "completed": "Terminée",
+    "yourAmount": "Votre montant",
+    "currency": "Devise",
+    "reference": "Référence",
+    "entries": "Écritures comptables",
+    "entryKind": "Type",
+    "entryWallet": "Portefeuille",
+    "entryAmount": "Montant",
+    "balanceAfter": "Solde après",
+    "yours": "Le vôtre",
+    "unavailable": "Transaction indisponible",
+    "unavailableDescription": "Cette transaction n'a pas pu être chargée. Elle appartient peut-être à un autre compte."
+  },
+  "dashboard": {
+    "title": "Solde du portefeuille",
+    "description": "Vos soldes disponibles simulés.",
+    "openWallet": "Ouvrir le portefeuille",
+    "unavailable": "Solde indisponible pour le moment.",
+    "empty": "Aucun portefeuille pour le moment.",
+    "held": "Bloqué :"
+  },
+  "errors": {
+    "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+    "invalidBankAccount": "Saisissez un libellé et un numéro de compte masqué d'au moins 4 caractères.",
+    "insufficientFunds": "Solde disponible insuffisant pour ce retrait.",
+    "bankAccountRequired": "Ajoutez d'abord un compte bancaire de test pour cette devise.",
+    "bankAccountNotFound": "Ce compte bancaire de test est introuvable.",
+    "bankCurrencyMismatch": "La devise du compte bancaire ne correspond pas à celle du portefeuille.",
+    "riskBlocked": "Cette opération a été bloquée par la politique de risque.",
+    "unauthorized": "Vous devez vous connecter pour continuer.",
+    "conflict": "Cette demande entre en conflit avec une précédente. Veuillez vérifier et réessayer.",
+    "generic": "L'opération n'a pas pu être terminée. Veuillez réessayer."
+  },
+  "kinds": {
+    "topup": "Recharge",
+    "withdrawal": "Retrait",
+    "transfer": "Transfert",
+    "checkout": "Paiement",
+    "refund": "Remboursement",
+    "escrow_capture": "Libération de séquestre",
+    "payout": "Versement"
+  }
+}

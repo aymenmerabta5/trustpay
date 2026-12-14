@@ -1,0 +1,122 @@
+{
+  "wallet": {
+    "title": "Wallet",
+    "description": "Your simulated balances, test bank accounts and money movements. Simulated — no real money.",
+    "balances": "Balances",
+    "available": "Available",
+    "balance": "Balance",
+    "held": "Held",
+    "topup": "Top up",
+    "withdraw": "Withdraw",
+    "unavailable": "Wallet unavailable",
+    "unavailableDescription": "Your balances could not be loaded. Please try again.",
+    "retry": "Retry",
+    "noWallets": "No wallets yet",
+    "noWalletsDescription": "A simulated wallet will appear here once your account is set up.",
+    "recentActivity": "Recent activity",
+    "recentActivityDescription": "Your latest simulated transactions.",
+    "noActivity": "No activity yet",
+    "noActivityDescription": "Top up your wallet to see your first transaction here."
+  },
+  "topup": {
+    "title": "Top up wallet",
+    "description": "Move simulated money from your test bank account into your wallet.",
+    "submit": "Top up"
+  },
+  "withdraw": {
+    "title": "Withdraw to bank",
+    "description": "Move simulated money from your wallet back to your test bank account.",
+    "submit": "Withdraw"
+  },
+  "money": {
+    "amountLabel": "Amount",
+    "amountPlaceholder": "500.00",
+    "currencyLabel": "Currency",
+    "bankAccountLabel": "Test bank account",
+    "defaultBank": "Default bank account",
+    "noBankAccount": "Add a test bank account for this currency first.",
+    "cancel": "Cancel",
+    "errorTitle": "Something went wrong"
+  },
+  "bank": {
+    "title": "Test bank accounts",
+    "description": "Simulated instruments used for top-ups and withdrawals.",
+    "add": "Add test bank",
+    "addTitle": "Add test bank account",
+    "addDescription": "Add a simulated IBAN or card instrument. Nothing real is stored.",
+    "labelLabel": "Label",
+    "accountNumberLabel": "IBAN / card number (masked display)",
+    "accountNumberPlaceholder": "DE89 •••• 4821",
+    "default": "Default",
+    "remove": "Remove",
+    "empty": "No test bank accounts",
+    "emptyDescription": "Add a simulated bank account to top up your wallet."
+  },
+  "holds": {
+    "title": "Holds",
+    "description": "Funds reserved on your wallets and currently unavailable to spend.",
+    "expires": "expires",
+    "empty": "No active holds",
+    "emptyDescription": "Held funds will appear here while they are reserved."
+  },
+  "transactions": {
+    "title": "Transactions",
+    "description": "Your simulated payment history. Select a transaction for its receipt.",
+    "filters": "Filters",
+    "kindLabel": "Type",
+    "currencyLabel": "Currency",
+    "fromLabel": "From",
+    "toLabel": "To",
+    "allKinds": "All types",
+    "allCurrencies": "All currencies",
+    "empty": "No transactions match",
+    "emptyDescription": "Try different filters, or top up your wallet to create one.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "unavailable": "Transactions unavailable"
+  },
+  "detail": {
+    "back": "Back to transactions",
+    "completed": "Completed",
+    "yourAmount": "Your amount",
+    "currency": "Currency",
+    "reference": "Reference",
+    "entries": "Ledger entries",
+    "entryKind": "Kind",
+    "entryWallet": "Wallet",
+    "entryAmount": "Amount",
+    "balanceAfter": "Balance after",
+    "yours": "Yours",
+    "unavailable": "Transaction unavailable",
+    "unavailableDescription": "This transaction could not be loaded. It may belong to another account."
+  },
+  "dashboard": {
+    "title": "Wallet balance",
+    "description": "Your simulated available balances.",
+    "openWallet": "Open wallet",
+    "unavailable": "Balance unavailable right now.",
+    "empty": "No wallets yet.",
+    "held": "Held:"
+  },
+  "errors": {
+    "invalidAmount": "Enter a valid amount greater than zero.",
+    "invalidBankAccount": "Enter a label and a masked account number of at least 4 characters.",
+    "insufficientFunds": "Insufficient available balance for this withdrawal.",
+    "bankAccountRequired": "Add a test bank account for this currency first.",
+    "bankAccountNotFound": "That test bank account was not found.",
+    "bankCurrencyMismatch": "The bank account currency does not match the wallet currency.",
+    "riskBlocked": "This operation was stopped by risk policy.",
+    "unauthorized": "You need to sign in to continue.",
+    "conflict": "This request conflicts with an earlier one. Please review and try again.",
+    "generic": "The operation could not be completed. Please try again."
+  },
+  "kinds": {
+    "topup": "Top-up",
+    "withdrawal": "Withdrawal",
+    "transfer": "Transfer",
+    "checkout": "Checkout payment",
+    "refund": "Refund",
+    "escrow_capture": "Escrow release",
+    "payout": "Payout"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "wallet": {
+    "title": "المحفظة",
+    "description": "أرصدتكم المحاكاة وحساباتكم البنكية التجريبية وحركات أموالكم. محاكاة — لا أموال حقيقية.",
+    "balances": "الأرصدة",
+    "available": "المتاح",
+    "balance": "الرصيد",
+    "held": "المحجوز",
+    "topup": "شحن",
+    "withdraw": "سحب",
+    "unavailable": "المحفظة غير متاحة",
+    "unavailableDescription": "تعذّر تحميل أرصدتكم. يرجى المحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "noWallets": "لا محافظ بعد",
+    "noWalletsDescription": "ستظهر محفظة محاكاة هنا بعد إعداد حسابكم.",
+    "recentActivity": "النشاط الأخير",
+    "recentActivityDescription": "أحدث معاملاتكم المحاكاة.",
+    "noActivity": "لا نشاط بعد",
+    "noActivityDescription": "اشحنوا محفظتكم لرؤية أول معاملة هنا."
+  },
+  "topup": {
+    "title": "شحن المحفظة",
+    "description": "انقلوا أموالاً محاكاة من حسابكم البنكي التجريبي إلى محفظتكم.",
+    "submit": "شحن"
+  },
+  "withdraw": {
+    "title": "السحب إلى البنك",
+    "description": "انقلوا أموالاً محاكاة من محفظتكم إلى حسابكم البنكي التجريبي.",
+    "submit": "سحب"
+  },
+  "money": {
+    "amountLabel": "المبلغ",
+    "amountPlaceholder": "500.00",
+    "currencyLabel": "العملة",
+    "bankAccountLabel": "الحساب البنكي التجريبي",
+    "defaultBank": "الحساب البنكي الافتراضي",
+    "noBankAccount": "أضيفوا أولاً حساباً بنكياً تجريبياً لهذه العملة.",
+    "cancel": "إلغاء",
+    "errorTitle": "حدث خطأ ما"
+  },
+  "bank": {
+    "title": "الحسابات البنكية التجريبية",
+    "description": "أدوات محاكاة تُستخدم للشحن والسحب.",
+    "add": "إضافة حساب تجريبي",
+    "addTitle": "إضافة حساب بنكي تجريبي",
+    "addDescription": "أضيفوا رقم IBAN أو بطاقة محاكاة. لا يُخزَّن أي شيء حقيقي.",
+    "labelLabel": "التسمية",
+    "accountNumberLabel": "رقم IBAN / البطاقة (عرض مخفي)",
+    "accountNumberPlaceholder": "DE89 •••• 4821",
+    "default": "افتراضي",
+    "remove": "إزالة",
+    "empty": "لا حسابات بنكية تجريبية",
+    "emptyDescription": "أضيفوا حساباً بنكياً محاكاة لشحن محفظتكم."
+  },
+  "holds": {
+    "title": "الحجوزات",
+    "description": "أموال محجوزة على محافظكم وغير متاحة للإنفاق حالياً.",
+    "expires": "ينتهي في",
+    "empty": "لا حجوزات نشطة",
+    "emptyDescription": "ستظهر الأموال المحجوزة هنا أثناء حجزها."
+  },
+  "transactions": {
+    "title": "المعاملات",
+    "description": "سجل مدفوعاتكم المحاكاة. اختاروا معاملة لعرض إيصالها.",
+    "filters": "عوامل التصفية",
+    "kindLabel": "النوع",
+    "currencyLabel": "العملة",
+    "fromLabel": "من",
+    "toLabel": "إلى",
+    "allKinds": "كل الأنواع",
+    "allCurrencies": "كل العملات",
+    "empty": "لا معاملات مطابقة",
+    "emptyDescription": "جرّبوا عوامل تصفية أخرى، أو اشحنوا محفظتكم لإنشاء معاملة.",
+    "loadMore": "تحميل المزيد",
+    "loadingMore": "جارٍ التحميل…",
+    "unavailable": "المعاملات غير متاحة"
+  },
+  "detail": {
+    "back": "عودة إلى المعاملات",
+    "completed": "مكتملة",
+    "yourAmount": "مبلغكم",
+    "currency": "العملة",
+    "reference": "المرجع",
+    "entries": "قيود دفتر الأستاذ",
+    "entryKind": "النوع",
+    "entryWallet": "المحفظة",
+    "entryAmount": "المبلغ",
+    "balanceAfter": "الرصيد بعد",
+    "yours": "لكم",
+    "unavailable": "المعاملة غير متاحة",
+    "unavailableDescription": "تعذّر تحميل هذه المعاملة. قد تنتمي إلى حساب آخر."
+  },
+  "dashboard": {
+    "title": "رصيد المحفظة",
+    "description": "أرصدتكم المتاحة المحاكاة.",
+    "openWallet": "فتح المحفظة",
+    "unavailable": "الرصيد غير متاح حالياً.",
+    "empty": "لا محافظ بعد.",
+    "held": "المحجوز:"
+  },
+  "errors": {
+    "invalidAmount": "أدخلوا مبلغاً صالحاً أكبر من الصفر.",
+    "invalidBankAccount": "أدخلوا تسمية ورقم حساب مخفياً من 4 أحرف على الأقل.",
+    "insufficientFunds": "الرصيد المتاح غير كافٍ لهذا السحب.",
+    "bankAccountRequired": "أضيفوا أولاً حساباً بنكياً تجريبياً لهذه العملة.",
+    "bankAccountNotFound": "لم يُعثر على ذلك الحساب البنكي التجريبي.",
+    "bankCurrencyMismatch": "عملة الحساب البنكي لا تطابق عملة المحفظة.",
+    "riskBlocked": "أوقفت سياسة المخاطر هذه العملية.",
+    "unauthorized": "تحتاجون إلى تسجيل الدخول للمتابعة.",
+    "conflict": "يتعارض هذا الطلب مع طلب سابق. يرجى المراجعة والمحاولة مرة أخرى.",
+    "generic": "تعذّر إتمام العملية. يرجى المحاولة مرة أخرى."
+  },
+  "kinds": {
+    "topup": "شحن",
+    "withdrawal": "سحب",
+    "transfer": "تحويل",
+    "checkout": "دفع",
+    "refund": "استرداد",
+    "escrow_capture": "تحرير الضمان",
+    "payout": "دفع للمستفيد"
+  }
+}

@@ -24,6 +24,10 @@ import {
   getWithdrawalOutputSchema,
   listHistoryInputSchema,
   listHistoryOutputSchema,
+  listHoldsInputSchema,
+  listHoldsOutputSchema,
+  getTransactionInputSchema,
+  getTransactionOutputSchema,
 } from "./schemas";
 
 const walletContractErrors = {
@@ -97,4 +101,16 @@ export const walletContract = {
     .errors(walletContractErrors)
     .input(listHistoryInputSchema)
     .output(listHistoryOutputSchema),
+  /** Additive (A03): active/released/captured holds on the caller's wallets. */
+  listHolds: oc
+    .route({ method: "GET", path: "/payments/wallet/holds" })
+    .errors(walletContractErrors)
+    .input(listHoldsInputSchema)
+    .output(listHoldsOutputSchema),
+  /** Additive (A03): one ledger transaction as receipt data (PDF rendering is A11). */
+  getTransaction: oc
+    .route({ method: "GET", path: "/payments/wallet/history/{transactionId}" })
+    .errors(walletContractErrors)
+    .input(getTransactionInputSchema)
+    .output(getTransactionOutputSchema),
 };

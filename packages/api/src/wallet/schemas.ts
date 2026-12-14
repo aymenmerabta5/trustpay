@@ -77,6 +77,8 @@ export const topupDtoSchema = z.object({
   feeMinor: amountMinorValueSchema,
   status: z.string(),
   idempotencyKey: z.string(),
+  /** Additive (A03): ledger transaction id once completed. */
+  ledgerTransactionId: z.string().nullable(),
   createdAt: z.iso.datetime(),
   completedAt: z.iso.datetime().nullable(),
 });
@@ -91,6 +93,8 @@ export const withdrawalDtoSchema = z.object({
   netMinor: amountMinorValueSchema,
   status: z.string(),
   idempotencyKey: z.string(),
+  /** Additive (A03): ledger transaction id once completed. */
+  ledgerTransactionId: z.string().nullable(),
   createdAt: z.iso.datetime(),
   completedAt: z.iso.datetime().nullable(),
 });
@@ -153,5 +157,54 @@ export const listHistoryInputSchema = paginationInputSchema.extend({
   walletId: idInputSchema.optional(),
   currency: currencyCodeInputSchema.optional(),
   kind: z.string().trim().min(1).max(64).optional(),
+  /** Additive (A03): ledger postings are final; "completed"/"posted" match. */
+  status: z.string().trim().min(1).max(64).optional(),
+  /** Additive (A03): inclusive entry-date bounds (ISO datetimes). */
+  from: z.iso.datetime().optional(),
+  to: z.iso.datetime().optional(),
 });
 export const listHistoryOutputSchema = pageSchema(ledgerHistoryEntryDtoSchema);
+
+/** Additive (A03): wallet hold read model. */
+export const walletHoldDtoSchema = z.object({
+  id: z.string(),
+  walletId: z.string(),
+  currency: currencyValueSchema,
+  amountMinor: amountMinorValueSchema,
+  status: z.string(),
+  reason: z.string(),
+  expiresAt: z.iso.datetime().nullable(),
+  releasedAt: z.iso.datetime().nullable(),
+  capturedAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+export const listHoldsInputSchema = paginationInputSchema.extend({
+  currency: currencyCodeInputSchema.optional(),
+  status: z.string().trim().min(1).max(64).optional(),
+});
+export const listHoldsOutputSchema = pageSchema(walletHoldDtoSchema);
+
+/** Additive (A03): single ledger transaction / receipt data (PDF is A11). */
+export const transactionEntryDtoSchema = z.object({
+  id: z.string(),
+  walletId: z.string(),
+  currency: currencyValueSchema,
+  amountMinor: amountMinorValueSchema,
+  entryKind: z.string(),
+  balanceAfterMinor: amountMinorValueSchema,
+  isOwn: z.boolean(),
+});
+export const transactionDetailDtoSchema = z.object({
+  transactionId: z.string(),
+  kind: z.string(),
+  currency: currencyValueSchema,
+  createdAt: z.iso.datetime(),
+  referenceType: z.string().nullable(),
+  referenceId: z.string().nullable(),
+  actorUserId: z.string().nullable(),
+  ownAmountMinor: amountMinorValueSchema,
+  entries: z.array(transactionEntryDtoSchema),
+});
+export const getTransactionInputSchema = z.object({ transactionId: idInputSchema });
+export const getTransactionOutputSchema = transactionDetailDtoSchema;
