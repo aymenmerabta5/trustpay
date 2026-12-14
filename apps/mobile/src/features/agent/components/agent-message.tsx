@@ -1,43 +1,49 @@
 import { View } from "react-native";
-import { Card, CardContent } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
+import { cn } from "@/lib/utils";
 import { splitAgentMarkdown, type ChatMessage } from "../model";
 
-export function AgentMessage({ message }: { message: ChatMessage }): React.JSX.Element {
+export function AgentMessage({
+  message,
+  assistantLabel,
+}: {
+  message: ChatMessage;
+  assistantLabel: string;
+}): React.JSX.Element {
+  const isUser = message.role === "user";
   return (
-    <View className={message.role === "user" ? "mb-3 items-end" : "mb-3 items-start"}>
-      <Text className="mb-1 text-xs text-muted-foreground">{message.role}</Text>
-      <Card
-        className={
-          message.role === "user"
-            ? "max-w-[85%] gap-0 border-primary bg-primary py-0"
-            : "max-w-[85%] gap-0 bg-muted py-0"
-        }
+    <View className={cn("gap-1", isUser ? "items-end" : "items-start")}>
+      {isUser ? null : (
+        <Text className="text-xs font-medium text-muted-foreground">{assistantLabel}</Text>
+      )}
+      <View
+        className={cn(
+          "max-w-[86%] rounded-2xl px-4 py-2.5",
+          isUser ? "bg-primary" : "border border-border bg-card",
+        )}
       >
-        <CardContent className="p-3">
-          {message.role === "user" ? (
-            <Text selectable className="text-primary-foreground">
-              {message.text}
-            </Text>
-          ) : (
-            <View className="gap-2">
-              {splitAgentMarkdown(message.text).map((segment, index) =>
-                segment.kind === "code" ? (
-                  <View key={index} className="rounded-md bg-background/70 p-2">
-                    <Text selectable className="font-mono text-xs text-foreground">
-                      {segment.text}
-                    </Text>
-                  </View>
-                ) : (
-                  <Text key={index} selectable className="text-foreground">
+        {isUser ? (
+          <Text selectable className="leading-6 text-primary-foreground">
+            {message.text}
+          </Text>
+        ) : (
+          <View className="gap-2">
+            {splitAgentMarkdown(message.text).map((segment, index) =>
+              segment.kind === "code" ? (
+                <View key={index} className="rounded-lg bg-muted px-2.5 py-2">
+                  <Text selectable className="font-mono text-xs text-foreground">
                     {segment.text}
                   </Text>
-                ),
-              )}
-            </View>
-          )}
-        </CardContent>
-      </Card>
+                </View>
+              ) : (
+                <Text key={index} selectable className="leading-6 text-foreground">
+                  {segment.text}
+                </Text>
+              ),
+            )}
+          </View>
+        )}
+      </View>
     </View>
   );
 }

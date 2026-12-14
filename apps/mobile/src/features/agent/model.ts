@@ -39,3 +39,13 @@ export function splitAgentMarkdown(text: string): readonly AgentTextSegment[] {
   if (lastIndex < text.length) segments.push({ kind: "text", text: text.slice(lastIndex) });
   return segments;
 }
+
+export type AgentStarterId = "tour" | "walletTransfers" | "merchantLinks" | "disputesRisk";
+
+/** Suggested questions, in the same order as the guided introduction. */
+export const AGENT_STARTERS: readonly AgentStarterId[] = [
+  "tour",
+  "walletTransfers",
+  "merchantLinks",
+  "disputesRisk",
+] as const;

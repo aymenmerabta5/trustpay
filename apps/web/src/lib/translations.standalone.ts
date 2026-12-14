@@ -251,6 +251,7 @@ export interface SurfaceMessageKeys {
     | "you";
   agent:
     | "assistantRole"
+    | "closeAssistant"
     | "conversationDescription"
     | "conversationLabel"
     | "conversationTitle"
@@ -269,7 +270,9 @@ export interface SurfaceMessageKeys {
     | "loadingAccount"
     | "messageLabel"
     | "messagePlaceholder"
+    | "minimizeAssistant"
     | "mobileDescription"
+    | "openAssistant"
     | "quickLinks.disputes"
     | "quickLinks.merchant"
     | "quickLinks.request"
@@ -297,6 +300,8 @@ export interface SurfaceMessageKeys {
     | "starters.walletTransfers.prompt"
     | "starters.walletTransfers.title"
     | "startersLabel"
+    | "statusOnline"
+    | "statusThinking"
     | "streaming"
     | "title"
     | "userRole"

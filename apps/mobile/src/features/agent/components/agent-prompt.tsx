@@ -1,9 +1,10 @@
 import type * as React from "react";
 import { View } from "react-native";
-import { Text } from "@/components/ui/text";
-import { NativeFormField } from "@/components/form-fields/native-field";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Text } from "@/components/ui/text";
 import type { AgentPromptForm } from "../use-agent-prompt";
+
 export function AgentPromptView({
   form,
   pending,
@@ -23,16 +24,34 @@ export function AgentPromptView({
     <View className="gap-2">
       <form.Field name="message">
         {(field) => (
-          <NativeFormField
-            label={label}
-            value={field.state.value}
-            placeholder={placeholder}
-            onChange={field.handleChange}
-            onBlur={field.handleBlur}
-            errors={field.state.meta.errors}
-            disabled={pending}
-            maxLength={65536}
-          />
+          <View className="flex-row items-end gap-2">
+            <Input
+              className="flex-1 rounded-2xl"
+              value={field.state.value}
+              placeholder={placeholder}
+              accessibilityLabel={label}
+              onChangeText={field.handleChange}
+              onBlur={field.handleBlur}
+              editable={!pending}
+              maxLength={65536}
+            />
+            <form.Subscribe selector={(state) => Boolean(state.values.message.trim())}>
+              {(hasMessage) => (
+                <Button
+                  size="icon"
+                  className="rounded-full"
+                  disabled={pending || !hasMessage}
+                  isLoading={pending}
+                  accessibilityLabel={pending ? working : submitLabel}
+                  onPress={() => void form.handleSubmit()}
+                >
+                  {pending ? null : (
+                    <Text className="text-lg font-semibold text-primary-foreground">↑</Text>
+                  )}
+                </Button>
+              )}
+            </form.Subscribe>
+          </View>
         )}
       </form.Field>
       <form.Subscribe selector={(state) => state.errorMap.onSubmit}>
@@ -43,13 +62,6 @@ export function AgentPromptView({
             </Text>
           ) : null
         }
-      </form.Subscribe>
-      <form.Subscribe selector={(state) => Boolean(state.values.message.trim())}>
-        {(hasMessage) => (
-          <Button disabled={pending || !hasMessage} onPress={() => void form.handleSubmit()}>
-            <Text>{pending ? working : submitLabel}</Text>
-          </Button>
-        )}
       </form.Subscribe>
     </View>
   );

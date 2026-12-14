@@ -1,21 +1,14 @@
 import * as React from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, View } from "react-native";
 import { Link } from "expo-router";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
-import type { ChatMessage } from "../model";
-import { AgentMessage } from "./agent-message";
+import { cn } from "@/lib/utils";
 import type { NamespaceTranslate } from "@/lib/i18n";
+import type { ChatMessage } from "../model";
+import { AgentTranscript } from "./agent-transcript";
+
 export interface AgentViewProps {
   isPending: boolean;
   isAuthenticated: boolean;
@@ -23,8 +16,10 @@ export interface AgentViewProps {
   error: Error | null;
   messages: readonly ChatMessage[];
   composer: React.ReactNode;
+  onSelectPrompt(prompt: string): void;
   t: NamespaceTranslate<"agent">;
 }
+
 export function AgentView({
   isPending,
   isAuthenticated,
@@ -32,22 +27,27 @@ export function AgentView({
   error,
   messages,
   composer,
+  onSelectPrompt,
   t,
 }: AgentViewProps): React.JSX.Element {
-  const scrollRef = React.useRef<ScrollView>(null);
-  const pinnedToBottom = React.useRef(true);
-
   if (isPending)
     return (
-      <View className="flex-1 items-center justify-center">
+      <View className="flex-1 items-center justify-center bg-background">
         <ActivityIndicator accessibilityLabel={t("loadingAccount")} />
       </View>
     );
+
   if (!isAuthenticated) {
     return (
       <View className="flex-1 justify-center bg-background p-6">
-        <Card>
+        <Card className="rounded-2xl">
           <CardHeader>
+            <View
+              accessible={false}
+              className="mb-1 size-12 items-center justify-center rounded-2xl bg-brand-soft"
+            >
+              <Text className="text-2xl text-brand">✦</Text>
+            </View>
             <CardTitle>{t("signInTitle")}</CardTitle>
             <CardDescription>{t("signInDescription")}</CardDescription>
           </CardHeader>
@@ -63,68 +63,42 @@ export function AgentView({
     );
   }
 
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
-    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    pinnedToBottom.current = contentSize.height - (contentOffset.y + layoutMeasurement.height) < 48;
-  };
-
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       className="flex-1 bg-background"
     >
-      <View className="flex-1 p-4">
-        <Card className="flex-1">
-          <CardHeader>
-            <View className="flex-row flex-wrap items-center gap-2">
-              <CardTitle>{t("title")}</CardTitle>
-              <Badge variant="secondary">{t("durableBadge")}</Badge>
+      <View className="flex-1 gap-4 p-5">
+        <View className="gap-1">
+          <Text accessibilityRole="header" className="text-2xl font-bold">
+            {t("title")}
+          </Text>
+          <Text className="text-sm text-muted-foreground">{t("webDescription")}</Text>
+        </View>
+
+        <Card className="flex-1 gap-0 overflow-hidden rounded-2xl py-0">
+          <View className="flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <Text className="text-sm font-semibold">{t("conversationTitle")}</Text>
+            <View className="flex-row items-center gap-1.5">
+              <View
+                accessible={false}
+                className={cn("size-2 rounded-full", responding ? "bg-warning" : "bg-success")}
+              />
+              <Text className="text-xs text-muted-foreground">
+                {responding ? t("statusThinking") : t("statusOnline")}
+              </Text>
             </View>
-            <CardDescription>{t("mobileDescription")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex-1 gap-3">
-            <ScrollView
-              ref={scrollRef}
-              accessibilityLabel={t("conversationLabel")}
-              accessibilityLiveRegion="polite"
-              className="flex-1 rounded-xl border p-3"
-              keyboardShouldPersistTaps="handled"
-              onScroll={handleScroll}
-              scrollEventThrottle={64}
-              onContentSizeChange={() => {
-                if (pinnedToBottom.current)
-                  scrollRef.current?.scrollToEnd({ animated: !responding });
-              }}
-            >
-              {messages.length === 0 ? (
-                <View className="gap-2 py-8">
-                  <Text className="text-center text-muted-foreground">{t("empty")}</Text>
-                  <Text className="text-center text-sm text-muted-foreground">
-                    {t("conversationDescription")}
-                  </Text>
-                </View>
-              ) : (
-                messages.map((message) => <AgentMessage key={message.id} message={message} />)
-              )}
-              {responding ? (
-                <View className="mb-3 flex-row items-center gap-2">
-                  <ActivityIndicator size="small" />
-                  <Text className="text-sm text-muted-foreground">{t("streaming")}</Text>
-                </View>
-              ) : null}
-            </ScrollView>
-            {error ? (
-              <View accessibilityLiveRegion="assertive" className="gap-1">
-                <Text accessibilityRole="alert" className="text-sm font-medium text-destructive">
-                  {t("requestError")}
-                </Text>
-                <Text selectable className="text-xs text-muted-foreground">
-                  {error.message}
-                </Text>
-              </View>
-            ) : null}
-            {composer}
-          </CardContent>
+          </View>
+
+          <AgentTranscript
+            messages={messages}
+            responding={responding}
+            error={error}
+            onSelectPrompt={onSelectPrompt}
+            t={t}
+          />
+
+          <View className="border-t border-border p-3">{composer}</View>
         </Card>
       </View>
     </KeyboardAvoidingView>

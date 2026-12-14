@@ -255,27 +255,87 @@
     }
   },
   "agent": {
-    "waiting": "Agent attend votre prochaine action.",
-    "requestError": "La requête Agent a échoué.",
-    "signInTitle": "Connectez-vous pour utiliser Agent",
-    "signInDescription": "L’agent durable est accessible uniquement par la frontière applicative authentifiée.",
+    "waiting": "Le Guide TrustPay attend votre prochaine question.",
+    "requestError": "La requête a échoué.",
+    "signInTitle": "Connectez-vous pour utiliser le Guide TrustPay",
+    "signInDescription": "L’assistant TrustPay est accessible uniquement via votre compte authentifié.",
     "signIn": "Se connecter",
-    "title": "Agent durable Agent",
+    "title": "Guide TrustPay",
     "mobileDescription": "Les messages passent par la façade /api/agent de l’application ; le client mobile ne reçoit jamais les identifiants Agent.",
     "desktopDescription": "Le pont de préchargement transmet uniquement les requêtes /api/agent authentifiées ; les identifiants Agent n’entrent jamais dans le moteur de rendu.",
-    "conversationLabel": "Conversation avec Agent",
-    "empty": "Demandez à Agent d’inspecter l’architecture, de créer un module ou d’exécuter un flux.",
-    "messageLabel": "Envoyer un message à Agent",
-    "workingPlaceholder": "Agent travaille…",
-    "messagePlaceholder": "Message à Agent",
+    "conversationLabel": "Conversation avec le Guide TrustPay",
+    "empty": "Posez vos questions sur TrustPay.",
+    "emptyDescription": "Choisissez un sujet ci-dessous ou demandez comment envoyer de l’argent, créer un lien marchand, exporter un relevé ou tester les règles de risque.",
+    "messageLabel": "Demander au Guide TrustPay",
+    "workingPlaceholder": "Le Guide TrustPay réfléchit…",
+    "messagePlaceholder": "Demandez comment utiliser une fonctionnalité ou où la trouver…",
     "working": "Traitement…",
     "send": "Envoyer",
     "loadingAccount": "Chargement du compte…",
-    "durableBadge": "durable",
-    "webDescription": "Un espace pour poser vos questions, explorer vos idées et travailler avec votre agent.",
-    "conversationTitle": "Conversation",
-    "conversationDescription": "Le travail durable continue lorsque cette page est déconnectée.",
-    "streaming": "Diffusion du flux de travail durable…"
+    "durableBadge": "Guide plateforme",
+    "simulatedBadge": "Simulé — sans argent réel",
+    "webDescription": "Découvrez TrustPay étape par étape, avec des liens directs vers chaque fonctionnalité.",
+    "conversationTitle": "Guide interactif",
+    "conversationDescription": "Posez vos questions simplement. Votre conversation continue même si vous changez de page.",
+    "streaming": "Rédaction de la réponse…",
+    "userRole": "Vous",
+    "assistantRole": "Guide TrustPay",
+    "statusOnline": "En ligne",
+    "statusThinking": "Réflexion…",
+    "openAssistant": "Ouvrir le Guide TrustPay",
+    "closeAssistant": "Fermer l'assistant",
+    "minimizeAssistant": "Réduire l'assistant",
+    "startersLabel": "Sujets populaires pour commencer",
+    "starters": {
+      "tour": {
+        "title": "Découvrir TrustPay",
+        "description": "Explorez les fonctionnalités clés et obtenez un parcours en 5 étapes.",
+        "prompt": "Fais-moi visiter TrustPay et donne-moi une liste étape par étape pour bien démarrer."
+      },
+      "walletTransfers": {
+        "title": "Portefeuille, Envoi & Demande",
+        "description": "Comment fonctionnent les soldes simulés, les virements P2P et les liens de demande.",
+        "prompt": "Explique-moi comment fonctionnent le portefeuille, l’envoi d’argent et les demandes de paiement dans TrustPay."
+      },
+      "merchantLinks": {
+        "title": "Marchand & Liens de paiement",
+        "description": "Créer des produits, partager des liens /pay et suivre les versements.",
+        "prompt": "Comment configurer un profil marchand, ajouter des produits et créer un lien de paiement ?"
+      },
+      "disputesRisk": {
+        "title": "Litiges & Règles de risque",
+        "description": "Comprendre les litiges, la revue fraude et le laboratoire admin.",
+        "prompt": "Explique comment fonctionnent les litiges, la revue de fraude et les règles de risque dans TrustPay."
+      }
+    },
+    "quickLinksTitle": "Accès rapide TrustPay",
+    "quickLinksDescription": "Ouvrez directement une page pendant votre apprentissage.",
+    "quickLinks": {
+      "wallet": "Portefeuille & soldes",
+      "send": "Envoyer de l’argent",
+      "request": "Demander de l’argent",
+      "merchant": "Marchand & liens",
+      "disputes": "Litiges",
+      "statements": "Relevés PDF & CSV"
+    },
+    "errors": {
+      "unauthenticated": {
+        "title": "Connexion requise",
+        "description": "Veuillez vous connecter à votre compte TrustPay pour discuter avec le Guide TrustPay."
+      },
+      "rateLimited": {
+        "title": "Trop de requêtes",
+        "description": "Veuillez patienter un instant avant d’envoyer une autre question."
+      },
+      "configuration": {
+        "title": "Assistant temporairement indisponible",
+        "description": "La passerelle IA ou le secret interne du harness n’est pas encore configuré dans cet environnement."
+      },
+      "generic": {
+        "title": "Impossible de joindre le Guide TrustPay",
+        "description": "Veuillez réessayer dans un instant."
+      }
+    }
   },
   "transactionalEmail": {
     "verification": {

@@ -23,6 +23,9 @@ function AgentSession({
       isAuthenticated={phase === "authenticated"}
       responding={conversation.pending}
       composer={<AgentPrompt send={conversation.send} pending={conversation.pending} />}
+      onSelectPrompt={(prompt) => {
+        void conversation.send(prompt);
+      }}
       t={t}
     />
   );
