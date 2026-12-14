@@ -201,7 +201,10 @@ export const getChallengeOutputSchema = z.object({
 
 export const verifyChallengeInputSchema = z.object({
   challengeId: idInputSchema,
-  code: z.string().trim().regex(/^\d{6}$/),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/),
 });
 export const verifyChallengeOutputSchema = z.object({
   challengeId: z.string(),

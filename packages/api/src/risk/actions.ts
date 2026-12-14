@@ -132,18 +132,24 @@ function eventDto(event: {
 export function createRiskActions<TContext extends RiskTransportContext>() {
   const service = createRiskService();
   return {
-    evaluateRisk: async ({ context, input }: Call<TContext, {
-      action: string;
-      actorUserId?: string;
-      counterpartyUserId?: string;
-      currency: string;
-      amountMinor: number;
-      ipAddress?: string;
-      userAgent?: string;
-      meta?: Readonly<Record<string, string | number | boolean | null>>;
-      walletId?: string;
-      subjectId?: string;
-    }>) =>
+    evaluateRisk: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        action: string;
+        actorUserId?: string;
+        counterpartyUserId?: string;
+        currency: string;
+        amountMinor: number;
+        ipAddress?: string;
+        userAgent?: string;
+        meta?: Readonly<Record<string, string | number | boolean | null>>;
+        walletId?: string;
+        subjectId?: string;
+      }
+    >) =>
       await invokeRisk(async () => {
         const actor = actorOf(context);
         assertOwnActor(actor, input.actorUserId);
@@ -171,97 +177,137 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
         };
       }),
 
-    listRules: async ({ context, input }: Call<TContext, {
-      limit?: number;
-      cursor?: string;
-      scope?: string;
-      enabledOnly?: boolean;
-    }>) =>
+    listRules: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        limit?: number;
+        cursor?: string;
+        scope?: string;
+        enabledOnly?: boolean;
+      }
+    >) =>
       await invokeRisk(async () => {
         requireAdminActor(context);
         const page = await service.listRules(actorOf(context), input);
         return { items: page.items.map(ruleDto), nextCursor: page.nextCursor };
       }),
 
-    createRule: async ({ context, input }: Call<TContext, {
-      code: string;
-      name: string;
-      description?: string;
-      scope: string;
-      condition?: Record<string, unknown>;
-      action: "allow" | "challenge" | "hold" | "block";
-      scoreContribution?: number;
-      priority?: number;
-    }>) =>
+    createRule: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        code: string;
+        name: string;
+        description?: string;
+        scope: string;
+        condition?: Record<string, unknown>;
+        action: "allow" | "challenge" | "hold" | "block";
+        scoreContribution?: number;
+        priority?: number;
+      }
+    >) =>
       await invokeRisk(async () =>
         ruleDto(await service.createRule(requireAdminActor(context), input)),
       ),
 
-    updateRule: async ({ context, input }: Call<TContext, {
-      ruleId: string;
-      name?: string;
-      description?: string;
-      action?: "allow" | "challenge" | "hold" | "block";
-      scoreContribution?: number;
-      enabled?: boolean;
-      priority?: number;
-      scope?: string;
-      condition?: Record<string, unknown>;
-    }>) =>
+    updateRule: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        ruleId: string;
+        name?: string;
+        description?: string;
+        action?: "allow" | "challenge" | "hold" | "block";
+        scoreContribution?: number;
+        enabled?: boolean;
+        priority?: number;
+        scope?: string;
+        condition?: Record<string, unknown>;
+      }
+    >) =>
       await invokeRisk(async () =>
         ruleDto(await service.updateRule(requireAdminActor(context), input)),
       ),
 
     deleteRule: async ({ context, input }: Call<TContext, { ruleId: string }>) =>
-      await invokeRisk(async () =>
-        service.deleteRule(requireAdminActor(context), input.ruleId),
-      ),
+      await invokeRisk(async () => service.deleteRule(requireAdminActor(context), input.ruleId)),
 
-    listRiskEvents: async ({ context, input }: Call<TContext, {
-      limit?: number;
-      cursor?: string;
-      userId?: string;
-      decision?: "allow" | "challenge" | "hold" | "block";
-    }>) =>
+    listRiskEvents: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        limit?: number;
+        cursor?: string;
+        userId?: string;
+        decision?: "allow" | "challenge" | "hold" | "block";
+      }
+    >) =>
       await invokeRisk(async () => {
         const page = await service.listRiskEvents(actorOf(context), input);
         return { items: page.items.map(eventDto), nextCursor: page.nextCursor };
       }),
 
-    listFraudQueue: async ({ context, input }: Call<TContext, {
-      limit?: number;
-      cursor?: string;
-      decision?: "allow" | "challenge" | "hold" | "block";
-    }>) =>
+    listFraudQueue: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        limit?: number;
+        cursor?: string;
+        decision?: "allow" | "challenge" | "hold" | "block";
+      }
+    >) =>
       await invokeRisk(async () => {
         const page = await service.listFraudQueue(requireAdminActor(context), input);
         return { items: page.items.map(eventDto), nextCursor: page.nextCursor };
       }),
 
-    reviewRiskEvent: async ({ context, input }: Call<TContext, {
-      eventId: string;
-      decision: "allow" | "block" | "dismiss";
-      note?: string;
-    }>) =>
+    reviewRiskEvent: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        eventId: string;
+        decision: "allow" | "block" | "dismiss";
+        note?: string;
+      }
+    >) =>
       await invokeRisk(async () =>
         eventDto(await service.reviewRiskEvent(requireAdminActor(context), input)),
       ),
 
-    createChallenge: async ({ context, input }: Call<TContext, {
-      action: string;
-      actorUserId?: string;
-      counterpartyUserId?: string;
-      currency: string;
-      amountMinor: number;
-      ipAddress?: string;
-      userAgent?: string;
-      meta?: Readonly<Record<string, string | number | boolean | null>>;
-      walletId?: string;
-      subjectId?: string;
-      payload: Record<string, unknown>;
-      ttlMinutes?: number;
-      idempotencyKey?: string;
-    }>) =>
+    createChallenge: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        action: string;
+        actorUserId?: string;
+        counterpartyUserId?: string;
+        currency: string;
+        amountMinor: number;
+        ipAddress?: string;
+        userAgent?: string;
+        meta?: Readonly<Record<string, string | number | boolean | null>>;
+        walletId?: string;
+        subjectId?: string;
+        payload: Record<string, unknown>;
+        ttlMinutes?: number;
+        idempotencyKey?: string;
+      }
+    >) =>
       await invokeRisk(async () => {
         const actor = actorOf(context);
         assertOwnActor(actor, input.actorUserId);
@@ -320,7 +366,10 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
         };
       }),
 
-    verifyChallenge: async ({ context, input }: Call<TContext, { challengeId: string; code: string }>) =>
+    verifyChallenge: async ({
+      context,
+      input,
+    }: Call<TContext, { challengeId: string; code: string }>) =>
       await invokeRisk(async () =>
         service.verifyChallenge(actorOf(context), {
           challengeId: input.challengeId,
@@ -334,29 +383,40 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
         return { items: entries, nextCursor: null };
       }),
 
-    addBlacklistEntry: async ({ context, input }: Call<TContext, {
-      kind: "user" | "email" | "device" | "ip";
-      value: string;
-    }>) =>
-      await invokeRisk(async () =>
-        service.addBlacklistEntry(requireAdminActor(context), input),
-      ),
+    addBlacklistEntry: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        kind: "user" | "email" | "device" | "ip";
+        value: string;
+      }
+    >) =>
+      await invokeRisk(async () => service.addBlacklistEntry(requireAdminActor(context), input)),
 
-    removeBlacklistEntry: async ({ context, input }: Call<TContext, {
-      kind: "user" | "email" | "device" | "ip";
-      value: string;
-    }>) =>
-      await invokeRisk(async () =>
-        service.removeBlacklistEntry(requireAdminActor(context), input),
-      ),
+    removeBlacklistEntry: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        kind: "user" | "email" | "device" | "ip";
+        value: string;
+      }
+    >) =>
+      await invokeRisk(async () => service.removeBlacklistEntry(requireAdminActor(context), input)),
 
-    setAccountLocked: async ({ context, input }: Call<TContext, {
-      userId: string;
-      locked: boolean;
-      reason?: string;
-    }>) =>
-      await invokeRisk(async () =>
-        service.setAccountLocked(requireAdminActor(context), input),
-      ),
+    setAccountLocked: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        userId: string;
+        locked: boolean;
+        reason?: string;
+      }
+    >) => await invokeRisk(async () => service.setAccountLocked(requireAdminActor(context), input)),
   };
 }
