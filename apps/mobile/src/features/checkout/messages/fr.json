@@ -1,0 +1,58 @@
+{
+  "checkout": {
+    "pay": {
+      "title": "Payer avec TrustPay",
+      "description": "Vérifiez ce paiement simulé et payez-le depuis votre portefeuille TrustPay. Aucun argent réel ne circule.",
+      "merchant": "Marchand",
+      "amount": "Montant",
+      "amountLabel": "Montant",
+      "guestEmailLabel": "E-mail pour votre facture (optionnel)",
+      "guestEmailHint": "Nouveau sur TrustPay ? Utilisez votre e-mail — après le paiement, vous pourrez créer un compte pour voir votre facture et votre historique.",
+      "pay": "Payer maintenant",
+      "paying": "Paiement…",
+      "paidTitle": "Paiement terminé",
+      "paidDescription": "Ce paiement est réglé. Merci.",
+      "invoiceReady": "Facture",
+      "expiredTitle": "Ce lien a expiré",
+      "closedTitle": "Ce lien est fermé",
+      "notFound": "Ce lien de paiement est introuvable.",
+      "unavailable": "Impossible de charger ce lien de paiement."
+    },
+    "receipt": {
+      "amount": "Montant",
+      "fee": "Frais marchand",
+      "net": "Reçu par le marchand",
+      "reference": "Référence"
+    },
+    "scan": {
+      "title": "Scannez ou collez un lien de paiement",
+      "description": "Dans une version complète, pointez votre caméra vers le QR code d'un marchand, ou collez le lien de paiement ici pour ouvrir le même paiement.",
+      "cameraTodoTitle": "Caméra bientôt disponible",
+      "cameraTodoDescription": "Le scan QR en direct n'est pas encore disponible dans cette version. Collez le lien ou saisissez le code de paiement ci-dessous.",
+      "manualTitle": "Coller un lien de paiement",
+      "manualDescription": "Collez un lien de paiement TrustPay (ou son code) et continuez.",
+      "placeholder": "https://…/pay/<code> ou <code>",
+      "open": "Ouvrir le paiement",
+      "paste": "Coller depuis le presse-papiers",
+      "invalid": "Cela ne ressemble pas à un lien de paiement TrustPay. Vérifiez le code et réessayez."
+    },
+    "challenge": {
+      "title": "Vérification requise",
+      "description": "Pour votre protection, ce paiement nécessite une vérification supplémentaire avant de pouvoir aboutir.",
+      "continue": "Terminer la vérification",
+      "cancel": "Annuler"
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+      "insufficientFunds": "Solde disponible insuffisant.",
+      "riskBlocked": "Ce paiement a été bloqué par la politique de risque.",
+      "paymentHeld": "Ce paiement est en cours de vérification et les fonds sont gelés.",
+      "alreadyPaid": "Ce paiement a déjà été réglé.",
+      "sessionExpired": "Ce paiement a expiré.",
+      "linkClosed": "Ce lien de paiement est fermé ou a déjà été utilisé.",
+      "selfPayment": "Vous ne pouvez pas payer votre propre paiement.",
+      "accountRequired": "Connectez-vous ou créez un compte TrustPay pour payer depuis votre portefeuille."
+    }
+  }
+}

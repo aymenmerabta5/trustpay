@@ -1,0 +1,99 @@
+{
+  "checkout": {
+    "links": {
+      "title": "Liens de paiement",
+      "description": "Créez un lien de paiement simulé partageable ou un QR code que toute personne peut ouvrir pour payer votre portefeuille marchand.",
+      "createTitle": "Créer un lien de paiement",
+      "titleLabel": "Titre",
+      "descriptionLabel": "Note (optionnel)",
+      "amountLabel": "Montant",
+      "fixedAmountLabel": "Montant fixe",
+      "currencyLabel": "Devise",
+      "oneTimeLabel": "Lien à usage unique (fermé après le premier paiement)",
+      "oneTimeBadge": "Usage unique",
+      "create": "Créer le lien",
+      "creating": "Création…",
+      "createdTitle": "Lien de paiement créé",
+      "listTitle": "Vos liens de paiement",
+      "empty": "Aucun lien de paiement pour le moment.",
+      "emptyDescription": "Créez votre premier lien ci-dessus, puis partagez son URL ou son QR code.",
+      "payLinkLabel": "Lien de paiement",
+      "openAmount": "Le payeur choisit le montant",
+      "qrToggle": "QR code",
+      "qrAlt": "QR code de ce lien de paiement",
+      "deactivate": "Désactiver",
+      "reactivate": "Réactiver",
+      "unavailable": "Impossible de charger les liens de paiement."
+    },
+    "sessions": {
+      "title": "Paiements récents",
+      "empty": "Aucune session de paiement pour le moment.",
+      "netLabel": "Net marchand",
+      "invoiceLink": "Voir la facture"
+    },
+    "pay": {
+      "title": "Payer avec TrustPay",
+      "description": "Vérifiez ce paiement simulé et payez-le depuis votre portefeuille TrustPay. Aucun argent réel ne circule.",
+      "merchant": "Marchand",
+      "amount": "Montant",
+      "amountLabel": "Montant",
+      "note": "Note",
+      "expires": "Expire le",
+      "pay": "Payer maintenant",
+      "paying": "Paiement…",
+      "guestEmailLabel": "E-mail pour votre facture (optionnel)",
+      "guestEmailHint": "Nouveau sur TrustPay ? Utilisez votre e-mail — après le paiement, vous pourrez créer un compte pour voir votre facture et votre historique.",
+      "paidTitle": "Paiement terminé",
+      "paidDescription": "Ce paiement est réglé. Votre facture est prête ci-dessous.",
+      "viewInvoice": "Voir la facture",
+      "expiredTitle": "Ce lien a expiré",
+      "closedTitle": "Ce lien est fermé",
+      "notFound": "Ce lien de paiement est introuvable.",
+      "unavailable": "Impossible de charger ce lien de paiement."
+    },
+    "receipt": {
+      "amount": "Montant",
+      "fee": "Frais marchand",
+      "net": "Reçu par le marchand",
+      "reference": "Référence"
+    },
+    "invoice": {
+      "title": "Facture d'achat",
+      "description": "Facture d'achat simulée pour un paiement TrustPay terminé.",
+      "merchant": "Marchand TrustPay",
+      "amount": "Montant",
+      "fee": "Frais marchand",
+      "net": "Net marchand",
+      "payerEmail": "E-mail du payeur",
+      "issued": "Émise le",
+      "download": "Télécharger la facture (PDF)",
+      "downloading": "Préparation…",
+      "downloaded": "Facture PDF téléchargée.",
+      "notFound": "Cette facture est introuvable.",
+      "unavailable": "Impossible de charger cette facture."
+    },
+    "challenge": {
+      "title": "Vérification requise",
+      "description": "Pour votre protection, ce paiement nécessite une vérification supplémentaire avant de pouvoir aboutir.",
+      "continue": "Terminer la vérification",
+      "cancel": "Annuler"
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+      "merchantNotFound": "Créez un profil marchand avant de créer des liens de paiement.",
+      "slugTaken": "Cette adresse de lien est déjà prise.",
+      "forbidden": "Ceci appartient à un autre marchand ou utilisateur.",
+      "insufficientFunds": "Solde disponible insuffisant.",
+      "riskBlocked": "Ce paiement a été bloqué par la politique de risque.",
+      "paymentHeld": "Ce paiement est en cours de vérification et les fonds sont gelés.",
+      "alreadyPaid": "Ce paiement a déjà été réglé.",
+      "sessionExpired": "Ce paiement a expiré.",
+      "linkClosed": "Ce lien de paiement est fermé ou a déjà été utilisé.",
+      "selfPayment": "Vous ne pouvez pas payer votre propre paiement.",
+      "accountRequired": "Connectez-vous ou créez un compte TrustPay pour payer depuis votre portefeuille.",
+      "invoiceNotFound": "Cette facture est introuvable.",
+      "invoiceForbidden": "Cette facture appartient à un autre utilisateur."
+    }
+  }
+}
