@@ -1,11 +1,11 @@
 import type * as React from "react";
 import { Suspense } from "react";
-import { TrustpayShellPlaceholder } from "@/features/trustpay-shell/placeholder-screen";
+import { SendPage } from "@/features/transfers/page";
 
-export default function SendPage(): React.JSX.Element {
+export default function SendRoute(): React.JSX.Element {
   return (
     <Suspense fallback={<div className="min-h-64" aria-busy="true" />}>
-      <TrustpayShellPlaceholder route="send" />
+      <SendPage />
     </Suspense>
   );
 }

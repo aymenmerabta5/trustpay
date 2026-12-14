@@ -11,6 +11,7 @@ export function createTransfersProcedures<TContext extends TransfersTransportCon
     getTransfer: implementer.getTransfer.handler(actions.getTransfer),
     listTransfers: implementer.listTransfers.handler(actions.listTransfers),
     cancelTransfer: implementer.cancelTransfer.handler(actions.cancelTransfer),
+    confirmTransfer: implementer.confirmTransfer.handler(actions.confirmTransfer),
   };
 }
 

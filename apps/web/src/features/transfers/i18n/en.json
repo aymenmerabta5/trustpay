@@ -1,0 +1,108 @@
+{
+  "transfers": {
+    "send": {
+      "title": "Send money",
+      "description": "Send simulated money to another TrustPay account by username, email, or phone.",
+      "recipientLabel": "Recipient (@username, email, or phone)",
+      "recipientPlaceholder": "@username",
+      "amountLabel": "Amount",
+      "currencyLabel": "Currency",
+      "recipientCurrencyLabel": "Recipient currency (optional)",
+      "noteLabel": "Note (optional)",
+      "escrowLabel": "Hold funds until the recipient confirms receipt",
+      "continue": "Review",
+      "back": "Back",
+      "confirmSend": "Send now",
+      "sending": "Sending…",
+      "pending": "Pending",
+      "fxFeeNote": "A simulated FX fee may apply for cross-currency sends."
+    },
+    "receipt": {
+      "title": "Payment receipt",
+      "status": "Status",
+      "recipient": "Recipient",
+      "amount": "Amount",
+      "fee": "Fee",
+      "net": "Net received",
+      "reference": "Reference",
+      "heldNote": "Funds are held. They are released when the recipient confirms receipt.",
+      "sendAnother": "Send another payment"
+    },
+    "challenge": {
+      "title": "Verification required",
+      "description": "For your protection, this payment needs an extra verification step before it can complete.",
+      "continue": "Complete verification",
+      "cancel": "Cancel"
+    },
+    "history": {
+      "title": "Your transfers",
+      "empty": "No transfers yet.",
+      "sent": "Sent",
+      "received": "Received",
+      "cancel": "Cancel",
+      "confirmReceipt": "Confirm receipt",
+      "unavailable": "Transfers could not be loaded."
+    },
+    "request": {
+      "title": "Request money",
+      "description": "Ask another TrustPay account for simulated money. Share the link so anyone designated can pay it.",
+      "payerLabel": "Payer (@username, email, or phone, optional)",
+      "amountLabel": "Amount",
+      "currencyLabel": "Currency",
+      "noteLabel": "Note (optional)",
+      "expiryLabel": "Expires in (days)",
+      "create": "Create request",
+      "creating": "Creating…",
+      "linkLabel": "Shareable link",
+      "outgoing": "Requests you made",
+      "incoming": "Requests for you",
+      "empty": "No money requests yet.",
+      "pay": "Pay",
+      "decline": "Decline",
+      "cancel": "Cancel",
+      "unavailable": "Money requests could not be loaded."
+    },
+    "requestPay": {
+      "title": "Money request",
+      "description": "Review and pay this simulated money request.",
+      "requestedBy": "Requested by",
+      "amount": "Amount",
+      "note": "Note",
+      "expires": "Expires",
+      "pay": "Pay now",
+      "paying": "Paying…",
+      "decline": "Decline",
+      "paidTitle": "Request paid",
+      "paidDescription": "This request has been paid. Thank you.",
+      "expiredTitle": "Request expired",
+      "expiredDescription": "This request is no longer payable.",
+      "closedTitle": "Request closed",
+      "closedDescription": "This request can no longer be paid.",
+      "notFound": "This money request was not found.",
+      "unavailable": "This money request could not be loaded."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "selfTransfer": "You cannot send money to yourself.",
+      "recipientNotFound": "Recipient was not found.",
+      "recipientBlocked": "This recipient cannot receive payments.",
+      "insufficientFunds": "Insufficient available balance.",
+      "riskBlocked": "This payment was blocked by risk policy.",
+      "challengeRequired": "Verification is required before this payment can complete.",
+      "paymentHeld": "This payment is held for review and the funds are frozen.",
+      "alreadyPaid": "This request was already paid.",
+      "requestExpired": "This request has expired.",
+      "invalidAmount": "Enter a valid amount greater than zero."
+    },
+    "status": {
+      "pending": "Pending",
+      "completed": "Completed",
+      "failed": "Failed",
+      "held": "Held",
+      "cancelled": "Cancelled",
+      "paid": "Paid",
+      "declined": "Declined",
+      "expired": "Expired"
+    }
+  }
+}

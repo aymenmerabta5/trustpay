@@ -1,0 +1,108 @@
+{
+  "transfers": {
+    "send": {
+      "title": "Envoyer de l'argent",
+      "description": "Envoyez de l'argent simulé à un autre compte TrustPay par nom d'utilisateur, e-mail ou téléphone.",
+      "recipientLabel": "Destinataire (@utilisateur, e-mail ou téléphone)",
+      "recipientPlaceholder": "@utilisateur",
+      "amountLabel": "Montant",
+      "currencyLabel": "Devise",
+      "recipientCurrencyLabel": "Devise du destinataire (optionnel)",
+      "noteLabel": "Note (optionnel)",
+      "escrowLabel": "Bloquer les fonds jusqu'à confirmation du destinataire",
+      "continue": "Vérifier",
+      "back": "Retour",
+      "confirmSend": "Envoyer",
+      "sending": "Envoi…",
+      "pending": "En attente",
+      "fxFeeNote": "Des frais de change simulés peuvent s'appliquer aux envois multi-devises."
+    },
+    "receipt": {
+      "title": "Reçu de paiement",
+      "status": "Statut",
+      "recipient": "Destinataire",
+      "amount": "Montant",
+      "fee": "Frais",
+      "net": "Net reçu",
+      "reference": "Référence",
+      "heldNote": "Les fonds sont bloqués. Ils seront libérés lorsque le destinataire confirmera la réception.",
+      "sendAnother": "Envoyer un autre paiement"
+    },
+    "challenge": {
+      "title": "Vérification requise",
+      "description": "Pour votre protection, ce paiement nécessite une vérification supplémentaire avant de pouvoir aboutir.",
+      "continue": "Effectuer la vérification",
+      "cancel": "Annuler"
+    },
+    "history": {
+      "title": "Vos transferts",
+      "empty": "Aucun transfert pour le moment.",
+      "sent": "Envoyé",
+      "received": "Reçu",
+      "cancel": "Annuler",
+      "confirmReceipt": "Confirmer la réception",
+      "unavailable": "Impossible de charger les transferts."
+    },
+    "request": {
+      "title": "Demander de l'argent",
+      "description": "Demandez de l'argent simulé à un autre compte TrustPay. Partagez le lien pour que le payeur désigné puisse payer.",
+      "payerLabel": "Payeur (@utilisateur, e-mail ou téléphone, optionnel)",
+      "amountLabel": "Montant",
+      "currencyLabel": "Devise",
+      "noteLabel": "Note (optionnel)",
+      "expiryLabel": "Expire dans (jours)",
+      "create": "Créer la demande",
+      "creating": "Création…",
+      "linkLabel": "Lien à partager",
+      "outgoing": "Vos demandes",
+      "incoming": "Demandes pour vous",
+      "empty": "Aucune demande d'argent pour le moment.",
+      "pay": "Payer",
+      "decline": "Refuser",
+      "cancel": "Annuler",
+      "unavailable": "Impossible de charger les demandes d'argent."
+    },
+    "requestPay": {
+      "title": "Demande d'argent",
+      "description": "Vérifiez et payez cette demande d'argent simulée.",
+      "requestedBy": "Demandé par",
+      "amount": "Montant",
+      "note": "Note",
+      "expires": "Expiration",
+      "pay": "Payer maintenant",
+      "paying": "Paiement…",
+      "decline": "Refuser",
+      "paidTitle": "Demande payée",
+      "paidDescription": "Cette demande a été payée. Merci.",
+      "expiredTitle": "Demande expirée",
+      "expiredDescription": "Cette demande ne peut plus être payée.",
+      "closedTitle": "Demande fermée",
+      "closedDescription": "Cette demande ne peut plus être payée.",
+      "notFound": "Cette demande d'argent est introuvable.",
+      "unavailable": "Impossible de charger cette demande d'argent."
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "selfTransfer": "Vous ne pouvez pas vous envoyer de l'argent à vous-même.",
+      "recipientNotFound": "Destinataire introuvable.",
+      "recipientBlocked": "Ce destinataire ne peut pas recevoir de paiements.",
+      "insufficientFunds": "Solde disponible insuffisant.",
+      "riskBlocked": "Ce paiement a été bloqué par la politique de risque.",
+      "challengeRequired": "Une vérification est requise avant la fin de ce paiement.",
+      "paymentHeld": "Ce paiement est en cours d'examen et les fonds sont bloqués.",
+      "alreadyPaid": "Cette demande a déjà été payée.",
+      "requestExpired": "Cette demande a expiré.",
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro."
+    },
+    "status": {
+      "pending": "En attente",
+      "completed": "Terminé",
+      "failed": "Échoué",
+      "held": "Bloqué",
+      "cancelled": "Annulé",
+      "paid": "Payé",
+      "declined": "Refusé",
+      "expired": "Expiré"
+    }
+  }
+}
