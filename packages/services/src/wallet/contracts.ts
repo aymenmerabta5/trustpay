@@ -109,6 +109,31 @@ export interface TransactionDetail {
   entries: TransactionEntryRecord[];
 }
 
+export interface WalletActivityBucket {
+  /** UTC calendar day, `YYYY-MM-DD`. */
+  date: string;
+  inflowMinor: number;
+  outflowMinor: number;
+  entries: number;
+}
+
+export interface WalletActivityKind {
+  kind: string;
+  inflowMinor: number;
+  outflowMinor: number;
+  count: number;
+}
+
+export interface WalletActivity {
+  days: number;
+  currency: string | null;
+  buckets: WalletActivityBucket[];
+  byKind: WalletActivityKind[];
+  totalInflowMinor: number;
+  totalOutflowMinor: number;
+  entryCount: number;
+}
+
 export interface PageInput {
   limit?: number;
   cursor?: string;

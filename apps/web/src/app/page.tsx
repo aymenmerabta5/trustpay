@@ -1,9 +1,11 @@
 import type * as React from "react";
 import { Suspense } from "react";
+import { MarketingClosingCta } from "@/components/marketing/closing-cta";
 import { MarketingFeatures } from "@/components/marketing/features";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingHero } from "@/components/marketing/hero";
-import { MarketingQuickStart } from "@/components/marketing/quick-start";
+import { MarketingHowItWorks } from "@/components/marketing/how-it-works";
+import { MarketingTrustStrip } from "@/components/marketing/trust-strip";
 
 function MarketingSectionFallback(): React.JSX.Element {
   return (
@@ -17,15 +19,21 @@ function MarketingSectionFallback(): React.JSX.Element {
 export default function HomePage(): React.JSX.Element {
   return (
     <main className="min-h-[100dvh] bg-background text-foreground">
-      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-5 pt-6 sm:px-8 md:gap-20 lg:px-10">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
         <Suspense fallback={<MarketingSectionFallback />}>
           <MarketingHero />
+        </Suspense>
+        <Suspense fallback={<MarketingSectionFallback />}>
+          <MarketingTrustStrip />
         </Suspense>
         <Suspense fallback={<MarketingSectionFallback />}>
           <MarketingFeatures />
         </Suspense>
         <Suspense fallback={<MarketingSectionFallback />}>
-          <MarketingQuickStart />
+          <MarketingHowItWorks />
+        </Suspense>
+        <Suspense fallback={<MarketingSectionFallback />}>
+          <MarketingClosingCta />
         </Suspense>
         <Suspense fallback={<MarketingSectionFallback />}>
           <MarketingFooter />

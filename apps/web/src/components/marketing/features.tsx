@@ -1,78 +1,83 @@
 import type * as React from "react";
-
-import { getSurfaceTranslations } from "@/lib/translations.server";
 import { getTranslations } from "next-intl/server";
+import {
+  DisputesVisual,
+  LinkVisual,
+  MerchantVisual,
+  SendVisual,
+  WalletLedgerVisual,
+} from "./feature-visuals";
 
 export async function MarketingFeatures(): Promise<React.JSX.Element> {
-  const t = await getSurfaceTranslations("marketing");
-  const tp = await getTranslations("trustpay.marketing");
+  const t = await getTranslations("trustpay.marketing");
   return (
-    <section className="space-y-10 border-t border-border pt-12 sm:pt-16">
-      <div className="max-w-2xl space-y-4">
-        <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          {tp("featuresTitle")}
+    <section id="features" className="py-16 sm:py-20 lg:py-24">
+      <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end md:gap-10">
+        <h2 className="max-w-[18ch] text-3xl font-semibold leading-tight tracking-tight text-balance sm:text-4xl">
+          {t("featuresTitle")}
         </h2>
-        <p className="max-w-[58ch] text-base leading-7 text-muted-foreground">
-          {tp("featuresDescription")}
+        <p className="max-w-[46ch] text-sm leading-6 text-muted-foreground md:text-end">
+          {t("featuresDescription")}
         </p>
       </div>
-      <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div className="space-y-7">
-          <article>
-            <h3 className="text-xl font-semibold leading-snug tracking-tight">
-              {tp("walletTitle")}
-            </h3>
-            <p className="mt-3 max-w-[48ch] text-sm leading-6 text-muted-foreground">
-              {tp("walletDescription")}
-            </p>
-          </article>
-          <dl className="space-y-5 border-t border-border pt-6">
-            {[
-              { title: tp("sendTitle"), description: tp("sendDescription") },
-              { title: tp("securityTitle"), description: tp("securityDescription") },
-            ].map(({ title, description }) => (
-              <div key={title} className="space-y-1.5">
-                <dt className="text-sm font-semibold text-foreground">{title}</dt>
-                <dd className="max-w-[48ch] text-sm leading-6 text-muted-foreground">
-                  {description}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <figure className="flex flex-col justify-between gap-6 rounded-xl border border-border bg-card p-6 shadow-surface sm:p-8">
-          <figcaption className="space-y-3">
-            <h3 className="text-xl font-semibold leading-snug tracking-tight">
-              {t("single.tokensTitle")}
-            </h3>
-            <p className="max-w-[44ch] text-sm leading-6 text-muted-foreground">
-              {t("single.tokensDescription")}
-            </p>
-          </figcaption>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="space-y-2.5">
-              <div className="h-20 rounded-md border border-border bg-background" />
-              <p className="text-xs text-muted-foreground">{t("preview.canvas")}</p>
-              <code dir="ltr" className="block text-xs text-foreground">
-                --background
-              </code>
-            </div>
-            <div className="space-y-2.5">
-              <div className="h-20 rounded-md border border-border bg-card" />
-              <p className="text-xs text-muted-foreground">{t("preview.surface")}</p>
-              <code dir="ltr" className="block text-xs text-foreground">
-                --card
-              </code>
-            </div>
-            <div className="space-y-2.5">
-              <div className="h-20 rounded-md border border-primary bg-primary" />
-              <p className="text-xs text-muted-foreground">{t("preview.accent")}</p>
-              <code dir="ltr" className="block text-xs text-foreground">
-                --primary
-              </code>
-            </div>
+
+      <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-12">
+        <article className="flex flex-col bg-card p-6 sm:p-7 lg:col-span-7">
+          <h3 className="text-lg font-semibold tracking-tight">{t("features.walletTitle")}</h3>
+          <p className="mt-2 max-w-[52ch] text-sm leading-6 text-muted-foreground">
+            {t("features.walletDescription")}
+          </p>
+          <div className="mt-auto pt-6">
+            <WalletLedgerVisual />
           </div>
-        </figure>
+        </article>
+
+        <article className="flex flex-col bg-card p-6 sm:p-7 lg:col-span-5">
+          <h3 className="text-lg font-semibold tracking-tight">{t("features.sendTitle")}</h3>
+          <p className="mt-2 max-w-[46ch] text-sm leading-6 text-muted-foreground">
+            {t("features.sendDescription")}
+          </p>
+          <div className="mt-auto pt-6">
+            <SendVisual />
+          </div>
+        </article>
+
+        <article className="flex flex-col bg-card p-6 sm:p-7 lg:col-span-4">
+          <h3 className="text-lg font-semibold tracking-tight">{t("features.linksTitle")}</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            {t("features.linksDescription")}
+          </p>
+          <div className="mt-auto pt-6">
+            <LinkVisual />
+          </div>
+        </article>
+
+        <article className="flex flex-col bg-card p-6 sm:p-7 lg:col-span-4">
+          <h3 className="text-lg font-semibold tracking-tight">{t("features.merchantTitle")}</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            {t("features.merchantDescription")}
+          </p>
+          <div className="mt-auto pt-6">
+            <MerchantVisual />
+          </div>
+        </article>
+
+        <article className="flex flex-col bg-card p-6 sm:p-7 lg:col-span-4">
+          <h3 className="text-lg font-semibold tracking-tight">{t("features.disputesTitle")}</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            {t("features.disputesDescription")}
+          </p>
+          <div className="mt-auto pt-6">
+            <DisputesVisual />
+          </div>
+        </article>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-1 border-t border-border pt-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+        <h3 className="shrink-0 text-sm font-medium">{t("alsoTitle")}</h3>
+        <p className="max-w-[70ch] text-sm leading-6 text-muted-foreground sm:text-end">
+          {t("alsoBody")}
+        </p>
       </div>
     </section>
   );

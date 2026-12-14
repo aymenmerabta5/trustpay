@@ -208,3 +208,30 @@ export const transactionDetailDtoSchema = z.object({
 });
 export const getTransactionInputSchema = z.object({ transactionId: idInputSchema });
 export const getTransactionOutputSchema = transactionDetailDtoSchema;
+
+/** Additive (A12): wallet daily credit/debit totals for the dashboard chart. */
+export const walletActivityBucketDtoSchema = z.object({
+  date: z.string(),
+  inflowMinor: amountMinorValueSchema,
+  outflowMinor: amountMinorValueSchema,
+  entries: z.number().int(),
+});
+export const walletActivityKindDtoSchema = z.object({
+  kind: z.string(),
+  inflowMinor: amountMinorValueSchema,
+  outflowMinor: amountMinorValueSchema,
+  count: z.number().int(),
+});
+export const getActivityInputSchema = z.object({
+  days: z.number().int().min(7).max(90).optional(),
+  currency: currencyCodeInputSchema.optional(),
+});
+export const getActivityOutputSchema = z.object({
+  days: z.number().int(),
+  currency: currencyValueSchema.nullable(),
+  buckets: z.array(walletActivityBucketDtoSchema),
+  byKind: z.array(walletActivityKindDtoSchema),
+  totalInflowMinor: amountMinorValueSchema,
+  totalOutflowMinor: amountMinorValueSchema,
+  entryCount: z.number().int(),
+});

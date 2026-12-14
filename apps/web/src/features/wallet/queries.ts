@@ -94,6 +94,30 @@ export interface HistoryEntry {
   createdAt: string;
 }
 
+export interface WalletActivityBucket {
+  date: string;
+  inflowMinor: number;
+  outflowMinor: number;
+  entries: number;
+}
+
+export interface WalletActivityKind {
+  kind: string;
+  inflowMinor: number;
+  outflowMinor: number;
+  count: number;
+}
+
+export interface WalletActivity {
+  days: number;
+  currency: string | null;
+  buckets: WalletActivityBucket[];
+  byKind: WalletActivityKind[];
+  totalInflowMinor: number;
+  totalOutflowMinor: number;
+  entryCount: number;
+}
+
 export interface TransactionDetail {
   transactionId: string;
   kind: string;
@@ -207,12 +231,22 @@ export function useTransactionDetail(transactionId: string) {
   });
 }
 
+export function useWalletActivity(days = 30, currency?: string) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: scopedKey(queryClient, ["activity", String(days), currency ?? ""]),
+    queryFn: () => orpcClient.payments.wallet.getActivity({ days, currency }),
+    enabled: enabledFor(queryClient),
+  });
+}
+
 export async function invalidateWalletQueries(queryClient: QueryClient): Promise<void> {
   const keys = [
     ["summary"],
     ["bank-accounts"],
     ["holds"],
     ["history"],
+    ["activity"],
     ["topups"],
     ["withdrawals"],
   ] as const;

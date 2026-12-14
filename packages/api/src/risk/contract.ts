@@ -16,6 +16,8 @@ import {
   listFraudQueueOutputSchema,
   reviewRiskEventInputSchema,
   reviewRiskEventOutputSchema,
+  riskAnalyticsInputSchema,
+  riskAnalyticsOutputSchema,
   // Additive (A08)
   createChallengeInputSchema,
   createChallengeOutputSchema,
@@ -84,6 +86,12 @@ export const riskContract = {
     .errors(riskContractErrors)
     .input(reviewRiskEventInputSchema)
     .output(reviewRiskEventOutputSchema),
+  /** Additive (A12): admin fraud analytics (trend, top rules, recent events). */
+  getAnalytics: oc
+    .route({ method: "GET", path: "/payments/risk/analytics" })
+    .errors(riskContractErrors)
+    .input(riskAnalyticsInputSchema)
+    .output(riskAnalyticsOutputSchema),
   // Additive (A08): step-up challenge intents (OTP resume), blacklist, lock.
   createChallenge: oc
     .route({ method: "POST", path: "/payments/risk/challenges" })

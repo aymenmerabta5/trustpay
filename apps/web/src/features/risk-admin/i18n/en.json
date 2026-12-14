@@ -1,9 +1,9 @@
 {
   "risk": {
     "common": {
-      "simulated": "Simulated â€” no real money",
+      "simulated": "Simulated — no real money",
       "retry": "Retry",
-      "loading": "Loadingâ€¦"
+      "loading": "Loading…"
     },
     "fraud": {
       "title": "Fraud review queue",
@@ -28,6 +28,16 @@
       "noteRequired": "A review note is required",
       "reviewErrorTitle": "Review failed",
       "lockTitle": "Account lock",
+      "analytics": {
+        "title": "Fraud signals",
+        "description": "Risk decisions over the last 30 days, including the queue awaiting review.",
+        "evaluations": "Evaluations",
+        "blocked": "Blocked",
+        "held": "Held",
+        "pendingReview": "Pending review",
+        "trendTitle": "Decision trend",
+        "empty": "No risk decisions in this period."
+      },
       "decisions": {
         "allow": "Allow",
         "challenge": "Challenge",

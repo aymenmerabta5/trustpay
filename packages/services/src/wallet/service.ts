@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gte, inArray, lt, lte, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
 import {
   db as defaultDb,
   ledgerEntries,
@@ -26,6 +26,7 @@ import type {
   TopupRecord,
   TransactionDetail,
   WalletActor,
+  WalletActivity,
   WalletBalanceRecord,
   WalletHoldRecord,
   WalletSummary,
@@ -118,6 +119,17 @@ function mapLedgerError(error: import("../ledger/errors").LedgerError): WalletEr
 
 function clampLimit(limit?: number): number {
   return Math.min(Math.max(limit ?? 20, 1), 100);
+}
+
+const ACTIVITY_MIN_DAYS = 7;
+const ACTIVITY_MAX_DAYS = 90;
+
+/** UTC day keys for the trailing window, oldest first. */
+function activityDayKeys(days: number, at: Date): string[] {
+  const end = Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+  return Array.from({ length: days }, (_, index) =>
+    new Date(end - (days - 1 - index) * 86_400_000).toISOString().slice(0, 10),
+  );
 }
 
 interface CursorPayload {
@@ -1035,6 +1047,99 @@ export function createWalletService(deps: WalletServiceDependencies = {}): Walle
           .orderBy(desc(ledgerEntries.createdAt), desc(ledgerEntries.id))
           .limit(limit + 1);
         return pageRows(rows, limit);
+      });
+    },
+
+    async getActivity(actor, input = {}) {
+      const userId = requireActor(actor);
+      const days = Math.min(Math.max(input.days ?? 30, ACTIVITY_MIN_DAYS), ACTIVITY_MAX_DAYS);
+      const currency = input.currency ? normalizeCurrency(input.currency) : null;
+      return await persist(async (): Promise<WalletActivity> => {
+        const owned = await ownWallets(userId);
+        const walletIds = currency
+          ? owned.filter((row) => row.currency === currency).map((row) => row.id)
+          : owned.map((row) => row.id);
+        const dayKeys = activityDayKeys(days, now());
+        const from = new Date(`${dayKeys[0]}T00:00:00.000Z`);
+        if (walletIds.length === 0) {
+          return {
+            days,
+            currency,
+            buckets: dayKeys.map((date) => ({
+              date,
+              inflowMinor: 0,
+              outflowMinor: 0,
+              entries: 0,
+            })),
+            byKind: [],
+            totalInflowMinor: 0,
+            totalOutflowMinor: 0,
+            entryCount: 0,
+          };
+        }
+
+        const conditions = [
+          inArray(ledgerEntries.walletId, walletIds),
+          gte(ledgerEntries.createdAt, from),
+        ];
+        if (currency) conditions.push(eq(ledgerEntries.currency, currency));
+
+        const dayExpression = sql<string>`to_char(date_trunc('day', ${ledgerEntries.createdAt} at time zone 'UTC'), 'YYYY-MM-DD')`;
+        const dayRows = await database
+          .select({
+            date: dayExpression,
+            inflowMinor: sql<string>`coalesce(sum(case when ${ledgerEntries.amountMinor} > 0 then ${ledgerEntries.amountMinor} else 0 end), 0)`,
+            outflowMinor: sql<string>`coalesce(sum(case when ${ledgerEntries.amountMinor} < 0 then -${ledgerEntries.amountMinor} else 0 end), 0)`,
+            entries: sql<string>`count(*)`,
+          })
+          .from(ledgerEntries)
+          .where(and(...conditions))
+          .groupBy(sql`1`)
+          .orderBy(sql`1`);
+
+        const byDay = new Map(
+          dayRows.map((row) => [
+            row.date,
+            {
+              inflowMinor: Number(row.inflowMinor),
+              outflowMinor: Number(row.outflowMinor),
+              entries: Number(row.entries),
+            },
+          ]),
+        );
+        const buckets = dayKeys.map((date) => ({
+          date,
+          ...(byDay.get(date) ?? { inflowMinor: 0, outflowMinor: 0, entries: 0 }),
+        }));
+
+        const kindRows = await database
+          .select({
+            kind: ledgerTransactions.kind,
+            inflowMinor: sql<string>`coalesce(sum(case when ${ledgerEntries.amountMinor} > 0 then ${ledgerEntries.amountMinor} else 0 end), 0)`,
+            outflowMinor: sql<string>`coalesce(sum(case when ${ledgerEntries.amountMinor} < 0 then -${ledgerEntries.amountMinor} else 0 end), 0)`,
+            count: sql<string>`count(*)`,
+          })
+          .from(ledgerEntries)
+          .innerJoin(ledgerTransactions, eq(ledgerTransactions.id, ledgerEntries.transactionId))
+          .where(and(...conditions))
+          .groupBy(ledgerTransactions.kind)
+          .orderBy(sql`count(*) desc`)
+          .limit(6);
+
+        return {
+          days,
+          currency,
+          buckets,
+          byKind: kindRows.map((row) => ({
+            kind: row.kind,
+            inflowMinor: Number(row.inflowMinor),
+            outflowMinor: Number(row.outflowMinor),
+            count: Number(row.count),
+          })),
+          totalInflowMinor: buckets.reduce((sum, bucket) => sum + bucket.inflowMinor, 0),
+          totalOutflowMinor: buckets.reduce((sum, bucket) => sum + bucket.outflowMinor, 0),
+          entryCount: buckets.reduce((sum, bucket) => sum + bucket.entries, 0),
+        };
       });
     },
 

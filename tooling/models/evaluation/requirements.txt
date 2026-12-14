@@ -1,0 +1,4 @@
+catboost>=1.2,<2
+pandas
+pyarrow
+scikit-learn

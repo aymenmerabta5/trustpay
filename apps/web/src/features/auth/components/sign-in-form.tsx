@@ -2,16 +2,10 @@
 
 import type * as React from "react";
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
+import { AuthDivider } from "./oauth-buttons";
 import { SignInMethods } from "./sign-in-methods";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { useSurfaceTranslations } from "@/lib/translations";
@@ -21,88 +15,108 @@ export function SignInForm({ state }: { state: SignInFormState }): React.JSX.Ele
   const t = useSurfaceTranslations("auth");
   const { form, error, methods } = state;
   return (
-    <Card className="border-0 bg-transparent p-0 shadow-none">
-      <CardHeader className="gap-2 p-0 pb-6 sm:p-0 sm:pb-6">
-        <CardTitle as="h1" className="text-3xl tracking-tight">
+    <div className="flex flex-col">
+      <header className="flex flex-col gap-2.5">
+        <h1 className="text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] text-balance sm:text-[2.4rem]">
           {t("signIn.title")}
-        </CardTitle>
-        <CardDescription className="max-w-[60ch]">{t("signIn.description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-6 p-0 sm:p-0">
-        {error ? (
-          <Alert variant="destructive">
-            <AlertTitle>{t("signIn.errorTitle")}</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        ) : null}
+        </h1>
+        <p className="max-w-[38ch] text-[15px] leading-6 text-muted-foreground">
+          {t("signIn.description")}
+        </p>
+      </header>
+
+      {error ? (
+        <Alert variant="destructive" className="mt-6">
+          <AlertTitle>{t("signIn.errorTitle")}</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <div className="mt-7">
         <SignInMethods state={methods} />
-        <form.AppForm>
-          <Form form={form} className="flex flex-col gap-6">
-            <FieldGroup>
-              <form.AppField name="email">
-                {(field) => (
-                  <field.TextField
-                    type="email"
-                    label={t("signIn.emailLabel")}
-                    description={t("signIn.emailDescription")}
-                    placeholder={t("signIn.emailPlaceholder")}
-                    autoComplete="email"
-                    required
-                  />
-                )}
-              </form.AppField>
-              <form.AppField name="password">
-                {(field) => (
-                  <field.PasswordField
-                    label={t("signIn.passwordLabel")}
-                    autoComplete="current-password"
-                    required
-                    minLength={8}
-                    maxLength={64}
-                  />
-                )}
-              </form.AppField>
-            </FieldGroup>
-            <form.SubmitButton
-              disabled={methods.pending}
-              className="h-10 w-full"
-              pendingLabel={t("signIn.submitting")}
+      </div>
+
+      <div className="my-6">
+        <AuthDivider label={t("signIn.or")} />
+      </div>
+
+      <form.AppForm>
+        <Form form={form} className="flex flex-col gap-4">
+          <FieldGroup className="gap-5">
+            <form.AppField name="email">
+              {(field) => (
+                <field.TextField
+                  type="email"
+                  label={t("signIn.emailLabel")}
+                  placeholder={t("signIn.emailPlaceholder")}
+                  autoComplete="email"
+                  required
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="password">
+              {(field) => (
+                <field.PasswordField
+                  label={t("signIn.passwordLabel")}
+                  autoComplete="current-password"
+                  required
+                  minLength={8}
+                  maxLength={64}
+                />
+              )}
+            </form.AppField>
+          </FieldGroup>
+
+          <div className="-mt-1 flex justify-end">
+            <Link
+              href="/auth/forgot-password"
+              className="rounded-sm text-[13px] font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              {t("signIn.submit")}
-            </form.SubmitButton>
-          </Form>
-        </form.AppForm>
-      </CardContent>
-      <CardFooter className="mt-6 flex-col gap-3 border-t border-border/70 p-0 pt-5 sm:p-0 sm:pt-5">
-        <div className="flex w-full flex-wrap gap-3 justify-between text-sm">
-          <Link
-            href="/auth/forgot-password"
-            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              {t("signIn.forgotPassword")}
+            </Link>
+          </div>
+
+          <form.SubmitButton
+            disabled={methods.pending}
+            className="mt-1 h-11 w-full text-[15px]"
+            pendingLabel={t("signIn.submitting")}
           >
-            {t("signIn.forgotPassword")}
-          </Link>
+            {t("signIn.submit")}
+          </form.SubmitButton>
+
+          <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
+            <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden />
+            {t("signIn.securityNote")}
+          </p>
+        </Form>
+      </form.AppForm>
+
+      <footer className="mt-8 flex flex-col gap-3 border-t border-border/70 pt-6">
+        <p className="text-sm text-muted-foreground">
+          {t("signIn.createAccountPrompt")}{" "}
           <Link
             href="/auth/sign-up"
-            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="rounded-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t("signIn.createAccountLink")}
           </Link>
-        </div>
-        <div className="flex w-full flex-wrap justify-center gap-x-5 gap-y-2 text-xs">
+        </p>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <Link
             href="/auth/magic-link"
-            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t("signIn.magicLink")}
           </Link>
+          <span aria-hidden className="h-3 w-px bg-border" />
           <Link
             href="/auth/verify-email"
-            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t("signIn.verifyEmail")}
           </Link>
         </div>
-      </CardFooter>
-    </Card>
+      </footer>
+    </div>
   );
 }

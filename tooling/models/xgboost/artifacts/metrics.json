@@ -1,0 +1,401 @@
+{
+  "tag": "best",
+  "params": {
+    "objective": "binary:logistic",
+    "eval_metric": "aucpr",
+    "tree_method": "hist",
+    "learning_rate": 0.09916753200056093,
+    "max_depth": 6,
+    "min_child_weight": 2.0897655780384023,
+    "subsample": 0.8982667724810715,
+    "colsample_bytree": 0.9438527757473488,
+    "reg_alpha": 3.4429876766464353,
+    "reg_lambda": 0.051433372740528796,
+    "scale_pos_weight": 2.1118684168064163,
+    "max_bin": 256,
+    "nthread": -1,
+    "gamma": 0.0018915276021587045
+  },
+  "seeds": 5,
+  "best_iterations": [
+    48,
+    57,
+    65,
+    48,
+    51
+  ],
+  "train_seconds": 33.94,
+  "calibration": {
+    "brier_raw": 0.0013450463808972754,
+    "brier_calibrated": 0.0013292839114007612
+  },
+  "val": {
+    "rows": 80168,
+    "fraud_rows": 762,
+    "prevalence": 0.00950503941722383,
+    "ap": 0.9358890047005345,
+    "roc_auc": 0.9918715276545146,
+    "operating_points": {
+      "recall_at_precision_0.99": 0.7926509186351706,
+      "precision_at_recall_0.90": 0.9148936170212766
+    },
+    "thresholds": {
+      "t_review": 0.2380952388048172,
+      "t_block": 0.3333333432674408
+    },
+    "block": {
+      "rows": 80168,
+      "flagged": 713,
+      "fraud_flagged": 678,
+      "legit_flagged": 35,
+      "flag_rate": 0.008893822971759306,
+      "precision": 0.9509116409537167,
+      "recall": 0.889763779527559
+    },
+    "review": {
+      "rows": 80168,
+      "flagged": 60,
+      "fraud_flagged": 15,
+      "legit_flagged": 45,
+      "flag_rate": 0.0007484283005688055,
+      "precision": 0.25,
+      "recall": 0.01968503937007874
+    },
+    "flagged_review_or_block": {
+      "rows": 80168,
+      "flagged": 773,
+      "fraud_flagged": 693,
+      "legit_flagged": 80,
+      "flag_rate": 0.00964225127232811,
+      "precision": 0.8965071151358344,
+      "recall": 0.9094488188976378
+    },
+    "approved": {
+      "rows": 80168,
+      "flagged": 79395,
+      "fraud_flagged": 69,
+      "legit_flagged": 79326,
+      "flag_rate": 0.9903577487276719,
+      "precision": 0.0008690723597203855,
+      "recall": 0.09055118110236221
+    },
+    "reweighted_precision_at_flag": 0.7295554984299369,
+    "event_level": {
+      "fraud_events": 239,
+      "event_recall": 0.8702928870292888,
+      "rows_per_event": 3.188284518828452
+    },
+    "per_scenario": {
+      "account_takeover": {
+        "rows": 195,
+        "recall": 0.9025641025641026
+      },
+      "merchant_collusion": {
+        "rows": 99,
+        "recall": 0.7878787878787878
+      },
+      "phishing": {
+        "rows": 27,
+        "recall": 0.6666666666666666
+      },
+      "sim_swap": {
+        "rows": 34,
+        "recall": 0.9117647058823529
+      },
+      "small_burst": {
+        "rows": 347,
+        "recall": 0.9971181556195965
+      },
+      "stolen_device": {
+        "rows": 60,
+        "recall": 0.7333333333333333
+      }
+    },
+    "hard_cases": {}
+  },
+  "test": {
+    "rows": 138841,
+    "fraud_rows": 1327,
+    "prevalence": 0.009557695493406126,
+    "ap": 0.9277570910512938,
+    "roc_auc": 0.9882555686129822,
+    "operating_points": {
+      "recall_at_precision_0.99": 0.7807083647324793,
+      "precision_at_recall_0.90": 0.8988005997001499
+    },
+    "thresholds": {
+      "t_review": 0.2380952388048172,
+      "t_block": 0.3333333432674408
+    },
+    "block": {
+      "rows": 138841,
+      "flagged": 1242,
+      "fraud_flagged": 1178,
+      "legit_flagged": 64,
+      "flag_rate": 0.008945484403022163,
+      "precision": 0.9484702093397746,
+      "recall": 0.8877166541070083
+    },
+    "review": {
+      "rows": 138841,
+      "flagged": 92,
+      "fraud_flagged": 21,
+      "legit_flagged": 71,
+      "flag_rate": 0.0006626284742979379,
+      "precision": 0.22826086956521738,
+      "recall": 0.015825169555388093
+    },
+    "flagged_review_or_block": {
+      "rows": 138841,
+      "flagged": 1334,
+      "fraud_flagged": 1199,
+      "legit_flagged": 135,
+      "flag_rate": 0.0096081128773201,
+      "precision": 0.8988005997001499,
+      "recall": 0.9035418236623964
+    },
+    "approved": {
+      "rows": 138841,
+      "flagged": 137507,
+      "fraud_flagged": 128,
+      "legit_flagged": 137379,
+      "flag_rate": 0.9903918871226799,
+      "precision": 0.0009308617015861011,
+      "recall": 0.09645817633760362
+    },
+    "reweighted_precision_at_flag": 0.7333636344880196,
+    "event_level": {
+      "fraud_events": 407,
+      "event_recall": 0.8796068796068796,
+      "rows_per_event": 3.2604422604422605
+    },
+    "per_scenario": {
+      "account_takeover": {
+        "rows": 342,
+        "recall": 0.9122807017543859
+      },
+      "merchant_collusion": {
+        "rows": 234,
+        "recall": 0.8034188034188035
+      },
+      "phishing": {
+        "rows": 45,
+        "recall": 0.6222222222222222
+      },
+      "sim_swap": {
+        "rows": 51,
+        "recall": 0.9607843137254902
+      },
+      "small_burst": {
+        "rows": 555,
+        "recall": 0.9927927927927928
+      },
+      "stolen_device": {
+        "rows": 100,
+        "recall": 0.71
+      }
+    },
+    "hard_cases": {
+      "rows": 1041,
+      "fraud": {
+        "rows": 555,
+        "flagged": 551,
+        "fraud_flagged": 551,
+        "legit_flagged": 0,
+        "flag_rate": 0.9927927927927928,
+        "precision": 1.0,
+        "recall": 0.9927927927927928
+      },
+      "legit": {
+        "rows": 486,
+        "flagged": 3,
+        "fraud_flagged": 0,
+        "legit_flagged": 3,
+        "flag_rate": 0.006172839506172839,
+        "precision": 0.0,
+        "recall": null
+      }
+    }
+  },
+  "test_refit_full": {
+    "rows": 138841,
+    "fraud_rows": 1327,
+    "prevalence": 0.009557695493406126,
+    "ap": 0.9310974802056782,
+    "roc_auc": 0.9885105238144198,
+    "operating_points": {
+      "recall_at_precision_0.99": 0.7889977392614921,
+      "precision_at_recall_0.90": 0.9185867895545314
+    },
+    "thresholds": {
+      "t_review": 0.2380952388048172,
+      "t_block": 0.3333333432674408
+    },
+    "block": {
+      "rows": 138841,
+      "flagged": 1239,
+      "fraud_flagged": 1179,
+      "legit_flagged": 60,
+      "flag_rate": 0.008923876952773316,
+      "precision": 0.9515738498789347,
+      "recall": 0.8884702336096458
+    },
+    "review": {
+      "rows": 138841,
+      "flagged": 92,
+      "fraud_flagged": 19,
+      "legit_flagged": 73,
+      "flag_rate": 0.0006626284742979379,
+      "precision": 0.20652173913043478,
+      "recall": 0.014318010550113038
+    },
+    "flagged_review_or_block": {
+      "rows": 138841,
+      "flagged": 1331,
+      "fraud_flagged": 1198,
+      "legit_flagged": 133,
+      "flag_rate": 0.009586505427071254,
+      "precision": 0.9000751314800901,
+      "recall": 0.9027882441597589
+    },
+    "approved": {
+      "rows": 138841,
+      "flagged": 137510,
+      "fraud_flagged": 129,
+      "legit_flagged": 137381,
+      "flag_rate": 0.9904134945729287,
+      "precision": 0.0009381135917387826,
+      "recall": 0.09721175584024115
+    },
+    "reweighted_precision_at_flag": 0.7361099855863087,
+    "event_level": {
+      "fraud_events": 407,
+      "event_recall": 0.8746928746928747,
+      "rows_per_event": 3.2604422604422605
+    },
+    "per_scenario": {
+      "account_takeover": {
+        "rows": 342,
+        "recall": 0.9122807017543859
+      },
+      "merchant_collusion": {
+        "rows": 234,
+        "recall": 0.8034188034188035
+      },
+      "phishing": {
+        "rows": 45,
+        "recall": 0.6222222222222222
+      },
+      "sim_swap": {
+        "rows": 51,
+        "recall": 0.9607843137254902
+      },
+      "small_burst": {
+        "rows": 555,
+        "recall": 0.9945945945945946
+      },
+      "stolen_device": {
+        "rows": 100,
+        "recall": 0.69
+      }
+    },
+    "hard_cases": {
+      "rows": 1041,
+      "fraud": {
+        "rows": 555,
+        "flagged": 552,
+        "fraud_flagged": 552,
+        "legit_flagged": 0,
+        "flag_rate": 0.9945945945945946,
+        "precision": 1.0,
+        "recall": 0.9945945945945946
+      },
+      "legit": {
+        "rows": 486,
+        "flagged": 3,
+        "fraud_flagged": 0,
+        "legit_flagged": 3,
+        "flag_rate": 0.006172839506172839,
+        "precision": 0.0,
+        "recall": null
+      }
+    }
+  },
+  "top_features": [
+    {
+      "feature": "merchant_txn_count_1h",
+      "gain": 71453.671875,
+      "split": 99.0
+    },
+    {
+      "feature": "device_age_log",
+      "gain": 22549.048828125,
+      "split": 1026.0
+    },
+    {
+      "feature": "device_txn_count_1h",
+      "gain": 9271.173828125,
+      "split": 58.0
+    },
+    {
+      "feature": "payer_txn_count_1h",
+      "gain": 4507.3212890625,
+      "split": 55.0
+    },
+    {
+      "feature": "is_night",
+      "gain": 3168.8681640625,
+      "split": 89.0
+    },
+    {
+      "feature": "amount_ratio_channel",
+      "gain": 2902.50634765625,
+      "split": 772.0
+    },
+    {
+      "feature": "failed_pins_1h",
+      "gain": 2442.5146484375,
+      "split": 204.0
+    },
+    {
+      "feature": "payer_amount_log_1h",
+      "gain": 1921.9127197265625,
+      "split": 438.0
+    },
+    {
+      "feature": "hour_sin",
+      "gain": 1734.0584716796875,
+      "split": 687.0
+    },
+    {
+      "feature": "merchant_wilaya",
+      "gain": 1572.5465087890625,
+      "split": 658.0
+    },
+    {
+      "feature": "device_is_new",
+      "gain": 1332.7862548828125,
+      "split": 20.0
+    },
+    {
+      "feature": "hour_cos",
+      "gain": 1324.6016845703125,
+      "split": 707.0
+    },
+    {
+      "feature": "ip_mismatch",
+      "gain": 1282.3834228515625,
+      "split": 110.0
+    },
+    {
+      "feature": "channel",
+      "gain": 1190.8922119140625,
+      "split": 217.0
+    },
+    {
+      "feature": "amount_log",
+      "gain": 1085.7205810546875,
+      "split": 455.0
+    }
+  ]
+}

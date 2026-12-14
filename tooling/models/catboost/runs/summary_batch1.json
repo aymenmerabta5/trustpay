@@ -1,0 +1,115 @@
+{
+  "tag": "batch1",
+  "rounds": 8,
+  "elapsed_seconds": 346.7,
+  "best": {
+    "name": "base_default",
+    "params": {
+      "iterations": 3000,
+      "od_type": "Iter",
+      "od_wait": 150,
+      "random_seed": 42,
+      "thread_count": -1,
+      "allow_writing_files": false,
+      "verbose": 300,
+      "bootstrap_type": "Bayesian",
+      "depth": 6,
+      "learning_rate": 0.08,
+      "scale_pos_weight": 1.0
+    },
+    "features": [
+      "core",
+      "engineered",
+      "scenario"
+    ],
+    "n_features": 34,
+    "ts": "2026-12-14T08:32:51",
+    "val": {
+      "auc": 0.98719,
+      "ap": 0.93711,
+      "p_at_cap": 0.9975,
+      "r_at_cap": 0.52362,
+      "p_at_cap_real_prevalence": 0.99226,
+      "f1_at_val_thr": 0.92297,
+      "accuracy": 0.99859,
+      "thr": 0.31185,
+      "precision": 0.96028,
+      "recall": 0.88845,
+      "best_f1_on_val": 0.92297
+    },
+    "test": {
+      "auc": 0.98739,
+      "ap": 0.93137,
+      "p_at_cap": 1.0,
+      "r_at_cap": 0.52298,
+      "p_at_cap_real_prevalence": 1.0,
+      "f1_at_val_thr": 0.91449,
+      "accuracy": 0.99842,
+      "thr": 0.31185,
+      "precision": 0.94895,
+      "recall": 0.88244,
+      "event_recall": 0.85258,
+      "n_events": 407
+    },
+    "fit_seconds": 72.6,
+    "best_iteration": 234
+  },
+  "leaderboard": [
+    {
+      "name": "base_default",
+      "val_ap": 0.93711,
+      "val_auc": 0.98719,
+      "test_ap": 0.93137,
+      "test_event_recall": 0.85258
+    },
+    {
+      "name": "rs04_d8_lr0.110_spw10",
+      "val_ap": 0.93272,
+      "val_auc": 0.98814,
+      "test_ap": 0.92936,
+      "test_event_recall": 0.84029
+    },
+    {
+      "name": "base_balanced",
+      "val_ap": 0.92977,
+      "val_auc": 0.98862,
+      "test_ap": 0.92764,
+      "test_event_recall": 0.83047
+    },
+    {
+      "name": "deeper_d8",
+      "val_ap": 0.92861,
+      "val_auc": 0.98377,
+      "test_ap": 0.92384,
+      "test_event_recall": 0.85258
+    },
+    {
+      "name": "rs07_d7_lr0.071_spw50",
+      "val_ap": 0.92578,
+      "val_auc": 0.98886,
+      "test_ap": 0.91941,
+      "test_event_recall": 0.87224
+    },
+    {
+      "name": "rs06_d7_lr0.113_spw108",
+      "val_ap": 0.9239,
+      "val_auc": 0.99071,
+      "test_ap": 0.92506,
+      "test_event_recall": 0.81081
+    },
+    {
+      "name": "base_no_scenario",
+      "val_ap": 0.77985,
+      "val_auc": 0.9824,
+      "test_ap": 0.79638,
+      "test_event_recall": 0.85012
+    },
+    {
+      "name": "rs05_d8_lr0.050_spw50",
+      "val_ap": 0.69905,
+      "val_auc": 0.98484,
+      "test_ap": 0.71153,
+      "test_event_recall": 0.7887
+    }
+  ]
+}

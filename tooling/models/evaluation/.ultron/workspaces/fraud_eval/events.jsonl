@@ -1,0 +1,10 @@
+{"ts": "2026-12-14T15:57:55.725752+00:00", "event": "run_started", "data": {"run_id": "cat_eval_smoke", "launch_id": "0e97dd911e334435888e47cdef758dee", "command": ["python", "-u", "eval_catboost.py", "--smoke"], "budget": null, "checkpoint": null, "stop_grace_period": 600, "restart_of": null}}
+{"ts": "2026-12-14T15:58:45.082449+00:00", "event": "run_started", "data": {"run_id": "cat_eval_full", "launch_id": "383a0321b1d4422993cebee70afb3927", "command": ["python", "-u", "eval_catboost.py"], "budget": null, "checkpoint": null, "stop_grace_period": 600, "restart_of": null}}
+{"ts": "2026-12-14T15:59:56.803540+00:00", "event": "renew_started", "data": {"reuse_account": true, "trigger": "FailoverTrigger.PROXY_DEAD"}}
+{"ts": "2026-12-14T16:00:01.955573+00:00", "event": "renew_mode", "data": {"mode": "active", "kernel_reachable": true, "can_checkpoint": true, "notebook_abandoned": false}}
+{"ts": "2026-12-14T16:00:01.971389+00:00", "event": "renew_account_selected", "data": {"account": "aymenmerabta5", "reuse": true}}
+{"ts": "2026-12-14T16:02:19.847570+00:00", "event": "renew_checkpoint", "data": {"success": false}}
+{"ts": "2026-12-14T16:02:19.852765+00:00", "event": "renew_failed", "data": {"reason": "checkpoint_timeout"}}
+{"ts": "2026-12-14T16:02:19.860341+00:00", "event": "renew_lock_released", "data": {"fencing_token": 3}}
+{"ts": "2026-12-14T16:02:19.895872+00:00", "event": "session_marked_down", "data": {}}
+{"ts": "2026-12-14T16:14:57.062618+00:00", "event": "session_stopped", "data": {"kernel_session_id": 382824699, "status": "cancelled"}}

@@ -14,6 +14,7 @@ import type {
   TopupRecord,
   TransactionDetail,
   WalletActor,
+  WalletActivity,
   WalletBalanceRecord,
   WalletHoldRecord,
   WalletSummary,
@@ -58,6 +59,11 @@ export interface WalletPort {
   ): Promise<Page<WithdrawalRecord>>;
   getWithdrawal(actor: WalletActor, input: { withdrawalId: string }): Promise<WithdrawalRecord>;
   listHistory(actor: WalletActor, input?: ListHistoryInput): Promise<Page<HistoryEntryRecord>>;
+  /** Daily credit/debit totals for the caller's wallets (dashboard chart). */
+  getActivity(
+    actor: WalletActor,
+    input?: { days?: number; currency?: string },
+  ): Promise<WalletActivity>;
   getTransaction(actor: WalletActor, input: { transactionId: string }): Promise<TransactionDetail>;
 }
 

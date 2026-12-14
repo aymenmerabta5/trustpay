@@ -8,7 +8,6 @@
     "./jobs": "./src/jobs/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./openapi": "./src/openapi.ts",
-    "./storage": "./src/storage/index.ts",
     "./workers/storage/cleanup": "./src/workers/storage/cleanup.ts"
   },
   "scripts": {

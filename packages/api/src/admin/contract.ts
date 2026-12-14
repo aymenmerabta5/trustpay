@@ -2,6 +2,8 @@ import { oc } from "@orpc/contract";
 import {
   getMetricsInputSchema,
   getMetricsOutputSchema,
+  adminOverviewInputSchema,
+  adminOverviewOutputSchema,
   listAuditLogsInputSchema,
   listAuditLogsOutputSchema,
   freezeWalletInputSchema,
@@ -28,6 +30,12 @@ export const paymentsAdminContract = {
     .errors(adminContractErrors)
     .input(getMetricsInputSchema)
     .output(getMetricsOutputSchema),
+  /** Additive (A12): chart-ready operations overview for the admin dashboard. */
+  getOverview: oc
+    .route({ method: "GET", path: "/payments/admin/overview" })
+    .errors(adminContractErrors)
+    .input(adminOverviewInputSchema)
+    .output(adminOverviewOutputSchema),
   listAuditLogs: oc
     .route({ method: "GET", path: "/payments/admin/audit-logs" })
     .errors(adminContractErrors)

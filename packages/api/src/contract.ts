@@ -7,7 +7,6 @@ import { adminSetBannedContract } from "./procedures/admin/set-banned";
 import { identityContract } from "./identity/contract";
 import { notificationsContract } from "./notifications/contract";
 import { jobsContract } from "./jobs/contract";
-import { storageContract } from "./storage/contract";
 import { walletContract } from "./wallet/contract";
 import { profilesContract } from "./profiles/contract";
 import { contactsContract } from "./profiles/contract";
@@ -37,7 +36,6 @@ export const appContract = {
   identity: identityContract,
   notifications: notificationsContract,
   jobs: jobsContract,
-  storage: storageContract,
   payments: {
     wallet: walletContract,
     profiles: profilesContract,

@@ -1,4 +1,5 @@
 "use client";
+import { uploadProfileStorageObject } from "@/app/profile/actions";
 import { orpcClient } from "@/lib/orpc";
 
 export type KycDocumentType =
@@ -7,6 +8,15 @@ export type KycDocumentType =
   | "drivers_license"
   | "selfie"
   | "proof_of_address";
+
+/** Uploads an avatar or KYC file through the profile server action. */
+export function uploadStorageObject(input: {
+  base64: string;
+  mimeType: string;
+  originalName: string;
+}) {
+  return uploadProfileStorageObject(input);
+}
 
 export function setUsername(username: string) {
   return orpcClient.payments.profiles.setUsername({ username });
@@ -19,14 +29,6 @@ export function updateMyProfile(input: {
   avatarStorageObjectId?: string | null;
 }) {
   return orpcClient.payments.profiles.updateMyProfile(input);
-}
-
-export function uploadStorageObject(input: {
-  base64: string;
-  mimeType: string;
-  originalName: string;
-}) {
-  return orpcClient.storage.uploadBase64(input);
 }
 
 export function submitKycDocument(input: {
@@ -58,7 +60,7 @@ export function unblockContact(contactUserId: string) {
   return orpcClient.payments.contacts.unblockContact({ contactUserId });
 }
 
-/** Reads a browser File as canonical base64 for the storage upload RPC. */
+/** Reads a browser File as canonical base64 for the upload server action. */
 export async function fileToBase64(file: File): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   let binary = "";

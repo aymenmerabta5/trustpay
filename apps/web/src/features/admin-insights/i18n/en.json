@@ -1,0 +1,115 @@
+{
+  "adminInsights": {
+    "badge": "Bank operations",
+    "title": "Operations overview",
+    "description": "Volume, fees, risk and support signals across TrustPay.",
+    "period": "Period",
+    "currency": "Currency",
+    "days7": "7 days",
+    "days30": "30 days",
+    "days90": "90 days",
+    "refresh": "Refresh",
+    "updated": "Updated {time}",
+    "errorTitle": "Could not load operations metrics",
+    "errorDescription": "The analytics service did not return the overview. Try again in a moment.",
+    "retry": "Retry",
+    "kpis": {
+      "volume": "Processed volume",
+      "volumeHint": "Completed transfers and checkout",
+      "fees": "Fees collected",
+      "feesHint": "Platform revenue in period",
+      "payments": "Completed payments",
+      "paymentsHint": "Transfers and checkout sessions",
+      "fraud": "Fraud decisions",
+      "fraudHint": "Held, challenged or blocked",
+      "activeUsers": "Active users",
+      "activeUsersHint": "Distinct actors in period",
+      "wallets": "Active wallets",
+      "walletsHint": "Open user wallets",
+      "openDisputes": "Open disputes",
+      "openDisputesHint": "Open or under review",
+      "pendingReview": "Pending review",
+      "pendingReviewHint": "Fraud queue awaiting a decision"
+    },
+    "performance": {
+      "title": "Volume, fees & fraud",
+      "description": "Daily completed volume with fees and fraud decisions.",
+      "volume": "Volume",
+      "fees": "Fees",
+      "fraud": "Fraud",
+      "empty": "No completed payments in this period.",
+      "axisMoney": "Amount",
+      "axisCount": "Count"
+    },
+    "riskMix": {
+      "title": "Fraud mix",
+      "description": "Decision mix for the selected period.",
+      "total": "decisions",
+      "allow": "Allow",
+      "challenge": "Challenge",
+      "hold": "Hold",
+      "block": "Block",
+      "empty": "No risk decisions in this period.",
+      "pending": "{count} awaiting review"
+    },
+    "rules": {
+      "title": "Top fraud rules",
+      "description": "Rules with the most hits in this period.",
+      "empty": "No rule hits in this period.",
+      "hits": "{count} hits",
+      "hold": "{count} hold",
+      "block": "{count} block",
+      "manage": "Manage rules"
+    },
+    "currencyBook": {
+      "title": "Currency book",
+      "description": "Volume, fees and wallet float by currency.",
+      "currency": "Currency",
+      "volume": "Volume",
+      "fees": "Fees",
+      "balance": "Wallet float",
+      "held": "Held",
+      "empty": "No currencies yet."
+    },
+    "systemWallets": {
+      "title": "System wallets",
+      "description": "Clearing, fee revenue and escrow balances.",
+      "empty": "No system wallets configured.",
+      "clearing": "Clearing",
+      "fee_revenue": "Fee revenue",
+      "escrow": "Escrow",
+      "lab_funding": "Lab funding",
+      "system": "System",
+      "balance": "Balance",
+      "held": "Held"
+    },
+    "disputes": {
+      "title": "Dispute pipeline",
+      "description": "Support cases by current status.",
+      "open": "Open",
+      "under_review": "Under review",
+      "resolved": "Resolved",
+      "withdrawn": "Withdrawn",
+      "total": "Total",
+      "openAction": "Open dispute desk"
+    },
+    "feed": {
+      "riskTitle": "Recent risk events",
+      "riskDescription": "Latest decisions from the fraud engine.",
+      "auditTitle": "Recent audit trail",
+      "auditDescription": "Administrative and payment actions.",
+      "empty": "Nothing to show yet.",
+      "viewFraud": "Open fraud queue",
+      "score": "Score {score}",
+      "guest": "Guest",
+      "by": "by {name}"
+    },
+    "decisions": {
+      "allow": "Allow",
+      "challenge": "Challenge",
+      "hold": "Hold",
+      "block": "Block"
+    },
+    "loading": "Loading operations metrics…"
+  }
+}

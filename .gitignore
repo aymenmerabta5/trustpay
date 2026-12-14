@@ -63,3 +63,4 @@ Thumbs.db
 /apps/*/.ghostinit/
 /.ghostinit-staging/
 /.ghostinit.lock
+.playwright-mcp

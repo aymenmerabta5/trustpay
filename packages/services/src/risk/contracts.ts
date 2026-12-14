@@ -42,6 +42,39 @@ export interface RiskPage<T> {
   nextCursor: string | null;
 }
 
+export interface RiskAnalyticsTotals {
+  total: number;
+  allow: number;
+  challenge: number;
+  hold: number;
+  block: number;
+  pendingReview: number;
+}
+
+export interface RiskAnalyticsPoint {
+  /** UTC calendar day, `YYYY-MM-DD`. */
+  date: string;
+  allow: number;
+  challenge: number;
+  hold: number;
+  block: number;
+}
+
+export interface RiskRuleInsight {
+  ruleCode: string;
+  count: number;
+  block: number;
+  hold: number;
+}
+
+export interface RiskAnalytics {
+  days: number;
+  totals: RiskAnalyticsTotals;
+  series: RiskAnalyticsPoint[];
+  topRules: RiskRuleInsight[];
+  recent: RiskEventRecord[];
+}
+
 export interface CreateRuleInput {
   code: string;
   name: string;

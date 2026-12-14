@@ -1,0 +1,115 @@
+{
+  "adminInsights": {
+    "badge": "Opérations bancaires",
+    "title": "Vue des opérations",
+    "description": "Volume, frais, risque et signaux de support sur TrustPay.",
+    "period": "Période",
+    "currency": "Devise",
+    "days7": "7 jours",
+    "days30": "30 jours",
+    "days90": "90 jours",
+    "refresh": "Actualiser",
+    "updated": "Mis à jour {time}",
+    "errorTitle": "Impossible de charger les métriques",
+    "errorDescription": "Le service d’analyse n’a pas renvoyé la vue d’ensemble. Réessayez dans un instant.",
+    "retry": "Réessayer",
+    "kpis": {
+      "volume": "Volume traité",
+      "volumeHint": "Virements et paiements terminés",
+      "fees": "Frais perçus",
+      "feesHint": "Revenus de la plateforme sur la période",
+      "payments": "Paiements terminés",
+      "paymentsHint": "Virements et sessions de paiement",
+      "fraud": "Décisions anti-fraude",
+      "fraudHint": "Retenus, contestés ou bloqués",
+      "activeUsers": "Utilisateurs actifs",
+      "activeUsersHint": "Acteurs distincts sur la période",
+      "wallets": "Portefeuilles actifs",
+      "walletsHint": "Portefeuilles utilisateurs ouverts",
+      "openDisputes": "Litiges ouverts",
+      "openDisputesHint": "Ouverts ou en cours d’examen",
+      "pendingReview": "En attente de revue",
+      "pendingReviewHint": "File anti-fraude en attente de décision"
+    },
+    "performance": {
+      "title": "Volume, frais et fraude",
+      "description": "Volume quotidien terminé avec frais et décisions anti-fraude.",
+      "volume": "Volume",
+      "fees": "Frais",
+      "fraud": "Fraude",
+      "empty": "Aucun paiement terminé sur cette période.",
+      "axisMoney": "Montant",
+      "axisCount": "Nombre"
+    },
+    "riskMix": {
+      "title": "Répartition du risque",
+      "description": "Répartition des décisions sur la période sélectionnée.",
+      "total": "décisions",
+      "allow": "Autoriser",
+      "challenge": "Contester",
+      "hold": "Retenir",
+      "block": "Bloquer",
+      "empty": "Aucune décision de risque sur cette période.",
+      "pending": "{count} en attente de revue"
+    },
+    "rules": {
+      "title": "Principales règles anti-fraude",
+      "description": "Règles les plus déclenchées sur la période.",
+      "empty": "Aucun déclenchement de règle sur cette période.",
+      "hits": "{count} déclenchements",
+      "hold": "{count} retenus",
+      "block": "{count} bloqués",
+      "manage": "Gérer les règles"
+    },
+    "currencyBook": {
+      "title": "Livre par devise",
+      "description": "Volume, frais et encours des portefeuilles par devise.",
+      "currency": "Devise",
+      "volume": "Volume",
+      "fees": "Frais",
+      "balance": "Encours portefeuilles",
+      "held": "Réservé",
+      "empty": "Aucune devise pour le moment."
+    },
+    "systemWallets": {
+      "title": "Portefeuilles système",
+      "description": "Soldes de compensation, revenus de frais et séquestre.",
+      "empty": "Aucun portefeuille système configuré.",
+      "clearing": "Compensation",
+      "fee_revenue": "Revenus de frais",
+      "escrow": "Séquestre",
+      "lab_funding": "Financement labo",
+      "system": "Système",
+      "balance": "Solde",
+      "held": "Réservé"
+    },
+    "disputes": {
+      "title": "Pipeline des litiges",
+      "description": "Cas de support par statut actuel.",
+      "open": "Ouverts",
+      "under_review": "En cours d’examen",
+      "resolved": "Résolus",
+      "withdrawn": "Retirés",
+      "total": "Total",
+      "openAction": "Ouvrir le bureau des litiges"
+    },
+    "feed": {
+      "riskTitle": "Événements de risque récents",
+      "riskDescription": "Dernières décisions du moteur anti-fraude.",
+      "auditTitle": "Journal d’audit récent",
+      "auditDescription": "Actions administratives et de paiement.",
+      "empty": "Rien à afficher pour le moment.",
+      "viewFraud": "Ouvrir la file anti-fraude",
+      "score": "Score {score}",
+      "guest": "Invité",
+      "by": "par {name}"
+    },
+    "decisions": {
+      "allow": "Autoriser",
+      "challenge": "Contester",
+      "hold": "Retenir",
+      "block": "Bloquer"
+    },
+    "loading": "Chargement des métriques…"
+  }
+}

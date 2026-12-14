@@ -1,0 +1,13 @@
+{
+  "run_id": "cat_eval_full",
+  "command": [
+    "python",
+    "-u",
+    "eval_catboost.py"
+  ],
+  "script": "eval_catboost.py",
+  "budget_seconds": null,
+  "stop_grace_period": 600,
+  "started_at": "2026-12-14T15:58:43.906374+00:00",
+  "launch_id": "383a0321b1d4422993cebee70afb3927"
+}

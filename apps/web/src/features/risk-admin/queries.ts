@@ -48,6 +48,16 @@ export function useBlacklistQuery() {
   return useQuery(blacklistQueryOptions());
 }
 
+export function riskAnalyticsQueryOptions(days = 30) {
+  return orpc.payments.risk.getAnalytics.queryOptions({
+    input: { days },
+  });
+}
+
+export function useRiskAnalyticsQuery(days = 30) {
+  return useQuery(riskAnalyticsQueryOptions(days));
+}
+
 export function resolveRiskError(error: unknown): string | null {
   if (!error) return null;
   return resolveRpcError(error)?.message ?? null;

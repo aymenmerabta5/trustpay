@@ -1,36 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { usePdf } from "@repo/pdf/client/usePdf";
 import { useTranslations } from "next-intl";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
-import { buildInvoicePdfData, machineErrorCode } from "./models";
+import { fetchInvoicePdf } from "./mutations";
+import { machineErrorCode } from "./models";
 import { useInvoice } from "./queries";
 
-const ERROR_KEYS: Record<string, string> = {
-  CHECKOUT_INVOICE_NOT_FOUND: "invoiceNotFound",
-  CHECKOUT_FORBIDDEN: "invoiceForbidden",
-  NOT_FOUND: "invoiceNotFound",
-  FORBIDDEN: "invoiceForbidden",
-};
-
-/** Buyer invoice view: reads via the frozen merchant invoice contract and
- *  downloads the A11 invoice PDF template with the exposed invoice data. */
+/** Buyer invoice view: reads via the merchant invoice contract and downloads
+ *  the payment-scoped invoice PDF. */
 export function useInvoiceWorkspace(invoiceId: string) {
   const t = useTranslations("checkout");
   const query = useInvoice(invoiceId);
   const [downloaded, setDownloaded] = useState(false);
-  const pdf = usePdf();
 
   const mutation = useAuthOwnedMutation(
-    async () => {
+    async (_action: { kind: "download" }, isCurrent) => {
       const invoice = query.data;
       if (!invoice) return { kind: "no-invoice" as const };
-      await pdf.generate({
-        template: "invoice",
-        data: buildInvoicePdfData(invoice, t("invoice.merchant")),
-        fileName: `trustpay-invoice-${invoice.number}.pdf`,
-      });
+
+      const blob = await fetchInvoicePdf(invoice.id);
+      if (!isCurrent()) return { kind: "stale" as const };
+
+      const url = URL.createObjectURL(blob);
+      try {
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = `trustpay-invoice-${invoice.number.replace(/[^A-Za-z0-9._-]/g, "_")}.pdf`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
       return { kind: "downloaded" as const };
     },
     {
@@ -40,8 +42,6 @@ export function useInvoiceWorkspace(invoiceId: string) {
     },
   );
 
-  const errorCode = mutation.error ? machineErrorCode(mutation.error) : null;
-  const errorKey = errorCode ? ERROR_KEYS[errorCode] : undefined;
   const queryErrorCode = query.error ? machineErrorCode(query.error) : null;
 
   return {
@@ -52,13 +52,9 @@ export function useInvoiceWorkspace(invoiceId: string) {
         ? t("invoice.notFound")
         : t("invoice.unavailable")
       : null,
-    pending: mutation.isPending || pdf.loading,
+    pending: mutation.isPending,
     downloaded,
-    displayedError: errorKey
-      ? t(`errors.${errorKey}`)
-      : mutation.error
-        ? t("errors.generic")
-        : null,
+    displayedError: mutation.error ? t("errors.generic") : null,
     download: () => {
       void mutation.run({ kind: "download" });
     },

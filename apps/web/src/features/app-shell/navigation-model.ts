@@ -34,7 +34,7 @@ export const WORKSPACE_NAVIGATION = [
   { path: "/notifications", label: "notifications", match: "subtree" },
   { path: "/jobs", label: "jobs", match: "subtree" },
   { path: "/settings", label: "settings", match: "subtree" },
-  { path: "/admin/users", label: "admin", match: "subtree" },
+  { path: "/admin", label: "admin", match: "subtree" },
 ] as const;
 
 export type WorkspaceSectionLabel =
@@ -67,8 +67,9 @@ export function isCurrentPath(
   match: "exact" | "subtree",
 ): boolean {
   const normalized = pathname.replace(/\/+$/, "") || "/";
-  const root = destination.startsWith("/admin") ? "/admin" : destination;
-  return normalized === root || (match === "subtree" && normalized.startsWith(root + "/"));
+  return (
+    normalized === destination || (match === "subtree" && normalized.startsWith(destination + "/"))
+  );
 }
 
 function isTrustpayCurrentPath(pathname: string, href: string): boolean {

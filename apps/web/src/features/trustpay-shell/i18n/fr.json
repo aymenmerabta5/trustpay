@@ -56,27 +56,27 @@
       },
       "adminFraud": {
         "title": "Revue fraude",
-        "description": "Les signaux fraude simulés et la file de revue apparaîtront ici."
+        "description": "Examinez les paiements retenus, contestés ou bloqués avec les signaux de fraude en direct."
       },
       "adminRiskRules": {
         "title": "Règles de risque",
-        "description": "Les règles de risque simulées apparaîtront ici."
+        "description": "Ajustez les règles qui évaluent et filtrent les paiements."
       },
       "adminDisputes": {
         "title": "Litiges admin",
-        "description": "Les litiges simulés en attente d'une décision administrateur apparaîtront ici."
+        "description": "Résolvez les litiges clients et suivez leur statut."
       },
       "adminLab": {
         "title": "Laboratoire",
-        "description": "Les recharges simulées et les outils de données de test apparaîtront ici."
+        "description": "Rechargez les soldes de test et exercez des scénarios de paiement."
       },
       "adminMetrics": {
         "title": "Métriques",
-        "description": "Les métriques simulées de la plateforme apparaîtront ici."
+        "description": "Suivez le volume, les frais, la fraude et les signaux de support sur TrustPay."
       },
       "adminAudit": {
         "title": "Journal d'audit",
-        "description": "Le journal d'audit simulé apparaîtra ici."
+        "description": "Consultez les actions administratives et de paiement sur la plateforme."
       }
     }
   }

@@ -153,6 +153,39 @@ export const reviewRiskEventInputSchema = z.object({
 });
 export const reviewRiskEventOutputSchema = riskEventDtoSchema;
 
+/** Additive (A12): fraud decision trend and rule hit aggregates for admins. */
+export const riskAnalyticsInputSchema = z.object({
+  days: z.number().int().min(7).max(90).optional(),
+});
+export const riskAnalyticsPointDtoSchema = z.object({
+  date: z.string(),
+  allow: z.number().int(),
+  challenge: z.number().int(),
+  hold: z.number().int(),
+  block: z.number().int(),
+});
+export const riskAnalyticsOutputSchema = z.object({
+  days: z.number().int(),
+  totals: z.object({
+    total: z.number().int(),
+    allow: z.number().int(),
+    challenge: z.number().int(),
+    hold: z.number().int(),
+    block: z.number().int(),
+    pendingReview: z.number().int(),
+  }),
+  series: z.array(riskAnalyticsPointDtoSchema),
+  topRules: z.array(
+    z.object({
+      ruleCode: z.string(),
+      count: z.number().int(),
+      block: z.number().int(),
+      hold: z.number().int(),
+    }),
+  ),
+  recent: z.array(riskEventDtoSchema),
+});
+
 // --- Additive A08 procedures: step-up challenges, blacklist, account lock ---
 
 export const challengePayloadInputSchema = z.record(z.string(), z.unknown());

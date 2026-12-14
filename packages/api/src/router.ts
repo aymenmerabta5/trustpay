@@ -11,8 +11,6 @@ import { createIdentityProcedures } from "./identity/procedures";
 import { createNotificationProcedures } from "./notifications/procedures";
 import { createJobProcedures } from "./jobs/procedures";
 import { createJobsServiceForRequest } from "./composition/jobs";
-import { createStorageProcedures } from "./storage/procedures";
-import { createOwnedStorageServiceForRequest } from "./composition/storage";
 import { createWalletProcedures } from "./wallet/procedures";
 import { createProfilesProcedures } from "./profiles/procedures";
 import { createContactsProcedures } from "./profiles/procedures";
@@ -48,9 +46,6 @@ export const appRouter = os
       identity: createIdentityProcedures<ApiContext>(),
       notifications: createNotificationProcedures<ApiContext>(),
       jobs: createJobProcedures<ApiContext>((context) => createJobsServiceForRequest(context)),
-      storage: createStorageProcedures<ApiContext>((context) =>
-        createOwnedStorageServiceForRequest(context),
-      ),
       payments: {
         wallet: createWalletProcedures<ApiContext>(),
         profiles: createProfilesProcedures<ApiContext>(),

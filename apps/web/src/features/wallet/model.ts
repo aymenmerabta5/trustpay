@@ -22,6 +22,21 @@ export function formatWalletAmount(amountMinor: number, currency: string, locale
   );
 }
 
+/** Compact money for chart axes and dense cards (e.g. $1.2K). */
+export function formatCompactWalletAmount(
+  amountMinor: number,
+  currency: string,
+  locale: string,
+): string {
+  const exponent = exponentForCurrency(currency);
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(amountMinor / 10 ** exponent);
+}
+
 export function formatWalletDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",

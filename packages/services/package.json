@@ -19,6 +19,7 @@
     "./transfers": "./src/transfers/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./disputes": "./src/disputes/index.ts",
+    "./insights": "./src/insights/index.ts",
     "./checkout": "./src/checkout/index.ts",
     "./lab": "./src/lab/index.ts",
     "./merchant": "./src/merchant/index.ts"

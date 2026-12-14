@@ -65,3 +65,13 @@ export function payCheckoutSession(input: {
 export function cancelCheckoutSession(sessionId: string): Promise<CheckoutSessionItem> {
   return orpcClient.payments.checkout.cancelCheckoutSession({ sessionId });
 }
+
+/** Fetches the payment-scoped invoice PDF through the authorized route. */
+export async function fetchInvoicePdf(invoiceId: string): Promise<Blob> {
+  const response = await fetch(`/api/invoices/${encodeURIComponent(invoiceId)}/pdf`, {
+    cache: "no-store",
+    credentials: "include",
+  });
+  if (!response.ok) throw new Error(`INVOICE_PDF_${response.status}`);
+  return await response.blob();
+}

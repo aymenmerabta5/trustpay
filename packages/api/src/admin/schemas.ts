@@ -76,6 +76,98 @@ export const getMetricsInputSchema = z.object({
   currency: currencyCodeInputSchema.optional(),
 });
 export const getMetricsOutputSchema = adminMetricsDtoSchema;
+
+/** Additive (A12): a trailing-window operations read model for the admin dashboard. */
+export const adminOverviewInputSchema = z.object({
+  days: z.number().int().min(7).max(90).optional(),
+  currency: currencyCodeInputSchema.optional(),
+});
+
+export const insightsDailyPointDtoSchema = z.object({
+  date: z.string(),
+  volumeMinor: amountMinorValueSchema,
+  feesMinor: amountMinorValueSchema,
+  payments: z.number().int(),
+  fraud: z.number().int(),
+});
+
+export const insightsCurrencyBookDtoSchema = z.object({
+  currency: currencyValueSchema,
+  volumeMinor: amountMinorValueSchema,
+  feesMinor: amountMinorValueSchema,
+  walletBalanceMinor: amountMinorValueSchema,
+  heldMinor: amountMinorValueSchema,
+});
+
+export const insightsSystemWalletDtoSchema = z.object({
+  currency: currencyValueSchema,
+  systemKind: z.string(),
+  balanceMinor: amountMinorValueSchema,
+  heldMinor: amountMinorValueSchema,
+});
+
+export const insightsRiskMixDtoSchema = z.object({
+  total: z.number().int(),
+  allow: z.number().int(),
+  challenge: z.number().int(),
+  hold: z.number().int(),
+  block: z.number().int(),
+  pendingReview: z.number().int(),
+});
+
+export const insightsDisputeMixDtoSchema = z.object({
+  open: z.number().int(),
+  underReview: z.number().int(),
+  resolved: z.number().int(),
+  withdrawn: z.number().int(),
+  total: z.number().int(),
+});
+
+export const insightsRiskRuleDtoSchema = z.object({
+  ruleCode: z.string(),
+  count: z.number().int(),
+  block: z.number().int(),
+  hold: z.number().int(),
+});
+
+export const insightsRiskEventDtoSchema = z.object({
+  id: z.string(),
+  decision: z.string(),
+  score: z.number().int(),
+  subjectType: z.string(),
+  subjectId: z.string().nullable(),
+  reason: z.string().nullable(),
+  userId: z.string().nullable(),
+  userLabel: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+});
+
+export const insightsAuditEntryDtoSchema = z.object({
+  id: z.string(),
+  action: z.string(),
+  entityType: z.string(),
+  entityId: z.string().nullable(),
+  actorUserId: z.string().nullable(),
+  actorLabel: z.string().nullable(),
+  currency: currencyValueSchema.nullable(),
+  amountMinor: amountMinorValueSchema.nullable(),
+  createdAt: z.iso.datetime(),
+});
+
+export const adminOverviewOutputSchema = z.object({
+  days: z.number().int(),
+  currency: currencyValueSchema,
+  metrics: adminMetricsDtoSchema,
+  series: z.array(insightsDailyPointDtoSchema),
+  currencies: z.array(insightsCurrencyBookDtoSchema),
+  systemWallets: z.array(insightsSystemWalletDtoSchema),
+  risk: insightsRiskMixDtoSchema,
+  disputes: insightsDisputeMixDtoSchema,
+  topRules: z.array(insightsRiskRuleDtoSchema),
+  recentRiskEvents: z.array(insightsRiskEventDtoSchema),
+  recentAudit: z.array(insightsAuditEntryDtoSchema),
+  generatedAt: z.iso.datetime(),
+});
 export const listAuditLogsInputSchema = paginationInputSchema.extend({
   actorUserId: idInputSchema.optional(),
   action: z.string().trim().min(1).max(128).optional(),

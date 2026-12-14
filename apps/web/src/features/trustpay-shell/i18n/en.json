@@ -56,27 +56,27 @@
       },
       "adminFraud": {
         "title": "Fraud review",
-        "description": "Simulated fraud signals and review queue will appear here."
+        "description": "Review held, challenged and blocked payments with live fraud signals."
       },
       "adminRiskRules": {
         "title": "Risk rules",
-        "description": "Simulated risk rules will appear here."
+        "description": "Tune the rules that score and gate payments."
       },
       "adminDisputes": {
         "title": "Admin disputes",
-        "description": "Simulated disputes awaiting an administrator decision will appear here."
+        "description": "Resolve customer disputes and track their status."
       },
       "adminLab": {
         "title": "Lab",
-        "description": "Simulated top-ups and test-data tools will appear here."
+        "description": "Top up test balances and exercise payment scenarios."
       },
       "adminMetrics": {
         "title": "Metrics",
-        "description": "Simulated platform metrics will appear here."
+        "description": "Monitor volume, fees, fraud and support signals across TrustPay."
       },
       "adminAudit": {
         "title": "Audit log",
-        "description": "The simulated audit log will appear here."
+        "description": "Inspect administrative and payment actions across the platform."
       }
     }
   }

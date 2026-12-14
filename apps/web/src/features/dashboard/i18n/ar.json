@@ -1,0 +1,83 @@
+{
+  "dashboard": {
+    "home": {
+      "badge": "محاكاة — لا أموال حقيقية",
+      "kicker": "أموالك",
+      "welcome": "مرحباً بعودتك، {name}",
+      "description": "حرّك أموالك، تابع نشاطك، وحافظ على أمان حسابك.",
+      "send": "إرسال",
+      "request": "طلب",
+      "topup": "تعبئة",
+      "wallet": "فتح المحفظة",
+      "balances": {
+        "title": "الأرصدة",
+        "description": "الأموال المتاحة والمحجوزة في محافظك التجريبية.",
+        "available": "متاح",
+        "held": "محجوز",
+        "empty": "لا توجد محافظ بعد.",
+        "unavailable": "الأرصدة غير متاحة حالياً.",
+        "open": "إدارة"
+      },
+      "activity": {
+        "title": "حركة الأموال",
+        "description": "الداخل والخارج اليومي خلال الفترة المحددة.",
+        "currency": "العملة",
+        "inflow": "داخل",
+        "outflow": "خارج",
+        "range7": "7 أيام",
+        "range30": "30 يوماً",
+        "range90": "90 يوماً",
+        "empty": "لا يوجد نشاط للمحفظة في هذه الفترة.",
+        "unavailable": "النشاط غير متاح حالياً.",
+        "totalIn": "إجمالي الداخل",
+        "totalOut": "إجمالي الخارج",
+        "entries": "{count, plural, zero {لا عمليات} one {عملية واحدة} two {عمليتان} few {# عمليات} many {# عملية} other {# عملية}}"
+      },
+      "recent": {
+        "title": "النشاط الأخير",
+        "description": "أحدث القيود في دفتر الحسابات.",
+        "viewAll": "عرض الكل",
+        "empty": "لا يوجد نشاط حديث.",
+        "unavailable": "النشاط الأخير غير متاح.",
+        "kinds": {
+          "topup": "تعبئة",
+          "withdrawal": "سحب",
+          "transfer": "تحويل",
+          "checkout": "دفع",
+          "refund": "استرداد",
+          "escrow_capture": "تحصيل الضمان",
+          "payout": "صرف",
+          "adjustment": "تسوية"
+        }
+      },
+      "quick": {
+        "title": "إجراءات سريعة",
+        "description": "انتقل مباشرة إلى الأدوات الأكثر استخداماً.",
+        "send": "إرسال أموال",
+        "sendDescription": "ادفع لمستخدم TrustPay.",
+        "request": "طلب أموال",
+        "requestDescription": "أنشئ طلب دفع.",
+        "wallet": "المحفظة",
+        "walletDescription": "الأرصدة والتعبئة والسحب.",
+        "transactions": "المعاملات",
+        "transactionsDescription": "ابحث في سجلك الكامل.",
+        "disputes": "النزاعات",
+        "disputesDescription": "افتح نزاعاً أو تتبعه.",
+        "settings": "الأمان",
+        "settingsDescription": "كلمة المرور والتحقق بخطوتين."
+      },
+      "side": {
+        "adminTitle": "العمليات المصرفية",
+        "adminDescription": "راقب الحجم والرسوم والاحتيال والنزاعات عبر المنصة.",
+        "adminCta": "فتح لوحة العمليات",
+        "fraud": "قائمة الاحتيال",
+        "disputes": "مكتب النزاعات",
+        "securityTitle": "حافظ على أمان حسابك",
+        "securityDescription": "راجع كلمة المرور والتحقق بخطوتين وجلساتك النشطة.",
+        "securityCta": "فتح إعدادات الأمان"
+      },
+      "error": "تعذّر تحميل بعض بيانات لوحة التحكم.",
+      "retry": "إعادة التحميل"
+    }
+  }
+}

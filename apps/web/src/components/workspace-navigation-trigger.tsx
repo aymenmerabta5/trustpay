@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { BrandWordmark } from "./brand-wordmark";
 import { useSurfaceTranslations } from "@/lib/translations";
 import type { WorkspaceIdentity } from "./workspace-identity";
+import { WorkspaceIdentityFooter } from "./workspace-identity-footer";
 import { WorkspaceNavigation } from "./workspace-navigation";
 
 export function WorkspaceNavigationTrigger({
@@ -58,12 +59,16 @@ function WorkspaceNavigationSheet({
           <BrandWordmark />
         </SheetTitle>
         <div className="min-h-0 flex-1 overflow-y-auto">
+          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+            {t("workspace")}
+          </p>
           <WorkspaceNavigation
             pathname={pathname}
             identity={identity}
             onNavigate={() => setOpen(false)}
           />
         </div>
+        <WorkspaceIdentityFooter identity={identity} />
       </SheetContent>
     </Sheet>
   );

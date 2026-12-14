@@ -346,5 +346,11 @@ export function createWalletActions<TContext extends WalletTransportContext>() {
           })),
         };
       }),
+
+    getActivity: async ({ context, input }: Call<TContext, { days?: number; currency?: string }>) =>
+      await invokeWallet(async (service) => {
+        const actor = requireWalletActor(context);
+        return await service.getActivity(actor, input);
+      }),
   };
 }

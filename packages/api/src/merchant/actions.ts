@@ -8,7 +8,7 @@ import type { MerchantTransportContext } from "./context";
  * populated null-safely in the root ApiContext (null when
  * banned/anonymous). Kept in actions.ts (merchant/context.ts untouched).
  */
-function requireMerchantActor(context: MerchantTransportContext): MerchantActor {
+export function requireMerchantActor(context: MerchantTransportContext): MerchantActor {
   if (!context.paymentsActor?.userId) {
     throw new MerchantError("MERCHANT_UNAUTHENTICATED", "Authentication is required");
   }
@@ -93,7 +93,7 @@ function toProductDto(product: Awaited<ReturnType<MerchantPort["createProduct"]>
   };
 }
 
-function toInvoiceDto(invoice: Awaited<ReturnType<MerchantPort["createInvoice"]>>) {
+export function toInvoiceDto(invoice: Awaited<ReturnType<MerchantPort["createInvoice"]>>) {
   return {
     id: invoice.id,
     merchantId: invoice.merchantId,
@@ -313,4 +313,11 @@ export function createMerchantActions<TContext extends MerchantTransportContext>
         return { items: page.items.map(toPayoutDto), nextCursor: page.nextCursor };
       }),
   };
+}
+
+/** Server-side invoice lookup used by payment-scoped PDF generation. */
+export async function getInvoiceForContext(context: MerchantTransportContext, invoiceId: string) {
+  const actor = requireMerchantActor(context);
+  const service = createMerchantServiceForRequest();
+  return toInvoiceDto(await service.getInvoice(actor, { invoiceId }));
 }

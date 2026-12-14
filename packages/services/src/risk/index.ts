@@ -31,9 +31,13 @@ export type {
   EvaluateRiskRequest,
   ReviewDecision,
   RiskActor,
+  RiskAnalytics,
+  RiskAnalyticsPoint,
+  RiskAnalyticsTotals,
   RiskEvaluationResult,
   RiskEventRecord,
   RiskPage,
+  RiskRuleInsight,
   RiskRuleRecord,
   UpdateRuleInput,
 } from "./contracts";

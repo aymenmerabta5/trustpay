@@ -25,9 +25,12 @@ import type {
   CreateRuleInput,
   EvaluateRiskRequest,
   ReviewDecision,
+  RiskAnalytics,
+  RiskAnalyticsPoint,
   RiskEvaluationResult,
   RiskEventRecord,
   RiskPage,
+  RiskRuleInsight,
   RiskRuleRecord,
   UpdateRuleInput,
 } from "./contracts";
@@ -204,6 +207,17 @@ function ruleCursorWhere(cursor: string | undefined) {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return undefined;
   return sql`((${riskRules.createdAt}, ${riskRules.id}) < (${at}, ${id}) OR (${riskRules.createdAt} < ${at}))`;
+}
+
+const ANALYTICS_MIN_DAYS = 7;
+const ANALYTICS_MAX_DAYS = 90;
+
+/** UTC day keys for the trailing window, oldest first. */
+function analyticsDayKeys(days: number, at: Date): string[] {
+  const end = Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+  return Array.from({ length: days }, (_, index) =>
+    new Date(end - (days - 1 - index) * 86_400_000).toISOString().slice(0, 10),
+  );
 }
 
 function metaString(meta: Record<string, unknown>, key: string): string | null {
@@ -705,6 +719,114 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
           items,
           nextCursor:
             rows.length > limit && last ? `${last.createdAt.toISOString()}|${last.id}` : null,
+        };
+      });
+    },
+
+    async getAnalytics(actor: RiskActor, input: { days?: number } = {}): Promise<RiskAnalytics> {
+      requireAdmin(actor);
+      const days = Math.min(Math.max(input.days ?? 30, ANALYTICS_MIN_DAYS), ANALYTICS_MAX_DAYS);
+      return await persist(async () => {
+        const at = now();
+        const dayKeys = analyticsDayKeys(days, at);
+        const from = new Date(`${dayKeys[0]}T00:00:00.000Z`);
+        const notChallengeIntent = sql`${riskEvents.meta} ->> 'kind' is distinct from 'challenge_intent'`;
+        const dayExpression = sql<string>`to_char(date_trunc('day', ${riskEvents.createdAt} at time zone 'UTC'), 'YYYY-MM-DD')`;
+
+        const dayRows = await database
+          .select({
+            date: dayExpression,
+            allow: sql<string>`count(*) filter (where ${riskEvents.decision} = 'allow')`,
+            challenge: sql<string>`count(*) filter (where ${riskEvents.decision} = 'challenge')`,
+            hold: sql<string>`count(*) filter (where ${riskEvents.decision} = 'hold')`,
+            block: sql<string>`count(*) filter (where ${riskEvents.decision} = 'block')`,
+          })
+          .from(riskEvents)
+          .where(and(gte(riskEvents.createdAt, from), notChallengeIntent))
+          .groupBy(sql`1`)
+          .orderBy(sql`1`);
+
+        const byDay = new Map<string, RiskAnalyticsPoint>(
+          dayRows.map((row) => [
+            row.date,
+            {
+              date: row.date,
+              allow: Number(row.allow),
+              challenge: Number(row.challenge),
+              hold: Number(row.hold),
+              block: Number(row.block),
+            },
+          ]),
+        );
+        const series = dayKeys.map(
+          (date) => byDay.get(date) ?? { date, allow: 0, challenge: 0, hold: 0, block: 0 },
+        );
+
+        const [pendingRow] = await database
+          .select({ total: sql<string>`count(*)` })
+          .from(riskEvents)
+          .where(
+            and(
+              sql`${riskEvents.meta} ->> 'reviewedAt' is null`,
+              notChallengeIntent,
+              inArray(riskEvents.decision, ["hold", "challenge", "block"]),
+            ),
+          );
+
+        const ruleResult = await database.execute(sql`
+          select hit ->> 'ruleCode' as "ruleCode",
+                 count(*)::int as "count",
+                 count(*) filter (where ${riskEvents.decision} = 'block')::int as "block",
+                 count(*) filter (where ${riskEvents.decision} = 'hold')::int as "hold"
+          from ${riskEvents}, jsonb_array_elements(${riskEvents.ruleHits}) as hit
+          where ${riskEvents.createdAt} >= ${from}
+            and ${riskEvents.meta} ->> 'kind' is distinct from 'challenge_intent'
+          group by 1
+          order by count(*) desc
+          limit 6
+        `);
+        const topRules: RiskRuleInsight[] = (
+          ruleResult.rows as {
+            ruleCode: string | null;
+            count: number;
+            block: number;
+            hold: number;
+          }[]
+        )
+          .filter((row) => Boolean(row.ruleCode))
+          .map((row) => ({
+            ruleCode: row.ruleCode ?? "unknown",
+            count: Number(row.count),
+            block: Number(row.block),
+            hold: Number(row.hold),
+          }));
+
+        const recentRows = await database
+          .select()
+          .from(riskEvents)
+          .where(and(gte(riskEvents.createdAt, from), notChallengeIntent))
+          .orderBy(desc(riskEvents.createdAt), desc(riskEvents.id))
+          .limit(6);
+
+        const totals = series.reduce(
+          (sum, point) => ({
+            total: sum.total + point.allow + point.challenge + point.hold + point.block,
+            allow: sum.allow + point.allow,
+            challenge: sum.challenge + point.challenge,
+            hold: sum.hold + point.hold,
+            block: sum.block + point.block,
+            pendingReview: 0,
+          }),
+          { total: 0, allow: 0, challenge: 0, hold: 0, block: 0, pendingReview: 0 },
+        );
+        totals.pendingReview = Number(pendingRow?.total ?? 0);
+
+        return {
+          days,
+          totals,
+          series,
+          topRules,
+          recent: recentRows.map(toEventRecord),
         };
       });
     },

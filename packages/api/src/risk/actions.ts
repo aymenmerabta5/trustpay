@@ -287,6 +287,18 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
         eventDto(await service.reviewRiskEvent(requireAdminActor(context), input)),
       ),
 
+    getAnalytics: async ({ context, input }: Call<TContext, { days?: number }>) =>
+      await invokeRisk(async () => {
+        const analytics = await service.getAnalytics(requireAdminActor(context), input);
+        return {
+          days: analytics.days,
+          totals: analytics.totals,
+          series: analytics.series,
+          topRules: analytics.topRules,
+          recent: analytics.recent.map(eventDto),
+        };
+      }),
+
     createChallenge: async ({
       context,
       input,

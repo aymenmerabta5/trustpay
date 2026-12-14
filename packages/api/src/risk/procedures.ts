@@ -15,6 +15,7 @@ export function createRiskProcedures<TContext extends RiskTransportContext>() {
     listRiskEvents: implementer.listRiskEvents.handler(actions.listRiskEvents),
     listFraudQueue: implementer.listFraudQueue.handler(actions.listFraudQueue),
     reviewRiskEvent: implementer.reviewRiskEvent.handler(actions.reviewRiskEvent),
+    getAnalytics: implementer.getAnalytics.handler(actions.getAnalytics),
     // Additive (A08)
     createChallenge: implementer.createChallenge.handler(actions.createChallenge),
     getChallenge: implementer.getChallenge.handler(actions.getChallenge),

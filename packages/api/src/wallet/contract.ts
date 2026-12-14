@@ -28,6 +28,8 @@ import {
   listHoldsOutputSchema,
   getTransactionInputSchema,
   getTransactionOutputSchema,
+  getActivityInputSchema,
+  getActivityOutputSchema,
 } from "./schemas";
 
 const walletContractErrors = {
@@ -113,4 +115,10 @@ export const walletContract = {
     .errors(walletContractErrors)
     .input(getTransactionInputSchema)
     .output(getTransactionOutputSchema),
+  /** Additive (A12): daily wallet inflow/outflow totals for the dashboard. */
+  getActivity: oc
+    .route({ method: "GET", path: "/payments/wallet/activity" })
+    .errors(walletContractErrors)
+    .input(getActivityInputSchema)
+    .output(getActivityOutputSchema),
 };

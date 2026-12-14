@@ -1,0 +1,14 @@
+{
+  "run_id": "cat_eval_smoke",
+  "command": [
+    "python",
+    "-u",
+    "eval_catboost.py",
+    "--smoke"
+  ],
+  "script": "eval_catboost.py",
+  "budget_seconds": null,
+  "stop_grace_period": 600,
+  "started_at": "2026-12-14T15:57:54.366265+00:00",
+  "launch_id": "0e97dd911e334435888e47cdef758dee"
+}

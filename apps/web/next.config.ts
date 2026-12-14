@@ -10,6 +10,11 @@ const config: NextConfig = {
   cacheComponents: true,
   experimental: {
     webpackBuildWorker: true,
+    // Profile avatar and KYC uploads use a server action; keep the same
+    // practical ceiling as the former 14 MiB base64 upload envelope.
+    serverActions: {
+      bodySizeLimit: "16mb",
+    },
     // Limit local prerender worker copies; CI keeps Next's default parallelism.
     ...(process.env.CI ? {} : { cpus: 2 }),
     // Reclaim persisted compiler cache between local development snapshots.
@@ -77,7 +82,7 @@ const config: NextConfig = {
     remotePatterns: [],
   },
   outputFileTracingIncludes: {
-    "/api/pdf": [
+    "/api/invoices/*/pdf": [
       "./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf",
       "./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf",
       "./node_modules/dejavu-fonts-ttf/ttf/DejaVuSerif.ttf",

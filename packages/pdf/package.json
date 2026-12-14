@@ -3,7 +3,6 @@
   "version": "0.1.1",
   "exports": {
     ".": "./src/index.ts",
-    "./client/usePdf": "./src/client/usePdf.ts",
     "./templates/receipt": "./src/templates/receipt.tsx",
     "./templates/statement": "./src/templates/statement.tsx",
     "./templates/invoice": "./src/templates/invoice.tsx",
@@ -19,7 +18,6 @@
   "dependencies": {
     "@react-pdf/renderer": "4.9.1",
     "@repo/kernel": "workspace:*",
-    "@tanstack/react-query": "5.108.4",
     "dejavu-fonts-ttf": "2.37.3",
     "pdfkit": "0.21.0",
     "qrcode": "1.5.4",

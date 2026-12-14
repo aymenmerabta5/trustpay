@@ -21,6 +21,7 @@ export function createWalletProcedures<TContext extends WalletTransportContext>(
     listHistory: implementer.listHistory.handler(actions.listHistory),
     listHolds: implementer.listHolds.handler(actions.listHolds),
     getTransaction: implementer.getTransaction.handler(actions.getTransaction),
+    getActivity: implementer.getActivity.handler(actions.getActivity),
   };
 }
 
