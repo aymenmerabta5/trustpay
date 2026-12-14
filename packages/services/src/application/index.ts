@@ -7,6 +7,7 @@ export {
   createWalletServiceForRequest,
 } from "./composition/ledger";
 export { createLifecycleServiceForRequest } from "./composition/lifecycle";
+export { createDisputesServiceForRequest } from "./composition/disputes";
 export type {
   BillingCheckoutDto,
   BillingCheckoutInput,

@@ -17,7 +17,8 @@
     "./profiles": "./src/profiles/index.ts",
     "./risk": "./src/risk/index.ts",
     "./transfers": "./src/transfers/index.ts",
-    "./lifecycle": "./src/lifecycle/index.ts"
+    "./lifecycle": "./src/lifecycle/index.ts",
+    "./disputes": "./src/disputes/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
