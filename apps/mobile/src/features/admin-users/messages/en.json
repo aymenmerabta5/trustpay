@@ -1,0 +1,305 @@
+{
+  "adminNative": {
+    "common": {
+      "simulated": "Simulated — no real money",
+      "loading": "Loading…",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "save": "Save",
+      "close": "Close",
+      "remove": "Remove",
+      "add": "Add"
+    },
+    "fraud": {
+      "title": "Fraud review",
+      "description": "Payments held, challenged or blocked by risk rules, awaiting an administrator decision.",
+      "queueTitle": "Review queue",
+      "empty": "No payments are waiting for review.",
+      "errorTitle": "Could not load the fraud queue",
+      "subject": "Subject",
+      "user": "User",
+      "decision": "Risk decision",
+      "score": "Score",
+      "reason": "Reason",
+      "amount": "Amount",
+      "createdAt": "Detected",
+      "review": "Review",
+      "selectHint": "Select a payment to review it.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "dismiss": "Dismiss",
+      "noteLabel": "Review note",
+      "noteDescription": "Recorded in the audit log with your decision.",
+      "notePlaceholder": "Why are you approving or rejecting this payment?",
+      "noteRequired": "A review note is required",
+      "reviewErrorTitle": "Review failed",
+      "decisions": {
+        "allow": "Allow",
+        "challenge": "Challenge",
+        "hold": "Hold",
+        "block": "Block"
+      },
+      "analytics": {
+        "title": "Fraud signals",
+        "description": "Risk decisions over the last 30 days, including the queue awaiting review.",
+        "evaluations": "Evaluations",
+        "blocked": "Blocked",
+        "held": "Held",
+        "pendingReview": "Pending review",
+        "empty": "No risk decisions in this period.",
+        "trendTitle": "Decision trend"
+      },
+      "lockTitle": "Account lock",
+      "lockDescription": "Locking bans the account until an administrator unlocks it.",
+      "userIdLabel": "User ID",
+      "userIdRequired": "A user ID is required",
+      "reasonLabel": "Reason (optional)",
+      "lock": "Lock account",
+      "unlock": "Unlock account",
+      "errorTitle": "Could not update the account lock",
+      "lockedNotice": "Account locked.",
+      "unlockedNotice": "Account unlocked."
+    },
+    "rules": {
+      "title": "Risk rules",
+      "description": "Simulated fraud rules. Changes take effect immediately for new evaluations.",
+      "empty": "No risk rules configured.",
+      "errorTitle": "Could not load risk rules",
+      "codeLabel": "Code",
+      "typeLabel": "Rule type",
+      "scopeLabel": "Scope",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "enable": "Enable",
+      "disable": "Disable",
+      "edit": "Edit",
+      "editing": "Editing",
+      "action": "Action on hit",
+      "score": "Score contribution",
+      "priority": "Priority",
+      "save": "Save rule",
+      "saveErrorTitle": "Could not save the rule",
+      "toggleErrorTitle": "Could not update the rule",
+      "noNumericFields": "This rule has no numeric thresholds to edit.",
+      "invalidNumber": "Enter a whole number",
+      "fields": {
+        "windowMinutes": "Window (minutes)",
+        "maxCount": "Max count in window",
+        "maxAmountMinor": "Max total (minor units)",
+        "thresholdMinor": "Threshold (minor units)",
+        "lowerBandMinor": "Lower band (minor units)",
+        "minCount": "Min count",
+        "maxFailedLogins": "Max failed logins"
+      },
+      "close": "Close",
+      "blacklist": {
+        "title": "Blacklist",
+        "description": "Blocked users, emails, devices and IP addresses. Matching activity is blocked.",
+        "empty": "The blacklist is empty.",
+        "kindLabel": "Entry kind",
+        "valueLabel": "Value",
+        "valuePlaceholder": "User ID, email, device ID, or IP address",
+        "valueRequired": "A value is required",
+        "add": "Add entry",
+        "remove": "Remove",
+        "errorTitle": "Blacklist action failed",
+        "kinds": {
+          "user": "User",
+          "email": "Email",
+          "device": "Device",
+          "ip": "IP address"
+        }
+      }
+    },
+    "lab": {
+      "badge": "Simulated — no real money",
+      "title": "Attack lab",
+      "description": "Run simulated attacks against the real TrustPay stack and watch the defenses respond. Lab personas only; nothing here touches demo accounts.",
+      "resetSandbox": "Reset sandbox",
+      "working": "Working…",
+      "runningScenario": "Running attack…",
+      "runAttack": "Run attack",
+      "compareButton": "Compare defense off vs on",
+      "retry": "Retry",
+      "loadError": "Attack lab unavailable",
+      "loadErrorDescription": "Scenarios, defenses and runs could not be loaded. Please try again.",
+      "errorTitle": "Something went wrong",
+      "scenariosTitle": "Scenarios",
+      "inspect": "Inspect",
+      "turnDefenseOn": "Defense on",
+      "turnDefenseOff": "Defense off",
+      "defenseOn": "Defense on",
+      "defenseOff": "Defense off",
+      "expectedDefense": "Expected defense",
+      "timelineTitle": "Step timeline",
+      "timelineDescription": "Each attack step recorded against the real services, with the risk decision.",
+      "noStepsTitle": "No steps yet",
+      "noStepsDescription": "Run an attack to watch its steps appear here.",
+      "verdictTitle": "Verdict",
+      "verdictDescription": "Money drained from the sandbox by completed attack steps, and the rule that stopped the attack.",
+      "verdictStopped": "Stopped",
+      "verdictSucceeded": "Attack succeeded",
+      "verdictBaseline": "Allowed as expected",
+      "drained": "Drained from sandbox",
+      "fundingSpent": "Sandbox funding",
+      "stoppedBy": "Stopped by",
+      "stepsSummary": "Steps",
+      "stepsCounts": "{allowed} allowed · {challenged} challenged · {held} held · {blocked} blocked",
+      "noRunTitle": "No run selected",
+      "noRunDescription": "Run an attack to see its verdict here.",
+      "comparisonTitle": "Defense off vs on",
+      "comparisonDescription": "The same scenario executed twice — defenses disabled first, then enabled. Rule state is always restored afterwards.",
+      "compareOff": "Defense OFF",
+      "compareOn": "Defense ON",
+      "riskFeedTitle": "Risk events",
+      "riskFeedDescription": "Rules that fired during this run, with their decisions.",
+      "noRiskEventsTitle": "No risk events",
+      "noRiskEventsDescription": "No rule fired in this run.",
+      "recentRunsTitle": "Recent runs",
+      "recentRunsDescription": "Select a run to inspect its timeline.",
+      "noRunsTitle": "No runs yet",
+      "noRunsDescription": "Completed lab runs will appear here.",
+      "errors": {
+        "unauthorized": "You need to sign in to continue.",
+        "forbidden": "Only administrators can run the attack lab.",
+        "invalid": "That request is invalid.",
+        "notFound": "That lab run was not found.",
+        "labUser": "Lab runs only target dedicated lab accounts.",
+        "generic": "The lab operation could not be completed. Please try again."
+      },
+      "decisions": {
+        "allowed": "ALLOWED",
+        "challenged": "CHALLENGED",
+        "held": "HELD",
+        "blocked": "BLOCKED"
+      },
+      "scenarios": {
+        "baseline": {
+          "title": "Baseline legitimate payment",
+          "description": "A small top-up and transfer that must be allowed."
+        },
+        "card_testing": {
+          "title": "Card testing",
+          "description": "15 tiny probes in rapid succession to test simulated cards."
+        },
+        "account_takeover": {
+          "title": "Account takeover",
+          "description": "New device drains $2,000.00 to a new recipient."
+        },
+        "phishing_payout": {
+          "title": "Phishing payout",
+          "description": "Victim is induced to pay a blacklisted identity."
+        },
+        "structuring": {
+          "title": "Structuring",
+          "description": "8 x $990.00 transfers just under the $1,000.00 threshold."
+        },
+        "velocity_fraud": {
+          "title": "Velocity fraud",
+          "description": "12 rapid P2P sends draining the victim wallet."
+        },
+        "refund_abuse": {
+          "title": "Refund abuse",
+          "description": "5 refund requests within an hour on one purchase."
+        },
+        "chargeback_abuse": {
+          "title": "Chargeback abuse",
+          "description": "Buyer disputes after confirmed delivery."
+        },
+        "merchant_collusion": {
+          "title": "Merchant collusion",
+          "description": "Circular $990.00 transfers between linked lab accounts."
+        },
+        "credential_stuffing": {
+          "title": "Credential stuffing",
+          "description": "20 failed logins replayed against one account."
+        }
+      }
+    },
+    "metrics": {
+      "title": "Metrics",
+      "description": "Operational metrics for payments, risk and disputes.",
+      "period": "Period",
+      "currency": "Currency",
+      "days7": "7 days",
+      "days30": "30 days",
+      "days90": "90 days",
+      "refresh": "Refresh",
+      "loading": "Loading metrics…",
+      "errorTitle": "Could not load metrics",
+      "errorDescription": "The analytics service did not return the operations overview. Try again in a moment.",
+      "retry": "Retry",
+      "kpis": {
+        "volume": "Processed volume",
+        "fees": "Fees collected",
+        "payments": "Completed payments",
+        "fraud": "Fraud decisions",
+        "activeUsers": "Active users",
+        "wallets": "Active wallets",
+        "openDisputes": "Open disputes",
+        "pendingReview": "Pending review"
+      },
+      "riskMix": {
+        "title": "Fraud mix",
+        "allow": "Allow",
+        "challenge": "Challenge",
+        "hold": "Hold",
+        "block": "Block",
+        "pending": "{count} awaiting review"
+      },
+      "disputes": {
+        "title": "Dispute pipeline",
+        "open": "Open",
+        "under_review": "Under review",
+        "resolved": "Resolved",
+        "withdrawn": "Withdrawn",
+        "total": "Total"
+      },
+      "rules": {
+        "title": "Top fraud rules",
+        "empty": "No rule hits in this period.",
+        "hits": "{count} hits",
+        "hold": "{count} hold",
+        "block": "{count} block"
+      },
+      "currencyBook": {
+        "title": "Currency book",
+        "empty": "No currencies yet.",
+        "balance": "Wallet float",
+        "held": "Held"
+      },
+      "systemWallets": {
+        "title": "System wallets",
+        "empty": "No system wallets configured."
+      },
+      "feed": {
+        "riskTitle": "Recent risk events",
+        "auditTitle": "Recent audit trail",
+        "empty": "Nothing to show yet.",
+        "score": "Score {score}",
+        "guest": "Guest"
+      },
+      "trend": {
+        "title": "Daily activity",
+        "empty": "No activity in this period."
+      },
+      "emptyTitle": "No metrics available",
+      "emptyDescription": "The analytics service returned no overview."
+    },
+    "audit": {
+      "title": "Audit log",
+      "description": "Administrator and system actions recorded by TrustPay.",
+      "loading": "Loading audit entries…",
+      "errorTitle": "Could not load the audit log",
+      "errorDescription": "The audit service did not return entries. Try again in a moment.",
+      "retry": "Retry",
+      "empty": "No audit entries yet.",
+      "actor": "Actor",
+      "entity": "Entity",
+      "amount": "Amount",
+      "systemActor": "System",
+      "emptyTitle": "The audit log is empty",
+      "emptyDescription": "Administrative actions will appear here as they happen."
+    }
+  }
+}

@@ -75,6 +75,14 @@
     "kycInvalidTransition": "This document can no longer be changed.",
     "invalidDocument": "Documents must be images or PDFs.",
     "storageInvalid": "That file could not be verified for your account.",
-    "genericError": "This could not be saved. Please retry."
+    "genericError": "This could not be saved. Please retry.",
+    "nameNotSet": "Name not set",
+    "adminConsole": "Admin console",
+    "avatarUploadUnavailable": "Avatar upload is available on the web app. You can clear the current avatar here.",
+    "chooseDocument": "Choose document",
+    "noDocumentChosen": "No document selected yet.",
+    "pickError": "The system picker could not be opened. Try again.",
+    "signInRequired": "Sign in required",
+    "signIn": "Sign in"
   }
 }

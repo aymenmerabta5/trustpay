@@ -1,10 +1,11 @@
 "use client";
 
 import type * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Text } from "@/components/ui/text";
 import type { RecurringFormValues } from "../models";
 
 export function RecurringForm({
@@ -24,34 +25,62 @@ export function RecurringForm({
         <CardTitle>{t("recurring.createTitle")}</CardTitle>
       </CardHeader>
       <CardContent className="gap-3">
+        <Text className="text-sm font-medium">{t("recurring.merchantLabel")}</Text>
         <Input
           value={form.merchantId}
           onChangeText={form.setMerchantId}
           placeholder={t("recurring.merchantPlaceholder")}
+          accessibilityLabel={t("recurring.merchantLabel")}
           autoCapitalize="none"
+          autoCorrect={false}
         />
+        <Text className="text-sm font-medium">{t("recurring.amountLabel")}</Text>
         <Input
           value={form.amount}
           onChangeText={form.setAmount}
           placeholder="12.00"
+          accessibilityLabel={t("recurring.amountLabel")}
           keyboardType="decimal-pad"
+          maxLength={24}
         />
-        <View className="flex-row gap-2">
-          <View className="flex-1 gap-1">
-            <Text className="text-sm text-muted-foreground">{t("recurring.currencyLabel")}</Text>
-            <Button variant="outline" onPress={() => form.setCurrency(form.currency)}>
-              {form.currency.toUpperCase()}
+        {form.formattedAmount ? (
+          <Text className="text-sm text-muted-foreground">{form.formattedAmount}</Text>
+        ) : null}
+        <Text className="text-sm font-medium">{t("recurring.currencyLabel")}</Text>
+        <View className="flex-row flex-wrap gap-2">
+          {form.currencyOptions.map((currency) => (
+            <Button
+              key={currency}
+              size="sm"
+              variant={form.currency === currency ? "default" : "outline"}
+              accessibilityState={{ selected: form.currency === currency }}
+              onPress={() => form.setCurrency(currency)}
+            >
+              {currency}
             </Button>
-          </View>
-          <View className="flex-1 gap-1">
-            <Text className="text-sm text-muted-foreground">{t("recurring.intervalLabel")}</Text>
-            <Button variant="outline" onPress={form.cycleInterval}>
-              {t(`recurring.intervals.${form.interval}`)}
-            </Button>
-          </View>
+          ))}
         </View>
-        <Button disabled={pending} isLoading={pending} onPress={onCreate}>
-          {t("recurring.create")}
+        <Text className="text-sm font-medium">{t("recurring.intervalLabel")}</Text>
+        <View className="flex-row flex-wrap gap-2">
+          {form.intervalOptions.map((interval) => (
+            <Button
+              key={interval}
+              size="sm"
+              variant={form.interval === interval ? "default" : "outline"}
+              accessibilityState={{ selected: form.interval === interval }}
+              onPress={() => form.setInterval(interval)}
+            >
+              {t(`recurring.intervals.${interval}`)}
+            </Button>
+          ))}
+        </View>
+        <Button
+          disabled={pending}
+          isLoading={pending}
+          accessibilityLabel={t("recurring.create")}
+          onPress={onCreate}
+        >
+          {pending ? t("recurring.creating") : t("recurring.create")}
         </Button>
       </CardContent>
     </Card>

@@ -14,6 +14,9 @@ export function useSecurityCenter() {
     sessions: query.data?.sessions ?? [],
     activeCount: query.data?.sessions.length ?? 0,
     error: query.error ? (errorKey ? t(errorKey) : t("genericError")) : null,
+    retry: () => {
+      void query.refetch();
+    },
   };
 }
 

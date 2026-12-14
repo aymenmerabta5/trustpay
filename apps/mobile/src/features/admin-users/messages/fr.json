@@ -1,0 +1,305 @@
+{
+  "adminNative": {
+    "common": {
+      "simulated": "Simulation — aucun argent réel",
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "close": "Fermer",
+      "remove": "Retirer",
+      "add": "Ajouter"
+    },
+    "fraud": {
+      "title": "Revue anti-fraude",
+      "description": "Paiements retenus, contestés ou bloqués par les règles de risque, en attente d'une décision d'administrateur.",
+      "queueTitle": "File de revue",
+      "empty": "Aucun paiement n'attend de revue.",
+      "errorTitle": "Impossible de charger la file anti-fraude",
+      "subject": "Objet",
+      "user": "Utilisateur",
+      "decision": "Décision de risque",
+      "score": "Score",
+      "reason": "Motif",
+      "amount": "Montant",
+      "createdAt": "Détecté",
+      "review": "Revue",
+      "selectHint": "Sélectionnez un paiement pour le traiter.",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "dismiss": "Ignorer",
+      "noteLabel": "Note de revue",
+      "noteDescription": "Enregistrée dans le journal d'audit avec votre décision.",
+      "notePlaceholder": "Pourquoi approuvez-vous ou rejetez-vous ce paiement ?",
+      "noteRequired": "Une note de revue est requise",
+      "reviewErrorTitle": "Échec de la revue",
+      "decisions": {
+        "allow": "Autoriser",
+        "challenge": "Contester",
+        "hold": "Retenir",
+        "block": "Bloquer"
+      },
+      "analytics": {
+        "title": "Signaux de fraude",
+        "description": "Décisions de risque des 30 derniers jours, y compris la file en attente de revue.",
+        "evaluations": "Évaluations",
+        "blocked": "Bloqués",
+        "held": "Retenus",
+        "pendingReview": "En attente de revue",
+        "empty": "Aucune décision de risque sur cette période.",
+        "trendTitle": "Tendance des décisions"
+      },
+      "lockTitle": "Verrouillage de compte",
+      "lockDescription": "Le verrouillage bannit le compte jusqu'au déverrouillage par un administrateur.",
+      "userIdLabel": "ID utilisateur",
+      "userIdRequired": "Un ID utilisateur est requis",
+      "reasonLabel": "Motif (optionnel)",
+      "lock": "Verrouiller le compte",
+      "unlock": "Déverrouiller le compte",
+      "errorTitle": "Impossible de mettre à jour le verrouillage du compte",
+      "lockedNotice": "Compte verrouillé.",
+      "unlockedNotice": "Compte déverrouillé."
+    },
+    "rules": {
+      "title": "Règles de risque",
+      "description": "Règles anti-fraude simulées. Les modifications s'appliquent immédiatement aux nouvelles évaluations.",
+      "empty": "Aucune règle de risque configurée.",
+      "errorTitle": "Impossible de charger les règles de risque",
+      "codeLabel": "Code",
+      "typeLabel": "Type de règle",
+      "scopeLabel": "Portée",
+      "enabled": "Activée",
+      "disabled": "Désactivée",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "edit": "Modifier",
+      "editing": "Modification",
+      "action": "Action en cas de déclenchement",
+      "score": "Contribution au score",
+      "priority": "Priorité",
+      "save": "Enregistrer la règle",
+      "saveErrorTitle": "Impossible d'enregistrer la règle",
+      "toggleErrorTitle": "Impossible de mettre à jour la règle",
+      "noNumericFields": "Cette règle n'a aucun seuil numérique modifiable.",
+      "invalidNumber": "Saisissez un nombre entier",
+      "fields": {
+        "windowMinutes": "Fenêtre (minutes)",
+        "maxCount": "Nombre max dans la fenêtre",
+        "maxAmountMinor": "Total max (unités mineures)",
+        "thresholdMinor": "Seuil (unités mineures)",
+        "lowerBandMinor": "Borne basse (unités mineures)",
+        "minCount": "Nombre min",
+        "maxFailedLogins": "Échecs de connexion max"
+      },
+      "close": "Fermer",
+      "blacklist": {
+        "title": "Liste de blocage",
+        "description": "Utilisateurs, e-mails, appareils et adresses IP bloqués. Toute activité correspondante est bloquée.",
+        "empty": "La liste de blocage est vide.",
+        "kindLabel": "Type d'entrée",
+        "valueLabel": "Valeur",
+        "valuePlaceholder": "ID utilisateur, e-mail, ID d'appareil ou adresse IP",
+        "valueRequired": "Une valeur est requise",
+        "add": "Ajouter une entrée",
+        "remove": "Retirer",
+        "errorTitle": "Échec de l'action sur la liste de blocage",
+        "kinds": {
+          "user": "Utilisateur",
+          "email": "E-mail",
+          "device": "Appareil",
+          "ip": "Adresse IP"
+        }
+      }
+    },
+    "lab": {
+      "badge": "Simulé — aucun argent réel",
+      "title": "Laboratoire d'attaques",
+      "description": "Lancez des attaques simulées contre la vraie pile TrustPay et observez la réponse des défenses. Personnages de laboratoire uniquement ; rien ici ne touche les comptes de démo.",
+      "resetSandbox": "Réinitialiser le bac à sable",
+      "working": "En cours…",
+      "runningScenario": "Attaque en cours…",
+      "runAttack": "Lancer l'attaque",
+      "compareButton": "Comparer défense off vs on",
+      "retry": "Réessayer",
+      "loadError": "Laboratoire indisponible",
+      "loadErrorDescription": "Les scénarios, les défenses et les exécutions n'ont pas pu être chargés. Réessayez.",
+      "errorTitle": "Une erreur s'est produite",
+      "scenariosTitle": "Scénarios",
+      "inspect": "Inspecter",
+      "turnDefenseOn": "Défense activée",
+      "turnDefenseOff": "Défense désactivée",
+      "defenseOn": "Défense activée",
+      "defenseOff": "Défense désactivée",
+      "expectedDefense": "Défense attendue",
+      "timelineTitle": "Chronologie des étapes",
+      "timelineDescription": "Chaque étape de l'attaque enregistrée via les vrais services, avec la décision de risque.",
+      "noStepsTitle": "Aucune étape pour le moment",
+      "noStepsDescription": "Lancez une attaque pour voir ses étapes apparaître ici.",
+      "verdictTitle": "Verdict",
+      "verdictDescription": "Argent drainé du bac à sable par les étapes réussies, et la règle qui a arrêté l'attaque.",
+      "verdictStopped": "Arrêtée",
+      "verdictSucceeded": "Attaque réussie",
+      "verdictBaseline": "Autorisée comme prévu",
+      "drained": "Drainé du bac à sable",
+      "fundingSpent": "Financement du bac à sable",
+      "stoppedBy": "Arrêtée par",
+      "stepsSummary": "Étapes",
+      "stepsCounts": "{allowed} autorisées · {challenged} contestées · {held} retenues · {blocked} bloquées",
+      "noRunTitle": "Aucune exécution sélectionnée",
+      "noRunDescription": "Lancez une attaque pour voir son verdict ici.",
+      "comparisonTitle": "Défense off vs on",
+      "comparisonDescription": "Le même scénario exécuté deux fois — défenses désactivées d'abord, puis activées. L'état des règles est toujours restauré ensuite.",
+      "compareOff": "Défense OFF",
+      "compareOn": "Défense ON",
+      "riskFeedTitle": "Événements de risque",
+      "riskFeedDescription": "Règles déclenchées pendant cette exécution, avec leurs décisions.",
+      "noRiskEventsTitle": "Aucun événement de risque",
+      "noRiskEventsDescription": "Aucune règle ne s'est déclenchée dans cette exécution.",
+      "recentRunsTitle": "Exécutions récentes",
+      "recentRunsDescription": "Sélectionnez une exécution pour inspecter sa chronologie.",
+      "noRunsTitle": "Aucune exécution pour le moment",
+      "noRunsDescription": "Les exécutions de laboratoire effectuées apparaîtront ici.",
+      "errors": {
+        "unauthorized": "Vous devez vous connecter pour continuer.",
+        "forbidden": "Seuls les administrateurs peuvent utiliser le laboratoire d'attaques.",
+        "invalid": "Cette demande est invalide.",
+        "notFound": "Cette exécution de laboratoire est introuvable.",
+        "labUser": "Le laboratoire ne cible que des comptes de laboratoire dédiés.",
+        "generic": "L'opération de laboratoire n'a pas pu être terminée. Réessayez."
+      },
+      "decisions": {
+        "allowed": "ALLOWED",
+        "challenged": "CHALLENGED",
+        "held": "HELD",
+        "blocked": "BLOCKED"
+      },
+      "scenarios": {
+        "baseline": {
+          "title": "Paiement légitime de référence",
+          "description": "Un petit rechargement et un transfert qui doivent être autorisés."
+        },
+        "card_testing": {
+          "title": "Test de cartes",
+          "description": "15 micro-sondes rapprochées pour tester des cartes simulées."
+        },
+        "account_takeover": {
+          "title": "Détournement de compte",
+          "description": "Un nouvel appareil vide 2 000,00 $ vers un nouveau destinataire."
+        },
+        "phishing_payout": {
+          "title": "Paiement par hameçonnage",
+          "description": "La victime est incitée à payer une identité sur liste noire."
+        },
+        "structuring": {
+          "title": "Structuration",
+          "description": "8 transferts de 990,00 $ juste sous le seuil de 1 000,00 $."
+        },
+        "velocity_fraud": {
+          "title": "Fraude de vélocité",
+          "description": "12 envois P2P rapides qui vident le portefeuille de la victime."
+        },
+        "refund_abuse": {
+          "title": "Abus de remboursement",
+          "description": "5 demandes de remboursement en une heure sur un même achat."
+        },
+        "chargeback_abuse": {
+          "title": "Abus de contestation",
+          "description": "L'acheteur conteste après une livraison confirmée."
+        },
+        "merchant_collusion": {
+          "title": "Collusion marchande",
+          "description": "Transferts circulaires de 990,00 $ entre comptes liés."
+        },
+        "credential_stuffing": {
+          "title": "Credential stuffing",
+          "description": "20 échecs de connexion rejoués contre un seul compte."
+        }
+      }
+    },
+    "metrics": {
+      "title": "Métriques",
+      "description": "Métriques opérationnelles des paiements, des risques et des litiges.",
+      "period": "Période",
+      "currency": "Devise",
+      "days7": "7 jours",
+      "days30": "30 jours",
+      "days90": "90 jours",
+      "refresh": "Actualiser",
+      "loading": "Chargement des métriques…",
+      "errorTitle": "Impossible de charger les métriques",
+      "errorDescription": "Le service d'analyse n'a pas renvoyé la vue d'ensemble. Réessayez dans un instant.",
+      "retry": "Réessayer",
+      "kpis": {
+        "volume": "Volume traité",
+        "fees": "Frais perçus",
+        "payments": "Paiements terminés",
+        "fraud": "Décisions de fraude",
+        "activeUsers": "Utilisateurs actifs",
+        "wallets": "Portefeuilles actifs",
+        "openDisputes": "Litiges ouverts",
+        "pendingReview": "En attente de revue"
+      },
+      "riskMix": {
+        "title": "Répartition des fraudes",
+        "allow": "Autoriser",
+        "challenge": "Contester",
+        "hold": "Retenir",
+        "block": "Bloquer",
+        "pending": "{count} en attente de revue"
+      },
+      "disputes": {
+        "title": "Pipeline des litiges",
+        "open": "Ouverts",
+        "under_review": "En cours d'examen",
+        "resolved": "Résolus",
+        "withdrawn": "Retirés",
+        "total": "Total"
+      },
+      "rules": {
+        "title": "Principales règles de fraude",
+        "empty": "Aucun déclenchement de règle sur cette période.",
+        "hits": "{count} déclenchements",
+        "hold": "{count} retenues",
+        "block": "{count} bloquées"
+      },
+      "currencyBook": {
+        "title": "Livre des devises",
+        "empty": "Aucune devise pour le moment.",
+        "balance": "Encours des portefeuilles",
+        "held": "Retenu"
+      },
+      "systemWallets": {
+        "title": "Portefeuilles système",
+        "empty": "Aucun portefeuille système configuré."
+      },
+      "feed": {
+        "riskTitle": "Événements de risque récents",
+        "auditTitle": "Piste d'audit récente",
+        "empty": "Rien à afficher pour le moment.",
+        "score": "Score {score}",
+        "guest": "Invité"
+      },
+      "trend": {
+        "title": "Activité quotidienne",
+        "empty": "Aucune activité sur cette période."
+      },
+      "emptyTitle": "Aucune métrique disponible",
+      "emptyDescription": "Le service d'analyse n'a renvoyé aucune vue d'ensemble."
+    },
+    "audit": {
+      "title": "Journal d'audit",
+      "description": "Actions des administrateurs et du système enregistrées par TrustPay.",
+      "loading": "Chargement des entrées d'audit…",
+      "errorTitle": "Impossible de charger le journal d'audit",
+      "errorDescription": "Le service d'audit n'a renvoyé aucune entrée. Réessayez dans un instant.",
+      "retry": "Réessayer",
+      "empty": "Aucune entrée d'audit pour le moment.",
+      "actor": "Acteur",
+      "entity": "Entité",
+      "amount": "Montant",
+      "systemActor": "Système",
+      "emptyTitle": "Le journal d'audit est vide",
+      "emptyDescription": "Les actions administratives apparaîtront ici au fur et à mesure."
+    }
+  }
+}

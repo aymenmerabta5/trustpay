@@ -1,5 +1,6 @@
 "use client";
 import type * as React from "react";
+import { View } from "react-native";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -34,7 +35,10 @@ export function BalanceList({
     return loadError ? (
       <></>
     ) : (
-      <Text className="text-sm text-muted-foreground">{t("wallet.noWallets")}</Text>
+      <View className="gap-1">
+        <Text className="text-sm font-medium">{t("wallet.noWallets")}</Text>
+        <Text className="text-sm text-muted-foreground">{t("wallet.noWalletsDescription")}</Text>
+      </View>
     );
   }
   return (
@@ -43,12 +47,12 @@ export function BalanceList({
         <Card key={balance.walletId}>
           <CardHeader>
             <CardTitle>{balance.currency}</CardTitle>
-            <CardDescription>
-              {t("wallet.available")}:{" "}
-              {formatWalletAmount(balance.availableMinor, balance.currency, locale)}
-            </CardDescription>
+            <CardDescription>{t("wallet.available")}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="gap-1">
+            <Text className="text-2xl font-semibold">
+              {formatWalletAmount(balance.availableMinor, balance.currency, locale)}
+            </Text>
             <Text className="text-sm text-muted-foreground">
               {t("wallet.balance")}:{" "}
               {formatWalletAmount(balance.balanceMinor, balance.currency, locale)} ·{" "}

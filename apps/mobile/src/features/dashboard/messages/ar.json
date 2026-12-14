@@ -1,0 +1,44 @@
+{
+  "dashboardHome": {
+    "hero": {
+      "badge": "أموال محاكاة"
+    },
+    "balances": {
+      "description": "الأموال المتاحة والمحتجزة في محافظك المحاكاة."
+    },
+    "activity": {
+      "title": "حركة الأموال",
+      "description": "الداخل والخارج اليومي خلال الفترة المحددة.",
+      "inflow": "داخل",
+      "outflow": "خارج",
+      "range7": "7 أيام",
+      "range30": "30 يومًا",
+      "range90": "90 يومًا",
+      "totalIn": "إجمالي الداخل",
+      "totalOut": "إجمالي الخارج",
+      "entries": "{count} قيود",
+      "empty": "لا توجد حركة محفظة في هذه الفترة.",
+      "unavailable": "النشاط غير متاح حاليًا.",
+      "chartLabel": "حركة الأموال اليومية",
+      "selectedSummary": "داخل {inflow} · خارج {outflow} · {entries} قيود"
+    },
+    "recent": {
+      "viewAll": "عرض الكل"
+    },
+    "quick": {
+      "description": "انتقل مباشرة إلى الأدوات التي تستخدمها أكثر.",
+      "sendDescription": "ادفع لمستخدم TrustPay.",
+      "requestDescription": "أنشئ طلب دفع.",
+      "walletDescription": "الأرصدة والإيداعات والسحوبات.",
+      "transactionsDescription": "ابحث في كامل سجلك.",
+      "disputesDescription": "افتح نزاعًا أو تتبعه.",
+      "settingsDescription": "إعدادات كلمة المرور والتحقق بخطوتين."
+    },
+    "operations": {
+      "adminDescription": "راقب الحجم والرسوم والاحتيال والنزاعات عبر المنصة."
+    },
+    "more": {
+      "title": "أدوات إضافية"
+    }
+  }
+}

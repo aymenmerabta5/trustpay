@@ -31,10 +31,8 @@
     "dashboard": "Tableau de bord",
     "messages": "Messages",
     "notifications": "Notifications",
-    "storage": "Stockage",
     "featureFlags": "Fonctionnalités",
     "jobs": "Tâches",
-    "pdf": "PDF",
     "billing": "Facturation",
     "settings": "Paramètres",
     "admin": "Administration",
@@ -62,10 +60,8 @@
     "dashboard": "Tableau de bord",
     "messages": "Messages",
     "notifications": "Notifications",
-    "storage": "Stockage",
     "featureFlags": "Fonctionnalités",
     "jobs": "Tâches",
-    "pdf": "PDF",
     "billing": "Facturation",
     "settings": "Paramètres",
     "admin": "Administration",
@@ -116,24 +112,6 @@
     "evaluate": "Évaluer",
     "error": "Échec de l’évaluation de l’indicateur",
     "result": "Résultat de l’évaluation"
-  },
-  "storage": {
-    "pending": "Opération en cours…",
-    "title": "Stockage",
-    "description": "Téléversez, téléchargez et gérez vos fichiers.",
-    "defaultText": "Stocké en sécurité par GhostInit.",
-    "fileName": "Nom du fichier",
-    "textContent": "Contenu texte",
-    "uploaded": "Téléversé",
-    "uploadError": "Échec du téléversement",
-    "upload": "Téléverser",
-    "objectId": "ID de l’objet",
-    "downloaded": "Téléchargé",
-    "downloadError": "Échec du téléchargement",
-    "download": "Télécharger",
-    "removed": "Supprimé",
-    "removeError": "Échec de la suppression",
-    "remove": "Supprimer"
   },
   "jobs": {
     "statusTitle": "État de la tâche",
@@ -195,63 +173,6 @@
     "selectConversationShort": "Sélectionnez une conversation.",
     "sendError": "Impossible d’envoyer le message",
     "jumpToLatest": "Aller au message le plus récent"
-  },
-  "pdf": {
-    "mobileTitle": "Espace PDF",
-    "mobileDescription": "Générez sur le serveur authentifié, puis partagez nativement.",
-    "dashboard": "Tableau de bord",
-    "template": "Modèle",
-    "templateDescription": "Choisissez un exemple de document limité.",
-    "invoice": "Facture",
-    "certificate": "Certificat",
-    "agreement": "Accord",
-    "generating": "Génération…",
-    "generateShare": "Générer et partager",
-    "documentWorkspace": "Espace documentaire",
-    "secureTitle": "Créer un PDF",
-    "desktopDescription": "Utilise le même moteur authentifié et limité que les applications web et mobile.",
-    "generateDownload": "Générer et télécharger",
-    "generationError": "Échec de la génération du PDF",
-    "webDescription": "Créez une facture, un certificat ou un accord.",
-    "sample": {
-      "customer": "Client exemple",
-      "recipient": "Destinataire exemple",
-      "invoiceItem": "Abonnement Pro",
-      "invoiceNotes": "Généré depuis l’espace PDF authentifié.",
-      "certificateReason": "a terminé le flux PDF sécurisé",
-      "agreementTitle": "Contrat de service",
-      "provider": "Fournisseur",
-      "customerRole": "Client",
-      "deliverService": "Fournir le service documenté.",
-      "protectInformation": "Protéger les informations du client."
-    },
-    "document": {
-      "invoice": "Facture",
-      "billTo": "Facturé à",
-      "dueDate": "Date d’échéance",
-      "currency": "Devise",
-      "description": "Description",
-      "quantity": "Qté",
-      "unit": "Unité",
-      "amount": "Montant",
-      "total": "Total",
-      "notes": "Notes",
-      "verification": "Vérification",
-      "generatedWith": "Généré avec GhostInit PDF",
-      "thankYou": "Merci pour votre confiance",
-      "certificate": "Certificat",
-      "certifiesThat": "Nous certifions que",
-      "issuedOn": "Délivré le",
-      "validUntil": "Valable jusqu’au",
-      "signature": "Signature",
-      "verify": "Vérifier",
-      "name": "Nom",
-      "email": "E-mail",
-      "phone": "Téléphone",
-      "address": "Adresse",
-      "effective": "Prise d’effet",
-      "expiry": "Expiration"
-    }
   },
   "workspace": {
     "teamMembershipRequired": "Vous devez appartenir à cette équipe pour la rendre active.",
@@ -1423,7 +1344,79 @@
       "securityTitle": "Litiges et risques",
       "securityDescription": "La revue fraude, les règles de risque et les litiges sont simulés aussi — libre d'explorer et libre de casser.",
       "footerTagline": "TrustPay — paiements simulés, aucun argent réel.",
-      "footerDisclaimer": "Simulé — aucun argent réel. TrustPay ne détient aucun fonds réel et n'utilise ni banques, ni cartes, ni vérification d'identité (KYC), ni prestataires de paiement réels."
+      "footerDisclaimer": "Simulé — aucun argent réel. TrustPay ne détient aucun fonds réel et n'utilise ni banques, ni cartes, ni vérification d'identité (KYC), ni prestataires de paiement réels.",
+      "home": {
+        "howItWorksCta": "Comment ça marche"
+      },
+      "heroNote": "Ni carte, ni banque, ni argent réel.",
+      "walletPreview": {
+        "title": "Portefeuille personnel",
+        "simulated": "Simulé",
+        "available": "Solde disponible",
+        "thisMonth": "ce mois-ci",
+        "send": "Envoyer",
+        "request": "Demander",
+        "pay": "Payer",
+        "activity": "Activité récente",
+        "received": "Paiement reçu",
+        "merchantPayment": "Paiement marchand",
+        "transfer": "Virement envoyé",
+        "completed": "Terminé",
+        "pending": "En attente",
+        "linkPaid": "Lien de paiement payé"
+      },
+      "trust": {
+        "balancesTitle": "Soldes simulés",
+        "balancesDescription": "Aucun fonds réel, jamais.",
+        "currenciesTitle": "Trois devises",
+        "currenciesDescription": "USD, EUR et MAD.",
+        "ledgerTitle": "Grand livre en partie double",
+        "ledgerDescription": "Chaque montant a deux faces.",
+        "sandboxTitle": "Libre d'explorer",
+        "sandboxDescription": "Cassez tout, puis recommencez."
+      },
+      "features": {
+        "debits": "Débits",
+        "credits": "Crédits",
+        "difference": "Écart",
+        "balanced": "Équilibré",
+        "linksTitle": "Encaissez depuis un lien",
+        "linksDescription": "Partagez un lien de paiement ou un QR code. Chaque lien porte son jeton, son statut et son reçu.",
+        "paid": "Payé",
+        "merchantTitle": "Des outils marchands intégrés",
+        "merchantDescription": "Publiez des produits, encaissez et suivez les reversements depuis un espace marchand relié au même grand livre.",
+        "payout": "Reversement",
+        "caseReview": "Dossier en cours d'examen",
+        "riskTriggered": "Règle de risque déclenchée",
+        "refundIssued": "Remboursement émis"
+      },
+      "alsoTitle": "Aussi dans le bac à sable",
+      "alsoBody": "Paiements récurrents, relevés, notifications et console d'administration. Toutes les surfaces partagent les mêmes comptes simulés.",
+      "howTitle": "Ouvrez un portefeuille en quatre étapes",
+      "howDescription": "Tout tourne dans un bac à sable : de l'inscription à un paiement réglé, sans carte.",
+      "steps": {
+        "accountTitle": "Créez un compte",
+        "accountDescription": "Inscrivez-vous avec un e-mail. Sans pièce d'identité ni coordonnées bancaires.",
+        "fundTitle": "Rechargez le portefeuille",
+        "fundDescription": "Ajoutez USD, EUR ou MAD depuis le labo. Le grand livre enregistre les deux faces.",
+        "moveTitle": "Envoyez ou encaissez",
+        "moveDescription": "Payez une personne, demandez de l'argent ou partagez un lien de paiement.",
+        "recordTitle": "Suivez la trace",
+        "recordDescription": "Ouvrez n'importe quelle transaction pour voir ses écritures, son statut et son reçu."
+      },
+      "closingTitle": "Cassez tout. C'est un bac à sable.",
+      "closingDescription": "Déclenchez les règles de fraude, ouvrez un litige, tentez un reversement, puis consultez le grand livre pour voir la réponse de la plateforme. Aucun argent réel, aucune banque, aucune vérification d'identité.",
+      "closingCta": "Créer votre compte",
+      "closingNote": "Simulé, aucun argent réel.",
+      "riskLabel": "Argent réel en jeu",
+      "riskBalances": "Soldes simulés",
+      "riskCurrencies": "USD, EUR et MAD",
+      "riskLedger": "Grand livre",
+      "riskLedgerValue": "Équilibré",
+      "footerProduct": "Produit",
+      "footerAccount": "Compte",
+      "footerSignIn": "Se connecter",
+      "footerSignUp": "Créer un compte"
     }
   },
   "appShell": {
@@ -1464,7 +1457,15 @@
       "expiredTitle": "Ce lien a expiré",
       "closedTitle": "Ce lien est fermé",
       "notFound": "Ce lien de paiement est introuvable.",
-      "unavailable": "Impossible de charger ce lien de paiement."
+      "unavailable": "Impossible de charger ce lien de paiement.",
+      "note": "Note",
+      "expires": "Expire le",
+      "viewInvoice": "Voir la facture",
+      "invalidLink": "Ce lien de paiement n'est pas valide.",
+      "openAmount": "Le payeur choisit le montant",
+      "emailInvalid": "Saisissez une adresse e-mail valide, ou laissez le champ vide.",
+      "back": "Retour",
+      "retry": "Réessayer"
     },
     "receipt": {
       "amount": "Montant",
@@ -1482,7 +1483,10 @@
       "placeholder": "https://…/pay/<code> ou <code>",
       "open": "Ouvrir le paiement",
       "paste": "Coller depuis le presse-papiers",
-      "invalid": "Cela ne ressemble pas à un lien de paiement TrustPay. Vérifiez le code et réessayez."
+      "invalid": "Cela ne ressemble pas à un lien de paiement TrustPay. Vérifiez le code et réessayez.",
+      "signInTitle": "Connexion requise",
+      "signInDescription": "Payer depuis votre portefeuille nécessite un compte TrustPay. Connectez-vous, puis rouvrez le lien.",
+      "signIn": "Se connecter"
     },
     "challenge": {
       "title": "Vérification requise",
@@ -1500,7 +1504,80 @@
       "sessionExpired": "Ce paiement a expiré.",
       "linkClosed": "Ce lien de paiement est fermé ou a déjà été utilisé.",
       "selfPayment": "Vous ne pouvez pas payer votre propre paiement.",
-      "accountRequired": "Connectez-vous ou créez un compte TrustPay pour payer depuis votre portefeuille."
+      "accountRequired": "Connectez-vous ou créez un compte TrustPay pour payer depuis votre portefeuille.",
+      "merchantNotFound": "Créez un profil marchand avant de créer des liens de paiement.",
+      "slugTaken": "Cette adresse de lien est déjà prise.",
+      "forbidden": "Ceci appartient à un autre marchand ou utilisateur.",
+      "invoiceNotFound": "Cette facture est introuvable.",
+      "invoiceForbidden": "Cette facture appartient à un autre utilisateur."
+    },
+    "links": {
+      "title": "Liens de paiement",
+      "description": "Créez un lien de paiement simulé partageable ou un QR code que toute personne peut ouvrir pour payer votre portefeuille marchand.",
+      "back": "Retour",
+      "openScan": "Scanner ou coller un lien de paiement",
+      "createTitle": "Créer un lien de paiement",
+      "titleLabel": "Titre",
+      "descriptionLabel": "Note (optionnel)",
+      "amountLabel": "Montant",
+      "fixedAmountLabel": "Montant fixe",
+      "currencyLabel": "Devise",
+      "oneTimeLabel": "Lien à usage unique (fermé après le premier paiement)",
+      "oneTimeBadge": "Usage unique",
+      "create": "Créer le lien",
+      "creating": "Création…",
+      "createdTitle": "Lien de paiement créé",
+      "listTitle": "Vos liens de paiement",
+      "empty": "Aucun lien de paiement pour le moment.",
+      "emptyDescription": "Créez votre premier lien ci-dessus, puis partagez son URL ou son QR code.",
+      "payLinkLabel": "Lien de paiement",
+      "openAmount": "Le payeur choisit le montant",
+      "qrToggle": "QR code",
+      "qrAlt": "QR code de ce lien de paiement",
+      "qrUnavailable": "Le QR code n'a pas pu être généré. Copiez plutôt le lien.",
+      "copy": "Copier le lien",
+      "copied": "Copié",
+      "share": "Partager",
+      "deactivate": "Désactiver",
+      "reactivate": "Réactiver",
+      "unavailable": "Impossible de charger les liens de paiement.",
+      "signInTitle": "Connectez-vous pour gérer vos liens de paiement",
+      "signInDescription": "Les liens de paiement appartiennent à votre compte marchand. Connectez-vous pour les créer et les partager.",
+      "signIn": "Se connecter"
+    },
+    "sessions": {
+      "title": "Paiements récents",
+      "empty": "Aucune session de paiement pour le moment.",
+      "netLabel": "Net marchand",
+      "invoiceLink": "Voir la facture",
+      "unavailable": "Impossible de charger les sessions de paiement."
+    },
+    "invoice": {
+      "title": "Facture d'achat",
+      "description": "Facture d'achat simulée pour un paiement TrustPay terminé.",
+      "merchant": "Marchand TrustPay",
+      "amount": "Montant",
+      "fee": "Frais marchand",
+      "net": "Net marchand",
+      "tax": "Taxe",
+      "payerEmail": "E-mail du payeur",
+      "issued": "Émise le",
+      "due": "Échéance",
+      "download": "Télécharger la facture (PDF)",
+      "downloading": "Préparation…",
+      "downloaded": "Facture PDF téléchargée.",
+      "share": "Partager la facture (PDF)",
+      "sharing": "Préparation…",
+      "shared": "Facture partagée.",
+      "shareUnavailable": "Le partage n'est pas disponible sur cet appareil.",
+      "pdfError": "Le PDF de la facture n'a pas pu être généré. Veuillez réessayer.",
+      "notFound": "Cette facture est introuvable.",
+      "unavailable": "Impossible de charger cette facture.",
+      "back": "Retour",
+      "retry": "Réessayer",
+      "signInTitle": "Connectez-vous pour voir cette facture",
+      "signIn": "Se connecter",
+      "signInRequired": "Connectez-vous pour voir cette facture."
     }
   },
   "disputes": {
@@ -1513,7 +1590,9 @@
       "title": "Vos litiges",
       "description": "Ouvrez un litige sur un paiement terminé, partagez vos preuves avec l'autre partie et suivez la chronologie jusqu'à la décision d'un administrateur.",
       "empty": "Aucun litige pour le moment.",
-      "unavailable": "Impossible de charger les litiges."
+      "unavailable": "Impossible de charger les litiges.",
+      "allStatuses": "Tous",
+      "noMatches": "Aucun litige ne correspond à ce filtre."
     },
     "protection": {
       "title": "Protection de l'acheteur",
@@ -1531,7 +1610,8 @@
       "submit": "Ouvrir le litige",
       "submitting": "Ouverture…",
       "createdTitle": "Litige ouvert",
-      "viewDispute": "Voir la chronologie du litige"
+      "viewDispute": "Voir la chronologie du litige",
+      "noPayments": "Aucun paiement terminé n'est disponible pour un litige."
     },
     "reasons": {
       "product_not_received": "Article non reçu",
@@ -1578,7 +1658,8 @@
         "seller": "Vendeur",
         "admin": "Administrateur",
         "party": "Partie"
-      }
+      },
+      "openedAt": "Ouvert"
     },
     "admin": {
       "title": "File d'examen des litiges",
@@ -1658,7 +1739,8 @@
       "cancel": "Annuler",
       "approve": "Approuver le remboursement",
       "reject": "Rejeter",
-      "unavailable": "Impossible de charger les remboursements."
+      "unavailable": "Impossible de charger les remboursements.",
+      "requestedNotice": "Votre demande a été envoyée. Suivez son statut dans la liste des remboursements."
     },
     "errors": {
       "generic": "Une erreur est survenue. Veuillez réessayer.",
@@ -1683,11 +1765,14 @@
       "ended": "Terminé",
       "failed": "Échoué",
       "pending": "En attente"
+    },
+    "common": {
+      "retry": "Réessayer"
     }
   },
   "merchantMobile": {
     "title": "Marchand",
-    "description": "Vos ventes et versements en un coup d'œil. Simulation — aucun argent réel. Gérez produits et factures sur le web.",
+    "description": "Votre profil de boutique, vos produits avec liens de paiement, factures numérotées, frais et versements. Simulation — aucun argent réel.",
     "unavailable": "Espace marchand indisponible",
     "unavailableDescription": "Vos données marchand n'ont pas pu être chargées. Veuillez réessayer.",
     "retry": "Réessayer",
@@ -1696,13 +1781,50 @@
     "profile": {
       "slug": "Slug",
       "currency": "Devise",
-      "fee": "Frais"
+      "fee": "Frais",
+      "edit": "Modifier le profil et les frais",
+      "editTitle": "Modifier le profil marchand",
+      "editDescription": "Mettez à jour vos informations et votre grille tarifaire. Les nouveaux frais s'appliquent uniquement aux futures factures.",
+      "businessNameLabel": "Nom de l'entreprise",
+      "slugLabel": "Slug",
+      "emailLabel": "E-mail de l'entreprise",
+      "currencyLabel": "Devise",
+      "feeBpsLabel": "Frais (points de base)",
+      "feeFixedLabel": "Frais fixe (unités mineures)",
+      "feeHint": "290 points de base équivalent à 2,9 %. Les frais fixes sont en unités mineures (30 = 0,30 $). Les factures passées conservent leurs frais d'origine.",
+      "logoKey": "Logo",
+      "save": "Enregistrer"
     },
     "products": {
       "title": "Produits",
-      "description": "Articles vendables et leurs liens de paiement.",
-      "empty": "Aucun produit pour l'instant.",
-      "linkLabel": "Lien de paiement"
+      "description": "Articles vendables. Chaque produit reçoit un lien de paiement que les acheteurs peuvent ouvrir pour payer.",
+      "empty": "Aucun produit pour l'instant",
+      "linkLabel": "Lien de paiement",
+      "add": "Ajouter un produit",
+      "emptyDescription": "Créez votre premier produit pour générer son lien de paiement.",
+      "createTitle": "Nouveau produit",
+      "createDescription": "Créez un produit et son lien de paiement en une étape.",
+      "editTitle": "Modifier le produit",
+      "editDescription": "Les changements de prix s'appliquent aux nouvelles ventes et au montant du lien de paiement ; les factures passées conservent leurs montants d'origine.",
+      "nameLabel": "Nom",
+      "descriptionLabel": "Description (optionnel)",
+      "skuLabel": "SKU (optionnel)",
+      "skuPlaceholder": "NIMBUS-001",
+      "currencyLabel": "Devise",
+      "priceLabel": "Prix",
+      "pricePlaceholder": "49.00",
+      "statusLabel": "Statut",
+      "statusActive": "Actif",
+      "statusInactive": "Inactif",
+      "statusArchived": "Archivé",
+      "linkHint": "Partagez ce lien (ou son QR code) avec vos acheteurs — le paiement arrive sur votre portefeuille marchand, frais déduits.",
+      "copy": "Copier le lien",
+      "copied": "Copié",
+      "openLink": "Ouvrir",
+      "edit": "Modifier",
+      "deactivate": "Désactiver",
+      "create": "Créer le produit",
+      "save": "Enregistrer"
     },
     "sales": {
       "title": "Ventes",
@@ -1713,11 +1835,81 @@
     },
     "payouts": {
       "title": "Versements",
-      "description": "Retraits de votre portefeuille marchand vers votre banque simulée.",
-      "empty": "Aucun versement pour l'instant."
+      "description": "Transférez l'argent de vos ventes réglées de votre portefeuille marchand vers votre compte bancaire simulé.",
+      "empty": "Aucun versement pour l'instant",
+      "payoutNow": "Verser maintenant",
+      "emptyDescription": "Les versements apparaîtront ici lorsque vous retirerez vos recettes de ventes.",
+      "dialogTitle": "Versement vers la banque simulée",
+      "dialogDescription": "Envoie l'argent de votre portefeuille marchand vers le compte de compensation simulé. Les remboursements déjà déduits de votre solde réduisent le montant versable.",
+      "amountLabel": "Montant",
+      "amountPlaceholder": "100.00",
+      "currencyLabel": "Devise",
+      "minimumHint": "Le versement minimum est de {minimum}."
     },
     "errors": {
-      "generic": "Quelque chose s'est mal passé. Veuillez réessayer."
+      "generic": "L'opération n'a pas pu être terminée. Veuillez réessayer.",
+      "invalidInput": "Veuillez vérifier les informations saisies.",
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+      "invalidFeeSchedule": "Saisissez des frais valides : 0 à 10000 points de base et des frais fixes positifs ou nuls.",
+      "notFound": "Cet enregistrement est introuvable.",
+      "forbidden": "Vous n'êtes pas autorisé à effectuer cette action.",
+      "selfPayment": "Vous ne pouvez pas payer votre propre facture.",
+      "slugTaken": "Ce slug est déjà pris.",
+      "skuTaken": "Un produit avec ce SKU existe déjà.",
+      "conflict": "Cela contredit l'état actuel. Veuillez vérifier et réessayer.",
+      "notPayable": "Cette facture ne peut pas être payée pour le moment. Elle doit peut-être d'abord être émise.",
+      "alreadyPaid": "Cette facture a déjà été payée.",
+      "payerNotFound": "Ce payeur est introuvable.",
+      "insufficientFunds": "Solde disponible insuffisant pour ce versement.",
+      "belowThreshold": "Le versement est inférieur au montant minimum.",
+      "riskBlocked": "Cette opération a été arrêtée par la politique de risque.",
+      "unauthorized": "Vous devez vous connecter pour continuer."
+    },
+    "onboarding": {
+      "title": "Devenir marchand",
+      "description": "Créez votre profil d'entreprise pour vendre des produits, émettre des factures et recevoir des versements.",
+      "businessNameLabel": "Nom de l'entreprise",
+      "slugLabel": "Slug",
+      "slugPlaceholder": "meridian",
+      "emailLabel": "E-mail de l'entreprise",
+      "currencyLabel": "Devise par défaut",
+      "submit": "Créer le profil marchand"
+    },
+    "invoices": {
+      "title": "Factures",
+      "description": "Factures numérotées destinées aux acheteurs, réglées nettes des frais en vigueur à l'émission.",
+      "create": "Nouvelle facture",
+      "createTitle": "Nouvelle facture",
+      "createDescription": "Créez d'abord un brouillon, puis émettez-le pour que le payeur puisse payer. Les frais sont figés à la création.",
+      "empty": "Aucune facture pour l'instant",
+      "emptyDescription": "Créez une facture pour facturer un acheteur.",
+      "payer": "Payeur",
+      "openPayer": "Tout payeur",
+      "payerEmailLabel": "E-mail du payeur (optionnel)",
+      "payerEmailPlaceholder": "alice@exemple.com",
+      "payerUserIdLabel": "ID utilisateur du payeur (optionnel)",
+      "payerUserIdPlaceholder": "trustpay_alice",
+      "productLabel": "Produit (optionnel)",
+      "productNone": "Aucun produit",
+      "amountLabel": "Montant",
+      "amountPlaceholder": "49.00",
+      "currencyLabel": "Devise",
+      "fee": "Frais",
+      "net": "Vous recevez",
+      "due": "Échéance",
+      "issue": "Émettre",
+      "void": "Annuler",
+      "pay": "Payer",
+      "feePreview": "Frais {fee} · Vous recevez {net}",
+      "statusDraft": "Brouillon",
+      "statusIssued": "Émise",
+      "statusPaid": "Payée",
+      "statusVoided": "Annulée",
+      "statusProcessing": "En cours"
+    },
+    "dialogs": {
+      "cancel": "Annuler",
+      "errorTitle": "Quelque chose s'est mal passé"
     }
   },
   "profiles": {
@@ -1796,7 +1988,15 @@
     "kycInvalidTransition": "Ce document ne peut plus être modifié.",
     "invalidDocument": "Les documents doivent être des images ou des PDF.",
     "storageInvalid": "Ce fichier n'a pas pu être vérifié pour votre compte.",
-    "genericError": "Impossible d'enregistrer. Veuillez réessayer."
+    "genericError": "Impossible d'enregistrer. Veuillez réessayer.",
+    "nameNotSet": "Nom non défini",
+    "adminConsole": "Console d'administration",
+    "avatarUploadUnavailable": "L'envoi d'avatar est disponible sur l'application web. Vous pouvez effacer l'avatar actuel ici.",
+    "chooseDocument": "Choisir un document",
+    "noDocumentChosen": "Aucun document sélectionné.",
+    "pickError": "Le sélecteur système n'a pas pu s'ouvrir. Réessayez.",
+    "signInRequired": "Connexion requise",
+    "signIn": "Se connecter"
   },
   "risk": {
     "challenge": {
@@ -1818,7 +2018,10 @@
       "invalidCode": "Ce code est incorrect. Réessayez.",
       "loadError": "Impossible de charger cette vérification.",
       "loading": "Chargement de la vérification…",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "demoCode": "Code de démonstration : {code}",
+      "continuePayment": "Continuer le paiement",
+      "cancel": "Annuler"
     }
   },
   "transfers": {
@@ -1837,7 +2040,8 @@
       "confirmSend": "Envoyer",
       "sending": "Envoi…",
       "pending": "En attente",
-      "fxFeeNote": "Des frais de change simulés peuvent s'appliquer aux envois multi-devises."
+      "fxFeeNote": "Des frais de change simulés peuvent s'appliquer aux envois multi-devises.",
+      "sameCurrency": "Identique"
     },
     "receipt": {
       "title": "Reçu de paiement",
@@ -1863,7 +2067,8 @@
       "received": "Reçu",
       "cancel": "Annuler",
       "confirmReceipt": "Confirmer la réception",
-      "unavailable": "Impossible de charger les transferts."
+      "unavailable": "Impossible de charger les transferts.",
+      "retry": "Réessayer"
     },
     "request": {
       "title": "Demander de l'argent",
@@ -1882,7 +2087,12 @@
       "pay": "Payer",
       "decline": "Refuser",
       "cancel": "Annuler",
-      "unavailable": "Impossible de charger les demandes d'argent."
+      "unavailable": "Impossible de charger les demandes d'argent.",
+      "expires": "Expiration",
+      "copy": "Copier le lien",
+      "copied": "Copié",
+      "share": "Partager le lien",
+      "retry": "Réessayer"
     },
     "requestPay": {
       "title": "Demande d'argent",
@@ -1901,7 +2111,8 @@
       "closedTitle": "Demande fermée",
       "closedDescription": "Cette demande ne peut plus être payée.",
       "notFound": "Cette demande d'argent est introuvable.",
-      "unavailable": "Impossible de charger cette demande d'argent."
+      "unavailable": "Impossible de charger cette demande d'argent.",
+      "retry": "Réessayer"
     },
     "errors": {
       "generic": "Une erreur s'est produite. Veuillez réessayer.",
@@ -1914,7 +2125,8 @@
       "paymentHeld": "Ce paiement est en cours d'examen et les fonds sont bloqués.",
       "alreadyPaid": "Cette demande a déjà été payée.",
       "requestExpired": "Cette demande a expiré.",
-      "invalidAmount": "Saisissez un montant valide supérieur à zéro."
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+      "recipientRequired": "Saisissez un destinataire."
     },
     "status": {
       "pending": "En attente",
@@ -1944,7 +2156,8 @@
     "recentActivity": "Activité récente",
     "recentActivityDescription": "Vos dernières transactions simulées.",
     "noActivity": "Aucune activité",
-    "noActivityDescription": "Rechargez votre portefeuille pour voir votre première transaction ici."
+    "noActivityDescription": "Rechargez votre portefeuille pour voir votre première transaction ici.",
+    "viewAll": "Voir toutes les transactions"
   },
   "topup": {
     "title": "Recharger le portefeuille",
@@ -2001,7 +2214,8 @@
     "emptyDescription": "Essayez d'autres filtres, ou rechargez votre portefeuille pour en créer une.",
     "loadMore": "Charger plus",
     "loadingMore": "Chargement…",
-    "unavailable": "Transactions indisponibles"
+    "unavailable": "Transactions indisponibles",
+    "invalidDate": "Utilisez une date valide (AAAA-MM-JJ)."
   },
   "detail": {
     "back": "Retour aux transactions",
@@ -2016,7 +2230,10 @@
     "balanceAfter": "Solde après",
     "yours": "Le vôtre",
     "unavailable": "Transaction indisponible",
-    "unavailableDescription": "Cette transaction n'a pas pu être chargée. Elle appartient peut-être à un autre compte."
+    "unavailableDescription": "Cette transaction n'a pas pu être chargée. Elle appartient peut-être à un autre compte.",
+    "transactionId": "Identifiant de transaction",
+    "copy": "Copier",
+    "copied": "Copié"
   },
   "kinds": {
     "topup": "Recharge",
@@ -2026,5 +2243,455 @@
     "refund": "Remboursement",
     "escrow_capture": "Libération de séquestre",
     "payout": "Versement"
+  },
+  "adminNative": {
+    "common": {
+      "simulated": "Simulation — aucun argent réel",
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "close": "Fermer",
+      "remove": "Retirer",
+      "add": "Ajouter"
+    },
+    "fraud": {
+      "title": "Revue anti-fraude",
+      "description": "Paiements retenus, contestés ou bloqués par les règles de risque, en attente d'une décision d'administrateur.",
+      "queueTitle": "File de revue",
+      "empty": "Aucun paiement n'attend de revue.",
+      "errorTitle": "Impossible de mettre à jour le verrouillage du compte",
+      "subject": "Objet",
+      "user": "Utilisateur",
+      "decision": "Décision de risque",
+      "score": "Score",
+      "reason": "Motif",
+      "amount": "Montant",
+      "createdAt": "Détecté",
+      "review": "Revue",
+      "selectHint": "Sélectionnez un paiement pour le traiter.",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "dismiss": "Ignorer",
+      "noteLabel": "Note de revue",
+      "noteDescription": "Enregistrée dans le journal d'audit avec votre décision.",
+      "notePlaceholder": "Pourquoi approuvez-vous ou rejetez-vous ce paiement ?",
+      "noteRequired": "Une note de revue est requise",
+      "reviewErrorTitle": "Échec de la revue",
+      "decisions": {
+        "allow": "Autoriser",
+        "challenge": "Contester",
+        "hold": "Retenir",
+        "block": "Bloquer"
+      },
+      "analytics": {
+        "title": "Signaux de fraude",
+        "description": "Décisions de risque des 30 derniers jours, y compris la file en attente de revue.",
+        "evaluations": "Évaluations",
+        "blocked": "Bloqués",
+        "held": "Retenus",
+        "pendingReview": "En attente de revue",
+        "empty": "Aucune décision de risque sur cette période.",
+        "trendTitle": "Tendance des décisions"
+      },
+      "lockTitle": "Verrouillage de compte",
+      "lockDescription": "Le verrouillage bannit le compte jusqu'au déverrouillage par un administrateur.",
+      "userIdLabel": "ID utilisateur",
+      "userIdRequired": "Un ID utilisateur est requis",
+      "reasonLabel": "Motif (optionnel)",
+      "lock": "Verrouiller le compte",
+      "unlock": "Déverrouiller le compte",
+      "lockedNotice": "Compte verrouillé.",
+      "unlockedNotice": "Compte déverrouillé."
+    },
+    "rules": {
+      "title": "Règles de risque",
+      "description": "Règles anti-fraude simulées. Les modifications s'appliquent immédiatement aux nouvelles évaluations.",
+      "empty": "Aucune règle de risque configurée.",
+      "errorTitle": "Impossible de charger les règles de risque",
+      "codeLabel": "Code",
+      "typeLabel": "Type de règle",
+      "scopeLabel": "Portée",
+      "enabled": "Activée",
+      "disabled": "Désactivée",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "edit": "Modifier",
+      "editing": "Modification",
+      "action": "Action en cas de déclenchement",
+      "score": "Contribution au score",
+      "priority": "Priorité",
+      "save": "Enregistrer la règle",
+      "saveErrorTitle": "Impossible d'enregistrer la règle",
+      "toggleErrorTitle": "Impossible de mettre à jour la règle",
+      "noNumericFields": "Cette règle n'a aucun seuil numérique modifiable.",
+      "invalidNumber": "Saisissez un nombre entier",
+      "fields": {
+        "windowMinutes": "Fenêtre (minutes)",
+        "maxCount": "Nombre max dans la fenêtre",
+        "maxAmountMinor": "Total max (unités mineures)",
+        "thresholdMinor": "Seuil (unités mineures)",
+        "lowerBandMinor": "Borne basse (unités mineures)",
+        "minCount": "Nombre min",
+        "maxFailedLogins": "Échecs de connexion max"
+      },
+      "close": "Fermer",
+      "blacklist": {
+        "title": "Liste de blocage",
+        "description": "Utilisateurs, e-mails, appareils et adresses IP bloqués. Toute activité correspondante est bloquée.",
+        "empty": "La liste de blocage est vide.",
+        "kindLabel": "Type d'entrée",
+        "valueLabel": "Valeur",
+        "valuePlaceholder": "ID utilisateur, e-mail, ID d'appareil ou adresse IP",
+        "valueRequired": "Une valeur est requise",
+        "add": "Ajouter une entrée",
+        "remove": "Retirer",
+        "errorTitle": "Échec de l'action sur la liste de blocage",
+        "kinds": {
+          "user": "Utilisateur",
+          "email": "E-mail",
+          "device": "Appareil",
+          "ip": "Adresse IP"
+        }
+      }
+    },
+    "lab": {
+      "badge": "Simulé — aucun argent réel",
+      "title": "Laboratoire d'attaques",
+      "description": "Lancez des attaques simulées contre la vraie pile TrustPay et observez la réponse des défenses. Personnages de laboratoire uniquement ; rien ici ne touche les comptes de démo.",
+      "resetSandbox": "Réinitialiser le bac à sable",
+      "working": "En cours…",
+      "runningScenario": "Attaque en cours…",
+      "runAttack": "Lancer l'attaque",
+      "compareButton": "Comparer défense off vs on",
+      "retry": "Réessayer",
+      "loadError": "Laboratoire indisponible",
+      "loadErrorDescription": "Les scénarios, les défenses et les exécutions n'ont pas pu être chargés. Réessayez.",
+      "errorTitle": "Une erreur s'est produite",
+      "scenariosTitle": "Scénarios",
+      "inspect": "Inspecter",
+      "turnDefenseOn": "Défense activée",
+      "turnDefenseOff": "Défense désactivée",
+      "defenseOn": "Défense activée",
+      "defenseOff": "Défense désactivée",
+      "expectedDefense": "Défense attendue",
+      "timelineTitle": "Chronologie des étapes",
+      "timelineDescription": "Chaque étape de l'attaque enregistrée via les vrais services, avec la décision de risque.",
+      "noStepsTitle": "Aucune étape pour le moment",
+      "noStepsDescription": "Lancez une attaque pour voir ses étapes apparaître ici.",
+      "verdictTitle": "Verdict",
+      "verdictDescription": "Argent drainé du bac à sable par les étapes réussies, et la règle qui a arrêté l'attaque.",
+      "verdictStopped": "Arrêtée",
+      "verdictSucceeded": "Attaque réussie",
+      "verdictBaseline": "Autorisée comme prévu",
+      "drained": "Drainé du bac à sable",
+      "fundingSpent": "Financement du bac à sable",
+      "stoppedBy": "Arrêtée par",
+      "stepsSummary": "Étapes",
+      "stepsCounts": "{allowed} autorisées · {challenged} contestées · {held} retenues · {blocked} bloquées",
+      "noRunTitle": "Aucune exécution sélectionnée",
+      "noRunDescription": "Lancez une attaque pour voir son verdict ici.",
+      "comparisonTitle": "Défense off vs on",
+      "comparisonDescription": "Le même scénario exécuté deux fois — défenses désactivées d'abord, puis activées. L'état des règles est toujours restauré ensuite.",
+      "compareOff": "Défense OFF",
+      "compareOn": "Défense ON",
+      "riskFeedTitle": "Événements de risque",
+      "riskFeedDescription": "Règles déclenchées pendant cette exécution, avec leurs décisions.",
+      "noRiskEventsTitle": "Aucun événement de risque",
+      "noRiskEventsDescription": "Aucune règle ne s'est déclenchée dans cette exécution.",
+      "recentRunsTitle": "Exécutions récentes",
+      "recentRunsDescription": "Sélectionnez une exécution pour inspecter sa chronologie.",
+      "noRunsTitle": "Aucune exécution pour le moment",
+      "noRunsDescription": "Les exécutions de laboratoire effectuées apparaîtront ici.",
+      "errors": {
+        "unauthorized": "Vous devez vous connecter pour continuer.",
+        "forbidden": "Seuls les administrateurs peuvent utiliser le laboratoire d'attaques.",
+        "invalid": "Cette demande est invalide.",
+        "notFound": "Cette exécution de laboratoire est introuvable.",
+        "labUser": "Le laboratoire ne cible que des comptes de laboratoire dédiés.",
+        "generic": "L'opération de laboratoire n'a pas pu être terminée. Réessayez."
+      },
+      "decisions": {
+        "allowed": "ALLOWED",
+        "challenged": "CHALLENGED",
+        "held": "HELD",
+        "blocked": "BLOCKED"
+      },
+      "scenarios": {
+        "baseline": {
+          "title": "Paiement légitime de référence",
+          "description": "Un petit rechargement et un transfert qui doivent être autorisés."
+        },
+        "card_testing": {
+          "title": "Test de cartes",
+          "description": "15 micro-sondes rapprochées pour tester des cartes simulées."
+        },
+        "account_takeover": {
+          "title": "Détournement de compte",
+          "description": "Un nouvel appareil vide 2 000,00 $ vers un nouveau destinataire."
+        },
+        "phishing_payout": {
+          "title": "Paiement par hameçonnage",
+          "description": "La victime est incitée à payer une identité sur liste noire."
+        },
+        "structuring": {
+          "title": "Structuration",
+          "description": "8 transferts de 990,00 $ juste sous le seuil de 1 000,00 $."
+        },
+        "velocity_fraud": {
+          "title": "Fraude de vélocité",
+          "description": "12 envois P2P rapides qui vident le portefeuille de la victime."
+        },
+        "refund_abuse": {
+          "title": "Abus de remboursement",
+          "description": "5 demandes de remboursement en une heure sur un même achat."
+        },
+        "chargeback_abuse": {
+          "title": "Abus de contestation",
+          "description": "L'acheteur conteste après une livraison confirmée."
+        },
+        "merchant_collusion": {
+          "title": "Collusion marchande",
+          "description": "Transferts circulaires de 990,00 $ entre comptes liés."
+        },
+        "credential_stuffing": {
+          "title": "Credential stuffing",
+          "description": "20 échecs de connexion rejoués contre un seul compte."
+        }
+      }
+    },
+    "metrics": {
+      "title": "Métriques",
+      "description": "Métriques opérationnelles des paiements, des risques et des litiges.",
+      "period": "Période",
+      "currency": "Devise",
+      "days7": "7 jours",
+      "days30": "30 jours",
+      "days90": "90 jours",
+      "refresh": "Actualiser",
+      "loading": "Chargement des métriques…",
+      "errorTitle": "Impossible de charger les métriques",
+      "errorDescription": "Le service d'analyse n'a pas renvoyé la vue d'ensemble. Réessayez dans un instant.",
+      "retry": "Réessayer",
+      "kpis": {
+        "volume": "Volume traité",
+        "fees": "Frais perçus",
+        "payments": "Paiements terminés",
+        "fraud": "Décisions de fraude",
+        "activeUsers": "Utilisateurs actifs",
+        "wallets": "Portefeuilles actifs",
+        "openDisputes": "Litiges ouverts",
+        "pendingReview": "En attente de revue"
+      },
+      "riskMix": {
+        "title": "Répartition des fraudes",
+        "allow": "Autoriser",
+        "challenge": "Contester",
+        "hold": "Retenir",
+        "block": "Bloquer",
+        "pending": "{count} en attente de revue"
+      },
+      "disputes": {
+        "title": "Pipeline des litiges",
+        "open": "Ouverts",
+        "under_review": "En cours d'examen",
+        "resolved": "Résolus",
+        "withdrawn": "Retirés",
+        "total": "Total"
+      },
+      "rules": {
+        "title": "Principales règles de fraude",
+        "empty": "Aucun déclenchement de règle sur cette période.",
+        "hits": "{count} déclenchements",
+        "hold": "{count} retenues",
+        "block": "{count} bloquées"
+      },
+      "currencyBook": {
+        "title": "Livre des devises",
+        "empty": "Aucune devise pour le moment.",
+        "balance": "Encours des portefeuilles",
+        "held": "Retenu"
+      },
+      "systemWallets": {
+        "title": "Portefeuilles système",
+        "empty": "Aucun portefeuille système configuré."
+      },
+      "feed": {
+        "riskTitle": "Événements de risque récents",
+        "auditTitle": "Piste d'audit récente",
+        "empty": "Rien à afficher pour le moment.",
+        "score": "Score {score}",
+        "guest": "Invité"
+      },
+      "trend": {
+        "title": "Activité quotidienne",
+        "empty": "Aucune activité sur cette période."
+      },
+      "emptyTitle": "Aucune métrique disponible",
+      "emptyDescription": "Le service d'analyse n'a renvoyé aucune vue d'ensemble."
+    },
+    "audit": {
+      "title": "Journal d'audit",
+      "description": "Actions des administrateurs et du système enregistrées par TrustPay.",
+      "loading": "Chargement des entrées d'audit…",
+      "errorTitle": "Impossible de charger le journal d'audit",
+      "errorDescription": "Le service d'audit n'a renvoyé aucune entrée. Réessayez dans un instant.",
+      "retry": "Réessayer",
+      "empty": "Aucune entrée d'audit pour le moment.",
+      "actor": "Acteur",
+      "entity": "Entité",
+      "amount": "Montant",
+      "systemActor": "Système",
+      "emptyTitle": "Le journal d'audit est vide",
+      "emptyDescription": "Les actions administratives apparaîtront ici au fur et à mesure."
+    }
+  },
+  "dashboardHome": {
+    "hero": {
+      "badge": "Argent simulé"
+    },
+    "balances": {
+      "description": "Fonds disponibles et bloqués sur vos portefeuilles simulés."
+    },
+    "activity": {
+      "title": "Mouvements d'argent",
+      "description": "Entrées et sorties quotidiennes sur la période sélectionnée.",
+      "inflow": "Entrées",
+      "outflow": "Sorties",
+      "range7": "7 jours",
+      "range30": "30 jours",
+      "range90": "90 jours",
+      "totalIn": "Total entrées",
+      "totalOut": "Total sorties",
+      "entries": "{count} écritures",
+      "empty": "Aucune activité de portefeuille sur cette période.",
+      "unavailable": "L'activité est indisponible pour le moment.",
+      "chartLabel": "Mouvements d'argent quotidiens",
+      "selectedSummary": "Entrées {inflow} · Sorties {outflow} · {entries} écritures"
+    },
+    "recent": {
+      "viewAll": "Tout voir"
+    },
+    "quick": {
+      "description": "Accédez directement aux outils que vous utilisez le plus.",
+      "sendDescription": "Payer un utilisateur TrustPay.",
+      "requestDescription": "Créer une demande de paiement.",
+      "walletDescription": "Soldes, recharges et retraits.",
+      "transactionsDescription": "Rechercher tout votre historique.",
+      "disputesDescription": "Ouvrir ou suivre un litige.",
+      "settingsDescription": "Mot de passe et authentification à deux facteurs."
+    },
+    "operations": {
+      "adminDescription": "Suivez les volumes, frais, fraudes et litiges de la plateforme."
+    },
+    "more": {
+      "title": "Plus d'outils"
+    }
+  },
+  "developer": {
+    "title": "Outils développeur",
+    "description": "Les clés d'API authentifient les appels serveur aux procédures développeur de TrustPay. Les webhooks livrent des événements de paiement signés à votre point de terminaison.",
+    "loading": "Chargement des données développeur…",
+    "refresh": "Actualiser",
+    "retry": "Réessayer",
+    "errorTitle": "Les données développeur sont indisponibles",
+    "genericError": "L'opération développeur a échoué. Réessayez.",
+    "signInRequired": "Connexion requise",
+    "signIn": "Se connecter",
+    "secretTitle": "Secret — affiché une seule fois",
+    "secretNote": "Copiez-le maintenant. Il ne sera plus affiché.",
+    "secretCopy": "Copier le secret",
+    "secretCopied": "Secret copié dans le presse-papiers",
+    "secretDismiss": "Terminé",
+    "apiKeys": {
+      "title": "Clés d'API",
+      "description": "Les clés de test commencent par tp_test_ et sont stockées hachées.",
+      "nameLabel": "Nom de la clé",
+      "namePlaceholder": "Intégration serveur",
+      "scopesLabel": "Portées (séparées par des virgules)",
+      "scopesHint": "Portées connues : read, payments, webhooks.",
+      "create": "Créer une clé d'API",
+      "creating": "Création…",
+      "empty": "Aucune clé d'API pour le moment.",
+      "prefix": "Préfixe",
+      "status": "Statut",
+      "scopes": "Portées",
+      "rotate": "Renouveler",
+      "revoke": "Révoquer",
+      "rotateConfirmTitle": "Renouveler la clé d'API ?",
+      "rotateConfirmDescription": "Le secret actuel cesse immédiatement de fonctionner. Le nouveau secret est affiché une seule fois.",
+      "revokeConfirmTitle": "Révoquer la clé d'API ?",
+      "revokeConfirmDescription": "Les applications qui utilisent cette clé perdent immédiatement l'accès.",
+      "confirm": "Confirmer",
+      "cancel": "Annuler"
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Les points de terminaison reçoivent des charges d'événements signées HMAC-SHA256.",
+      "urlLabel": "URL du point de terminaison",
+      "urlPlaceholder": "https://exemple.com/webhooks/trustpay",
+      "eventsLabel": "Événements (séparés par des virgules)",
+      "eventsHint": "Exemple : payment.completed, payment.failed, ou * pour tout.",
+      "descriptionLabel": "Description",
+      "create": "Créer un webhook",
+      "creating": "Création…",
+      "empty": "Aucun point de terminaison webhook pour le moment.",
+      "delete": "Supprimer",
+      "deleteConfirmTitle": "Supprimer le webhook ?",
+      "deleteConfirmDescription": "Les livraisons vers ce point de terminaison cessent immédiatement.",
+      "deliveriesTitle": "Livraisons",
+      "deliveriesHint": "Sélectionnez un point de terminaison pour consulter ses livraisons récentes.",
+      "deliveriesEmpty": "Aucune livraison pour ce point de terminaison.",
+      "retry": "Réessayer",
+      "retrying": "Nouvelle tentative…",
+      "attempts": "tentatives",
+      "responseCode": "HTTP {code}",
+      "selected": "Sélectionné"
+    },
+    "statements": {
+      "title": "Relevés et exports",
+      "description": "Les résumés mensuels et les exports CSV se réconcilient avec le grand livre.",
+      "exportTitle": "Exporter le relevé (CSV)",
+      "exportDescription": "Exporte les lignes du grand livre pour une devise et une période.",
+      "currency": "Devise",
+      "currencyPlaceholder": "USD",
+      "from": "Du",
+      "to": "Au",
+      "datePlaceholder": "AAAA-MM-JJ",
+      "export": "Télécharger le CSV",
+      "exporting": "Préparation du CSV…",
+      "exportReady": "Export prêt : {file}",
+      "exportCopied": "Le partage n'est pas disponible ici ; le CSV a été copié dans le presse-papiers.",
+      "invalidRange": "Saisissez une devise et une période valide (la date de début doit précéder celle de fin).",
+      "monthlyTitle": "Relevés mensuels",
+      "noStatements": "Aucun relevé pour le mois en cours.",
+      "entries": "{count} écritures",
+      "period": "{from} → {to}",
+      "opening": "Solde d'ouverture",
+      "closing": "Solde de clôture",
+      "detailTitle": "Détail du relevé",
+      "detailClose": "Fermer",
+      "totalsIn": "Entrées",
+      "totalsOut": "Sorties",
+      "linesTitle": "Lignes du grand livre",
+      "linesEmpty": "Aucune ligne dans ce relevé.",
+      "lineMeta": "Solde après : {balance}",
+      "exportPeriod": "Exporter cette période",
+      "loadingDetail": "Chargement du relevé…",
+      "detailError": "Le relevé n'a pas pu être chargé.",
+      "retry": "Réessayer"
+    }
+  },
+  "system": {
+    "maintenanceAccess": {
+      "hint": "Saisissez le jeton administrateur pour contourner la maintenance pendant cette session.",
+      "tokenLength": "Utilisez un jeton de 32 à 512 caractères.",
+      "invalidToken": "Ce jeton n'a pas été accepté.",
+      "rateLimited": "Trop de tentatives. Patientez une minute, puis réessayez.",
+      "unavailable": "Le contournement de maintenance n'est pas disponible dans cet environnement.",
+      "inactive": "Cet environnement n'est pas en mode maintenance.",
+      "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
+      "error": "La demande d'accès a échoué. Réessayez."
+    }
   }
 }

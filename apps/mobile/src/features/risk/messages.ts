@@ -30,7 +30,10 @@ export type RiskMessageKey =
   | "challenge.invalidCode"
   | "challenge.loadError"
   | "challenge.loading"
-  | "challenge.retry";
+  | "challenge.retry"
+  | "challenge.demoCode"
+  | "challenge.continuePayment"
+  | "challenge.cancel";
 
 export type RiskTranslate = (
   key: RiskMessageKey,

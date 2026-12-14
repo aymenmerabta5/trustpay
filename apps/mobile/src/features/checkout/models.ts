@@ -44,6 +44,23 @@ export interface CheckoutSessionItem {
   challengeRequired?: boolean;
 }
 
+export interface InvoiceItem {
+  id: string;
+  merchantId: string;
+  payerUserId: string | null;
+  payerEmail: string | null;
+  number: string;
+  currency: string;
+  amountMinor: number;
+  feeMinor: number;
+  netMinor: number;
+  taxMinor: number;
+  status: string;
+  dueAt: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
 export const SUPPORTED_CURRENCIES = ["USD", "EUR", "MAD"] as const;
 
 const CURRENCY_EXPONENTS: Record<string, number> = { USD: 2, EUR: 2, MAD: 2 };
@@ -64,12 +81,44 @@ export function parseAmountToMinor(value: string, currency: string): number | nu
   return Number.isSafeInteger(minor) && minor > 0 ? minor : null;
 }
 
-export function formatMinor(amountMinor: number, currency: string): string {
+export function formatMinor(amountMinor: number, currency: string, locale?: string): string {
   const exponent = exponentForCurrency(currency);
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: currency.toUpperCase(),
   }).format(amountMinor / 10 ** exponent);
+}
+
+export function formatCheckoutDate(iso: string, locale: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+/** Buyer-facing payment URL. `origin` is omitted when the app has no web base. */
+export function payUrlForToken(token: string, origin?: string): string {
+  const base = origin?.replace(/\/$/, "") ?? "";
+  return `${base}/pay/${token}`;
+}
+
+/** Validates an API base URL without trusting credentials or non-HTTP schemes. */
+export function normalizeApiBaseUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (parsed.username || parsed.password) return null;
+    return parsed.toString().replace(/\/$/, "");
+  } catch {
+    return null;
+  }
+}
+
+/** Loose pre-flight email check; the server remains authoritative. */
+export function isValidGuestEmail(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) && trimmed.length <= 255;
 }
 
 export function machineErrorCode(error: unknown): string | null {
@@ -79,6 +128,21 @@ export function machineErrorCode(error: unknown): string | null {
   const code = (data as { code?: unknown }).code;
   return typeof code === "string" ? code : null;
 }
+
+/** Checkout machine error code -> `checkout.errors.*` message key. */
+export const CHECKOUT_ERROR_KEYS: Readonly<Record<string, string>> = {
+  CHECKOUT_INSUFFICIENT_FUNDS: "insufficientFunds",
+  CHECKOUT_RISK_BLOCKED: "riskBlocked",
+  CHECKOUT_PAYMENT_HELD: "paymentHeld",
+  CHECKOUT_ALREADY_PAID: "alreadyPaid",
+  CHECKOUT_SESSION_EXPIRED: "sessionExpired",
+  CHECKOUT_LINK_EXPIRED: "sessionExpired",
+  CHECKOUT_LINK_INACTIVE: "linkClosed",
+  CHECKOUT_LINK_CONSUMED: "linkClosed",
+  CHECKOUT_SELF_PAYMENT: "selfPayment",
+  CHECKOUT_INVALID_AMOUNT: "invalidAmount",
+  UNAUTHORIZED: "accountRequired",
+};
 
 export function newIdempotencyKey(prefix: string): string {
   const random =

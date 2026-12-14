@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Linking } from "react-native";
 import { useForm, useStore } from "@tanstack/react-form";
+import { useRouter } from "expo-router";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { addDisputeMessage, escalateDispute, submitEvidence } from "./mutations";
-import { machineErrorCode } from "./models";
+import { isDisputeOpen, isSafeExternalUrl, machineErrorCode } from "./models";
 import { useDispute, useDisputeEvents, useInvalidateDisputes } from "./queries";
 import { useDisputesT } from "./use-disputes-translations";
 
@@ -22,6 +24,7 @@ type DetailAction =
 
 export function useDisputeDetail(disputeId: string) {
   const t = useDisputesT();
+  const router = useRouter();
   const invalidateDisputes = useInvalidateDisputes(disputeId);
   const dispute = useDispute(disputeId);
   const events = useDisputeEvents(disputeId);
@@ -83,17 +86,30 @@ export function useDisputeDetail(disputeId: string) {
       : null;
 
   const status = dispute.data?.status ?? null;
+  const canContribute = status !== null && isDisputeOpen(status) && status === "open";
 
   return {
     dispute: {
       item: dispute.data ?? null,
       loading: dispute.isPending,
+      refreshing: dispute.isRefetching,
       error: dispute.error ? t("detail.unavailable") : null,
+      retry: () => {
+        void dispute.refetch();
+      },
     },
     timeline: {
       items: events.data ?? [],
       loading: events.isPending,
+      refreshing: events.isRefetching,
       error: events.error ? t("detail.timelineUnavailable") : null,
+      retry: () => {
+        void events.refetch();
+      },
+      openEvidence: (url: string) => {
+        if (!isSafeExternalUrl(url)) return;
+        void Linking.openURL(url).catch(() => undefined);
+      },
     },
     evidenceForm: {
       body: evidenceValues.body,
@@ -109,7 +125,7 @@ export function useDisputeDetail(disputeId: string) {
       pending: mutation.isPending,
       displayedError,
       notice: noticeKey ? t(noticeKey) : null,
-      canContribute: status === "open",
+      canContribute,
       canEscalate: status === "open",
       submitEvidence: () => {
         const body = evidenceValues.body.trim();
@@ -130,6 +146,14 @@ export function useDisputeDetail(disputeId: string) {
       escalate: () => {
         void mutation.run({ kind: "escalate" });
       },
+    },
+    refresh: () => {
+      void dispute.refetch();
+      void events.refetch();
+    },
+    goBack: () => {
+      if (router.canGoBack()) router.back();
+      else router.push("/disputes");
     },
     t,
   };

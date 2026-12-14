@@ -1,0 +1,44 @@
+{
+  "dashboardHome": {
+    "hero": {
+      "badge": "Argent simulé"
+    },
+    "balances": {
+      "description": "Fonds disponibles et bloqués sur vos portefeuilles simulés."
+    },
+    "activity": {
+      "title": "Mouvements d'argent",
+      "description": "Entrées et sorties quotidiennes sur la période sélectionnée.",
+      "inflow": "Entrées",
+      "outflow": "Sorties",
+      "range7": "7 jours",
+      "range30": "30 jours",
+      "range90": "90 jours",
+      "totalIn": "Total entrées",
+      "totalOut": "Total sorties",
+      "entries": "{count} écritures",
+      "empty": "Aucune activité de portefeuille sur cette période.",
+      "unavailable": "L'activité est indisponible pour le moment.",
+      "chartLabel": "Mouvements d'argent quotidiens",
+      "selectedSummary": "Entrées {inflow} · Sorties {outflow} · {entries} écritures"
+    },
+    "recent": {
+      "viewAll": "Tout voir"
+    },
+    "quick": {
+      "description": "Accédez directement aux outils que vous utilisez le plus.",
+      "sendDescription": "Payer un utilisateur TrustPay.",
+      "requestDescription": "Créer une demande de paiement.",
+      "walletDescription": "Soldes, recharges et retraits.",
+      "transactionsDescription": "Rechercher tout votre historique.",
+      "disputesDescription": "Ouvrir ou suivre un litige.",
+      "settingsDescription": "Mot de passe et authentification à deux facteurs."
+    },
+    "operations": {
+      "adminDescription": "Suivez les volumes, frais, fraudes et litiges de la plateforme."
+    },
+    "more": {
+      "title": "Plus d'outils"
+    }
+  }
+}

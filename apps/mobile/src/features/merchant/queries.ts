@@ -73,6 +73,12 @@ function enabledFor(queryClient: QueryClient): boolean {
   return currentQueryAuthScope(queryClient) !== null;
 }
 
+/** Current signed-in user id from the query auth scope (for payer checks). */
+export function useCurrentUserId(): string | null {
+  const queryClient = useQueryClient();
+  return currentQueryAuthScope(queryClient)?.userId ?? null;
+}
+
 export function useMyMerchant() {
   const queryClient = useQueryClient();
   return useQuery({

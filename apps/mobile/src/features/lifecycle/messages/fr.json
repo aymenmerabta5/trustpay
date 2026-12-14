@@ -4,6 +4,9 @@
       "title": "Paiements récurrents et remboursements",
       "description": "Paiements programmés vers les marchands et remboursements demandés ou à examiner. Tous les montants sont simulés."
     },
+    "common": {
+      "retry": "Réessayer"
+    },
     "recurring": {
       "title": "Vos paiements récurrents",
       "empty": "Aucun paiement récurrent pour le moment.",
@@ -40,6 +43,7 @@
       "reasonLabel": "Motif (facultatif)",
       "submit": "Envoyer la demande",
       "submitting": "Envoi…",
+      "requestedNotice": "Votre demande a été envoyée. Suivez son statut dans la liste des remboursements.",
       "cancel": "Annuler",
       "approve": "Approuver le remboursement",
       "reject": "Rejeter",

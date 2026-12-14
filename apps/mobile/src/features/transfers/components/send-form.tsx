@@ -1,39 +1,53 @@
 "use client";
 
 import type * as React from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { formatMinor, SUPPORTED_CURRENCIES } from "../models";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { SUPPORTED_CURRENCIES } from "../models";
 import type { SendFlow, SendFormValues } from "../models";
+import { CurrencyChips, type CurrencyOption } from "./currency-chips";
+import { DetailRow } from "./detail-row";
 
-function CurrencyCycle({
+const CURRENCY_OPTIONS: CurrencyOption[] = SUPPORTED_CURRENCIES.map((currency) => ({
+  value: currency,
+  label: currency,
+}));
+
+function EscrowToggle({
+  checked,
+  disabled,
   label,
-  value,
-  includeSame,
-  onCycle,
+  onToggle,
 }: {
+  checked: boolean;
+  disabled: boolean;
   label: string;
-  value: string;
-  includeSame?: boolean;
-  onCycle(): void;
+  onToggle(): void;
 }): React.JSX.Element {
-  const display = includeSame && value === "same" ? "—" : value.toUpperCase();
   return (
-    <View className="gap-1">
-      <Text className="text-sm text-muted-foreground">{label}</Text>
-      <Button variant="outline" onPress={onCycle}>
-        {display}
-      </Button>
-    </View>
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked, disabled }}
+      disabled={disabled}
+      onPress={onToggle}
+      className={cn("min-h-11 flex-row items-center gap-3", disabled && "opacity-50")}
+    >
+      <View
+        className={cn(
+          "size-5 items-center justify-center rounded border border-input",
+          checked && "border-primary bg-primary",
+        )}
+      >
+        {checked ? <Text className="text-xs text-primary-foreground">✓</Text> : null}
+      </View>
+      <Text className="flex-1 text-sm text-foreground">{label}</Text>
+    </Pressable>
   );
-}
-
-function cycleValue(current: string, allowSame: boolean): string {
-  const options = allowSame ? ["same", ...SUPPORTED_CURRENCIES] : [...SUPPORTED_CURRENCIES];
-  const index = options.indexOf(current);
-  return options[(index + 1) % options.length] ?? "USD";
 }
 
 export function SendForm({
@@ -45,31 +59,6 @@ export function SendForm({
   flow: SendFlow;
   t: (key: string) => string;
 }): React.JSX.Element {
-  if (flow.step === "done" && flow.result) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("receipt.title")}</CardTitle>
-          <CardDescription>{`${t("receipt.status")}: ${flow.result.status}`}</CardDescription>
-        </CardHeader>
-        <CardContent className="gap-2">
-          <Text>
-            {`${t("receipt.amount")}: ${formatMinor(flow.result.amountMinor, flow.result.currency)}`}
-          </Text>
-          <Text>
-            {`${t("receipt.fee")}: ${formatMinor(flow.result.feeMinor, flow.result.currency)}`}
-          </Text>
-          <Text>
-            {`${t("receipt.net")}: ${formatMinor(flow.result.netMinor, flow.result.currency)}`}
-          </Text>
-          {flow.result.status === "held" ? (
-            <Text className="text-sm text-muted-foreground">{t("receipt.heldNote")}</Text>
-          ) : null}
-          <Button onPress={flow.sendAnother}>{t("receipt.sendAnother")}</Button>
-        </CardContent>
-      </Card>
-    );
-  }
   if (flow.step === "review") {
     return (
       <Card>
@@ -77,17 +66,31 @@ export function SendForm({
           <CardTitle>{t("send.title")}</CardTitle>
         </CardHeader>
         <CardContent className="gap-3">
-          <Text>{form.recipientIdentifier}</Text>
-          <Text>{form.formattedAmount ?? "—"}</Text>
+          <DetailRow label={t("send.recipientLabel")} value={form.recipientIdentifier} />
+          <DetailRow label={t("send.amountLabel")} value={form.formattedAmount ?? "—"} />
+          <DetailRow label={t("send.currencyLabel")} value={form.currency} />
+          {form.isCrossCurrency ? (
+            <DetailRow label={t("send.recipientCurrencyLabel")} value={form.recipientCurrency} />
+          ) : null}
           {form.isCrossCurrency ? (
             <Text className="text-sm text-muted-foreground">{t("send.fxFeeNote")}</Text>
           ) : null}
           <View className="flex-row gap-2">
-            <Button variant="outline" disabled={flow.pending} onPress={flow.back}>
+            <Button
+              variant="outline"
+              className="flex-1"
+              disabled={flow.pending}
+              onPress={flow.back}
+            >
               {t("send.back")}
             </Button>
-            <Button disabled={flow.pending} isLoading={flow.pending} onPress={flow.submit}>
-              {t("send.confirmSend")}
+            <Button
+              className="flex-1"
+              disabled={flow.pending}
+              isLoading={flow.pending}
+              onPress={flow.submit}
+            >
+              {flow.pending ? t("send.sending") : t("send.confirmSend")}
             </Button>
           </View>
         </CardContent>
@@ -99,47 +102,68 @@ export function SendForm({
       <CardHeader>
         <CardTitle>{t("send.title")}</CardTitle>
       </CardHeader>
-      <CardContent className="gap-3">
-        <Input
-          value={form.recipientIdentifier}
-          onChangeText={form.setRecipientIdentifier}
-          placeholder={t("send.recipientPlaceholder")}
-          autoCapitalize="none"
-        />
-        <Input
-          value={form.amount}
-          onChangeText={form.setAmount}
-          placeholder="50.00"
-          keyboardType="decimal-pad"
-        />
-        <CurrencyCycle
+      <CardContent className="gap-4">
+        <View className="gap-1.5">
+          <Label>{t("send.recipientLabel")}</Label>
+          <Input
+            value={form.recipientIdentifier}
+            onChangeText={form.setRecipientIdentifier}
+            placeholder={t("send.recipientPlaceholder")}
+            autoCapitalize="none"
+            autoCorrect={false}
+            accessibilityLabel={t("send.recipientLabel")}
+          />
+        </View>
+
+        <View className="gap-1.5">
+          <Label>{t("send.amountLabel")}</Label>
+          <Input
+            value={form.amount}
+            onChangeText={form.setAmount}
+            placeholder="50.00"
+            keyboardType="decimal-pad"
+            accessibilityLabel={t("send.amountLabel")}
+          />
+        </View>
+
+        <CurrencyChips
           label={t("send.currencyLabel")}
           value={form.currency}
-          onCycle={() => form.setCurrency(cycleValue(form.currency, false))}
+          options={CURRENCY_OPTIONS}
+          onChange={form.setCurrency}
         />
-        <CurrencyCycle
+
+        <CurrencyChips
           label={t("send.recipientCurrencyLabel")}
           value={form.recipientCurrency}
-          includeSame
-          onCycle={() => form.setRecipientCurrency(cycleValue(form.recipientCurrency, true))}
+          options={[{ value: "same", label: t("send.sameCurrency") }, ...CURRENCY_OPTIONS]}
+          onChange={form.setRecipientCurrency}
         />
+
         {form.isCrossCurrency ? (
           <Text className="text-sm text-muted-foreground">{t("send.fxFeeNote")}</Text>
         ) : null}
-        <Input
-          value={form.note}
-          onChangeText={form.setNote}
-          placeholder={t("send.noteLabel")}
-          maxLength={500}
-        />
-        <Button
-          variant={form.escrowHold ? "secondary" : "outline"}
+
+        <View className="gap-1.5">
+          <Label>{t("send.noteLabel")}</Label>
+          <Input
+            value={form.note}
+            onChangeText={form.setNote}
+            maxLength={500}
+            multiline
+            textAlignVertical="top"
+            className="h-auto min-h-24 py-2"
+            accessibilityLabel={t("send.noteLabel")}
+          />
+        </View>
+
+        <EscrowToggle
+          checked={form.escrowHold}
           disabled={form.isCrossCurrency}
-          onPress={() => form.setEscrowHold(!form.escrowHold)}
-        >
-          {form.escrowHold ? "✓ " : ""}
-          {t("send.escrowLabel")}
-        </Button>
+          label={t("send.escrowLabel")}
+          onToggle={() => form.setEscrowHold(!form.escrowHold)}
+        />
+
         <Button disabled={flow.pending} isLoading={flow.pending} onPress={flow.review}>
           {t("send.continue")}
         </Button>

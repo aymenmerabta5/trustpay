@@ -2,6 +2,7 @@
 import * as React from "react";
 import { useRouter } from "expo-router";
 import { usePlatformI18n } from "@/lib/i18n";
+import { dateFilterToIso } from "./model";
 import { useHistory } from "./queries";
 import { useWalletTranslations } from "./use-wallet-translations";
 
@@ -11,7 +12,24 @@ export function useTransactions() {
   const router = useRouter();
   const [kind, setKind] = React.useState("");
   const [currency, setCurrency] = React.useState("");
-  const history = useHistory({ kind: kind || undefined, currency: currency || undefined }, 20);
+  const [from, setFrom] = React.useState("");
+  const [to, setTo] = React.useState("");
+  const fromIso = dateFilterToIso(from, "start");
+  const toIso = dateFilterToIso(to, "end");
+  const dateError =
+    (from.trim() !== "" && !fromIso) || (to.trim() !== "" && !toIso)
+      ? t("transactions.invalidDate")
+      : null;
+  const filters = React.useMemo(
+    () => ({
+      kind: kind || undefined,
+      currency: currency || undefined,
+      from: fromIso,
+      to: toIso,
+    }),
+    [kind, currency, fromIso, toIso],
+  );
+  const history = useHistory(filters, 20);
   const items = React.useMemo(
     () => history.data?.pages.flatMap((page) => page.items) ?? [],
     [history.data],
@@ -24,6 +42,11 @@ export function useTransactions() {
     setKind,
     currency,
     setCurrency,
+    from,
+    setFrom,
+    to,
+    setTo,
+    dateError,
     items,
     loading: history.isPending,
     fetchingMore: history.isFetchingNextPage,

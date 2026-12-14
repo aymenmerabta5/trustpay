@@ -1,0 +1,44 @@
+{
+  "dashboardHome": {
+    "hero": {
+      "badge": "Simulated money"
+    },
+    "balances": {
+      "description": "Available and held funds across your simulated wallets."
+    },
+    "activity": {
+      "title": "Money movement",
+      "description": "Daily inflow and outflow over the selected period.",
+      "inflow": "In",
+      "outflow": "Out",
+      "range7": "7 days",
+      "range30": "30 days",
+      "range90": "90 days",
+      "totalIn": "Total in",
+      "totalOut": "Total out",
+      "entries": "{count} entries",
+      "empty": "No wallet activity in this period.",
+      "unavailable": "Activity is unavailable right now.",
+      "chartLabel": "Daily money movement",
+      "selectedSummary": "In {inflow} · Out {outflow} · {entries} entries"
+    },
+    "recent": {
+      "viewAll": "View all"
+    },
+    "quick": {
+      "description": "Jump straight to the tools you use most.",
+      "sendDescription": "Pay a TrustPay user.",
+      "requestDescription": "Create a payment request.",
+      "walletDescription": "Balances, top-ups and withdrawals.",
+      "transactionsDescription": "Search your full history.",
+      "disputesDescription": "Open or track a dispute.",
+      "settingsDescription": "Password and two-factor settings."
+    },
+    "operations": {
+      "adminDescription": "Monitor volume, fees, fraud and disputes across the platform."
+    },
+    "more": {
+      "title": "More tools"
+    }
+  }
+}

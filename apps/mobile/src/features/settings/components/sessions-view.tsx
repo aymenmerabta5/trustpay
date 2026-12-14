@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { usePlatformI18n } from "@/lib/i18n";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { SettingsFeedback } from "./settings-field";
 
@@ -11,6 +12,11 @@ import { ActivityIndicator } from "react-native";
 import type { IdentitySessions } from "../use-identity-sessions";
 export function SessionsView({ model }: { model: IdentitySessions }): React.JSX.Element {
   const t = useSurfaceTranslations("settings");
+  const { locale } = usePlatformI18n();
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
   return (
     <Card>
       <CardHeader>
@@ -27,6 +33,12 @@ export function SessionsView({ model }: { model: IdentitySessions }): React.JSX.
           model.sessions.map((session) => (
             <View key={session.id} className="gap-2 rounded-xl border p-3">
               <Text>{session.userAgent ?? t("sessions.unknownDevice")}</Text>
+              <Text className="text-xs text-muted-foreground">
+                {session.ipAddress ? `${session.ipAddress} · ` : ""}
+                {t("sessions.expiresAt", {
+                  date: dateFormatter.format(new Date(session.expiresAt)),
+                })}
+              </Text>
               {session.id === model.currentSessionId ? (
                 <Text>{t("sessions.current")}</Text>
               ) : (

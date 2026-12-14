@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import * as Clipboard from "expo-clipboard";
+import { useAuth } from "@/hooks/use-auth";
 import { useCheckoutT } from "./use-checkout-translations";
 import { parseCheckoutToken } from "./models";
 
@@ -17,9 +18,11 @@ import { parseCheckoutToken } from "./models";
 export function useQrScan() {
   const t = useCheckoutT();
   const router = useRouter();
+  const auth = useAuth();
   const [linkText, setLinkText] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [pasting, setPasting] = useState(false);
+  const signedOut = !auth.isPending && !auth.isAuthenticated;
 
   function openToken(raw: string): void {
     const token = parseCheckoutToken(raw);
@@ -28,11 +31,14 @@ export function useQrScan() {
       return;
     }
     setInvalid(false);
-    router.push(`/pay/${token}`);
+    // The pay route is auth-guarded by the root stack; send guests to sign in.
+    router.push((signedOut ? "/auth/sign-in" : `/pay/${token}`) as Href);
   }
 
   return {
     t,
+    signedOut,
+    signIn: () => router.push("/auth/sign-in" as Href),
     linkText,
     setLinkText: (value: string) => {
       setInvalid(false);
@@ -40,6 +46,7 @@ export function useQrScan() {
     },
     invalid,
     pasting,
+    canSubmit: linkText.trim().length > 0,
     submit: () => openToken(linkText),
     paste: () => {
       void (async () => {

@@ -39,6 +39,32 @@ export function useWorkspaceSelection(initialData?: IdentityWorkspaceInitialData
     const initial = revision.current;
     return () => revision.current === initial;
   };
-  return { queries, access, selectOrganization, selectTeam, captureSelection };
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async (): Promise<void> => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      const tasks: Promise<unknown>[] = [queries.organizations.refetch()];
+      if (queries.organizationId) {
+        tasks.push(queries.members.refetch(), queries.teams.refetch(), queries.permissions.retry());
+      }
+      if (queries.organizationId && queries.teamId) tasks.push(queries.teamMembers.refetch());
+      if (queries.organizationId && queries.permissions.canReadInvitations) {
+        tasks.push(queries.invitations.refetch());
+      }
+      await Promise.all(tasks);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+  return {
+    queries,
+    access,
+    selectOrganization,
+    selectTeam,
+    captureSelection,
+    refreshing,
+    refresh,
+  };
 }
 export type WorkspaceSelection = ReturnType<typeof useWorkspaceSelection>;

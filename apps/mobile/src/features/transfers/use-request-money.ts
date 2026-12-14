@@ -16,6 +16,7 @@ import {
   parseAmountToMinor,
   type PaymentRequestItem,
 } from "./models";
+import { requestShareUrl } from "./links";
 import { useInvalidateTransfers, useMoneyRequests } from "./queries";
 
 const ERROR_KEYS: Record<string, string> = {
@@ -133,7 +134,9 @@ export function useRequestMoney() {
 
   const errorCode = mutation.error ? machineErrorCode(mutation.error) : null;
   const errorKey = errorCode ? ERROR_KEYS[errorCode] : undefined;
-  const challengeOpen = challengeRequestId !== null && !errorKey;
+  // Paying a request can fail with TRANSFER_CHALLENGE_REQUIRED. The challenge
+  // sheet owns that error, so it takes precedence over the mapped message.
+  const challengeOpen = challengeRequestId !== null;
   const displayedError = amountInvalid
     ? t("errors.invalidAmount")
     : challengeOpen
@@ -154,11 +157,7 @@ export function useRequestMoney() {
         form.setFieldValue("amount", value);
       },
       currency: values.currency,
-      cycleCurrency: () => {
-        const currencies = ["USD", "EUR", "MAD"];
-        const next = currencies[(currencies.indexOf(values.currency.toUpperCase()) + 1) % 3];
-        form.setFieldValue("currency", next ?? "USD");
-      },
+      setCurrency: (value: string) => form.setFieldValue("currency", value),
       note: values.note,
       setNote: (value: string) => form.setFieldValue("note", value),
       expiryDays: values.expiryDays,
@@ -166,13 +165,17 @@ export function useRequestMoney() {
     },
     created: {
       request: created,
-      shareLink: created ? `/request/${created.token ?? created.id}` : null,
+      shareLink: created ? requestShareUrl(created) : null,
     },
     lists: {
       outgoing: requests.data?.outgoing ?? [],
       incoming: requests.data?.incoming ?? [],
       loading: requests.isPending,
+      refreshing: requests.isRefetching,
       error: requests.error ? t("request.unavailable") : null,
+      refresh: () => {
+        void requests.refetch();
+      },
     },
     flow: {
       pending: mutation.isPending,

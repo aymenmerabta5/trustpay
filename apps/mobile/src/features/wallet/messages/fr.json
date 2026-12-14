@@ -16,7 +16,8 @@
     "recentActivity": "Activité récente",
     "recentActivityDescription": "Vos dernières transactions simulées.",
     "noActivity": "Aucune activité",
-    "noActivityDescription": "Rechargez votre portefeuille pour voir votre première transaction ici."
+    "noActivityDescription": "Rechargez votre portefeuille pour voir votre première transaction ici.",
+    "viewAll": "Voir toutes les transactions"
   },
   "topup": {
     "title": "Recharger le portefeuille",
@@ -73,7 +74,8 @@
     "emptyDescription": "Essayez d'autres filtres, ou rechargez votre portefeuille pour en créer une.",
     "loadMore": "Charger plus",
     "loadingMore": "Chargement…",
-    "unavailable": "Transactions indisponibles"
+    "unavailable": "Transactions indisponibles",
+    "invalidDate": "Utilisez une date valide (AAAA-MM-JJ)."
   },
   "detail": {
     "back": "Retour aux transactions",
@@ -88,7 +90,10 @@
     "balanceAfter": "Solde après",
     "yours": "Le vôtre",
     "unavailable": "Transaction indisponible",
-    "unavailableDescription": "Cette transaction n'a pas pu être chargée. Elle appartient peut-être à un autre compte."
+    "unavailableDescription": "Cette transaction n'a pas pu être chargée. Elle appartient peut-être à un autre compte.",
+    "transactionId": "Identifiant de transaction",
+    "copy": "Copier",
+    "copied": "Copié"
   },
   "dashboard": {
     "title": "Solde du portefeuille",

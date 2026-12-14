@@ -1,52 +1,44 @@
 "use client";
 import { usePlatformI18n } from "@/lib/i18n";
-import {
-  merchantErrorCode,
-  useInvoices,
-  useInvalidateMerchantQueries,
-  useMyMerchant,
-  usePayouts,
-  useProducts,
-} from "./queries";
+import { useMerchantData } from "./use-merchant-data";
+import { useMerchantInvoices } from "./use-merchant-invoices";
+import { useMerchantPayouts } from "./use-merchant-payouts";
+import { useMerchantProducts } from "./use-merchant-products";
+import { useMerchantProfile } from "./use-merchant-profile";
 import { useMerchantT } from "./use-merchant-translations";
 
 /**
- * Read-only merchant workspace (sales + payouts). Writes (onboarding,
- * products, invoices, payouts) live on web; mobile mirrors the settled
- * numbers. No mutations are issued from this hook.
+ * Merchant workspace composition: remote data, onboarding/profile editing,
+ * product CRUD, invoice lifecycle and payout requests.
  */
 export function useMerchantWorkspace() {
   const t = useMerchantT();
   const { locale } = usePlatformI18n();
-  const invalidate = useInvalidateMerchantQueries();
-  const merchantQuery = useMyMerchant();
-  const merchant = merchantQuery.data ?? null;
-  const hasMerchant = merchant !== null;
-  const productsQuery = useProducts(hasMerchant);
-  const invoicesQuery = useInvoices();
-  const payoutsQuery = usePayouts(hasMerchant);
-
-  const genericError =
-    merchantErrorCode(merchantQuery.error ?? invoicesQuery.error) !== ""
-      ? t("errors.generic")
-      : null;
+  const data = useMerchantData();
+  const profile = useMerchantProfile();
+  const products = useMerchantProducts();
+  const invoices = useMerchantInvoices({
+    merchant: data.merchant,
+    currentUserId: data.currentUserId,
+  });
+  const payouts = useMerchantPayouts();
 
   return {
     t,
     locale,
-    merchant,
-    products: productsQuery.data ?? [],
-    invoices: invoicesQuery.data ?? [],
-    payouts: payoutsQuery.data ?? [],
-    loading: merchantQuery.isPending,
-    refreshing: merchantQuery.isFetching,
-    loadError: Boolean(
-      merchantQuery.error || productsQuery.error || invoicesQuery.error || payoutsQuery.error,
-    ),
-    genericError,
-    refresh: () => {
-      void invalidate();
-    },
+    merchant: data.merchant,
+    currentUserId: data.currentUserId,
+    productList: data.products,
+    invoiceList: data.invoices,
+    payoutList: data.payouts,
+    loading: data.loading,
+    refreshing: data.refreshing,
+    loadError: data.loadError,
+    refresh: data.refresh,
+    profile,
+    products,
+    invoices,
+    payouts,
   };
 }
 

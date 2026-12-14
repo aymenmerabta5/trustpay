@@ -75,6 +75,14 @@
     "kycInvalidTransition": "Ce document ne peut plus être modifié.",
     "invalidDocument": "Les documents doivent être des images ou des PDF.",
     "storageInvalid": "Ce fichier n'a pas pu être vérifié pour votre compte.",
-    "genericError": "Impossible d'enregistrer. Veuillez réessayer."
+    "genericError": "Impossible d'enregistrer. Veuillez réessayer.",
+    "nameNotSet": "Nom non défini",
+    "adminConsole": "Console d'administration",
+    "avatarUploadUnavailable": "L'envoi d'avatar est disponible sur l'application web. Vous pouvez effacer l'avatar actuel ici.",
+    "chooseDocument": "Choisir un document",
+    "noDocumentChosen": "Aucun document sélectionné.",
+    "pickError": "Le sélecteur système n'a pas pu s'ouvrir. Réessayez.",
+    "signInRequired": "Connexion requise",
+    "signIn": "Se connecter"
   }
 }

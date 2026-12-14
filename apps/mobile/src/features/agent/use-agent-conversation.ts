@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef } from "react";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { invokeAgent, type HarnessSessionCursor } from "./mutations";
 import { conversationReducer } from "./model";
-export function useAgentConversation(waitingMessage: string, errorMessage: string) {
+export function useAgentConversation(waitingMessage: string) {
   const [messages, dispatch] = useReducer(conversationReducer, []);
   const sequence = useRef(0);
   const session = useRef<HarnessSessionCursor | null>(null);
@@ -33,7 +33,7 @@ export function useAgentConversation(waitingMessage: string, errorMessage: strin
     messages,
     send: request.run,
     pending: request.isPending,
-    error: request.error ? errorMessage : null,
+    error: request.error,
   };
 }
 export type AgentSend = ReturnType<typeof useAgentConversation>["send"];

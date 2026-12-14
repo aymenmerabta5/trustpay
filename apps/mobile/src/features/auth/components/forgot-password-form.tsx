@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { View } from "react-native";
 import { Link } from "expo-router";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
@@ -21,20 +21,34 @@ export function ForgotPasswordForm({
       title={t("forgotPassword.title")}
       description={t("forgotPassword.description")}
       footer={
-        <Link href="/auth/sign-in" asChild>
-          <Button variant="ghost">
-            <Text>{t("forgotPassword.backSignIn")}</Text>
-          </Button>
-        </Link>
+        <View className="flex-row flex-wrap justify-between gap-2">
+          <Link href="/" asChild>
+            <Button variant="ghost">
+              <Text>{t("forgotPassword.backHome")}</Text>
+            </Button>
+          </Link>
+          <Link href="/auth/sign-in" asChild>
+            <Button variant="ghost">
+              <Text>{t("forgotPassword.backSignIn")}</Text>
+            </Button>
+          </Link>
+          <Link href="/auth/sign-up" asChild>
+            <Button variant="ghost">
+              <Text>{t("forgotPassword.createAccount")}</Text>
+            </Button>
+          </Link>
+        </View>
       }
     >
       {state.error ? (
         <Alert variant="destructive" accessibilityRole="alert">
+          <AlertTitle>{t("forgotPassword.errorTitle")}</AlertTitle>
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       ) : null}
       {state.success ? (
         <Alert accessibilityRole="alert">
+          <AlertTitle>{t("forgotPassword.successTitle")}</AlertTitle>
           <AlertDescription>{t("forgotPassword.successMessage")}</AlertDescription>
         </Alert>
       ) : null}
@@ -45,6 +59,8 @@ export function ForgotPasswordForm({
               {(field) => (
                 <AuthTextField
                   label={t("forgotPassword.emailLabel")}
+                  description={t("forgotPassword.emailDescription")}
+                  placeholder={t("forgotPassword.emailPlaceholder")}
                   value={field.state.value}
                   onChange={field.handleChange}
                   onBlur={field.handleBlur}
@@ -55,8 +71,8 @@ export function ForgotPasswordForm({
                 />
               )}
             </form.Field>
-            <Button disabled={pending} onPress={() => void form.handleSubmit()}>
-              <Text>{t("forgotPassword.submit")}</Text>
+            <Button disabled={pending} isLoading={pending} onPress={() => void form.handleSubmit()}>
+              <Text>{pending ? t("forgotPassword.submitting") : t("forgotPassword.submit")}</Text>
             </Button>
           </View>
         )}

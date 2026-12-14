@@ -15,3 +15,27 @@ export function conversationReducer(
       )
     : [...messages, { id: event.id, role: "assistant", text: event.text }];
 }
+
+export interface AgentTextSegment {
+  readonly kind: "text" | "code";
+  readonly text: string;
+}
+
+/**
+ * Splits streamed Markdown into plain text and fenced code segments. An
+ * unterminated fence (the model is still streaming) becomes a code segment, so
+ * partial answers never flash raw backticks. Inline Markdown stays verbatim.
+ */
+export function splitAgentMarkdown(text: string): readonly AgentTextSegment[] {
+  const segments: AgentTextSegment[] = [];
+  const fence = /```[^\n]*\n([\s\S]*?)(?:```|$)/g;
+  let lastIndex = 0;
+  for (const match of text.matchAll(fence)) {
+    const start = match.index ?? 0;
+    if (start > lastIndex) segments.push({ kind: "text", text: text.slice(lastIndex, start) });
+    segments.push({ kind: "code", text: match[1] ?? "" });
+    lastIndex = start + match[0].length;
+  }
+  if (lastIndex < text.length) segments.push({ kind: "text", text: text.slice(lastIndex) });
+  return segments;
+}

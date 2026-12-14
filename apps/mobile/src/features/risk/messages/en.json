@@ -19,7 +19,10 @@
       "invalidCode": "That code is incorrect. Try again.",
       "loadError": "Could not load this verification challenge.",
       "loading": "Loading verification…",
-      "retry": "Retry"
+      "retry": "Retry",
+      "demoCode": "Demo code: {code}",
+      "continuePayment": "Continue payment",
+      "cancel": "Cancel"
     }
   }
 }

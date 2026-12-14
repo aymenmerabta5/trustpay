@@ -1,15 +1,21 @@
 "use client";
 import type * as React from "react";
-import { ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import type { MerchantWorkspaceModel } from "../use-merchant-workspace";
+import { MerchantInvoiceSheet } from "./merchant-invoice-sheet";
+import { MerchantInvoicesCard } from "./merchant-invoices-card";
+import { MerchantOnboardingCard } from "./merchant-onboarding-card";
+import { MerchantPayoutSheet } from "./merchant-payout-sheet";
 import { MerchantPayoutsCard } from "./merchant-payouts-card";
+import { MerchantProductCreateSheet } from "./merchant-product-create-sheet";
+import { MerchantProductEditSheet } from "./merchant-product-edit-sheet";
 import { MerchantProductsCard } from "./merchant-products-card";
 import { MerchantProfileCard } from "./merchant-profile-card";
-import { MerchantSalesCard } from "./merchant-sales-card";
+import { MerchantProfileSheet } from "./merchant-profile-sheet";
 
 export function MerchantWorkspace(model: MerchantWorkspaceModel): React.JSX.Element {
   const t = model.t;
@@ -17,10 +23,19 @@ export function MerchantWorkspace(model: MerchantWorkspaceModel): React.JSX.Elem
   const merchant = model.merchant;
 
   return (
-    <ScrollView className="flex-1 bg-background">
-      <View className="gap-4 p-5">
-        <Text className="text-2xl font-bold">{t("title")}</Text>
-        <Text className="text-sm text-muted-foreground">{t("description")}</Text>
+    <ScrollView
+      className="flex-1 bg-background"
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      refreshControl={
+        <RefreshControl refreshing={model.refreshing} onRefresh={() => void model.refresh()} />
+      }
+    >
+      <View className="w-full max-w-[960px] self-center gap-4 p-5">
+        <View className="gap-1">
+          <Text className="text-2xl font-bold">{t("title")}</Text>
+          <Text className="text-sm text-muted-foreground">{t("description")}</Text>
+        </View>
 
         {model.loadError ? (
           <Card>
@@ -30,32 +45,48 @@ export function MerchantWorkspace(model: MerchantWorkspaceModel): React.JSX.Elem
             </CardHeader>
             <CardContent>
               <Button variant="outline" disabled={model.refreshing} onPress={model.refresh}>
-                {t("retry")}
+                <Text>{t("retry")}</Text>
               </Button>
             </CardContent>
           </Card>
         ) : null}
 
         {model.loading && !merchant ? (
-          <>
+          <View className="gap-4">
             <Skeleton className="h-28 w-full" />
             <Skeleton className="h-40 w-full" />
-          </>
-        ) : !merchant && !model.loadError ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("notMerchantTitle")}</CardTitle>
-              <CardDescription>{t("notMerchantDescription")}</CardDescription>
-            </CardHeader>
-          </Card>
-        ) : merchant ? (
+          </View>
+        ) : !merchant ? (
+          <MerchantOnboardingCard model={model.profile} t={t} />
+        ) : (
           <>
-            <MerchantProfileCard merchant={merchant} t={t} locale={locale} />
-            <MerchantProductsCard products={model.products} t={t} locale={locale} />
-            <MerchantSalesCard invoices={model.invoices} t={t} locale={locale} />
-            <MerchantPayoutsCard payouts={model.payouts} t={t} locale={locale} />
+            <MerchantProfileCard merchant={merchant} model={model.profile} t={t} locale={locale} />
+            <MerchantProductsCard
+              products={model.productList}
+              model={model.products}
+              t={t}
+              locale={locale}
+            />
+            <MerchantInvoicesCard
+              invoices={model.invoiceList}
+              model={model.invoices}
+              t={t}
+              locale={locale}
+            />
+            <MerchantPayoutsCard
+              payouts={model.payoutList}
+              model={model.payouts}
+              t={t}
+              locale={locale}
+            />
           </>
-        ) : null}
+        )}
+
+        <MerchantProfileSheet model={model.profile} t={t} />
+        <MerchantProductCreateSheet model={model.products} t={t} />
+        <MerchantProductEditSheet model={model.products} t={t} />
+        <MerchantInvoiceSheet model={model.invoices} products={model.productList} t={t} />
+        <MerchantPayoutSheet model={model.payouts} t={t} locale={locale} />
       </View>
     </ScrollView>
   );

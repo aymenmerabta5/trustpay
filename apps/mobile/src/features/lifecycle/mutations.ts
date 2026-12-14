@@ -21,6 +21,14 @@ export function requestRefund(input: {
   });
 }
 
+export function approveRefund(refundId: string): Promise<RefundItem> {
+  return orpcClient.payments.refunds.approveRefund({ refundId });
+}
+
+export function rejectRefund(refundId: string): Promise<RefundItem> {
+  return orpcClient.payments.refunds.rejectRefund({ refundId });
+}
+
 export function createRecurring(input: {
   merchantId: string;
   amountMinor: number;

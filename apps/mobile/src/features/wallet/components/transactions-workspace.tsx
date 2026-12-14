@@ -1,8 +1,9 @@
 "use client";
 import type * as React from "react";
-import { ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { HISTORY_KINDS, SIMULATED_CURRENCIES } from "../model";
@@ -12,9 +13,16 @@ import { HistoryRow } from "./history-row";
 export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Element {
   const t = model.t;
   return (
-    <ScrollView className="flex-1 bg-background">
+    <ScrollView
+      className="flex-1 bg-background"
+      refreshControl={
+        <RefreshControl refreshing={model.refreshing && !model.loading} onRefresh={model.refresh} />
+      }
+    >
       <View className="gap-4 p-5">
-        <Text className="text-2xl font-bold">{t("transactions.title")}</Text>
+        <Text accessibilityRole="header" className="text-2xl font-bold">
+          {t("transactions.title")}
+        </Text>
         <Text className="text-sm text-muted-foreground">{t("transactions.description")}</Text>
 
         <Card>
@@ -27,6 +35,7 @@ export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Eleme
               <Button
                 size="sm"
                 variant={model.kind === "" ? "default" : "outline"}
+                accessibilityState={{ selected: model.kind === "" }}
                 onPress={() => model.setKind("")}
               >
                 {t("transactions.allKinds")}
@@ -36,6 +45,7 @@ export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Eleme
                   key={kind}
                   size="sm"
                   variant={model.kind === kind ? "default" : "outline"}
+                  accessibilityState={{ selected: model.kind === kind }}
                   onPress={() => model.setKind(kind)}
                 >
                   {t(`kinds.${kind}`)}
@@ -47,6 +57,7 @@ export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Eleme
               <Button
                 size="sm"
                 variant={model.currency === "" ? "default" : "outline"}
+                accessibilityState={{ selected: model.currency === "" }}
                 onPress={() => model.setCurrency("")}
               >
                 {t("transactions.allCurrencies")}
@@ -56,12 +67,44 @@ export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Eleme
                   key={currency}
                   size="sm"
                   variant={model.currency === currency ? "default" : "outline"}
+                  accessibilityState={{ selected: model.currency === currency }}
                   onPress={() => model.setCurrency(currency)}
                 >
                   {currency}
                 </Button>
               ))}
             </View>
+            <View className="flex-row gap-3">
+              <View className="flex-1 gap-1">
+                <Text className="text-sm font-medium">{t("transactions.fromLabel")}</Text>
+                <Input
+                  value={model.from}
+                  onChangeText={model.setFrom}
+                  accessibilityLabel={t("transactions.fromLabel")}
+                  placeholder="YYYY-MM-DD"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  maxLength={10}
+                />
+              </View>
+              <View className="flex-1 gap-1">
+                <Text className="text-sm font-medium">{t("transactions.toLabel")}</Text>
+                <Input
+                  value={model.to}
+                  onChangeText={model.setTo}
+                  accessibilityLabel={t("transactions.toLabel")}
+                  placeholder="YYYY-MM-DD"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  maxLength={10}
+                />
+              </View>
+            </View>
+            {model.dateError ? (
+              <Text accessibilityRole="alert" className="text-sm text-destructive">
+                {model.dateError}
+              </Text>
+            ) : null}
           </CardContent>
         </Card>
 
@@ -111,7 +154,7 @@ export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Eleme
                   isLoading={model.fetchingMore}
                   onPress={model.loadMore}
                 >
-                  {t("transactions.loadMore")}
+                  {model.fetchingMore ? t("transactions.loadingMore") : t("transactions.loadMore")}
                 </Button>
               ) : null}
             </CardContent>

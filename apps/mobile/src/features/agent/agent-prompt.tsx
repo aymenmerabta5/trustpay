@@ -17,7 +17,7 @@ export function AgentPrompt({
       form={form}
       pending={pending}
       label={t("messageLabel")}
-      placeholder={t("messagePlaceholder")}
+      placeholder={pending ? t("workingPlaceholder") : t("messagePlaceholder")}
       working={t("working")}
       submitLabel={t("send")}
     />

@@ -31,10 +31,8 @@
     "dashboard": "لوحة التحكم",
     "messages": "الرسائل",
     "notifications": "الإشعارات",
-    "storage": "التخزين",
     "featureFlags": "علامات الميزات",
     "jobs": "المهام",
-    "pdf": "PDF",
     "billing": "الفوترة",
     "settings": "الإعدادات",
     "admin": "الإدارة",
@@ -62,10 +60,8 @@
     "dashboard": "لوحة التحكم",
     "messages": "الرسائل",
     "notifications": "الإشعارات",
-    "storage": "التخزين",
     "featureFlags": "علامات الميزات",
     "jobs": "المهام",
-    "pdf": "PDF",
     "billing": "الفوترة",
     "settings": "الإعدادات",
     "admin": "الإدارة",
@@ -116,24 +112,6 @@
     "evaluate": "تقييم",
     "error": "فشل تقييم العلامة",
     "result": "نتيجة التقييم"
-  },
-  "storage": {
-    "pending": "جارٍ التنفيذ…",
-    "title": "التخزين",
-    "description": "ارفع ملفاتك ونزّلها وأدرها.",
-    "defaultText": "مخزّن بأمان بواسطة GhostInit.",
-    "fileName": "اسم الملف",
-    "textContent": "المحتوى النصي",
-    "uploaded": "تم الرفع",
-    "uploadError": "فشل الرفع",
-    "upload": "رفع",
-    "objectId": "معرّف العنصر",
-    "downloaded": "تم التنزيل",
-    "downloadError": "فشل التنزيل",
-    "download": "تنزيل",
-    "removed": "تم الحذف",
-    "removeError": "فشل الحذف",
-    "remove": "حذف"
   },
   "jobs": {
     "statusTitle": "حالة المهمة",
@@ -195,63 +173,6 @@
     "selectConversationShort": "اختر محادثة.",
     "sendError": "تعذّر إرسال الرسالة",
     "jumpToLatest": "الانتقال إلى أحدث رسالة"
-  },
-  "pdf": {
-    "mobileTitle": "مساحة PDF",
-    "mobileDescription": "أنشئ المستند على الخادم الموثق ثم شاركه عبر النظام.",
-    "dashboard": "لوحة التحكم",
-    "template": "القالب",
-    "templateDescription": "اختر نموذج مستند محدود الحجم.",
-    "invoice": "فاتورة",
-    "certificate": "شهادة",
-    "agreement": "اتفاقية",
-    "generating": "جارٍ الإنشاء…",
-    "generateShare": "إنشاء ومشاركة",
-    "documentWorkspace": "مساحة المستندات",
-    "secureTitle": "إنشاء ملف PDF",
-    "desktopDescription": "يستخدم محرك العرض الموثق والمحدود نفسه في تطبيقات الويب والهاتف.",
-    "generateDownload": "إنشاء وتنزيل",
-    "generationError": "فشل إنشاء PDF",
-    "webDescription": "أنشئ فاتورة أو شهادة أو اتفاقية.",
-    "sample": {
-      "customer": "عميل تجريبي",
-      "recipient": "مستلم تجريبي",
-      "invoiceItem": "اشتراك احترافي",
-      "invoiceNotes": "تم الإنشاء من مساحة PDF الموثقة.",
-      "certificateReason": "أكمل مسار PDF الآمن",
-      "agreementTitle": "اتفاقية خدمة",
-      "provider": "مقدّم الخدمة",
-      "customerRole": "العميل",
-      "deliverService": "تقديم الخدمة الموثقة.",
-      "protectInformation": "حماية معلومات العميل."
-    },
-    "document": {
-      "invoice": "فاتورة",
-      "billTo": "الفاتورة إلى",
-      "dueDate": "تاريخ الاستحقاق",
-      "currency": "العملة",
-      "description": "الوصف",
-      "quantity": "الكمية",
-      "unit": "الوحدة",
-      "amount": "المبلغ",
-      "total": "الإجمالي",
-      "notes": "ملاحظات",
-      "verification": "التحقق",
-      "generatedWith": "تم الإنشاء باستخدام GhostInit PDF",
-      "thankYou": "شكراً لتعاملك معنا",
-      "certificate": "شهادة",
-      "certifiesThat": "نشهد بأن",
-      "issuedOn": "تاريخ الإصدار",
-      "validUntil": "صالحة حتى",
-      "signature": "التوقيع",
-      "verify": "تحقق",
-      "name": "الاسم",
-      "email": "البريد الإلكتروني",
-      "phone": "الهاتف",
-      "address": "العنوان",
-      "effective": "بدء السريان",
-      "expiry": "انتهاء الصلاحية"
-    }
   },
   "workspace": {
     "teamMembershipRequired": "يجب أن تكون عضوًا في هذا الفريق لتفعيله.",
@@ -1423,7 +1344,79 @@
       "securityTitle": "النزاعات والمخاطر",
       "securityDescription": "مراجعة الاحتيال وقواعد المخاطر وتدفقات النزاعات محاكاة أيضاً — آمن للاستكشاف وآمن للتجربة.",
       "footerTagline": "TrustPay — مدفوعات محاكاة، بدون أموال حقيقية.",
-      "footerDisclaimer": "محاكاة — لا توجد أموال حقيقية. لا يحتفظ TrustPay بأي أموال حقيقية ولا يستخدم أي بنوك أو بطاقات أو تحقق من الهوية (KYC) أو مزوّدي دفع حقيقيين."
+      "footerDisclaimer": "محاكاة — لا توجد أموال حقيقية. لا يحتفظ TrustPay بأي أموال حقيقية ولا يستخدم أي بنوك أو بطاقات أو تحقق من الهوية (KYC) أو مزوّدي دفع حقيقيين.",
+      "home": {
+        "howItWorksCta": "كيف يعمل"
+      },
+      "heroNote": "دون بطاقة أو بنك أو أموال حقيقية.",
+      "walletPreview": {
+        "title": "المحفظة الشخصية",
+        "simulated": "محاكاة",
+        "available": "الرصيد المتاح",
+        "thisMonth": "هذا الشهر",
+        "send": "إرسال",
+        "request": "طلب",
+        "pay": "دفع",
+        "activity": "النشاط الأخير",
+        "received": "دفعة مستلمة",
+        "merchantPayment": "دفعة تجارية",
+        "transfer": "تحويل مرسل",
+        "completed": "مكتمل",
+        "pending": "معلّق",
+        "linkPaid": "تم دفع رابط الدفع"
+      },
+      "trust": {
+        "balancesTitle": "أرصدة محاكاة",
+        "balancesDescription": "لا أموال حقيقية أبداً.",
+        "currenciesTitle": "ثلاث عملات",
+        "currenciesDescription": "USD وEUR وMAD.",
+        "ledgerTitle": "دفتر أستاذ مزدوج القيد",
+        "ledgerDescription": "لكل مبلغ جانبان.",
+        "sandboxTitle": "آمن للاستكشاف",
+        "sandboxDescription": "جرّب وكسّر ثم أعد المحاولة."
+      },
+      "features": {
+        "debits": "المدين",
+        "credits": "الدائن",
+        "difference": "الفرق",
+        "balanced": "متوازن",
+        "linksTitle": "استلم مدفوعاتك من رابط",
+        "linksDescription": "شارك رابط دفع أو رمز QR. لكل رابط رمزه وحالته وإيصاله.",
+        "paid": "مدفوع",
+        "merchantTitle": "أدوات تجارية مدمجة",
+        "merchantDescription": "أضف المنتجات واستلم المدفوعات وتابع التحويلات من مساحة عمل تجارية على الدفتر نفسه.",
+        "payout": "تحويل",
+        "caseReview": "نزاع قيد المراجعة",
+        "riskTriggered": "تم تفعيل قاعدة مخاطر",
+        "refundIssued": "تم إصدار استرداد"
+      },
+      "alsoTitle": "المزيد في بيئة الاختبار",
+      "alsoBody": "مدفوعات متكررة وكشوفات وإشعارات ولوحة إدارة. كل سطح يشترك في الحسابات المحاكاة نفسها.",
+      "howTitle": "افتح محفظة في أربع خطوات",
+      "howDescription": "كل شيء يعمل في بيئة اختبار، لذا يمكنك الانتقال من التسجيل إلى دفعة مسوّاة دون بطاقة.",
+      "steps": {
+        "accountTitle": "أنشئ حساباً",
+        "accountDescription": "سجّل ببريد إلكتروني. دون وثائق هوية أو بيانات بنكية.",
+        "fundTitle": "اشحن المحفظة",
+        "fundDescription": "اشحن USD أو EUR أو MAD من المختبر. يسجل الدفتر الجانبين.",
+        "moveTitle": "أرسل أو استلم",
+        "moveDescription": "ادفع لشخص أو اطلب مالاً أو شارك رابط دفع.",
+        "recordTitle": "تابع السجل",
+        "recordDescription": "افتح أي معاملة لترى قيودها وحالتها وإيصالها."
+      },
+      "closingTitle": "جرّب وكسّر. إنها بيئة اختبار.",
+      "closingDescription": "فعّل قواعد الاحتيال وافتح نزاعاً وجرّب تحويلاً، ثم راجع الدفتر لترى كيف استجابت المنصة. لا أموال حقيقية ولا بنوك ولا تحقق هوية.",
+      "closingCta": "أنشئ حسابك",
+      "closingNote": "محاكاة، بلا أموال حقيقية.",
+      "riskLabel": "أموال حقيقية في الخطر",
+      "riskBalances": "أرصدة محاكاة",
+      "riskCurrencies": "USD وEUR وMAD",
+      "riskLedger": "الدفتر",
+      "riskLedgerValue": "متوازن",
+      "footerProduct": "المنتج",
+      "footerAccount": "الحساب",
+      "footerSignIn": "تسجيل الدخول",
+      "footerSignUp": "إنشاء حساب"
     }
   },
   "appShell": {
@@ -1464,7 +1457,15 @@
       "expiredTitle": "انتهى هذا الرابط",
       "closedTitle": "هذا الرابط مغلق",
       "notFound": "رابط الدفع هذا غير موجود.",
-      "unavailable": "تعذر تحميل رابط الدفع هذا."
+      "unavailable": "تعذر تحميل رابط الدفع هذا.",
+      "note": "ملاحظة",
+      "expires": "ينتهي في",
+      "viewInvoice": "عرض الفاتورة",
+      "invalidLink": "رابط الدفع هذا غير صالح.",
+      "openAmount": "المبلغ يحدده الدافع",
+      "emailInvalid": "أدخل بريدًا إلكترونيًا صالحًا، أو اترك الحقل فارغًا.",
+      "back": "رجوع",
+      "retry": "إعادة المحاولة"
     },
     "receipt": {
       "amount": "المبلغ",
@@ -1482,7 +1483,10 @@
       "placeholder": "https://…/pay/<code> أو <code>",
       "open": "فتح الدفعة",
       "paste": "لصق من الحافظة",
-      "invalid": "هذا لا يبدو رابط دفع TrustPay. تحقق من الرمز وحاول مرة أخرى."
+      "invalid": "هذا لا يبدو رابط دفع TrustPay. تحقق من الرمز وحاول مرة أخرى.",
+      "signInTitle": "تسجيل الدخول مطلوب",
+      "signInDescription": "الدفع من محفظتك يتطلب حساب TrustPay. سجّل الدخول ثم أعد فتح الرابط.",
+      "signIn": "تسجيل الدخول"
     },
     "challenge": {
       "title": "يلزم التحقق",
@@ -1500,7 +1504,80 @@
       "sessionExpired": "انتهت صلاحية هذه العملية.",
       "linkClosed": "رابط الدفع هذا مغلق أو تم استخدامه بالفعل.",
       "selfPayment": "لا يمكنك دفع عملية الدفع الخاصة بك.",
-      "accountRequired": "سجّل الدخول أو أنشئ حساب TrustPay للدفع من محفظتك."
+      "accountRequired": "سجّل الدخول أو أنشئ حساب TrustPay للدفع من محفظتك.",
+      "merchantNotFound": "أنشئ ملف تاجر قبل إنشاء روابط الدفع.",
+      "slugTaken": "عنوان الرابط هذا مستخدم بالفعل.",
+      "forbidden": "هذا يخص تاجرًا أو مستخدمًا آخر.",
+      "invoiceNotFound": "هذه الفاتورة غير موجودة.",
+      "invoiceForbidden": "هذه الفاتورة تخص مستخدمًا آخر."
+    },
+    "links": {
+      "title": "روابط الدفع",
+      "description": "أنشئ رابط دفع محاكاة قابلاً للمشاركة أو رمز QR يمكن لأي شخص فتحه لدفع محفظة التاجر الخاصة بك.",
+      "back": "رجوع",
+      "openScan": "امسح أو الصق رابط دفع",
+      "createTitle": "إنشاء رابط دفع",
+      "titleLabel": "العنوان",
+      "descriptionLabel": "ملاحظة (اختياري)",
+      "amountLabel": "المبلغ",
+      "fixedAmountLabel": "مبلغ ثابت",
+      "currencyLabel": "العملة",
+      "oneTimeLabel": "رابط لاستخدام واحد (يُغلق بعد أول دفعة)",
+      "oneTimeBadge": "استخدام واحد",
+      "create": "إنشاء الرابط",
+      "creating": "جارٍ الإنشاء…",
+      "createdTitle": "تم إنشاء رابط الدفع",
+      "listTitle": "روابط الدفع الخاصة بك",
+      "empty": "لا توجد روابط دفع بعد.",
+      "emptyDescription": "أنشئ رابطك الأول أعلاه، ثم شارك عنوانه أو رمز QR الخاص به.",
+      "payLinkLabel": "رابط الدفع",
+      "openAmount": "يختار الدافع المبلغ",
+      "qrToggle": "رمز QR",
+      "qrAlt": "رمز QR لرابط الدفع هذا",
+      "qrUnavailable": "تعذّر إنشاء رمز QR. انسخ الرابط بدلاً من ذلك.",
+      "copy": "نسخ الرابط",
+      "copied": "تم النسخ",
+      "share": "مشاركة",
+      "deactivate": "إلغاء التفعيل",
+      "reactivate": "إعادة التفعيل",
+      "unavailable": "تعذر تحميل روابط الدفع.",
+      "signInTitle": "سجّل الدخول لإدارة روابط الدفع",
+      "signInDescription": "روابط الدفع تخص حساب التاجر. سجّل الدخول لإنشائها ومشاركتها.",
+      "signIn": "تسجيل الدخول"
+    },
+    "sessions": {
+      "title": "عمليات الدفع الأخيرة",
+      "empty": "لا توجد جلسات دفع بعد.",
+      "netLabel": "صافي التاجر",
+      "invoiceLink": "عرض الفاتورة",
+      "unavailable": "تعذر تحميل جلسات الدفع."
+    },
+    "invoice": {
+      "title": "فاتورة الشراء",
+      "description": "فاتورة شراء محاكاة لعملية دفع TrustPay مكتملة.",
+      "merchant": "تاجر TrustPay",
+      "amount": "المبلغ",
+      "fee": "رسوم التاجر",
+      "net": "صافي التاجر",
+      "tax": "الضريبة",
+      "payerEmail": "بريد الدافع",
+      "issued": "صُدرت في",
+      "due": "الاستحقاق",
+      "download": "تنزيل الفاتورة (PDF)",
+      "downloading": "جارٍ التحضير…",
+      "downloaded": "تم تنزيل فاتورة PDF.",
+      "share": "مشاركة الفاتورة (PDF)",
+      "sharing": "جارٍ التحضير…",
+      "shared": "تمت مشاركة الفاتورة.",
+      "shareUnavailable": "المشاركة غير متاحة على هذا الجهاز.",
+      "pdfError": "تعذّر إنشاء ملف PDF للفاتورة. حاول مرة أخرى.",
+      "notFound": "هذه الفاتورة غير موجودة.",
+      "unavailable": "تعذر تحميل هذه الفاتورة.",
+      "back": "رجوع",
+      "retry": "إعادة المحاولة",
+      "signInTitle": "سجّل الدخول لعرض الفاتورة",
+      "signIn": "تسجيل الدخول",
+      "signInRequired": "سجّل الدخول لعرض هذه الفاتورة."
     }
   },
   "disputes": {
@@ -1513,7 +1590,9 @@
       "title": "نزاعاتك",
       "description": "افتح نزاعًا على دفعة مكتملة، وشارك الأدلة مع الطرف الآخر، وتابع الخط الزمني حتى يقرر مسؤول.",
       "empty": "لا توجد نزاعات بعد.",
-      "unavailable": "تعذر تحميل النزاعات."
+      "unavailable": "تعذر تحميل النزاعات.",
+      "allStatuses": "الكل",
+      "noMatches": "لا توجد نزاعات تطابق هذا التصفية."
     },
     "protection": {
       "title": "حماية المشتري",
@@ -1531,7 +1610,8 @@
       "submit": "فتح النزاع",
       "submitting": "جارٍ الفتح…",
       "createdTitle": "تم فتح النزاع",
-      "viewDispute": "عرض الخط الزمني للنزاع"
+      "viewDispute": "عرض الخط الزمني للنزاع",
+      "noPayments": "لا توجد مدفوعات مكتملة متاحة لفتح نزاع."
     },
     "reasons": {
       "product_not_received": "لم يصل المنتج",
@@ -1578,7 +1658,8 @@
         "seller": "البائع",
         "admin": "المسؤول",
         "party": "طرف"
-      }
+      },
+      "openedAt": "تاريخ الفتح"
     },
     "admin": {
       "title": "قائمة مراجعة النزاعات",
@@ -1658,7 +1739,8 @@
       "cancel": "إلغاء",
       "approve": "الموافقة على الاسترداد",
       "reject": "رفض",
-      "unavailable": "تعذر تحميل المبالغ المستردة."
+      "unavailable": "تعذر تحميل المبالغ المستردة.",
+      "requestedNotice": "تم إرسال طلبك. تابع حالته في قائمة المبالغ المستردة."
     },
     "errors": {
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
@@ -1683,11 +1765,14 @@
       "ended": "منتهٍ",
       "failed": "فشل",
       "pending": "قيد الانتظار"
+    },
+    "common": {
+      "retry": "إعادة المحاولة"
     }
   },
   "merchantMobile": {
     "title": "التاجر",
-    "description": "مبيعاتك وتحويلاتك في لمحة. محاكاة — لا أموال حقيقية. أدر المنتجات والفواتير على الويب.",
+    "description": "ملف متجرك ومنتجاتك مع روابط الدفع والفواتير المرقّمة والرسوم والتحويلات. محاكاة — لا أموال حقيقية.",
     "unavailable": "مساحة التاجر غير متاحة",
     "unavailableDescription": "تعذّر تحميل بيانات التاجر الخاصة بك. يُرجى المحاولة مرة أخرى.",
     "retry": "إعادة المحاولة",
@@ -1696,13 +1781,50 @@
     "profile": {
       "slug": "المعرّف المختصر",
       "currency": "العملة",
-      "fee": "الرسم"
+      "fee": "الرسم",
+      "edit": "تعديل الملف والرسوم",
+      "editTitle": "تعديل ملف التاجر",
+      "editDescription": "حدّث بيانات عملك وجدول الرسوم. تنطبق الرسوم الجديدة على الفواتير المستقبلية فقط.",
+      "businessNameLabel": "اسم النشاط التجاري",
+      "slugLabel": "المعرّف المختصر",
+      "emailLabel": "البريد الإلكتروني للنشاط",
+      "currencyLabel": "العملة",
+      "feeBpsLabel": "الرسم (نقاط الأساس)",
+      "feeFixedLabel": "الرسم الثابت (الوحدات الصغرى)",
+      "feeHint": "290 نقطة أساس تعادل 2.9%. يُحتسب الرسم الثابت بالوحدات الصغرى (30 = 0.30 دولار). تحتفظ الفواتير السابقة برسومها الأصلية.",
+      "logoKey": "الشعار",
+      "save": "حفظ التغييرات"
     },
     "products": {
       "title": "المنتجات",
-      "description": "منتجات قابلة للبيع وروابط دفعها.",
-      "empty": "لا توجد منتجات بعد.",
-      "linkLabel": "رابط الدفع"
+      "description": "منتجات قابلة للبيع. يحصل كل منتج على رابط دفع يمكن للمشترين فتحه للدفع.",
+      "empty": "لا توجد منتجات بعد",
+      "linkLabel": "رابط الدفع",
+      "add": "إضافة منتج",
+      "emptyDescription": "أنشئ أول منتج لك لإنشاء رابط الدفع الخاص به.",
+      "createTitle": "منتج جديد",
+      "createDescription": "أنشئ منتجاً ورابط دفعه في خطوة واحدة.",
+      "editTitle": "تعديل المنتج",
+      "editDescription": "تنطبق تغييرات الأسعار على المبيعات الجديدة ومبلغ رابط الدفع؛ وتحتفظ الفواتير السابقة بمبالغها الأصلية.",
+      "nameLabel": "الاسم",
+      "descriptionLabel": "الوصف (اختياري)",
+      "skuLabel": "SKU (اختياري)",
+      "skuPlaceholder": "NIMBUS-001",
+      "currencyLabel": "العملة",
+      "priceLabel": "السعر",
+      "pricePlaceholder": "49.00",
+      "statusLabel": "الحالة",
+      "statusActive": "نشط",
+      "statusInactive": "غير نشط",
+      "statusArchived": "مؤرشف",
+      "linkHint": "شارك هذا الرابط (أو رمز QR الخاص به) مع المشترين — تصل الدفعة إلى محفظة التاجر الخاصة بك صافية من الرسم.",
+      "copy": "نسخ الرابط",
+      "copied": "تم النسخ",
+      "openLink": "فتح",
+      "edit": "تعديل",
+      "deactivate": "إلغاء التنشيط",
+      "create": "إنشاء المنتج",
+      "save": "حفظ التغييرات"
     },
     "sales": {
       "title": "المبيعات",
@@ -1713,11 +1835,81 @@
     },
     "payouts": {
       "title": "التحويلات",
-      "description": "سحوبات من محفظة التاجر إلى بنكك المحاكى.",
-      "empty": "لا توجد تحويلات بعد."
+      "description": "حوّل أموال المبيعات المستوية من محفظة التاجر إلى حسابك البنكي المحاكى.",
+      "empty": "لا توجد تحويلات بعد",
+      "payoutNow": "حوّل الآن",
+      "emptyDescription": "ستظهر التحويلات هنا عندما تسحب عائدات المبيعات المستوية.",
+      "dialogTitle": "تحويل إلى البنك المحاكى",
+      "dialogDescription": "يرسل الأموال من محفظة التاجر إلى حساب المقاصة المحاكى. تخفض المبالغ المستردة المخصومة من رصيدك المبلغ القابل للتحويل.",
+      "amountLabel": "المبلغ",
+      "amountPlaceholder": "100.00",
+      "currencyLabel": "العملة",
+      "minimumHint": "الحد الأدنى للتحويل هو {minimum}."
     },
     "errors": {
-      "generic": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
+      "generic": "تعذّر إكمال العملية. يُرجى المحاولة مرة أخرى.",
+      "invalidInput": "يُرجى مراجعة البيانات المدخلة.",
+      "invalidAmount": "أدخل مبلغاً صالحاً أكبر من صفر.",
+      "invalidFeeSchedule": "أدخل رسوماً صالحة: من 0 إلى 10000 نقطة أساس ورسماً ثابتاً غير سالب.",
+      "notFound": "هذا السجل غير موجود.",
+      "forbidden": "غير مسموح لك بتنفيذ هذا الإجراء.",
+      "selfPayment": "لا يمكنك دفع فاتورة التاجر الخاصة بك.",
+      "slugTaken": "هذا المعرّف المختصر مستخدم بالفعل.",
+      "skuTaken": "يوجد منتج بهذا الـ SKU بالفعل.",
+      "conflict": "يتعارض هذا مع الحالة الحالية. يُرجى المراجعة والمحاولة مرة أخرى.",
+      "notPayable": "لا يمكن دفع هذه الفاتورة الآن. قد تحتاج إلى إصدارها أولاً.",
+      "alreadyPaid": "تم دفع هذه الفاتورة بالفعل.",
+      "payerNotFound": "هذا الدافع غير موجود.",
+      "insufficientFunds": "الرصيد المتاح غير كافٍ لهذا التحويل.",
+      "belowThreshold": "التحويل أقل من الحد الأدنى المسموح.",
+      "riskBlocked": "أوقفت سياسة المخاطر هذه العملية.",
+      "unauthorized": "تحتاج إلى تسجيل الدخول للمتابعة."
+    },
+    "onboarding": {
+      "title": "كن تاجراً",
+      "description": "أنشئ ملف عملك لبيع المنتجات وإصدار الفواتير وتلقي التحويلات.",
+      "businessNameLabel": "اسم النشاط التجاري",
+      "slugLabel": "المعرّف المختصر",
+      "slugPlaceholder": "meridian",
+      "emailLabel": "البريد الإلكتروني للنشاط",
+      "currencyLabel": "العملة الافتراضية",
+      "submit": "إنشاء ملف التاجر"
+    },
+    "invoices": {
+      "title": "الفواتير",
+      "description": "فواتير مرقّمة للمشترين، تُسوّى صافية من رسوم جدولك عند الإصدار.",
+      "create": "فاتورة جديدة",
+      "createTitle": "فاتورة جديدة",
+      "createDescription": "أنشئ مسودة أولاً ثم أصدرها ليتمكن الدافع من الدفع. يُثبّت الرسم عند إنشاء الفاتورة.",
+      "empty": "لا توجد فواتير بعد",
+      "emptyDescription": "أنشئ فاتورة لمطالبة أحد المشترين بالدفع.",
+      "payer": "الدافع",
+      "openPayer": "أي دافع",
+      "payerEmailLabel": "بريد الدافع الإلكتروني (اختياري)",
+      "payerEmailPlaceholder": "alice@example.com",
+      "payerUserIdLabel": "معرّف مستخدم الدافع (اختياري)",
+      "payerUserIdPlaceholder": "trustpay_alice",
+      "productLabel": "المنتج (اختياري)",
+      "productNone": "بدون منتج",
+      "amountLabel": "المبلغ",
+      "amountPlaceholder": "49.00",
+      "currencyLabel": "العملة",
+      "fee": "الرسم",
+      "net": "تستلم",
+      "due": "الاستحقاق",
+      "issue": "إصدار",
+      "void": "إلغاء",
+      "pay": "دفع",
+      "feePreview": "الرسم {fee} · تستلم {net}",
+      "statusDraft": "مسودة",
+      "statusIssued": "صادرة",
+      "statusPaid": "مدفوعة",
+      "statusVoided": "ملغاة",
+      "statusProcessing": "قيد المعالجة"
+    },
+    "dialogs": {
+      "cancel": "إلغاء",
+      "errorTitle": "حدث خطأ ما"
     }
   },
   "profiles": {
@@ -1796,7 +1988,15 @@
     "kycInvalidTransition": "لا يمكن تغيير هذا المستند بعد الآن.",
     "invalidDocument": "يجب أن تكون المستندات صورًا أو ملفات PDF.",
     "storageInvalid": "تعذر التحقق من هذا الملف لحسابك.",
-    "genericError": "تعذر الحفظ. يرجى إعادة المحاولة."
+    "genericError": "تعذر الحفظ. يرجى إعادة المحاولة.",
+    "nameNotSet": "لم يُحدَّد الاسم",
+    "adminConsole": "لوحة الإدارة",
+    "avatarUploadUnavailable": "رفع الصورة الرمزية متاح في تطبيق الويب. يمكنك حذف الصورة الحالية من هنا.",
+    "chooseDocument": "اختيار مستند",
+    "noDocumentChosen": "لم يتم اختيار مستند بعد.",
+    "pickError": "تعذّر فتح منتقي النظام. حاول مرة أخرى.",
+    "signInRequired": "تسجيل الدخول مطلوب",
+    "signIn": "تسجيل الدخول"
   },
   "risk": {
     "challenge": {
@@ -1818,7 +2018,10 @@
       "invalidCode": "الرمز غير صحيح. حاول مجددًا.",
       "loadError": "تعذّر تحميل تحدي التحقق هذا.",
       "loading": "جارٍ تحميل التحقق…",
-      "retry": "إعادة المحاولة"
+      "retry": "إعادة المحاولة",
+      "demoCode": "رمز تجريبي: {code}",
+      "continuePayment": "متابعة الدفع",
+      "cancel": "إلغاء"
     }
   },
   "transfers": {
@@ -1837,7 +2040,8 @@
       "confirmSend": "إرسال الآن",
       "sending": "جارٍ الإرسال…",
       "pending": "قيد الانتظار",
-      "fxFeeNote": "قد تُطبَّق رسوم تحويل محاكاة على التحويلات متعددة العملات."
+      "fxFeeNote": "قد تُطبَّق رسوم تحويل محاكاة على التحويلات متعددة العملات.",
+      "sameCurrency": "نفس العملة"
     },
     "receipt": {
       "title": "إيصال الدفع",
@@ -1863,7 +2067,8 @@
       "received": "مستلمة",
       "cancel": "إلغاء",
       "confirmReceipt": "تأكيد الاستلام",
-      "unavailable": "تعذّر تحميل التحويلات."
+      "unavailable": "تعذّر تحميل التحويلات.",
+      "retry": "إعادة المحاولة"
     },
     "request": {
       "title": "طلب الأموال",
@@ -1882,7 +2087,12 @@
       "pay": "دفع",
       "decline": "رفض",
       "cancel": "إلغاء",
-      "unavailable": "تعذّر تحميل طلبات الأموال."
+      "unavailable": "تعذّر تحميل طلبات الأموال.",
+      "expires": "تاريخ الانتهاء",
+      "copy": "نسخ الرابط",
+      "copied": "تم النسخ",
+      "share": "مشاركة الرابط",
+      "retry": "إعادة المحاولة"
     },
     "requestPay": {
       "title": "طلب أموال",
@@ -1901,7 +2111,8 @@
       "closedTitle": "أُغلق الطلب",
       "closedDescription": "لم يعد بالإمكان دفع هذا الطلب.",
       "notFound": "لم يتم العثور على طلب الأموال هذا.",
-      "unavailable": "تعذّر تحميل طلب الأموال هذا."
+      "unavailable": "تعذّر تحميل طلب الأموال هذا.",
+      "retry": "إعادة المحاولة"
     },
     "errors": {
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
@@ -1914,7 +2125,8 @@
       "paymentHeld": "هذه الدفعة قيد المراجعة والأموال مجمدة.",
       "alreadyPaid": "تم دفع هذا الطلب مسبقاً.",
       "requestExpired": "انتهى هذا الطلب.",
-      "invalidAmount": "أدخل مبلغاً صالحاً أكبر من صفر."
+      "invalidAmount": "أدخل مبلغاً صالحاً أكبر من صفر.",
+      "recipientRequired": "أدخل مستلماً."
     },
     "status": {
       "pending": "قيد الانتظار",
@@ -1944,7 +2156,8 @@
     "recentActivity": "النشاط الأخير",
     "recentActivityDescription": "أحدث معاملاتكم المحاكاة.",
     "noActivity": "لا نشاط بعد",
-    "noActivityDescription": "اشحنوا محفظتكم لرؤية أول معاملة هنا."
+    "noActivityDescription": "اشحنوا محفظتكم لرؤية أول معاملة هنا.",
+    "viewAll": "عرض كل المعاملات"
   },
   "topup": {
     "title": "شحن المحفظة",
@@ -2001,7 +2214,8 @@
     "emptyDescription": "جرّبوا عوامل تصفية أخرى، أو اشحنوا محفظتكم لإنشاء معاملة.",
     "loadMore": "تحميل المزيد",
     "loadingMore": "جارٍ التحميل…",
-    "unavailable": "المعاملات غير متاحة"
+    "unavailable": "المعاملات غير متاحة",
+    "invalidDate": "استخدموا تاريخاً صالحاً (YYYY-MM-DD)."
   },
   "detail": {
     "back": "عودة إلى المعاملات",
@@ -2016,7 +2230,10 @@
     "balanceAfter": "الرصيد بعد",
     "yours": "لكم",
     "unavailable": "المعاملة غير متاحة",
-    "unavailableDescription": "تعذّر تحميل هذه المعاملة. قد تنتمي إلى حساب آخر."
+    "unavailableDescription": "تعذّر تحميل هذه المعاملة. قد تنتمي إلى حساب آخر.",
+    "transactionId": "معرّف المعاملة",
+    "copy": "نسخ",
+    "copied": "تم النسخ"
   },
   "kinds": {
     "topup": "شحن",
@@ -2026,5 +2243,455 @@
     "refund": "استرداد",
     "escrow_capture": "تحرير الضمان",
     "payout": "دفع للمستفيد"
+  },
+  "adminNative": {
+    "common": {
+      "simulated": "محاكاة — لا أموال حقيقية",
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "close": "إغلاق",
+      "remove": "إزالة",
+      "add": "إضافة"
+    },
+    "fraud": {
+      "title": "مراجعة الاحتيال",
+      "description": "مدفوعات احتجزتها أو تحدّتها أو حظرتها قواعد المخاطر، بانتظار قرار المسؤول.",
+      "queueTitle": "قائمة المراجعة",
+      "empty": "لا مدفوعات بانتظار المراجعة.",
+      "errorTitle": "تعذّر تحديث قفل الحساب",
+      "subject": "الموضوع",
+      "user": "المستخدم",
+      "decision": "قرار المخاطر",
+      "score": "النقاط",
+      "reason": "السبب",
+      "amount": "المبلغ",
+      "createdAt": "تم الكشف",
+      "review": "مراجعة",
+      "selectHint": "اختر مدفوعة لمراجعتها.",
+      "approve": "موافقة",
+      "reject": "رفض",
+      "dismiss": "تجاهل",
+      "noteLabel": "ملاحظة المراجعة",
+      "noteDescription": "تُسجَّل في سجل التدقيق مع قرارك.",
+      "notePlaceholder": "لماذا توافق أو ترفض هذه المدفوعة؟",
+      "noteRequired": "ملاحظة المراجعة مطلوبة",
+      "reviewErrorTitle": "فشلت المراجعة",
+      "decisions": {
+        "allow": "سماح",
+        "challenge": "تحدٍّ",
+        "hold": "احتجاز",
+        "block": "حظر"
+      },
+      "analytics": {
+        "title": "إشارات الاحتيال",
+        "description": "قرارات المخاطر خلال آخر 30 يومًا، بما في ذلك القائمة بانتظار المراجعة.",
+        "evaluations": "التقييمات",
+        "blocked": "محظورة",
+        "held": "محتجزة",
+        "pendingReview": "بانتظار المراجعة",
+        "empty": "لا قرارات مخاطر في هذه الفترة.",
+        "trendTitle": "اتجاه القرارات"
+      },
+      "lockTitle": "قفل الحساب",
+      "lockDescription": "القفل يحظر الحساب حتى يفتحه مسؤول.",
+      "userIdLabel": "معرّف المستخدم",
+      "userIdRequired": "معرّف المستخدم مطلوب",
+      "reasonLabel": "السبب (اختياري)",
+      "lock": "قفل الحساب",
+      "unlock": "فتح الحساب",
+      "lockedNotice": "تم قفل الحساب.",
+      "unlockedNotice": "تم فتح الحساب."
+    },
+    "rules": {
+      "title": "قواعد المخاطر",
+      "description": "قواعد احتيال محاكاة. تسري التغييرات فورًا على التقييمات الجديدة.",
+      "empty": "لا قواعد مخاطر مهيأة.",
+      "errorTitle": "تعذّر تحميل قواعد المخاطر",
+      "codeLabel": "الرمز",
+      "typeLabel": "نوع القاعدة",
+      "scopeLabel": "النطاق",
+      "enabled": "مفعّلة",
+      "disabled": "معطّلة",
+      "enable": "تفعيل",
+      "disable": "تعطيل",
+      "edit": "تعديل",
+      "editing": "جارٍ التعديل",
+      "action": "الإجراء عند التطابق",
+      "score": "مساهمة النقاط",
+      "priority": "الأولوية",
+      "save": "حفظ القاعدة",
+      "saveErrorTitle": "تعذّر حفظ القاعدة",
+      "toggleErrorTitle": "تعذّر تحديث القاعدة",
+      "noNumericFields": "لا عتبات رقمية قابلة للتعديل في هذه القاعدة.",
+      "invalidNumber": "أدخل عددًا صحيحًا",
+      "fields": {
+        "windowMinutes": "النافذة (دقائق)",
+        "maxCount": "الحد الأقصى في النافذة",
+        "maxAmountMinor": "المجموع الأقصى (وحدات صغرى)",
+        "thresholdMinor": "العتبة (وحدات صغرى)",
+        "lowerBandMinor": "الحد الأدنى للنطاق (وحدات صغرى)",
+        "minCount": "الحد الأدنى للعدد",
+        "maxFailedLogins": "أقصى محاولات دخول فاشلة"
+      },
+      "close": "إغلاق",
+      "blacklist": {
+        "title": "قائمة الحظر",
+        "description": "مستخدمون وبريد وأجهزة وعناوين IP محظورة. يُحظر أي نشاط مطابق.",
+        "empty": "قائمة الحظر فارغة.",
+        "kindLabel": "نوع الإدخال",
+        "valueLabel": "القيمة",
+        "valuePlaceholder": "معرّف المستخدم أو البريد أو الجهاز أو عنوان IP",
+        "valueRequired": "القيمة مطلوبة",
+        "add": "إضافة إدخال",
+        "remove": "إزالة",
+        "errorTitle": "فشل إجراء قائمة الحظر",
+        "kinds": {
+          "user": "مستخدم",
+          "email": "بريد إلكتروني",
+          "device": "جهاز",
+          "ip": "عنوان IP"
+        }
+      }
+    },
+    "lab": {
+      "badge": "محاكاة — لا أموال حقيقية",
+      "title": "مختبر الهجمات",
+      "description": "شغّل هجمات محاكاة ضد منظومة TrustPay الحقيقية وراقب استجابة الدفاعات. شخصيات مختبرية فقط؛ لا شيء هنا يمس حسابات العرض.",
+      "resetSandbox": "إعادة تعيين بيئة الاختبار",
+      "working": "جارٍ العمل…",
+      "runningScenario": "الهجوم قيد التنفيذ…",
+      "runAttack": "شنّ الهجوم",
+      "compareButton": "قارن الدفاع معطّلًا ومفعّلًا",
+      "retry": "إعادة المحاولة",
+      "loadError": "مختبر الهجمات غير متاح",
+      "loadErrorDescription": "تعذّر تحميل السيناريوهات والدفاعات والتشغيلات. حاول مجددًا.",
+      "errorTitle": "حدث خطأ ما",
+      "scenariosTitle": "السيناريوهات",
+      "inspect": "فحص",
+      "turnDefenseOn": "تفعيل الدفاع",
+      "turnDefenseOff": "تعطيل الدفاع",
+      "defenseOn": "الدفاع مفعّل",
+      "defenseOff": "الدفاع معطّل",
+      "expectedDefense": "الدفاع المتوقع",
+      "timelineTitle": "الخط الزمني للخطوات",
+      "timelineDescription": "كل خطوة هجوم مسجلة عبر الخدمات الحقيقية مع قرار المخاطر.",
+      "noStepsTitle": "لا خطوات بعد",
+      "noStepsDescription": "شغّل هجومًا لترى خطواته هنا.",
+      "verdictTitle": "الحكم",
+      "verdictDescription": "الأموال المستنزفة من بيئة الاختبار بخطوات هجوم مكتملة، والقاعدة التي أوقفت الهجوم.",
+      "verdictStopped": "تم إيقافه",
+      "verdictSucceeded": "نجح الهجوم",
+      "verdictBaseline": "مسموح كما هو متوقع",
+      "drained": "المستنزف من بيئة الاختبار",
+      "fundingSpent": "تمويل بيئة الاختبار",
+      "stoppedBy": "أوقفته",
+      "stepsSummary": "الخطوات",
+      "stepsCounts": "{allowed} مسموح · {challenged} متحدى · {held} محتجزة · {blocked} محظورة",
+      "noRunTitle": "لا تشغيل محدد",
+      "noRunDescription": "شغّل هجومًا لترى حكمه هنا.",
+      "comparisonTitle": "الدفاع معطّل مقابل مفعّل",
+      "comparisonDescription": "نفس السيناريو منفذ مرتين — الدفاعات معطلة أولًا ثم مفعلة. تُستعاد حالة القواعد دائمًا بعد ذلك.",
+      "compareOff": "الدفاع معطّل",
+      "compareOn": "الدفاع مفعّل",
+      "riskFeedTitle": "أحداث المخاطر",
+      "riskFeedDescription": "القواعد التي انطلقت خلال هذا التشغيل مع قراراتها.",
+      "noRiskEventsTitle": "لا أحداث مخاطر",
+      "noRiskEventsDescription": "لم تنطلق أي قاعدة في هذا التشغيل.",
+      "recentRunsTitle": "التشغيلات الأخيرة",
+      "recentRunsDescription": "اختر تشغيلًا لفحص خطه الزمني.",
+      "noRunsTitle": "لا تشغيلات بعد",
+      "noRunsDescription": "ستظهر تشغيلات المختبر المكتملة هنا.",
+      "errors": {
+        "unauthorized": "تحتاج إلى تسجيل الدخول للمتابعة.",
+        "forbidden": "يمكن للمشرفين فقط تشغيل مختبر الهجمات.",
+        "invalid": "هذا الطلب غير صالح.",
+        "notFound": "تشغيل المختبر هذا غير موجود.",
+        "labUser": "تشغيلات المختبر تستهدف حسابات مختبرية مخصصة فقط.",
+        "generic": "تعذّر إكمال عملية المختبر. حاول مجددًا."
+      },
+      "decisions": {
+        "allowed": "ALLOWED",
+        "challenged": "CHALLENGED",
+        "held": "HELD",
+        "blocked": "BLOCKED"
+      },
+      "scenarios": {
+        "baseline": {
+          "title": "دفعة مشروعة أساسية",
+          "description": "شحن وتحويل صغيران يجب السماح بهما."
+        },
+        "card_testing": {
+          "title": "اختبار البطاقات",
+          "description": "15 مجسّات صغيرة متتالية لاختبار بطاقات محاكاة."
+        },
+        "account_takeover": {
+          "title": "الاستيلاء على الحساب",
+          "description": "جهاز جديد يستنزف 2,000.00 دولار إلى مستلم جديد."
+        },
+        "phishing_payout": {
+          "title": "دفعة تصيّد",
+          "description": "تُخدع الضحية للدفع إلى هوية مدرجة في القائمة السوداء."
+        },
+        "structuring": {
+          "title": "التجميع دون الحد",
+          "description": "8 تحويلات بقيمة 990.00 دولارًا دون حد 1,000.00 دولار بقليل."
+        },
+        "velocity_fraud": {
+          "title": "احتيال السرعة",
+          "description": "12 إرسالًا سريعًا بين الأفراد يستنزف محفظة الضحية."
+        },
+        "refund_abuse": {
+          "title": "إساءة طلب الاسترداد",
+          "description": "5 طلبات استرداد خلال ساعة على عملية شراء واحدة."
+        },
+        "chargeback_abuse": {
+          "title": "إساءة رد الرسوم",
+          "description": "ينازع المشتري بعد تأكيد التسليم."
+        },
+        "merchant_collusion": {
+          "title": "تواطؤ التاجر",
+          "description": "تحويلات دائرية بقيمة 990.00 دولارًا بين حسابات مرتبطة."
+        },
+        "credential_stuffing": {
+          "title": "حشو بيانات الاعتماد",
+          "description": "20 محاولة تسجيل دخول فاشلة تُعاد على حساب واحد."
+        }
+      }
+    },
+    "metrics": {
+      "title": "المؤشرات",
+      "description": "مؤشرات تشغيلية للمدفوعات والمخاطر والنزاعات.",
+      "period": "الفترة",
+      "currency": "العملة",
+      "days7": "7 أيام",
+      "days30": "30 يومًا",
+      "days90": "90 يومًا",
+      "refresh": "تحديث",
+      "loading": "جارٍ تحميل المؤشرات…",
+      "errorTitle": "تعذّر تحميل المؤشرات",
+      "errorDescription": "لم تُرجع خدمة التحليلات نظرة التشغيل العامة. حاول مجددًا بعد لحظة.",
+      "retry": "إعادة المحاولة",
+      "kpis": {
+        "volume": "الحجم المعالج",
+        "fees": "الرسوم المحصلة",
+        "payments": "المدفوعات المكتملة",
+        "fraud": "قرارات الاحتيال",
+        "activeUsers": "المستخدمون النشطون",
+        "wallets": "المحافظ النشطة",
+        "openDisputes": "النزاعات المفتوحة",
+        "pendingReview": "بانتظار المراجعة"
+      },
+      "riskMix": {
+        "title": "توزيع قرارات الاحتيال",
+        "allow": "سماح",
+        "challenge": "تحدٍّ",
+        "hold": "احتجاز",
+        "block": "حظر",
+        "pending": "{count} بانتظار المراجعة"
+      },
+      "disputes": {
+        "title": "مسار النزاعات",
+        "open": "مفتوحة",
+        "under_review": "قيد المراجعة",
+        "resolved": "محلولة",
+        "withdrawn": "مسحوبة",
+        "total": "المجموع"
+      },
+      "rules": {
+        "title": "أكثر قواعد الاحتيال انطلاقًا",
+        "empty": "لا انطلاق لقواعد في هذه الفترة.",
+        "hits": "{count} إصابة",
+        "hold": "{count} احتجاز",
+        "block": "{count} حظر"
+      },
+      "currencyBook": {
+        "title": "دفتر العملات",
+        "empty": "لا عملات بعد.",
+        "balance": "رصيد المحافظ",
+        "held": "محتجز"
+      },
+      "systemWallets": {
+        "title": "محافظ النظام",
+        "empty": "لا محافظ نظام مهيأة."
+      },
+      "feed": {
+        "riskTitle": "أحدث أحداث المخاطر",
+        "auditTitle": "أحدث سجل تدقيق",
+        "empty": "لا شيء للعرض بعد.",
+        "score": "النقاط {score}",
+        "guest": "زائر"
+      },
+      "trend": {
+        "title": "النشاط اليومي",
+        "empty": "لا نشاط في هذه الفترة."
+      },
+      "emptyTitle": "لا مؤشرات متاحة",
+      "emptyDescription": "لم تُرجع خدمة التحليلات أي نظرة عامة."
+    },
+    "audit": {
+      "title": "سجل التدقيق",
+      "description": "إجراءات المسؤولين والنظام المسجلة في TrustPay.",
+      "loading": "جارٍ تحميل إدخالات التدقيق…",
+      "errorTitle": "تعذّر تحميل سجل التدقيق",
+      "errorDescription": "لم تُرجع خدمة التدقيق أي إدخالات. حاول مجددًا بعد لحظة.",
+      "retry": "إعادة المحاولة",
+      "empty": "لا إدخالات تدقيق بعد.",
+      "actor": "المنفّذ",
+      "entity": "الكيان",
+      "amount": "المبلغ",
+      "systemActor": "النظام",
+      "emptyTitle": "سجل التدقيق فارغ",
+      "emptyDescription": "ستظهر الإجراءات الإدارية هنا فور حدوثها."
+    }
+  },
+  "dashboardHome": {
+    "hero": {
+      "badge": "أموال محاكاة"
+    },
+    "balances": {
+      "description": "الأموال المتاحة والمحتجزة في محافظك المحاكاة."
+    },
+    "activity": {
+      "title": "حركة الأموال",
+      "description": "الداخل والخارج اليومي خلال الفترة المحددة.",
+      "inflow": "داخل",
+      "outflow": "خارج",
+      "range7": "7 أيام",
+      "range30": "30 يومًا",
+      "range90": "90 يومًا",
+      "totalIn": "إجمالي الداخل",
+      "totalOut": "إجمالي الخارج",
+      "entries": "{count} قيود",
+      "empty": "لا توجد حركة محفظة في هذه الفترة.",
+      "unavailable": "النشاط غير متاح حاليًا.",
+      "chartLabel": "حركة الأموال اليومية",
+      "selectedSummary": "داخل {inflow} · خارج {outflow} · {entries} قيود"
+    },
+    "recent": {
+      "viewAll": "عرض الكل"
+    },
+    "quick": {
+      "description": "انتقل مباشرة إلى الأدوات التي تستخدمها أكثر.",
+      "sendDescription": "ادفع لمستخدم TrustPay.",
+      "requestDescription": "أنشئ طلب دفع.",
+      "walletDescription": "الأرصدة والإيداعات والسحوبات.",
+      "transactionsDescription": "ابحث في كامل سجلك.",
+      "disputesDescription": "افتح نزاعًا أو تتبعه.",
+      "settingsDescription": "إعدادات كلمة المرور والتحقق بخطوتين."
+    },
+    "operations": {
+      "adminDescription": "راقب الحجم والرسوم والاحتيال والنزاعات عبر المنصة."
+    },
+    "more": {
+      "title": "أدوات إضافية"
+    }
+  },
+  "developer": {
+    "title": "أدوات المطوّر",
+    "description": "تتحقق مفاتيح واجهة البرمجة من نداءات الخادم لإجراءات مطوّر TrustPay. ترسل خطافات الويب أحداث الدفع الموقّعة إلى نقطة النهاية الخاصة بك.",
+    "loading": "جارٍ تحميل بيانات المطوّر…",
+    "refresh": "تحديث",
+    "retry": "إعادة المحاولة",
+    "errorTitle": "بيانات المطوّر غير متاحة",
+    "genericError": "فشلت عملية المطوّر. حاول مرة أخرى.",
+    "signInRequired": "تسجيل الدخول مطلوب",
+    "signIn": "تسجيل الدخول",
+    "secretTitle": "السرّ — يُعرض مرة واحدة",
+    "secretNote": "انسخه الآن. لن يُعرض مرة أخرى.",
+    "secretCopy": "نسخ السرّ",
+    "secretCopied": "تم نسخ السرّ إلى الحافظة",
+    "secretDismiss": "تم",
+    "apiKeys": {
+      "title": "مفاتيح واجهة البرمجة",
+      "description": "تبدأ مفاتيح الاختبار بـ tp_test_ وتُخزَّن بصيغة تجزئة.",
+      "nameLabel": "اسم المفتاح",
+      "namePlaceholder": "تكامل الخادم",
+      "scopesLabel": "النطاقات (مفصولة بفواصل)",
+      "scopesHint": "النطاقات المعروفة: read و payments و webhooks.",
+      "create": "إنشاء مفتاح واجهة البرمجة",
+      "creating": "جارٍ الإنشاء…",
+      "empty": "لا توجد مفاتيح واجهة برمجة بعد.",
+      "prefix": "البادئة",
+      "status": "الحالة",
+      "scopes": "النطاقات",
+      "rotate": "تجديد",
+      "revoke": "إبطال",
+      "rotateConfirmTitle": "تجديد مفتاح واجهة البرمجة؟",
+      "rotateConfirmDescription": "يتوقف السرّ الحالي عن العمل فوراً. يُعرض السرّ الجديد مرة واحدة.",
+      "revokeConfirmTitle": "إبطال مفتاح واجهة البرمجة؟",
+      "revokeConfirmDescription": "تفقد التطبيقات التي تستخدم هذا المفتاح الوصول فوراً.",
+      "confirm": "تأكيد",
+      "cancel": "إلغاء"
+    },
+    "webhooks": {
+      "title": "خطافات الويب",
+      "description": "تستقبل نقاط النهاية حمولات أحداث موقّعة بـ HMAC-SHA256.",
+      "urlLabel": "رابط نقطة النهاية",
+      "urlPlaceholder": "https://example.com/webhooks/trustpay",
+      "eventsLabel": "الأحداث (مفصولة بفواصل)",
+      "eventsHint": "مثال: payment.completed أو payment.failed أو * للجميع.",
+      "descriptionLabel": "الوصف",
+      "create": "إنشاء خطاف ويب",
+      "creating": "جارٍ الإنشاء…",
+      "empty": "لا توجد نقاط نهاية خطافات ويب بعد.",
+      "delete": "حذف",
+      "deleteConfirmTitle": "حذف خطاف الويب؟",
+      "deleteConfirmDescription": "تتوقف التسليمات إلى نقطة النهاية هذه فوراً.",
+      "deliveriesTitle": "التسليمات",
+      "deliveriesHint": "اختر نقطة نهاية لعرض تسليماتها الأخيرة.",
+      "deliveriesEmpty": "لا توجد تسليمات لنقطة النهاية هذه.",
+      "retry": "إعادة المحاولة",
+      "retrying": "جارٍ إعادة المحاولة…",
+      "attempts": "محاولات",
+      "responseCode": "HTTP {code}",
+      "selected": "محدد"
+    },
+    "statements": {
+      "title": "الكشوف والتصدير",
+      "description": "تتوافق ملخّصات الكشف الشهرية وتصديرات CSV مع دفتر الأستاذ.",
+      "exportTitle": "تصدير الكشف (CSV)",
+      "exportDescription": "يصدّر أسطر دفتر الأستاذ لعملة ومدة محدّدتين.",
+      "currency": "العملة",
+      "currencyPlaceholder": "USD",
+      "from": "من",
+      "to": "إلى",
+      "datePlaceholder": "YYYY-MM-DD",
+      "export": "تنزيل CSV",
+      "exporting": "جارٍ إعداد CSV…",
+      "exportReady": "التصدير جاهز: {file}",
+      "exportCopied": "المشاركة غير متاحة هنا، لذا نُسخ CSV إلى الحافظة بدلاً من ذلك.",
+      "invalidRange": "أدخل عملة ومدة صالحة (يجب أن يسبق تاريخ البداية تاريخ النهاية).",
+      "monthlyTitle": "الكشوف الشهرية",
+      "noStatements": "لا توجد كشوف للشهر الحالي بعد.",
+      "entries": "{count} قيود",
+      "period": "{from} → {to}",
+      "opening": "الرصيد الافتتاحي",
+      "closing": "الرصيد الختامي",
+      "detailTitle": "تفاصيل الكشف",
+      "detailClose": "إغلاق",
+      "totalsIn": "الوارد",
+      "totalsOut": "الصادر",
+      "linesTitle": "أسطر دفتر الأستاذ",
+      "linesEmpty": "لا توجد أسطر في هذا الكشف.",
+      "lineMeta": "الرصيد بعد: {balance}",
+      "exportPeriod": "تصدير هذه المدة",
+      "loadingDetail": "جارٍ تحميل الكشف…",
+      "detailError": "تعذّر تحميل الكشف.",
+      "retry": "إعادة المحاولة"
+    }
+  },
+  "system": {
+    "maintenanceAccess": {
+      "hint": "أدخل رمز المسؤول لتجاوز وضع الصيانة في هذه الجلسة.",
+      "tokenLength": "استخدم رمزاً من 32 إلى 512 حرفاً.",
+      "invalidToken": "لم يتم قبول هذا الرمز.",
+      "rateLimited": "محاولات كثيرة جداً. انتظر دقيقة ثم حاول مجدداً.",
+      "unavailable": "تجاوز الصيانة غير متاح في هذه البيئة.",
+      "inactive": "هذه البيئة ليست في وضع الصيانة.",
+      "network": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مجدداً.",
+      "error": "فشل طلب الوصول. حاول مجدداً."
+    }
   }
 }

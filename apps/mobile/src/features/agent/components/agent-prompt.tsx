@@ -35,6 +35,15 @@ export function AgentPromptView({
           />
         )}
       </form.Field>
+      <form.Subscribe selector={(state) => state.errorMap.onSubmit}>
+        {(error) =>
+          error ? (
+            <Text accessibilityRole="alert" className="text-sm text-destructive">
+              {String(error)}
+            </Text>
+          ) : null
+        }
+      </form.Subscribe>
       <form.Subscribe selector={(state) => Boolean(state.values.message.trim())}>
         {(hasMessage) => (
           <Button disabled={pending || !hasMessage} onPress={() => void form.handleSubmit()}>

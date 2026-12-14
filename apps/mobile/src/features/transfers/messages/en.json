@@ -8,6 +8,7 @@
       "amountLabel": "Amount",
       "currencyLabel": "Currency",
       "recipientCurrencyLabel": "Recipient currency (optional)",
+      "sameCurrency": "Same",
       "noteLabel": "Note (optional)",
       "escrowLabel": "Hold funds until the recipient confirms receipt",
       "continue": "Review",
@@ -41,7 +42,8 @@
       "received": "Received",
       "cancel": "Cancel",
       "confirmReceipt": "Confirm receipt",
-      "unavailable": "Transfers could not be loaded."
+      "unavailable": "Transfers could not be loaded.",
+      "retry": "Retry"
     },
     "request": {
       "title": "Request money",
@@ -51,16 +53,21 @@
       "currencyLabel": "Currency",
       "noteLabel": "Note (optional)",
       "expiryLabel": "Expires in (days)",
+      "expires": "Expires",
       "create": "Create request",
       "creating": "Creating…",
       "linkLabel": "Shareable link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "share": "Share link",
       "outgoing": "Requests you made",
       "incoming": "Requests for you",
       "empty": "No money requests yet.",
       "pay": "Pay",
       "decline": "Decline",
       "cancel": "Cancel",
-      "unavailable": "Money requests could not be loaded."
+      "unavailable": "Money requests could not be loaded.",
+      "retry": "Retry"
     },
     "requestPay": {
       "title": "Money request",
@@ -79,7 +86,8 @@
       "closedTitle": "Request closed",
       "closedDescription": "This request can no longer be paid.",
       "notFound": "This money request was not found.",
-      "unavailable": "This money request could not be loaded."
+      "unavailable": "This money request could not be loaded.",
+      "retry": "Retry"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -92,7 +100,8 @@
       "paymentHeld": "This payment is held for review and the funds are frozen.",
       "alreadyPaid": "This request was already paid.",
       "requestExpired": "This request has expired.",
-      "invalidAmount": "Enter a valid amount greater than zero."
+      "invalidAmount": "Enter a valid amount greater than zero.",
+      "recipientRequired": "Enter a recipient."
     },
     "status": {
       "pending": "Pending",

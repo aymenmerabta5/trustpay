@@ -8,6 +8,7 @@
       "amountLabel": "المبلغ",
       "currencyLabel": "العملة",
       "recipientCurrencyLabel": "عملة المستلم (اختياري)",
+      "sameCurrency": "نفس العملة",
       "noteLabel": "ملاحظة (اختياري)",
       "escrowLabel": "احتجاز الأموال حتى يؤكد المستلم الاستلام",
       "continue": "مراجعة",
@@ -41,7 +42,8 @@
       "received": "مستلمة",
       "cancel": "إلغاء",
       "confirmReceipt": "تأكيد الاستلام",
-      "unavailable": "تعذّر تحميل التحويلات."
+      "unavailable": "تعذّر تحميل التحويلات.",
+      "retry": "إعادة المحاولة"
     },
     "request": {
       "title": "طلب الأموال",
@@ -51,16 +53,21 @@
       "currencyLabel": "العملة",
       "noteLabel": "ملاحظة (اختياري)",
       "expiryLabel": "ينتهي خلال (أيام)",
+      "expires": "تاريخ الانتهاء",
       "create": "إنشاء الطلب",
       "creating": "جارٍ الإنشاء…",
       "linkLabel": "رابط المشاركة",
+      "copy": "نسخ الرابط",
+      "copied": "تم النسخ",
+      "share": "مشاركة الرابط",
       "outgoing": "طلباتك المُرسلة",
       "incoming": "طلبات موجهة إليك",
       "empty": "لا توجد طلبات أموال بعد.",
       "pay": "دفع",
       "decline": "رفض",
       "cancel": "إلغاء",
-      "unavailable": "تعذّر تحميل طلبات الأموال."
+      "unavailable": "تعذّر تحميل طلبات الأموال.",
+      "retry": "إعادة المحاولة"
     },
     "requestPay": {
       "title": "طلب أموال",
@@ -79,7 +86,8 @@
       "closedTitle": "أُغلق الطلب",
       "closedDescription": "لم يعد بالإمكان دفع هذا الطلب.",
       "notFound": "لم يتم العثور على طلب الأموال هذا.",
-      "unavailable": "تعذّر تحميل طلب الأموال هذا."
+      "unavailable": "تعذّر تحميل طلب الأموال هذا.",
+      "retry": "إعادة المحاولة"
     },
     "errors": {
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
@@ -92,7 +100,8 @@
       "paymentHeld": "هذه الدفعة قيد المراجعة والأموال مجمدة.",
       "alreadyPaid": "تم دفع هذا الطلب مسبقاً.",
       "requestExpired": "انتهى هذا الطلب.",
-      "invalidAmount": "أدخل مبلغاً صالحاً أكبر من صفر."
+      "invalidAmount": "أدخل مبلغاً صالحاً أكبر من صفر.",
+      "recipientRequired": "أدخل مستلماً."
     },
     "status": {
       "pending": "قيد الانتظار",

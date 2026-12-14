@@ -1,6 +1,7 @@
 "use client";
 import { useForm, useStore } from "@tanstack/react-form";
 import { Platform } from "react-native";
+import * as Device from "expo-device";
 import { useRouter } from "expo-router";
 import { usePushNotifications } from "@/hooks/use-push";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
@@ -96,7 +97,7 @@ export function useNotificationWorkspace(
     markRead: (id: string) => {
       void mutation.run({ kind: "mark", id });
     },
-    canEnablePush: Platform.OS === "ios" || Platform.OS === "android",
+    canEnablePush: (Platform.OS === "ios" || Platform.OS === "android") && Device.isDevice,
     enablePush: () => {
       void mutation.run({ kind: "push" });
     },

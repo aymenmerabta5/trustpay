@@ -52,10 +52,25 @@ export const DISPUTE_REASON_CODES = [
   "other",
 ] as const;
 
+export const DISPUTE_RESOLUTION_CODES = ["resolved_buyer", "resolved_seller", "split"] as const;
+
 const CURRENCY_EXPONENTS: Record<string, number> = { USD: 2, EUR: 2, MAD: 2 };
 
 export function exponentForCurrency(currency: string): number {
   return CURRENCY_EXPONENTS[currency.trim().toUpperCase()] ?? 2;
+}
+
+/** Parses a major-unit amount string ("50.00") into integer minor units. */
+export function parseAmountToMinor(value: string, currency: string): number | null {
+  const trimmed = value.trim().replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
+  const exponent = exponentForCurrency(currency);
+  const [whole = "0", fraction = ""] = trimmed.split(".");
+  if (fraction.length > exponent) return null;
+  const minor =
+    Number.parseInt(whole, 10) * 10 ** exponent +
+    (fraction ? Number.parseInt(fraction.padEnd(exponent, "0"), 10) : 0);
+  return Number.isSafeInteger(minor) && minor > 0 ? minor : null;
 }
 
 export function formatMinor(amountMinor: number, currency: string): string {
@@ -87,13 +102,28 @@ export function isDisputeOpen(status: string): boolean {
   return status === "open" || status === "under_review";
 }
 
+/** Only http(s) links are opened from the timeline evidence entries. */
+export function isSafeExternalUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 /** Typed view contracts consumed by focused components (pure types). */
+export interface DisputeOption {
+  value: string;
+  label: string;
+}
+
 export interface OpenDisputeFormValues {
   transferId: string;
   selectPayment(transferId: string): void;
   reasonCode: string;
-  cycleReason(): void;
-  reasonLabel: string;
+  setReasonCode(value: string): void;
+  reasonOptions: readonly DisputeOption[];
   details: string;
   setDetails(value: string): void;
   selectedAmountLabel: string | null;
@@ -111,7 +141,10 @@ export interface OpenDisputeFlow {
 export interface DisputeListView {
   items: DisputeItem[];
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
+  refresh(): void;
+  retry(): void;
   openDispute(disputeId: string): void;
 }
 
@@ -119,6 +152,8 @@ export interface DisputeTimelineView {
   items: DisputeEventItem[];
   loading: boolean;
   error: string | null;
+  retry(): void;
+  openEvidence(url: string): void;
 }
 
 export interface EvidenceFormValues {
@@ -142,4 +177,30 @@ export interface DisputeDetailFlow {
   submitEvidence(): void;
   submitMessage(): void;
   escalate(): void;
+}
+
+export interface AdminDisputesQueueView {
+  items: DisputeItem[];
+  loading: boolean;
+  error: string | null;
+  retry(): void;
+  selectedId: string | null;
+  select(disputeId: string): void;
+}
+
+export interface AdminResolveFormValues {
+  resolution: string;
+  setResolution(value: string): void;
+  resolutionOptions: readonly DisputeOption[];
+  buyerAmount: string;
+  setBuyerAmount(value: string): void;
+  resolutionNote: string;
+  setResolutionNote(value: string): void;
+}
+
+export interface AdminDisputesFlow {
+  pending: boolean;
+  displayedError: string | null;
+  escalateSelected(): void;
+  resolveSelected(): void;
 }

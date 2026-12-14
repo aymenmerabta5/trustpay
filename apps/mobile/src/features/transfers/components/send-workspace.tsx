@@ -1,13 +1,14 @@
 "use client";
 
 import type * as React from "react";
-import { ScrollView, Text, View } from "react-native";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { useSendTransfer } from "../use-send-transfer";
+import { RiskChallengeCard } from "./risk-challenge-card";
 import { SendForm } from "./send-form";
 import { TransferHistoryList } from "./transfer-history-list";
+import { TransferReceipt } from "./transfer-receipt";
 
 export function SendWorkspace({
   form,
@@ -15,41 +16,44 @@ export function SendWorkspace({
   history,
   t,
 }: ReturnType<typeof useSendTransfer> & { t: (key: string) => string }): React.JSX.Element {
+  const insets = useSafeAreaInsets();
   return (
-    <ScrollView className="flex-1 bg-background">
+    <ScrollView
+      className="flex-1 bg-background"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
+      refreshControl={
+        <RefreshControl refreshing={history.refreshing} onRefresh={history.refresh} />
+      }
+    >
       <View className="gap-4 p-5">
-        <Text className="text-2xl font-bold">{t("send.title")}</Text>
+        <Text accessibilityRole="header" className="text-2xl font-bold">
+          {t("send.title")}
+        </Text>
         <Text className="text-sm text-muted-foreground">{t("send.description")}</Text>
 
         {flow.displayedError ? (
-          <Alert variant="destructive">
+          <Alert variant="destructive" accessibilityRole="alert">
             <AlertTitle>{t("errors.generic")}</AlertTitle>
             <AlertDescription>{flow.displayedError}</AlertDescription>
           </Alert>
         ) : null}
 
-        <SendForm form={form} flow={flow} t={t} />
+        {flow.step === "done" && flow.result ? (
+          <TransferReceipt transfer={flow.result} t={t} onSendAnother={flow.sendAnother} />
+        ) : (
+          <SendForm form={form} flow={flow} t={t} />
+        )}
 
-        {flow.challengeOpen ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("challenge.title")}</CardTitle>
-              <CardDescription>{t("challenge.description")}</CardDescription>
-            </CardHeader>
-            <CardContent className="gap-2">
-              <Button
-                disabled={flow.pending}
-                isLoading={flow.pending}
-                onPress={flow.completeChallenge}
-              >
-                {t("challenge.continue")}
-              </Button>
-              <Button variant="outline" disabled={flow.pending} onPress={flow.cancelChallenge}>
-                {t("challenge.cancel")}
-              </Button>
-            </CardContent>
-          </Card>
-        ) : null}
+        <RiskChallengeCard
+          open={flow.challengeOpen}
+          pending={flow.pending}
+          t={t}
+          onContinue={flow.completeChallenge}
+          onCancel={flow.cancelChallenge}
+        />
 
         <TransferHistoryList history={history} pending={flow.pending} t={t} />
       </View>

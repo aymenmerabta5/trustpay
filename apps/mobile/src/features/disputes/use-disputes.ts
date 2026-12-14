@@ -87,15 +87,11 @@ export function useDisputesPage() {
     transferId: values.transferId,
     selectPayment: (transferId: string) => form.setFieldValue("transferId", transferId),
     reasonCode: values.reasonCode,
-    cycleReason: () => {
-      const index = DISPUTE_REASON_CODES.indexOf(
-        values.reasonCode as (typeof DISPUTE_REASON_CODES)[number],
-      );
-      const next =
-        DISPUTE_REASON_CODES[(index + 1) % DISPUTE_REASON_CODES.length] ?? "product_not_received";
-      form.setFieldValue("reasonCode", next);
-    },
-    reasonLabel: t(`reasons.${values.reasonCode}`),
+    setReasonCode: (value: string) => form.setFieldValue("reasonCode", value),
+    reasonOptions: DISPUTE_REASON_CODES.map((code) => ({
+      value: code,
+      label: t(`reasons.${code}`),
+    })),
     details: values.details,
     setDetails: (value: string) => form.setFieldValue("details", value),
     selectedAmountLabel: selectedPayment
@@ -107,8 +103,9 @@ export function useDisputesPage() {
     pending: mutation.isPending,
     displayedError,
     createdId,
-    canSubmit: values.transferId.length > 0,
+    canSubmit: values.transferId.length > 0 && !mutation.isPending,
     submit: () => {
+      if (!values.transferId) return;
       void mutation.run(undefined);
     },
     openCreated: () => {
@@ -122,13 +119,27 @@ export function useDisputesPage() {
     list: {
       items: disputes.data ?? [],
       loading: disputes.isPending,
+      refreshing: disputes.isRefetching,
       error: disputes.error ? t("list.unavailable") : null,
+      refresh: () => {
+        void disputes.refetch();
+      },
+      retry: () => {
+        void disputes.refetch();
+      },
       openDispute: (disputeId: string) => router.push(`/disputes/${disputeId}`),
     },
     payments: {
       items: completedPayments,
       loading: payments.isPending,
+      refreshing: payments.isRefetching,
       error: payments.error ? t("open.paymentsUnavailable") : null,
+      refresh: () => {
+        void payments.refetch();
+      },
+      retry: () => {
+        void payments.refetch();
+      },
     },
     t,
   };

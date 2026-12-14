@@ -1,118 +1,121 @@
 import * as React from "react";
-import { View, ScrollView, ActivityIndicator } from "react-native";
-import { Link } from "expo-router";
-import { useDashboardIdentity } from "./queries";
-import { authUserRole } from "./model";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { SignOutButton } from "@/components/sign-out-button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Text } from "@/components/ui/text";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "@/lib/i18n";
+import { useDashboardHome } from "./use-dashboard-home";
+import { ActivityCard } from "./components/activity-card";
+import { BalancesSection } from "./components/balances-section";
+import { DashboardHero } from "./components/dashboard-hero";
+import { DashboardSkeleton } from "./components/dashboard-skeleton";
+import { MoreToolsCard } from "./components/more-tools-card";
+import { OperationsCard } from "./components/operations-card";
+import { QuickActionsCard } from "./components/quick-actions-card";
+import { RecentActivityCard } from "./components/recent-activity-card";
+import { SetupGuideCard } from "./components/setup-guide-card";
+import { SignedOutState } from "./components/signed-out-state";
 
 export function DashboardScreen(): React.JSX.Element {
-  const t = useTranslations("dashboard");
-  const navigationT = useTranslations("navigation");
-  const { user, isPending } = useDashboardIdentity();
+  const model = useDashboardHome();
+  const dashboardT = useTranslations("dashboard");
+  const errorsT = useTranslations("errors");
 
-  if (isPending) {
-    return (
-      <View className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator />
-      </View>
-    );
-  }
-
-  if (!user) {
-    return (
-      <View className="flex-1 bg-background items-center justify-center p-6 gap-3">
-        <Text className="text-xl font-bold">{t("unauthenticatedTitle")}</Text>
-        <Text className="text-sm text-muted-foreground">{t("unauthenticatedDescription")}</Text>
-        <View className="mt-4">
-          <Link href="/auth/sign-in" asChild>
-            <Button>
-              <Text>{t("signIn")}</Text>
-            </Button>
-          </Link>
-        </View>
-      </View>
-    );
-  }
+  if (model.identityPending && !model.user) return <DashboardSkeleton />;
+  if (!model.user) return <SignedOutState error={Boolean(model.identityError)} />;
 
   return (
-    <ScrollView className="flex-1 bg-background">
-      <View className="p-5 gap-5 max-w-[960px] w-full self-center">
-        <View className="gap-1">
-          <View className="flex-row justify-between items-center">
-            <Text className="text-2xl font-bold tracking-tight">{t("title")}</Text>
-            <View className="flex-row gap-2">
-              <Link href="/settings" asChild>
-                <Button variant="outline" size="sm">
-                  <Text>{t("header.settings")}</Text>
-                </Button>
-              </Link>
-              <SignOutButton />
-            </View>
-          </View>
-          <Text className="text-sm text-muted-foreground">{t("single.description")}</Text>
+    <ScrollView
+      className="flex-1 bg-background"
+      refreshControl={<RefreshControl refreshing={model.refreshing} onRefresh={model.refresh} />}
+    >
+      <View className="gap-4 p-5">
+        <View className="flex-row items-center justify-between gap-2">
+          <Text accessibilityRole="header" className="text-2xl font-bold">
+            {dashboardT("header.title")}
+          </Text>
+          <SignOutButton />
         </View>
-        <View className="h-px bg-border" />
-        <View className="gap-3">
-          <Card>
-            <CardHeader>
-              <View className="flex-row justify-between items-center">
-                <CardTitle>{t("single.profileTitle")}</CardTitle>
-                <Badge>
-                  <Text>{authUserRole(user)}</Text>
-                </Badge>
-              </View>
-              <CardDescription>
-                {t("identity.signedInAs", {
-                  email: String(user?.email ?? ""),
-                  name: String(user?.name ?? t("identity.nameNotSet")),
-                })}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <View className="flex-row flex-wrap gap-2">
-                <Link href="/settings" asChild>
-                  <Button variant="outline" size="sm">
-                    <Text>{t("identity.editProfile")}</Text>
-                  </Button>
-                </Link>
-              </View>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("actions.title")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <View className="gap-2">
-                <Link href="/notifications" asChild>
-                  <Button variant="outline">
-                    <Text>{navigationT("notifications")}</Text>
-                  </Button>
-                </Link>
-                <Link href="/jobs" asChild>
-                  <Button variant="outline">
-                    <Text>{navigationT("jobs")}</Text>
-                  </Button>
-                </Link>
-                <Link href="/agent" asChild>
-                  <Button variant="outline">
-                    <Text>{navigationT("agent")}</Text>
-                  </Button>
-                </Link>
-                <Link href="/settings" asChild>
-                  <Button variant="outline">
-                    <Text>{t("actions.security")}</Text>
-                  </Button>
-                </Link>
-              </View>
-            </CardContent>
-          </Card>
-        </View>
+
+        {model.identityError ? (
+          <Alert variant="destructive" accessibilityRole="alert">
+            <AlertTitle>{errorsT("genericTitle")}</AlertTitle>
+            <AlertDescription>{errorsT("genericDescription")}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        <DashboardHero
+          name={model.user.name}
+          email={model.user.email}
+          roleLabel={model.roleLabel}
+          pending={model.identityPending}
+          t={model.t}
+          onSend={model.openSend}
+          onRequest={model.openRequest}
+          onWallet={model.openWallet}
+        />
+
+        <BalancesSection
+          summary={model.summary}
+          pending={model.summaryPending}
+          error={model.summaryError}
+          locale={model.locale}
+          t={model.t}
+          onManage={model.openWallet}
+          onRetry={model.refresh}
+        />
+
+        <ActivityCard
+          activity={model.activity}
+          pending={model.activityPending}
+          error={model.activityError}
+          currency={model.activityCurrency}
+          range={model.range}
+          chunks={model.chunks}
+          selectedChunk={model.selectedChunk}
+          locale={model.locale}
+          t={model.t}
+          onRangeChange={model.setRange}
+          onSelectChunk={model.selectChunk}
+          onRetry={model.refresh}
+        />
+
+        <RecentActivityCard
+          entries={model.entries}
+          pending={model.historyPending}
+          error={model.historyError}
+          locale={model.locale}
+          t={model.t}
+          onOpen={model.openTransaction}
+          onViewAll={model.openTransactions}
+        />
+
+        <QuickActionsCard
+          t={model.t}
+          onSend={model.openSend}
+          onRequest={model.openRequest}
+          onWallet={model.openWallet}
+          onTransactions={model.openTransactions}
+          onDisputes={model.openDisputes}
+          onSettings={model.openSettings}
+        />
+
+        <OperationsCard
+          isAdmin={model.isAdmin}
+          t={model.t}
+          onOpenAdmin={model.openAdmin}
+          onOpenDisputes={model.openDisputes}
+          onOpenSettings={model.openSettings}
+        />
+
+        <SetupGuideCard isAdmin={model.isAdmin} onOpenAdmin={model.openAdmin} />
+
+        <MoreToolsCard
+          t={model.t}
+          onNotifications={model.openNotifications}
+          onJobs={model.openJobs}
+          onAgent={model.openAgent}
+        />
       </View>
     </ScrollView>
   );

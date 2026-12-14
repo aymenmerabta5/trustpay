@@ -20,7 +20,10 @@ export function OrganizationsCard({ model }: { model: WorkspaceOrganizations }):
         {model.loading ? (
           <ActivityIndicator accessibilityLabel={t("loadingOrganizations")} />
         ) : model.ready && organizations.length === 0 ? (
-          <Text>{t("noOrganizations")}</Text>
+          <View className="gap-1">
+            <Text className="font-medium">{t("noOrganizations")}</Text>
+            <Text className="text-sm text-muted-foreground">{t("noOrganizationsDescription")}</Text>
+          </View>
         ) : null}
         <ScrollView
           horizontal
@@ -33,7 +36,7 @@ export function OrganizationsCard({ model }: { model: WorkspaceOrganizations }):
               accessibilityState={{ selected: organization.id === organizationId }}
               variant={organization.id === organizationId ? "default" : "outline"}
               onPress={() => model.select(organization.id)}
-              className="min-w-44 h-auto p-3"
+              className="min-h-11 min-w-44 h-auto p-3"
             >
               <Text className="font-semibold">{organization.name}</Text>
               <Text className="text-xs text-muted-foreground">{organization.slug}</Text>
@@ -63,6 +66,7 @@ export function OrganizationsCard({ model }: { model: WorkspaceOrganizations }):
                 value={field.state.value}
                 onChangeText={field.handleChange}
                 onBlur={field.handleBlur}
+                placeholder={t("organizationSlugPlaceholder")}
                 autoCapitalize="none"
                 maxLength={80}
               />

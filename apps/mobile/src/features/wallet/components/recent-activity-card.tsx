@@ -1,5 +1,6 @@
 "use client";
 import type * as React from "react";
+import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
@@ -28,16 +29,21 @@ export function RecentActivityCard({
         <CardTitle>{t("wallet.recentActivity")}</CardTitle>
         <CardDescription>{t("wallet.recentActivityDescription")}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="gap-2">
         {entries.length === 0 ? (
-          <Text className="text-sm text-muted-foreground">{t("wallet.noActivity")}</Text>
+          <View className="gap-1">
+            <Text className="text-sm font-medium">{t("wallet.noActivity")}</Text>
+            <Text className="text-sm text-muted-foreground">
+              {t("wallet.noActivityDescription")}
+            </Text>
+          </View>
         ) : (
           <>
             {entries.map((entry) => (
               <HistoryRow key={entry.id} entry={entry} t={t} locale={locale} onPress={onOpen} />
             ))}
             <Button variant="outline" onPress={onOpenAll}>
-              {t("transactions.loadMore")}
+              {t("wallet.viewAll")}
             </Button>
           </>
         )}

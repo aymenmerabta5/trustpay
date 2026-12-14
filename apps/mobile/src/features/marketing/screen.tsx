@@ -1,61 +1,47 @@
-import { View, ScrollView } from "react-native";
-import { Link } from "expo-router";
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
+import type * as React from "react";
+import { ScrollView, View } from "react-native";
+import { BrandWordmark } from "@/components/brand-wordmark";
+import { LocaleSwitcher, usePlatformI18n } from "@/lib/i18n";
+import { ClosingCta } from "./components/closing-cta";
+import { FeaturesSection } from "./components/features-section";
+import { HeroSection } from "./components/hero-section";
+import { HowItWorksSection } from "./components/how-it-works-section";
+import { MarketingFooter } from "./components/marketing-footer";
+import { TrustStrip } from "./components/trust-strip";
+import { useMarketingTranslations } from "./use-marketing-translations";
+import { useMarketingScroll } from "./use-marketing-scroll";
 
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { LocaleSwitcher, useTranslations } from "@/lib/i18n";
+export function MarketingScreen(): React.JSX.Element {
+  const t = useMarketingTranslations();
+  const { locale } = usePlatformI18n();
+  const { insets, scrollRef, scrollToHowItWorks, captureHowItWorksOffset } = useMarketingScroll();
 
-export function MarketingScreen() {
-  const t = useTranslations("marketing");
   return (
-    <ScrollView className="flex-1 bg-background">
-      <View className="w-full max-w-xl self-center px-6 pb-10 pt-16 gap-5">
-        <View className="flex-row justify-end">
+    <ScrollView
+      ref={scrollRef}
+      className="flex-1 bg-background"
+      contentContainerStyle={{
+        paddingTop: insets.top,
+        paddingBottom: Math.max(insets.bottom, 24),
+      }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="w-full max-w-xl self-center px-5">
+        <View className="flex-row items-center justify-between gap-3 pb-2 pt-3">
+          <BrandWordmark />
           <LocaleSwitcher />
         </View>
 
-        <Text className="text-sm text-muted-foreground">{t("hero.eyebrow")}</Text>
-        <Text
-          accessibilityRole="header"
-          className="text-4xl font-semibold tracking-tight text-foreground"
-        >
-          {t("hero.title")}
-          {"\n"}
-          <Text className="text-4xl font-semibold tracking-tight text-primary">
-            {t("hero.titleAccent")}
-          </Text>
-        </Text>
-        <Text className="text-base leading-7 text-muted-foreground">{t("heroSubtitle")}</Text>
-        <View className="flex-row flex-wrap gap-3 mt-2">
-          <Link href="/auth/sign-up" asChild>
-            <Button>
-              <Text>{t("ctaSignUp")}</Text>
-            </Button>
-          </Link>
-          <Link href="/auth/sign-in" asChild>
-            <Button variant="outline">
-              <Text>{t("ctaSignIn")}</Text>
-            </Button>
-          </Link>
+        <HeroSection t={t} locale={locale} onHowItWorks={scrollToHowItWorks} />
+        <TrustStrip t={t} />
+        <FeaturesSection t={t} locale={locale} />
+
+        <View onLayout={captureHowItWorksOffset}>
+          <HowItWorksSection t={t} />
         </View>
-        <View className="mt-6 gap-3">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("single.tokensTitle")}</CardTitle>
-              <CardDescription>{t("single.tokensDescription")}</CardDescription>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("features.apiTitle")}</CardTitle>
-              <CardDescription>{t("features.apiDescriptionNext")}</CardDescription>
-            </CardHeader>
-          </Card>
-        </View>
-        <Text className="mt-6 text-xs text-muted-foreground text-center">
-          {t("footer.tagline")}
-        </Text>
+
+        <ClosingCta t={t} locale={locale} />
+        <MarketingFooter t={t} />
       </View>
     </ScrollView>
   );

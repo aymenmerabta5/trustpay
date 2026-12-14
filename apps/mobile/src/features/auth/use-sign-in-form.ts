@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { useForm } from "@tanstack/react-form";
 import { createSignInSchema } from "@/lib/auth-validation";
 import { useSurfaceTranslations } from "@/lib/translations";
@@ -12,6 +13,8 @@ export function useSignInForm() {
   const intent = useAuthIntent();
   const navigation = useAuthNavigation();
   const t = useSurfaceTranslations("auth");
+  const params = useLocalSearchParams<{ reset?: string }>();
+  const notice = params.reset === "success" ? t("signIn.resetSuccess") : null;
   const [error, setError] = useState<string | null>(null);
   const methods = useAuthMethods(intent, navigation.dashboard, "signIn", () => setError(null));
   const form = useForm({
@@ -50,5 +53,5 @@ export function useSignInForm() {
       }
     },
   });
-  return { form, error, methods };
+  return { form, error, methods, notice };
 }

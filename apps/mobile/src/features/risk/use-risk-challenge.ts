@@ -25,19 +25,21 @@ export function useRiskChallengeScreen(challengeId: string) {
   const invalidateChallenge = useInvalidateRiskChallenge(challengeId);
   const query = useRiskChallenge(challengeId);
   const [result, setResult] = useState<{
+    challengeId: string;
     alreadyConsumed: boolean;
     status: string;
   } | null>(null);
-  const [codeError, setCodeError] = useState(false);
+  const [verifiedFor, setVerifiedFor] = useState<string | null>(null);
+  const [codeErrorFor, setCodeErrorFor] = useState<string | null>(null);
 
   const form = useForm({
     defaultValues: { code: "" },
     onSubmit: async ({ value }): Promise<void> => {
       if (!isSixDigitCode(value.code)) {
-        setCodeError(true);
+        setCodeErrorFor(challengeId);
         return;
       }
-      setCodeError(false);
+      setCodeErrorFor(null);
       await mutation.run(value.code.trim());
     },
   });
@@ -48,7 +50,12 @@ export function useRiskChallengeScreen(challengeId: string) {
     {
       onSuccess: async (verifyResult, _code, isCurrent) => {
         if (!isCurrent()) return;
-        setResult({ alreadyConsumed: verifyResult.alreadyConsumed, status: verifyResult.status });
+        setResult({
+          challengeId,
+          alreadyConsumed: verifyResult.alreadyConsumed,
+          status: verifyResult.status,
+        });
+        setVerifiedFor(verifyResult.verified || verifyResult.alreadyConsumed ? challengeId : null);
         await invalidateChallenge();
       },
       onError: async (_error, _code, isCurrent) => {
@@ -61,10 +68,13 @@ export function useRiskChallengeScreen(challengeId: string) {
   );
 
   const challenge = query.data ?? null;
-  const statusMessageKey: RiskMessageKey | null = result
+  const currentResult = result?.challengeId === challengeId ? result : null;
+  const verified = verifiedFor === challengeId && challengeId.length > 0;
+  const codeError = codeErrorFor === challengeId;
+  const statusMessageKey: RiskMessageKey | null = currentResult
     ? challengeStatusMessageKey(
-        result.status as "pending" | "consumed" | "expired" | "locked",
-        result.alreadyConsumed,
+        currentResult.status as "pending" | "consumed" | "expired" | "locked",
+        currentResult.alreadyConsumed,
       )
     : challenge?.status === "consumed"
       ? "challenge.consumed"
@@ -89,17 +99,25 @@ export function useRiskChallengeScreen(challengeId: string) {
       mutation.reset();
       void query.refetch();
     },
+    reset: () => {
+      mutation.reset();
+      form.reset();
+    },
     code,
     setCode: (value: string) => {
-      setCodeError(false);
+      setCodeErrorFor(null);
       form.setFieldValue("code", value.replace(/\D/g, "").slice(0, 6));
     },
     submit: () => {
       void form.handleSubmit();
     },
     pending: mutation.isPending,
+    verified,
     canSubmit:
-      challenge?.status === "pending" && !result && isSixDigitCode(code) && !mutation.isPending,
+      challenge?.status === "pending" &&
+      !currentResult &&
+      isSixDigitCode(code) &&
+      !mutation.isPending,
     statusMessageKey,
     errorMessageKey,
     amountLabel: challengeAmount(challenge, locale),

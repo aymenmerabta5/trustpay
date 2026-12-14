@@ -28,7 +28,7 @@ export function useTwoFactorForm() {
       try {
         const result = await verifyAuthChallenge(useBackupCode ? "backup" : "authenticator", {
           code: value.code.trim(),
-          trustDevice: false,
+          trustDevice: value.trustDevice,
         });
         if (!ticket.isCurrent()) return;
         if (result.error) {

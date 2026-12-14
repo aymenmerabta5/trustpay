@@ -1,10 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter, type Href } from "expo-router";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
+import { usePlatformI18n } from "@/lib/i18n";
+import { useCheckoutRisk } from "./use-checkout-risk";
 import { createCheckoutSession, payCheckoutSession } from "./mutations";
 import {
+  CHECKOUT_ERROR_KEYS,
+  isValidGuestEmail,
   machineErrorCode,
   newIdempotencyKey,
   parseAmountToMinor,
@@ -12,33 +17,30 @@ import {
   type CheckoutSessionItem,
 } from "./models";
 import { useCheckoutT } from "./use-checkout-translations";
-import { useInvalidatePaymentLink, usePaymentLink } from "./queries";
-
-const ERROR_KEYS: Record<string, string> = {
-  CHECKOUT_INSUFFICIENT_FUNDS: "insufficientFunds",
-  CHECKOUT_RISK_BLOCKED: "riskBlocked",
-  CHECKOUT_PAYMENT_HELD: "paymentHeld",
-  CHECKOUT_ALREADY_PAID: "alreadyPaid",
-  CHECKOUT_SESSION_EXPIRED: "sessionExpired",
-  CHECKOUT_LINK_EXPIRED: "sessionExpired",
-  CHECKOUT_LINK_INACTIVE: "linkClosed",
-  CHECKOUT_LINK_CONSUMED: "linkClosed",
-  CHECKOUT_SELF_PAYMENT: "selfPayment",
-  CHECKOUT_INVALID_AMOUNT: "invalidAmount",
-  UNAUTHORIZED: "accountRequired",
-};
+import { useInvalidateCheckout, useInvalidatePaymentLink, usePaymentLink } from "./queries";
 
 type PayAction = { kind: "pay"; stepUpCompleted?: boolean };
 
+interface CreatedSession {
+  id: string;
+  amountMinor: number;
+  currency: string;
+}
+
 export function usePayToken(rawToken: string) {
   const t = useCheckoutT();
+  const { locale } = usePlatformI18n();
+  const router = useRouter();
   const token = parseCheckoutToken(rawToken) ?? "";
+  const hasToken = token.length > 0;
   const invalidateLink = useInvalidatePaymentLink(token);
+  const invalidateCheckout = useInvalidateCheckout();
   const linkQuery = usePaymentLink(token);
+  const risk = useCheckoutRisk();
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [amountInvalid, setAmountInvalid] = useState(false);
   const [result, setResult] = useState<CheckoutSessionItem | null>(null);
-  const sessionIdRef = useRef<string | null>(null);
+  const sessionRef = useRef<CreatedSession | null>(null);
   const createKeyRef = useRef(newIdempotencyKey("mobile-checkout-create"));
   const payKeyRef = useRef(newIdempotencyKey("mobile-checkout-pay"));
 
@@ -47,13 +49,22 @@ export function usePayToken(rawToken: string) {
     onSubmit: async () => undefined,
   });
   const values = useStore(form.store, (state) => state.values);
+  const emailValid = isValidGuestEmail(values.guestEmail);
+
+  function resetAttempt(): void {
+    sessionRef.current = null;
+    createKeyRef.current = newIdempotencyKey("mobile-checkout-create");
+    payKeyRef.current = newIdempotencyKey("mobile-checkout-pay");
+    risk.reset();
+    setChallengeOpen(false);
+  }
 
   const mutation = useAuthOwnedMutation(
     async (action: PayAction) => {
       const link = linkQuery.data;
       if (!link) return { kind: "no-link" as const };
       const guestEmail = values.guestEmail.trim() ? values.guestEmail.trim() : undefined;
-      if (!sessionIdRef.current) {
+      if (!sessionRef.current) {
         const amountMinor = link.amountMinor ?? parseAmountToMinor(values.amount, link.currency);
         if (amountMinor === null) return { kind: "invalid-amount" as const };
         const session = await createCheckoutSession({
@@ -63,15 +74,22 @@ export function usePayToken(rawToken: string) {
           idempotencyKey: createKeyRef.current,
           ...(guestEmail ? { guestEmail } : {}),
         });
-        sessionIdRef.current = session.id;
+        sessionRef.current = {
+          id: session.id,
+          amountMinor: session.amountMinor,
+          currency: session.currency,
+        };
       }
       const paid = await payCheckoutSession({
-        sessionId: sessionIdRef.current,
+        sessionId: sessionRef.current.id,
         idempotencyKey: payKeyRef.current,
         ...(action.stepUpCompleted ? { stepUpCompleted: true } : {}),
         ...(guestEmail ? { guestEmail } : {}),
       });
-      return { kind: "paid" as const, session: paid.session };
+      return {
+        kind: "paid" as const,
+        session: { ...paid.session, invoiceId: paid.invoiceId ?? paid.session.invoiceId ?? null },
+      };
     },
     {
       onSuccess: async (outcome, _action, isCurrent) => {
@@ -83,64 +101,108 @@ export function usePayToken(rawToken: string) {
         if (outcome.kind === "paid") {
           setAmountInvalid(false);
           setChallengeOpen(false);
+          risk.reset();
           setResult(outcome.session);
           await invalidateLink();
+          await invalidateCheckout();
         }
       },
       onError: (error, _action, isCurrent) => {
-        if (isCurrent() && machineErrorCode(error) === "CHECKOUT_CHALLENGE_REQUIRED") {
+        if (!isCurrent()) return;
+        if (machineErrorCode(error) === "CHECKOUT_CHALLENGE_REQUIRED") {
           setChallengeOpen(true);
+          const session = sessionRef.current;
+          if (session) risk.start(session);
+          return;
         }
+        // A resumed payment can fail for another reason (funds, expiry…):
+        // drop the challenge card so the real error is visible.
+        setChallengeOpen(false);
+        risk.reset();
       },
     },
   );
 
   const errorCode = mutation.error ? machineErrorCode(mutation.error) : null;
-  const errorKey = errorCode ? ERROR_KEYS[errorCode] : undefined;
+  const errorKey = errorCode ? CHECKOUT_ERROR_KEYS[errorCode] : undefined;
   const link = linkQuery.data ?? null;
-  const needsAmount = link !== null && link.amountMinor === null;
   const amountMinor = link ? parseAmountToMinor(values.amount, link.currency) : null;
+  const pending = mutation.isPending;
+  const displayedError = amountInvalid
+    ? t("errors.invalidAmount")
+    : challengeOpen
+      ? null
+      : errorKey
+        ? t(`errors.${errorKey}`)
+        : mutation.error
+          ? t("errors.generic")
+          : null;
 
   return {
     t,
-    token,
+    locale,
     link,
-    loading: linkQuery.isPending,
-    loadError: linkQuery.error
-      ? machineErrorCode(linkQuery.error) === "CHECKOUT_LINK_NOT_FOUND"
-        ? t("pay.notFound")
-        : t("pay.unavailable")
-      : null,
-    needsAmount,
-    amount: values.amount,
-    setAmount: (value: string) => {
-      setAmountInvalid(false);
-      form.setFieldValue("amount", value);
+    query: {
+      loading: hasToken && linkQuery.isPending,
+      refreshing: linkQuery.isFetching && !linkQuery.isPending,
+      canRetry: hasToken,
+      refresh: () => {
+        void linkQuery.refetch();
+      },
+      loadError: !hasToken
+        ? t("pay.invalidLink")
+        : linkQuery.error
+          ? machineErrorCode(linkQuery.error) === "CHECKOUT_LINK_NOT_FOUND"
+            ? t("pay.notFound")
+            : t("pay.unavailable")
+          : null,
     },
-    amountMinor,
-    guestEmail: values.guestEmail,
-    setGuestEmail: (value: string) => form.setFieldValue("guestEmail", value),
-    pending: mutation.isPending,
-    challengeOpen,
-    result,
-    displayedError: amountInvalid
-      ? t("errors.invalidAmount")
-      : challengeOpen
-        ? null
-        : errorKey
-          ? t(`errors.${errorKey}`)
-          : mutation.error
-            ? t("errors.generic")
-            : null,
-    pay: () => {
-      void mutation.run({ kind: "pay" });
+    amount: {
+      value: values.amount,
+      set: (value: string) => {
+        setAmountInvalid(false);
+        if (!pending && !result) resetAttempt();
+        form.setFieldValue("amount", value);
+      },
+      minor: amountMinor,
+      needsInput: link !== null && link.amountMinor === null,
+      error: amountInvalid ? t("errors.invalidAmount") : null,
     },
-    completeChallenge: () => {
-      void mutation.run({ kind: "pay", stepUpCompleted: true });
+    email: {
+      value: values.guestEmail,
+      set: (value: string) => form.setFieldValue("guestEmail", value),
+      error: emailValid ? null : t("pay.emailInvalid"),
     },
-    cancelChallenge: () => {
-      setChallengeOpen(false);
-      mutation.reset();
+    flow: {
+      pending,
+      challengeOpen,
+      result,
+      displayedError,
+      pay: () => {
+        if (emailValid) void mutation.run({ kind: "pay" });
+      },
+      completeChallenge: () => {
+        void mutation.run({ kind: "pay", stepUpCompleted: true });
+      },
+      cancelChallenge: () => {
+        setChallengeOpen(false);
+        risk.reset();
+        mutation.reset();
+      },
+    },
+    risk: {
+      challengeId: risk.challengeId,
+      demoCode: risk.demoCode,
+      challenge: risk.challenge,
+    },
+    nav: {
+      openInvoice: (invoiceId: string) => {
+        router.push(`/invoices/${invoiceId}` as Href);
+      },
+      goBack: () => {
+        if (router.canGoBack()) router.back();
+        else router.replace("/pay" as Href);
+      },
     },
   };
 }

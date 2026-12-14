@@ -9,9 +9,11 @@ import { SettingsField, SettingsFeedback } from "./settings-field";
 import type { ProfileForm } from "../use-profile-form";
 export function ProfileView({
   email,
+  role,
   model,
 }: {
   email: string;
+  role: string;
   model: ProfileForm;
 }): React.JSX.Element {
   const t = useSurfaceTranslations("settings");
@@ -20,7 +22,7 @@ export function ProfileView({
     <Card>
       <CardHeader>
         <CardTitle>{t("profile.title")}</CardTitle>
-        <CardDescription>{email}</CardDescription>
+        <CardDescription>{t("profile.description", { email, role })}</CardDescription>
       </CardHeader>
       <CardContent className="gap-3">
         <form.Field name="name">

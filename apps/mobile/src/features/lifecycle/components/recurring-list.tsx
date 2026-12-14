@@ -1,11 +1,18 @@
 "use client";
 
 import type * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Text } from "@/components/ui/text";
 import { formatMinor, type RecurringListView } from "../models";
+
+function formatDate(value: string | null): string {
+  return value ? new Date(value).toLocaleDateString() : "—";
+}
 
 export function RecurringList({
   list,
@@ -19,8 +26,12 @@ export function RecurringList({
   if (list.loading && list.items.length === 0) {
     return (
       <Card>
-        <CardContent className="gap-2 pt-6">
-          <Text className="text-sm text-muted-foreground">{t("recurring.title")}…</Text>
+        <CardHeader>
+          <CardTitle>{t("recurring.title")}</CardTitle>
+        </CardHeader>
+        <CardContent className="gap-2">
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
         </CardContent>
       </Card>
     );
@@ -30,6 +41,9 @@ export function RecurringList({
       <Alert variant="destructive">
         <AlertTitle>{t("recurring.title")}</AlertTitle>
         <AlertDescription>{list.error}</AlertDescription>
+        <Button variant="outline" size="sm" className="mt-2 self-start" onPress={list.retry}>
+          {t("common.retry")}
+        </Button>
       </Alert>
     );
   }
@@ -43,14 +57,24 @@ export function RecurringList({
           <Text className="text-sm text-muted-foreground">{t("recurring.empty")}</Text>
         ) : (
           list.items.map((item) => (
-            <View key={item.id} className="gap-2 rounded-lg border p-3">
-              <Text className="font-medium">
-                {formatMinor(item.amountMinor, item.currency)}
-                {` · ${t(`recurring.intervals.${item.interval}`)} · ${t(`status.${item.status}`)}`}
-              </Text>
-              <Text className="text-sm text-muted-foreground">
-                {`${t("recurring.nextRun")}: ${item.nextRunAt ? new Date(item.nextRunAt).toLocaleDateString() : "—"}`}
-              </Text>
+            <View key={item.id} className="gap-3 rounded-lg border border-border p-3">
+              <View className="flex-row flex-wrap items-center gap-2">
+                <Text className="font-medium">{formatMinor(item.amountMinor, item.currency)}</Text>
+                <Text className="text-sm text-muted-foreground">
+                  {t(`recurring.intervals.${item.interval}`)}
+                </Text>
+                <Badge variant="secondary">{t(`status.${item.status}`)}</Badge>
+              </View>
+              <View className="gap-1">
+                <View className="flex-row justify-between gap-2">
+                  <Text className="text-sm text-muted-foreground">{t("recurring.nextRun")}</Text>
+                  <Text className="text-sm">{formatDate(item.nextRunAt)}</Text>
+                </View>
+                <View className="flex-row justify-between gap-2">
+                  <Text className="text-sm text-muted-foreground">{t("recurring.lastRun")}</Text>
+                  <Text className="text-sm">{formatDate(item.lastRunAt)}</Text>
+                </View>
+              </View>
               {item.runs && item.runs.length > 0 ? (
                 <View className="gap-1">
                   <Text className="text-sm font-medium">{t("recurring.history")}</Text>
@@ -59,7 +83,8 @@ export function RecurringList({
                       key={`${run.scheduledFor}-${index}`}
                       className="text-sm text-muted-foreground"
                     >
-                      {`${new Date(run.scheduledFor).toLocaleDateString()} · ${t(`status.${run.status}`)}`}
+                      {`${formatDate(run.scheduledFor)} · ${t(`status.${run.status}`)}`}
+                      {run.reason ? ` · ${t("recurring.runReason")}: ${run.reason}` : ""}
                     </Text>
                   ))}
                 </View>
@@ -69,7 +94,7 @@ export function RecurringList({
                   <Button
                     variant="outline"
                     disabled={pending}
-                    isLoading={pending}
+                    accessibilityLabel={`${t("recurring.pause")} ${formatMinor(item.amountMinor, item.currency)}`}
                     onPress={() => list.pause(item.id)}
                   >
                     {t("recurring.pause")}
@@ -79,7 +104,7 @@ export function RecurringList({
                   <Button
                     variant="outline"
                     disabled={pending}
-                    isLoading={pending}
+                    accessibilityLabel={`${t("recurring.resume")} ${formatMinor(item.amountMinor, item.currency)}`}
                     onPress={() => list.resume(item.id)}
                   >
                     {t("recurring.resume")}
@@ -89,7 +114,7 @@ export function RecurringList({
                   <Button
                     variant="outline"
                     disabled={pending}
-                    isLoading={pending}
+                    accessibilityLabel={`${t("recurring.cancel")} ${formatMinor(item.amountMinor, item.currency)}`}
                     onPress={() => list.cancel(item.id)}
                   >
                     {t("recurring.cancel")}

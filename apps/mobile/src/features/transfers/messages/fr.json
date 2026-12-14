@@ -8,6 +8,7 @@
       "amountLabel": "Montant",
       "currencyLabel": "Devise",
       "recipientCurrencyLabel": "Devise du destinataire (optionnel)",
+      "sameCurrency": "Identique",
       "noteLabel": "Note (optionnel)",
       "escrowLabel": "Bloquer les fonds jusqu'à confirmation du destinataire",
       "continue": "Vérifier",
@@ -41,7 +42,8 @@
       "received": "Reçu",
       "cancel": "Annuler",
       "confirmReceipt": "Confirmer la réception",
-      "unavailable": "Impossible de charger les transferts."
+      "unavailable": "Impossible de charger les transferts.",
+      "retry": "Réessayer"
     },
     "request": {
       "title": "Demander de l'argent",
@@ -51,16 +53,21 @@
       "currencyLabel": "Devise",
       "noteLabel": "Note (optionnel)",
       "expiryLabel": "Expire dans (jours)",
+      "expires": "Expiration",
       "create": "Créer la demande",
       "creating": "Création…",
       "linkLabel": "Lien à partager",
+      "copy": "Copier le lien",
+      "copied": "Copié",
+      "share": "Partager le lien",
       "outgoing": "Vos demandes",
       "incoming": "Demandes pour vous",
       "empty": "Aucune demande d'argent pour le moment.",
       "pay": "Payer",
       "decline": "Refuser",
       "cancel": "Annuler",
-      "unavailable": "Impossible de charger les demandes d'argent."
+      "unavailable": "Impossible de charger les demandes d'argent.",
+      "retry": "Réessayer"
     },
     "requestPay": {
       "title": "Demande d'argent",
@@ -79,7 +86,8 @@
       "closedTitle": "Demande fermée",
       "closedDescription": "Cette demande ne peut plus être payée.",
       "notFound": "Cette demande d'argent est introuvable.",
-      "unavailable": "Impossible de charger cette demande d'argent."
+      "unavailable": "Impossible de charger cette demande d'argent.",
+      "retry": "Réessayer"
     },
     "errors": {
       "generic": "Une erreur s'est produite. Veuillez réessayer.",
@@ -92,7 +100,8 @@
       "paymentHeld": "Ce paiement est en cours d'examen et les fonds sont bloqués.",
       "alreadyPaid": "Cette demande a déjà été payée.",
       "requestExpired": "Cette demande a expiré.",
-      "invalidAmount": "Saisissez un montant valide supérieur à zéro."
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+      "recipientRequired": "Saisissez un destinataire."
     },
     "status": {
       "pending": "En attente",

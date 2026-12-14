@@ -9,6 +9,8 @@
       "title": "Vos litiges",
       "description": "Ouvrez un litige sur un paiement terminé, partagez vos preuves avec l'autre partie et suivez la chronologie jusqu'à la décision d'un administrateur.",
       "empty": "Aucun litige pour le moment.",
+      "allStatuses": "Tous",
+      "noMatches": "Aucun litige ne correspond à ce filtre.",
       "unavailable": "Impossible de charger les litiges."
     },
     "protection": {
@@ -19,6 +21,7 @@
       "title": "Ouvrir un litige",
       "paymentLabel": "Paiement terminé",
       "paymentPlaceholder": "Choisissez un paiement",
+      "noPayments": "Aucun paiement terminé n'est disponible pour un litige.",
       "paymentsUnavailable": "Impossible de charger les paiements terminés.",
       "amountLabel": "Montant contesté",
       "reasonLabel": "Motif",
@@ -53,6 +56,7 @@
       "timelineUnavailable": "Impossible de charger la chronologie.",
       "evidenceLink": "Voir la preuve",
       "reason": "Motif",
+      "openedAt": "Ouvert",
       "dueAt": "Réponse attendue avant le",
       "resolutionNote": "Note de décision",
       "freezeNote": "Les fonds contestés restent bloqués tant que ce litige est ouvert ou en cours d'examen.",

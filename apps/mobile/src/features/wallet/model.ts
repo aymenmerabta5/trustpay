@@ -35,6 +35,26 @@ export function formatWalletDate(iso: string, locale: string): string {
   }).format(new Date(iso));
 }
 
+/**
+ * Converts a `YYYY-MM-DD` filter input into the ISO datetime bound expected by
+ * the history API. Returns undefined for incomplete or impossible dates so a
+ * partially typed date never reaches the query.
+ */
+export function dateFilterToIso(value: string, bound: "start" | "end"): string | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return undefined;
+  const year = Number.parseInt(match[1]!, 10);
+  const month = Number.parseInt(match[2]!, 10);
+  const day = Number.parseInt(match[3]!, 10);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return undefined;
+  }
+  if (bound === "start") date.setHours(0, 0, 0, 0);
+  else date.setHours(23, 59, 59, 999);
+  return date.toISOString();
+}
+
 export function parseWalletAmountMinor(text: string, currency: string): number | null {
   const match = /^(\d+)(?:[.,](\d+))?$/.exec(text.trim());
   if (!match) return null;

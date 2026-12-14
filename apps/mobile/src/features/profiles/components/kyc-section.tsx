@@ -1,12 +1,12 @@
 "use client";
 import type * as React from "react";
-import { Text, View } from "react-native";
-import { Input } from "@/components/ui/input";
+import { View } from "react-native";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Text } from "@/components/ui/text";
 import { usePlatformI18n } from "@/lib/i18n";
 import {
   DOCUMENT_TYPE_KEYS,
@@ -24,11 +24,12 @@ export function KycSectionView({
   pending,
   documentType,
   fileName,
-  mimeType,
+  fileMissing,
+  pickError,
   setDocumentType,
-  setFileName,
-  setMimeType,
+  pickDocument,
   error,
+  retry,
   submit,
 }: KycWorkspace): React.JSX.Element {
   const { locale } = usePlatformI18n();
@@ -46,10 +47,15 @@ export function KycSectionView({
           <Badge variant={verified ? "default" : "secondary"}>{t(kycStatusKey(status))}</Badge>
         </View>
         {error ? (
-          <Alert variant="destructive">
+          <Alert accessibilityRole="alert" variant="destructive">
             <AlertTitle>{t("errorTitle")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
+        ) : null}
+        {error ? (
+          <Button variant="outline" disabled={pending} onPress={retry}>
+            {t("retry")}
+          </Button>
         ) : null}
         {loading ? (
           <Skeleton className="h-24 w-full" />
@@ -64,6 +70,7 @@ export function KycSectionView({
                       key={value}
                       size="sm"
                       variant={documentType === value ? "default" : "outline"}
+                      accessibilityState={{ selected: documentType === value }}
                       disabled={pending}
                       onPress={() => setDocumentType(value)}
                     >
@@ -72,9 +79,25 @@ export function KycSectionView({
                   ))}
                 </View>
                 <Text className="text-sm font-medium">{t("documentFileLabel")}</Text>
-                <Input value={fileName} onChangeText={setFileName} editable={!pending} />
-                <Input value={mimeType} onChangeText={setMimeType} editable={!pending} />
-                <Button disabled={pending || !fileName.trim()} isLoading={pending} onPress={submit}>
+                <Button variant="outline" disabled={pending} onPress={() => void pickDocument()}>
+                  {t("chooseDocument")}
+                </Button>
+                {fileName ? (
+                  <Text className="text-sm text-muted-foreground">{fileName}</Text>
+                ) : (
+                  <Text className="text-sm text-muted-foreground">{t("noDocumentChosen")}</Text>
+                )}
+                {fileMissing ? (
+                  <Text accessibilityRole="alert" className="text-sm text-destructive">
+                    {t("invalidDocument")}
+                  </Text>
+                ) : null}
+                {pickError ? (
+                  <Text accessibilityRole="alert" className="text-sm text-destructive">
+                    {t("pickError")}
+                  </Text>
+                ) : null}
+                <Button disabled={pending} isLoading={pending} onPress={submit}>
                   {t("documentSubmit")}
                 </Button>
               </>
@@ -84,9 +107,23 @@ export function KycSectionView({
               <Text className="text-sm text-muted-foreground">{t("documentsEmpty")}</Text>
             ) : (
               documents.map((document) => (
-                <View key={document.id} className="flex-row flex-wrap items-center gap-2">
-                  <Text className="flex-1 text-sm">{document.fileName}</Text>
-                  <Badge variant="outline">{t(kycDocumentStatusKey(document.status))}</Badge>
+                <View key={document.id} className="gap-1 rounded-lg border border-border p-3">
+                  <Text className="text-sm" numberOfLines={1}>
+                    {document.fileName}
+                  </Text>
+                  <View className="flex-row flex-wrap items-center gap-2">
+                    <Badge variant="secondary">
+                      {t(
+                        DOCUMENT_TYPE_KEYS[
+                          document.documentType as keyof typeof DOCUMENT_TYPE_KEYS
+                        ] ?? "docTypePassport",
+                      )}
+                    </Badge>
+                    <Badge variant="outline">{t(kycDocumentStatusKey(document.status))}</Badge>
+                  </View>
+                  {document.reviewNote ? (
+                    <Text className="text-sm text-muted-foreground">{document.reviewNote}</Text>
+                  ) : null}
                 </View>
               ))
             )}

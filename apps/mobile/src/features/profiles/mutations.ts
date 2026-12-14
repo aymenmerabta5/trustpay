@@ -10,6 +10,7 @@ export function updateMyProfile(input: {
   displayName?: string;
   phone?: string;
   locale?: "en" | "fr" | "ar";
+  avatarStorageObjectId?: string | null;
 }) {
   return orpcClient.payments.profiles.updateMyProfile(input);
 }

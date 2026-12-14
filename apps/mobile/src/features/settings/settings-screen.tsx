@@ -1,10 +1,13 @@
 import type * as React from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
-import { Link } from "expo-router";
+import { Link, type Href } from "expo-router";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { usePlatformI18n } from "@/lib/i18n";
 import { useSurfaceTranslations } from "@/lib/translations";
+import { createProfilesTranslate } from "@/features/profiles/model";
+import { useDeveloperT } from "@/features/developer/use-developer-translations";
 import { useSettingsIdentityQuery } from "./queries";
 import { useProfileForm } from "./use-profile-form";
 import { ProfileView } from "./components/profile-view";
@@ -16,6 +19,10 @@ import { TwoFactorView } from "./components/two-factor-view";
 import { useIdentitySessions } from "./use-identity-sessions";
 import { SessionsView } from "./components/sessions-view";
 import { DangerZoneCard } from "@/features/account-deletion/account-deletion";
+
+// Typed routes regenerate on the next `expo start`; the route files exist.
+const DEVELOPER_HREF = "/settings/developer" as Href;
+const STATEMENTS_HREF = "/settings/statements" as Href;
 
 export function SettingsScreen(): React.JSX.Element {
   const identity = useSettingsIdentityQuery();
@@ -92,15 +99,40 @@ function SettingsPanels({ user }: { user: SettingsUser }): React.JSX.Element {
             </Button>
           </Link>
         </View>
+        <MoreSection />
         <SessionsSection />
         <DangerZoneCard />
       </View>
     </ScrollView>
   );
 }
+function MoreSection(): React.JSX.Element {
+  const { locale } = usePlatformI18n();
+  const profilesT = createProfilesTranslate(locale);
+  const developerT = useDeveloperT();
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      <Link href="/contacts" asChild>
+        <Button variant="outline">
+          <Text>{profilesT("contactsTitle")}</Text>
+        </Button>
+      </Link>
+      <Link href={DEVELOPER_HREF} asChild>
+        <Button variant="outline">
+          <Text>{developerT("title")}</Text>
+        </Button>
+      </Link>
+      <Link href={STATEMENTS_HREF} asChild>
+        <Button variant="outline">
+          <Text>{developerT("statements.title")}</Text>
+        </Button>
+      </Link>
+    </View>
+  );
+}
 function ProfileSection({ user }: { user: SettingsUser }): React.JSX.Element {
   const model = useProfileForm(user.name ?? "");
-  return <ProfileView model={model} email={user.email} />;
+  return <ProfileView model={model} email={user.email} role={user.role ?? "user"} />;
 }
 function PasswordSection(): React.JSX.Element {
   const model = usePasswordForm();

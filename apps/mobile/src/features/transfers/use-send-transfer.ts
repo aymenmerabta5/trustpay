@@ -38,6 +38,7 @@ export function useSendTransfer() {
   const [result, setResult] = useState<TransferItem | null>(null);
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [amountInvalid, setAmountInvalid] = useState(false);
+  const [recipientInvalid, setRecipientInvalid] = useState(false);
   const idempotencyKeyRef = useRef(newIdempotencyKey("mobile-send"));
 
   const form = useForm({
@@ -98,6 +99,10 @@ export function useSendTransfer() {
           setStep("done");
         }
       },
+      onError: (error, _action, isCurrent) => {
+        if (!isCurrent()) return;
+        if (machineErrorCode(error) !== "TRANSFER_CHALLENGE_REQUIRED") setChallengeOpen(false);
+      },
     },
   );
 
@@ -105,18 +110,23 @@ export function useSendTransfer() {
   const errorKey = errorCode ? ERROR_KEYS[errorCode] : undefined;
   const displayedError = amountInvalid
     ? t("errors.invalidAmount")
-    : errorKey
-      ? t(`errors.${errorKey}`)
-      : mutation.error
-        ? t("errors.generic")
-        : null;
+    : recipientInvalid
+      ? t("errors.recipientRequired")
+      : errorKey
+        ? t(`errors.${errorKey}`)
+        : mutation.error
+          ? t("errors.generic")
+          : null;
 
   const amountMinor = parseAmountToMinor(values.amount, values.currency);
 
   return {
     form: {
       recipientIdentifier: values.recipientIdentifier,
-      setRecipientIdentifier: (value: string) => form.setFieldValue("recipientIdentifier", value),
+      setRecipientIdentifier: (value: string) => {
+        setRecipientInvalid(false);
+        form.setFieldValue("recipientIdentifier", value);
+      },
       amount: values.amount,
       setAmount: (value: string) => {
         setAmountInvalid(false);
@@ -142,10 +152,10 @@ export function useSendTransfer() {
       pending: mutation.isPending,
       displayedError,
       review: () => {
-        if (amountMinor === null || !values.recipientIdentifier.trim()) {
-          setAmountInvalid(amountMinor === null);
-          return;
-        }
+        const recipientMissing = !values.recipientIdentifier.trim();
+        setAmountInvalid(amountMinor === null);
+        setRecipientInvalid(recipientMissing);
+        if (amountMinor === null || recipientMissing) return;
         setStep("review");
       },
       back: () => setStep("details"),
@@ -163,6 +173,8 @@ export function useSendTransfer() {
       sendAnother: () => {
         setResult(null);
         setStep("details");
+        setAmountInvalid(false);
+        setRecipientInvalid(false);
         idempotencyKeyRef.current = newIdempotencyKey("mobile-send");
         form.setFieldValue("recipientIdentifier", "");
         form.setFieldValue("amount", "");
@@ -172,7 +184,11 @@ export function useSendTransfer() {
     history: {
       items: history.data ?? [],
       loading: history.isPending,
+      refreshing: history.isRefetching,
       error: history.error ? t("history.unavailable") : null,
+      refresh: () => {
+        void history.refetch();
+      },
       cancelTransfer: (transferId: string) => {
         void mutation.run({ kind: "cancel-transfer", transferId });
       },

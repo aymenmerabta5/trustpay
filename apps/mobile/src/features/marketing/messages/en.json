@@ -1,0 +1,78 @@
+{
+  "trustpay": {
+    "marketing": {
+      "home": {
+        "howItWorksCta": "See how it works"
+      },
+      "heroNote": "No card, no bank, no real money.",
+      "walletPreview": {
+        "title": "Personal wallet",
+        "simulated": "Simulated",
+        "available": "Available balance",
+        "thisMonth": "this month",
+        "send": "Send",
+        "request": "Request",
+        "pay": "Pay",
+        "activity": "Recent activity",
+        "received": "Payment received",
+        "merchantPayment": "Merchant payment",
+        "transfer": "Transfer sent",
+        "completed": "Completed",
+        "pending": "Pending",
+        "linkPaid": "Payment link paid"
+      },
+      "trust": {
+        "balancesTitle": "Simulated balances",
+        "balancesDescription": "No real funds, ever.",
+        "currenciesTitle": "Three currencies",
+        "currenciesDescription": "USD, EUR and MAD.",
+        "ledgerTitle": "Double-entry ledger",
+        "ledgerDescription": "Every amount has two sides.",
+        "sandboxTitle": "Safe to explore",
+        "sandboxDescription": "Break it and try again."
+      },
+      "features": {
+        "debits": "Debits",
+        "credits": "Credits",
+        "difference": "Difference",
+        "balanced": "Balanced",
+        "linksTitle": "Get paid from a link",
+        "linksDescription": "Share a payment link or QR code. Every link carries its own token, status and receipt.",
+        "paid": "Paid",
+        "merchantTitle": "Merchant tools, built in",
+        "merchantDescription": "List products, take payments and follow payouts from a merchant workspace on the same ledger.",
+        "payout": "Payout",
+        "caseReview": "Case under review",
+        "riskTriggered": "Risk rule triggered",
+        "refundIssued": "Refund issued"
+      },
+      "alsoTitle": "Also in the sandbox",
+      "alsoBody": "Recurring payments, statements, notifications and an admin console. Every surface shares the same simulated accounts.",
+      "howTitle": "Open a wallet in four steps",
+      "howDescription": "Everything runs in a sandbox, so you can go from sign-up to a settled payment without a card.",
+      "steps": {
+        "accountTitle": "Create an account",
+        "accountDescription": "Sign up with an email. No identity documents, no bank details.",
+        "fundTitle": "Fund the wallet",
+        "fundDescription": "Top up USD, EUR or MAD from the lab. The ledger records both sides.",
+        "moveTitle": "Send or get paid",
+        "moveDescription": "Pay a person, request money or share a payment link.",
+        "recordTitle": "Follow the record",
+        "recordDescription": "Open any transaction to see its entries, status and receipt."
+      },
+      "closingTitle": "Break it. It's a sandbox.",
+      "closingDescription": "Trigger fraud rules, open a dispute, try a payout, then check the ledger and see how the platform responded. No real money, banks or identity checks are involved.",
+      "closingCta": "Create your account",
+      "closingNote": "Simulated, no real money.",
+      "riskLabel": "Real money at risk",
+      "riskBalances": "Simulated balances",
+      "riskCurrencies": "USD, EUR and MAD",
+      "riskLedger": "Ledger",
+      "riskLedgerValue": "Balanced",
+      "footerProduct": "Product",
+      "footerAccount": "Account",
+      "footerSignIn": "Sign in",
+      "footerSignUp": "Create account"
+    }
+  }
+}

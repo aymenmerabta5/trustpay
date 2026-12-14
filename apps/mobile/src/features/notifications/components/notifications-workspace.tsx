@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { ScrollView, View, Text } from "react-native";
+import { RefreshControl, ScrollView, View, Text } from "react-native";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -30,9 +30,18 @@ export function NotificationsWorkspace({
 }: ReturnType<typeof useNotificationWorkspace>): React.JSX.Element {
   const t = useTranslations("notifications");
   return (
-    <ScrollView className="flex-1 bg-background">
+    <ScrollView
+      className="flex-1 bg-background"
+      refreshControl={<RefreshControl refreshing={refreshing && !loading} onRefresh={refresh} />}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      alwaysBounceVertical
+      contentContainerClassName="flex-grow"
+    >
       <View className="gap-4 p-5">
-        <Text className="text-2xl font-bold">{t("title")}</Text>
+        <Text accessibilityRole="header" className="text-2xl font-bold">
+          {t("title")}
+        </Text>
         <Card>
           <CardHeader>
             <CardTitle>{t("create")}</CardTitle>
@@ -64,7 +73,7 @@ export function NotificationsWorkspace({
           </CardContent>
         </Card>
         {displayedError ? (
-          <Alert variant="destructive">
+          <Alert variant="destructive" accessibilityLiveRegion="assertive">
             <AlertTitle>{t("unavailable")}</AlertTitle>
             <AlertDescription>{displayedError}</AlertDescription>
             {loadError ? (

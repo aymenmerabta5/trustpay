@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { View } from "react-native";
 import { Link } from "expo-router";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
@@ -26,12 +26,14 @@ export function EmailFlowForm({ state }: { state: EmailFlowFormState }): React.J
     >
       {state.error ? (
         <Alert variant="destructive" accessibilityRole="alert">
+          <AlertTitle>{t("emailFlow.requestErrorTitle")}</AlertTitle>
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       ) : null}
       {state.sent ? (
         <Alert accessibilityRole="alert">
-          <AlertDescription>{t("emailFlow.success")}</AlertDescription>
+          <AlertTitle>{t("emailFlow.requestedTitle")}</AlertTitle>
+          <AlertDescription>{t("emailFlow.magicLinkSuccess")}</AlertDescription>
         </Alert>
       ) : null}
       <form.Subscribe selector={(value) => value.isSubmitting}>
@@ -41,6 +43,7 @@ export function EmailFlowForm({ state }: { state: EmailFlowFormState }): React.J
               {(field) => (
                 <AuthTextField
                   label={t("emailFlow.emailLabel")}
+                  placeholder={t("emailFlow.emailPlaceholder")}
                   value={field.state.value}
                   onChange={field.handleChange}
                   onBlur={field.handleBlur}
@@ -51,8 +54,8 @@ export function EmailFlowForm({ state }: { state: EmailFlowFormState }): React.J
                 />
               )}
             </form.Field>
-            <Button disabled={pending} onPress={() => void form.handleSubmit()}>
-              <Text>{t("emailFlow.sendLink")}</Text>
+            <Button disabled={pending} isLoading={pending} onPress={() => void form.handleSubmit()}>
+              <Text>{pending ? t("emailFlow.sending") : t("emailFlow.sendLink")}</Text>
             </Button>
           </View>
         )}

@@ -14,13 +14,14 @@ function AgentSession({
   phase: "pending" | "authenticated" | "anonymous";
 }): React.JSX.Element {
   const t = useTranslations("agent");
-  const conversation = useAgentConversation(t("waiting"), t("requestError"));
+  const conversation = useAgentConversation(t("waiting"));
   return (
     <AgentView
       messages={conversation.messages}
       error={conversation.error}
       isPending={phase === "pending"}
       isAuthenticated={phase === "authenticated"}
+      responding={conversation.pending}
       composer={<AgentPrompt send={conversation.send} pending={conversation.pending} />}
       t={t}
     />

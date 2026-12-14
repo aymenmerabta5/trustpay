@@ -4,6 +4,9 @@
       "title": "Recurring payments & refunds",
       "description": "Scheduled payments to merchants and the refunds you requested or need to review. All amounts are simulated."
     },
+    "common": {
+      "retry": "Retry"
+    },
     "recurring": {
       "title": "Your recurring payments",
       "empty": "No recurring payments yet.",
@@ -40,6 +43,7 @@
       "reasonLabel": "Reason (optional)",
       "submit": "Send refund request",
       "submitting": "Sending…",
+      "requestedNotice": "Your request was sent. Follow its status in the refunds list.",
       "cancel": "Cancel",
       "approve": "Approve refund",
       "reject": "Reject",

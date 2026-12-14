@@ -1,0 +1,14 @@
+{
+  "system": {
+    "maintenanceAccess": {
+      "hint": "Enter the administrator token to bypass maintenance for this session.",
+      "tokenLength": "Use a token between 32 and 512 characters.",
+      "invalidToken": "That token was not accepted.",
+      "rateLimited": "Too many attempts. Wait a minute, then try again.",
+      "unavailable": "Maintenance bypass is unavailable in this environment.",
+      "inactive": "This environment is not in maintenance mode.",
+      "network": "The server could not be reached. Check your connection and try again.",
+      "error": "The access request failed. Try again."
+    }
+  }
+}

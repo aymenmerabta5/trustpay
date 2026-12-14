@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,6 +54,7 @@ export function MoneySheet({
   onBankAccountChange,
   onSubmit,
 }: MoneySheetProps): React.JSX.Element {
+  const { height } = useWindowDimensions();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent accessibilityLabel={title}>
@@ -67,22 +68,29 @@ export function MoneySheet({
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <View className="gap-3">
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={{ maxHeight: Math.max(240, Math.round(height * 0.45)) }}
+          contentContainerClassName="gap-3"
+        >
           <Text className="text-sm font-medium">{t("money.amountLabel")}</Text>
           <Input
             value={amount}
             onChangeText={onAmountChange}
+            accessibilityLabel={t("money.amountLabel")}
             placeholder={t("money.amountPlaceholder")}
             keyboardType="decimal-pad"
             maxLength={24}
           />
           <Text className="text-sm font-medium">{t("money.currencyLabel")}</Text>
-          <View className="flex-row gap-2">
+          <View className="flex-row flex-wrap gap-2">
             {SIMULATED_CURRENCIES.map((option) => (
               <Button
                 key={option}
                 size="sm"
                 variant={option === currency ? "default" : "outline"}
+                accessibilityLabel={`${t("money.currencyLabel")} ${option}`}
+                accessibilityState={{ selected: option === currency }}
                 onPress={() => onCurrencyChange(option)}
               >
                 {option}
@@ -119,7 +127,7 @@ export function MoneySheet({
               ))}
             </View>
           )}
-        </View>
+        </ScrollView>
         <DialogFooter>
           <Button variant="outline" onPress={() => onOpenChange(false)}>
             {t("money.cancel")}

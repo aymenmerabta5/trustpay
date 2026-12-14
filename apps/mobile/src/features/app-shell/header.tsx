@@ -78,6 +78,11 @@ export function Header(): React.JSX.Element {
               <Text>{t("agent")}</Text>
             </Button>
           </Link>
+          <Link href="/notifications" asChild>
+            <Button variant="ghost" size="sm">
+              <Text>{t("notifications")}</Text>
+            </Button>
+          </Link>
           <Link href="/settings" asChild>
             <Button variant="ghost" size="sm">
               <Text>{t("settings")}</Text>

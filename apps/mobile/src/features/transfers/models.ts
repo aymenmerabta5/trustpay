@@ -67,6 +67,28 @@ export function formatMinor(amountMinor: number, currency: string): string {
   }).format(amountMinor / 10 ** exponent);
 }
 
+const KNOWN_STATUSES = new Set([
+  "pending",
+  "completed",
+  "failed",
+  "held",
+  "cancelled",
+  "paid",
+  "declined",
+  "expired",
+]);
+
+/** Translation key (`status.*`) for a known status, or null to show the raw value. */
+export function statusTranslationKey(status: string): string | null {
+  const normalized = status.trim().toLowerCase();
+  return KNOWN_STATUSES.has(normalized) ? `status.${normalized}` : null;
+}
+
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
 export function machineErrorCode(error: unknown): string | null {
   if (typeof error !== "object" || error === null) return null;
   const data = (error as { data?: unknown }).data;
@@ -111,7 +133,9 @@ export interface SendFlow {
 export interface TransferHistoryView {
   items: TransferItem[];
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
+  refresh(): void;
   cancelTransfer(transferId: string): void;
   confirmTransfer(transferId: string): void;
 }
@@ -122,7 +146,7 @@ export interface RequestFormValues {
   amount: string;
   setAmount(value: string): void;
   currency: string;
-  cycleCurrency(): void;
+  setCurrency(value: string): void;
   note: string;
   setNote(value: string): void;
   expiryDays: string;
@@ -138,7 +162,24 @@ export interface RequestListsView {
   outgoing: PaymentRequestItem[];
   incoming: PaymentRequestItem[];
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
+  refresh(): void;
+}
+
+export interface PaymentRequestView {
+  request: PaymentRequestItem | null;
+  loading: boolean;
+  loadError: string | null;
+  canRetry: boolean;
+  pending: boolean;
+  challengeOpen: boolean;
+  displayedError: string | null;
+  pay(): void;
+  decline(): void;
+  completeChallenge(): void;
+  cancelChallenge(): void;
+  retry(): void;
 }
 
 export interface RequestFlowView {

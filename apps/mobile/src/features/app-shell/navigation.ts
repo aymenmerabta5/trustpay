@@ -1,3 +1,5 @@
+import type { Href } from "expo-router";
+
 /**
  * Pure TrustPay entry model for the mobile header navigation (Wave 1, A12).
  *
@@ -14,14 +16,21 @@
 
 export type TrustpayMobileNavigationEntry =
   | {
-      id: "wallet" | "send" | "request" | "transactions";
-      href: string;
+      id: "wallet" | "send" | "request" | "transactions" | "merchant" | "recurring" | "disputes";
+      href: Href;
       /** Key under the `trustpay.nav` namespace. */
-      labelKey: "wallet" | "send" | "request" | "transactions";
+      labelKey:
+        | "wallet"
+        | "send"
+        | "request"
+        | "transactions"
+        | "merchant"
+        | "recurring"
+        | "disputes";
     }
   | {
       id: "profile";
-      href: string;
+      href: Href;
       /** Key under the `header` namespace (no `trustpay.nav.profile` exists). */
       labelKey: "profile";
     };

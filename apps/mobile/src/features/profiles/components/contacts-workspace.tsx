@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { ScrollView, Text, View } from "react-native";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -29,11 +29,18 @@ export function ContactsWorkspaceView({
   remove,
   block,
   unblock,
+  refreshing,
+  refresh,
+  retry,
 }: ContactsWorkspace): React.JSX.Element {
   const { locale } = usePlatformI18n();
   const t = createProfilesTranslate(locale);
   return (
-    <ScrollView className="flex-1 bg-background">
+    <ScrollView
+      className="flex-1 bg-background"
+      keyboardShouldPersistTaps="handled"
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+    >
       <View className="gap-4 p-5">
         <Card>
           <CardHeader>
@@ -42,10 +49,15 @@ export function ContactsWorkspaceView({
           </CardHeader>
           <CardContent className="gap-3">
             {error ? (
-              <Alert variant="destructive">
+              <Alert accessibilityRole="alert" variant="destructive">
                 <AlertTitle>{t("errorTitle")}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
+            ) : null}
+            {error ? (
+              <Button variant="outline" disabled={pending} onPress={retry}>
+                {t("retry")}
+              </Button>
             ) : null}
             <Text className="text-sm font-medium">{t("identifierLabel")}</Text>
             <Input

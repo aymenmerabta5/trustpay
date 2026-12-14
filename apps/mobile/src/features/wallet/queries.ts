@@ -81,6 +81,9 @@ export interface TransactionDetail {
 export interface HistoryFilters {
   kind?: string;
   currency?: string;
+  /** Inclusive ISO datetime bounds for the entry date. */
+  from?: string;
+  to?: string;
 }
 
 function scopedKey(queryClient: QueryClient, parts: readonly string[]) {
@@ -125,13 +128,22 @@ export function useWalletHolds() {
 export function useHistory(filters: HistoryFilters, pageSize = 20) {
   const queryClient = useQueryClient();
   return useInfiniteQuery({
-    queryKey: scopedKey(queryClient, ["history", filters.kind ?? "", filters.currency ?? ""]),
+    queryKey: scopedKey(queryClient, [
+      "history",
+      filters.kind ?? "",
+      filters.currency ?? "",
+      filters.from ?? "",
+      filters.to ?? "",
+      String(pageSize),
+    ]),
     queryFn: ({ pageParam }) =>
       orpcClient.payments.wallet.listHistory({
         limit: pageSize,
         cursor: pageParam,
         kind: filters.kind || undefined,
         currency: filters.currency || undefined,
+        from: filters.from,
+        to: filters.to,
       }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
@@ -157,10 +169,20 @@ export function useInvalidateWalletQueries(): () => Promise<void> {
 
 /** Machine error code from an RPC failure (for i18n mapping in hooks). */
 export function walletErrorCode(error: unknown): string {
-  if (!error || typeof error !== "object") return "";
-  const record = error as { code?: unknown; data?: { code?: unknown } };
-  if (typeof record.data?.code === "string") return record.data.code;
-  return typeof record.code === "string" ? record.code : "";
+  let current: unknown = error;
+  for (let depth = 0; depth < 3; depth += 1) {
+    if (!current || typeof current !== "object") return "";
+    const record = current as {
+      code?: unknown;
+      data?: { code?: unknown };
+      cause?: unknown;
+    };
+    if (typeof record.code === "string") {
+      return typeof record.data?.code === "string" ? record.data.code : record.code;
+    }
+    current = record.cause;
+  }
+  return "";
 }
 
 export async function invalidateWalletQueries(queryClient: QueryClient): Promise<void> {

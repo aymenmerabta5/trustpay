@@ -1,0 +1,78 @@
+{
+  "trustpay": {
+    "marketing": {
+      "home": {
+        "howItWorksCta": "Comment ça marche"
+      },
+      "heroNote": "Ni carte, ni banque, ni argent réel.",
+      "walletPreview": {
+        "title": "Portefeuille personnel",
+        "simulated": "Simulé",
+        "available": "Solde disponible",
+        "thisMonth": "ce mois-ci",
+        "send": "Envoyer",
+        "request": "Demander",
+        "pay": "Payer",
+        "activity": "Activité récente",
+        "received": "Paiement reçu",
+        "merchantPayment": "Paiement marchand",
+        "transfer": "Virement envoyé",
+        "completed": "Terminé",
+        "pending": "En attente",
+        "linkPaid": "Lien de paiement payé"
+      },
+      "trust": {
+        "balancesTitle": "Soldes simulés",
+        "balancesDescription": "Aucun fonds réel, jamais.",
+        "currenciesTitle": "Trois devises",
+        "currenciesDescription": "USD, EUR et MAD.",
+        "ledgerTitle": "Grand livre en partie double",
+        "ledgerDescription": "Chaque montant a deux faces.",
+        "sandboxTitle": "Libre d'explorer",
+        "sandboxDescription": "Cassez tout, puis recommencez."
+      },
+      "features": {
+        "debits": "Débits",
+        "credits": "Crédits",
+        "difference": "Écart",
+        "balanced": "Équilibré",
+        "linksTitle": "Encaissez depuis un lien",
+        "linksDescription": "Partagez un lien de paiement ou un QR code. Chaque lien porte son jeton, son statut et son reçu.",
+        "paid": "Payé",
+        "merchantTitle": "Des outils marchands intégrés",
+        "merchantDescription": "Publiez des produits, encaissez et suivez les reversements depuis un espace marchand relié au même grand livre.",
+        "payout": "Reversement",
+        "caseReview": "Dossier en cours d'examen",
+        "riskTriggered": "Règle de risque déclenchée",
+        "refundIssued": "Remboursement émis"
+      },
+      "alsoTitle": "Aussi dans le bac à sable",
+      "alsoBody": "Paiements récurrents, relevés, notifications et console d'administration. Toutes les surfaces partagent les mêmes comptes simulés.",
+      "howTitle": "Ouvrez un portefeuille en quatre étapes",
+      "howDescription": "Tout tourne dans un bac à sable : de l'inscription à un paiement réglé, sans carte.",
+      "steps": {
+        "accountTitle": "Créez un compte",
+        "accountDescription": "Inscrivez-vous avec un e-mail. Sans pièce d'identité ni coordonnées bancaires.",
+        "fundTitle": "Rechargez le portefeuille",
+        "fundDescription": "Ajoutez USD, EUR ou MAD depuis le labo. Le grand livre enregistre les deux faces.",
+        "moveTitle": "Envoyez ou encaissez",
+        "moveDescription": "Payez une personne, demandez de l'argent ou partagez un lien de paiement.",
+        "recordTitle": "Suivez la trace",
+        "recordDescription": "Ouvrez n'importe quelle transaction pour voir ses écritures, son statut et son reçu."
+      },
+      "closingTitle": "Cassez tout. C'est un bac à sable.",
+      "closingDescription": "Déclenchez les règles de fraude, ouvrez un litige, tentez un reversement, puis consultez le grand livre pour voir la réponse de la plateforme. Aucun argent réel, aucune banque, aucune vérification d'identité.",
+      "closingCta": "Créer votre compte",
+      "closingNote": "Simulé, aucun argent réel.",
+      "riskLabel": "Argent réel en jeu",
+      "riskBalances": "Soldes simulés",
+      "riskCurrencies": "USD, EUR et MAD",
+      "riskLedger": "Grand livre",
+      "riskLedgerValue": "Équilibré",
+      "footerProduct": "Produit",
+      "footerAccount": "Compte",
+      "footerSignIn": "Se connecter",
+      "footerSignUp": "Créer un compte"
+    }
+  }
+}

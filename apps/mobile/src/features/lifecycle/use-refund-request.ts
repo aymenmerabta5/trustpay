@@ -61,6 +61,7 @@ export function useRefundRequest(target: RefundTarget) {
         setAmountInvalid(false);
         setSubmitted(true);
         setOpen(false);
+        idempotencyKeyRef.current = newIdempotencyKey("mobile-refund");
       },
     },
   );
@@ -77,14 +78,9 @@ export function useRefundRequest(target: RefundTarget) {
 
   return {
     open,
-    toggleOpen: () => {
-      setOpen((value) => {
-        if (value) {
-          setSubmitted(false);
-          idempotencyKeyRef.current = newIdempotencyKey("mobile-refund");
-        }
-        return !value;
-      });
+    setOpen: (value: boolean) => {
+      setOpen(value);
+      if (value) setSubmitted(false);
     },
     submitted,
     pending: mutation.isPending,

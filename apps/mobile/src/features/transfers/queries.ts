@@ -22,6 +22,10 @@ export async function listMoneyRequests(): Promise<{
   return { outgoing: outgoing.items, incoming: incoming.items };
 }
 
+export async function fetchPaymentRequest(token: string): Promise<PaymentRequestItem> {
+  return await orpcClient.payments.requests.getPaymentRequest({ requestId: token });
+}
+
 function scopedKey(queryClient: QueryClient, parts: readonly string[]) {
   const scope = currentQueryAuthScope(queryClient);
   return scope ? authScopedQueryKey(scope, [...parts]) : (["auth", "anonymous", ...parts] as const);
@@ -45,6 +49,15 @@ export function moneyRequestsQueryOptions(queryClient: QueryClient) {
   };
 }
 
+export function paymentRequestQueryOptions(queryClient: QueryClient, token: string) {
+  const scope = currentQueryAuthScope(queryClient);
+  return {
+    queryKey: scopedKey(queryClient, ["transfers", "request", token]),
+    queryFn: () => fetchPaymentRequest(token),
+    enabled: scope !== null && token.length > 0,
+  };
+}
+
 export async function invalidateTransferQueries(queryClient: QueryClient): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: transferHistoryQueryOptions(queryClient).queryKey }),
@@ -52,9 +65,23 @@ export async function invalidateTransferQueries(queryClient: QueryClient): Promi
   ]);
 }
 
+export async function invalidatePaymentRequestQuery(
+  queryClient: QueryClient,
+  token: string,
+): Promise<void> {
+  await queryClient.invalidateQueries({
+    queryKey: paymentRequestQueryOptions(queryClient, token).queryKey,
+  });
+}
+
 export function useInvalidateTransfers(): () => Promise<void> {
   const queryClient = useQueryClient();
   return useCallback(() => invalidateTransferQueries(queryClient), [queryClient]);
+}
+
+export function useInvalidatePaymentRequest(token: string): () => Promise<void> {
+  const queryClient = useQueryClient();
+  return useCallback(() => invalidatePaymentRequestQuery(queryClient, token), [queryClient, token]);
 }
 
 export function useTransferHistory() {
@@ -63,4 +90,8 @@ export function useTransferHistory() {
 
 export function useMoneyRequests() {
   return useQuery(moneyRequestsQueryOptions(useQueryClient()));
+}
+
+export function usePaymentRequest(token: string) {
+  return useQuery(paymentRequestQueryOptions(useQueryClient(), token));
 }

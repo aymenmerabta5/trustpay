@@ -1,23 +1,29 @@
 "use client";
 import type * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Text } from "@/components/ui/text";
 import { usePlatformI18n } from "@/lib/i18n";
-import { createProfilesTranslate } from "../model";
+import { PROFILE_LOCALES, createProfilesTranslate, type ProfileLocale } from "../model";
 import type { ProfileWorkspace } from "../use-profile-workspace";
 
 export function ProfileIdentityView({
   username,
   displayName,
   phone,
+  locale: selectedLocale,
   setUsername,
   setDisplayName,
   setPhone,
+  setLocale,
   pending,
   error,
+  avatarSet,
+  clearAvatar,
   save,
 }: ProfileWorkspace): React.JSX.Element {
   const { locale } = usePlatformI18n();
@@ -30,7 +36,7 @@ export function ProfileIdentityView({
       </CardHeader>
       <CardContent className="gap-3">
         {error ? (
-          <Alert variant="destructive">
+          <Alert accessibilityRole="alert" variant="destructive">
             <AlertTitle>{t("errorTitle")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
@@ -44,6 +50,7 @@ export function ProfileIdentityView({
           autoCorrect={false}
           maxLength={32}
           editable={!pending}
+          accessibilityLabel={t("usernameLabel")}
         />
         <Text className="text-sm text-muted-foreground">{t("usernameHint")}</Text>
         <Text className="text-sm font-medium">{t("displayNameLabel")}</Text>
@@ -52,6 +59,7 @@ export function ProfileIdentityView({
           onChangeText={setDisplayName}
           maxLength={160}
           editable={!pending}
+          accessibilityLabel={t("displayNameLabel")}
         />
         <Text className="text-sm font-medium">{t("phoneLabel")}</Text>
         <Input
@@ -60,13 +68,40 @@ export function ProfileIdentityView({
           keyboardType="phone-pad"
           maxLength={32}
           editable={!pending}
+          accessibilityLabel={t("phoneLabel")}
         />
+        <Text className="text-sm font-medium">{t("localeLabel")}</Text>
+        <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
+          {PROFILE_LOCALES.map((option) => (
+            <Button
+              key={option.value}
+              size="sm"
+              variant={selectedLocale === option.value ? "default" : "outline"}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: selectedLocale === option.value }}
+              accessibilityLabel={option.label}
+              disabled={pending}
+              onPress={() => setLocale(option.value as ProfileLocale)}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </View>
+        <View className="gap-2 rounded-lg border border-border p-3">
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text className="text-sm font-medium">{t("avatarLabel")}</Text>
+            {avatarSet ? <Badge variant="secondary">{t("avatarSet")}</Badge> : null}
+          </View>
+          <Text className="text-sm text-muted-foreground">{t("avatarUploadUnavailable")}</Text>
+          {avatarSet ? (
+            <Button variant="outline" size="sm" disabled={pending} onPress={clearAvatar}>
+              {t("clearAvatar")}
+            </Button>
+          ) : null}
+        </View>
         <Button disabled={pending || !username.trim()} isLoading={pending} onPress={save}>
           {t("save")}
         </Button>
-        <View>
-          <Text className="text-sm text-muted-foreground">{t("avatarHint")}</Text>
-        </View>
       </CardContent>
     </Card>
   );

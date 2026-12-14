@@ -3,6 +3,7 @@ import type * as React from "react";
 import { Text, View } from "react-native";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePlatformI18n } from "@/lib/i18n";
@@ -15,6 +16,7 @@ export function SecuritySectionView({
   sessions,
   activeCount,
   error,
+  retry,
 }: SecurityCenterWorkspace): React.JSX.Element {
   const { locale } = usePlatformI18n();
   const t = createProfilesTranslate(locale);
@@ -26,10 +28,15 @@ export function SecuritySectionView({
       </CardHeader>
       <CardContent className="gap-3">
         {error ? (
-          <Alert variant="destructive">
+          <Alert accessibilityRole="alert" variant="destructive">
             <AlertTitle>{t("errorTitle")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
+        ) : null}
+        {error ? (
+          <Button variant="outline" onPress={retry}>
+            {t("retry")}
+          </Button>
         ) : null}
         {loading ? (
           <Skeleton className="h-16 w-full" />
@@ -51,6 +58,14 @@ export function SecuritySectionView({
                   <Text className="flex-1 text-sm">
                     {session.userAgent ?? session.ipAddress ?? session.id}
                   </Text>
+                  {session.ipAddress ? (
+                    <Text
+                      className="text-xs text-muted-foreground"
+                      style={{ writingDirection: "ltr" }}
+                    >
+                      {session.ipAddress}
+                    </Text>
+                  ) : null}
                   {session.isCurrent ? <Badge>{t("currentDevice")}</Badge> : null}
                 </View>
               ))

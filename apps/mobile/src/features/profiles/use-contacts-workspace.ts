@@ -112,6 +112,16 @@ export function useContactsWorkspace() {
     unblock(contactUserId: string) {
       void mutation.run({ kind: "unblock", contactUserId });
     },
+    refreshing: contactsQuery.isRefetching || recentsQuery.isRefetching,
+    refresh: () => {
+      void contactsQuery.refetch();
+      void recentsQuery.refetch();
+    },
+    retry: () => {
+      mutation.reset();
+      void contactsQuery.refetch();
+      void recentsQuery.refetch();
+    },
   };
 }
 

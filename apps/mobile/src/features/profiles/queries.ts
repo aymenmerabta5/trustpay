@@ -1,7 +1,8 @@
 "use client";
 import { useCallback } from "react";
-import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { orpcClient } from "@/lib/orpc";
+import { useIsFetching, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { identityClient } from "@/lib/auth-client";
+import { orpc, orpcClient } from "@/lib/orpc";
 import { authScopedQueryKey, currentQueryAuthScope } from "@/lib/query-client";
 
 export type UserProfile = Awaited<ReturnType<typeof orpcClient.payments.profiles.getMyProfile>>;
@@ -84,4 +85,55 @@ export async function invalidateTrustpayProfiles(queryClient: QueryClient): Prom
 export function useInvalidateTrustpayProfiles(): () => Promise<void> {
   const queryClient = useQueryClient();
   return useCallback(() => invalidateTrustpayProfiles(queryClient), [queryClient]);
+}
+
+/** Whether a Better Auth session exists, independent of the API scope. */
+export function useProfileSessionState() {
+  const session = identityClient.useSession();
+  return { signedIn: Boolean(session.data?.user), isPending: session.isPending };
+}
+
+/**
+ * Account identity for the profile summary. Mirrors the settings identity
+ * query: the canonical `me` request carries the role, the session supplies
+ * pending state while the application request is in flight.
+ */
+export function useProfileAccountQuery() {
+  const session = identityClient.useSession();
+  const queryClient = useQueryClient();
+  const scope = currentQueryAuthScope(queryClient);
+  const options = orpc.me.queryOptions();
+  const application = useQuery({
+    ...options,
+    queryKey: scope
+      ? authScopedQueryKey(scope, [PROFILES_QUERY_ROOT, "account"])
+      : ["auth", "anonymous", PROFILES_QUERY_ROOT, "account"],
+    enabled: Boolean(scope),
+  });
+  return {
+    user: application.data?.user ?? null,
+    isPending: session.isPending || (Boolean(session.data?.user) && application.isPending),
+    error: session.error ?? application.error,
+    retry: () => {
+      void session.refetch();
+      void application.refetch();
+    },
+  };
+}
+
+/** Pull-to-refresh state for every TrustPay profiles query of this account. */
+export function useRefreshTrustpayProfiles() {
+  const queryClient = useQueryClient();
+  const refreshing =
+    useIsFetching({
+      predicate: (query) =>
+        query.state.data !== undefined &&
+        query.queryKey.some((part) => part === PROFILES_QUERY_ROOT),
+    }) > 0;
+  const refresh = useCallback(() => {
+    void queryClient.invalidateQueries({
+      predicate: (query) => query.queryKey.some((part) => part === PROFILES_QUERY_ROOT),
+    });
+  }, [queryClient]);
+  return { refreshing, refresh };
 }

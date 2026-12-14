@@ -5,6 +5,32 @@ export function fetchPaymentLinkByToken(token: string): Promise<PaymentLinkItem>
   return orpcClient.payments.links.getPaymentLink({ linkId: token });
 }
 
+export function createPaymentLink(input: {
+  title: string;
+  description?: string;
+  amountMinor?: number;
+  currency: string;
+  oneTime?: boolean;
+  expiresAt?: string;
+}): Promise<PaymentLinkItem> {
+  return orpcClient.payments.links.createPaymentLink({
+    title: input.title,
+    ...(input.description ? { description: input.description } : {}),
+    ...(input.amountMinor !== undefined ? { amountMinor: input.amountMinor } : {}),
+    currency: input.currency,
+    ...(input.oneTime !== undefined ? { oneTime: input.oneTime } : {}),
+    ...(input.expiresAt ? { expiresAt: input.expiresAt } : {}),
+  });
+}
+
+export function deactivatePaymentLink(linkId: string): Promise<PaymentLinkItem> {
+  return orpcClient.payments.links.deactivatePaymentLink({ linkId });
+}
+
+export function reactivatePaymentLink(linkId: string): Promise<PaymentLinkItem> {
+  return orpcClient.payments.links.updatePaymentLink({ linkId, status: "active" });
+}
+
 export function createCheckoutSession(input: {
   paymentLinkId: string;
   amountMinor?: number;

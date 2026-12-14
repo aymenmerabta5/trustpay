@@ -1,0 +1,78 @@
+{
+  "trustpay": {
+    "marketing": {
+      "home": {
+        "howItWorksCta": "كيف يعمل"
+      },
+      "heroNote": "دون بطاقة أو بنك أو أموال حقيقية.",
+      "walletPreview": {
+        "title": "المحفظة الشخصية",
+        "simulated": "محاكاة",
+        "available": "الرصيد المتاح",
+        "thisMonth": "هذا الشهر",
+        "send": "إرسال",
+        "request": "طلب",
+        "pay": "دفع",
+        "activity": "النشاط الأخير",
+        "received": "دفعة مستلمة",
+        "merchantPayment": "دفعة تجارية",
+        "transfer": "تحويل مرسل",
+        "completed": "مكتمل",
+        "pending": "معلّق",
+        "linkPaid": "تم دفع رابط الدفع"
+      },
+      "trust": {
+        "balancesTitle": "أرصدة محاكاة",
+        "balancesDescription": "لا أموال حقيقية أبداً.",
+        "currenciesTitle": "ثلاث عملات",
+        "currenciesDescription": "USD وEUR وMAD.",
+        "ledgerTitle": "دفتر أستاذ مزدوج القيد",
+        "ledgerDescription": "لكل مبلغ جانبان.",
+        "sandboxTitle": "آمن للاستكشاف",
+        "sandboxDescription": "جرّب وكسّر ثم أعد المحاولة."
+      },
+      "features": {
+        "debits": "المدين",
+        "credits": "الدائن",
+        "difference": "الفرق",
+        "balanced": "متوازن",
+        "linksTitle": "استلم مدفوعاتك من رابط",
+        "linksDescription": "شارك رابط دفع أو رمز QR. لكل رابط رمزه وحالته وإيصاله.",
+        "paid": "مدفوع",
+        "merchantTitle": "أدوات تجارية مدمجة",
+        "merchantDescription": "أضف المنتجات واستلم المدفوعات وتابع التحويلات من مساحة عمل تجارية على الدفتر نفسه.",
+        "payout": "تحويل",
+        "caseReview": "نزاع قيد المراجعة",
+        "riskTriggered": "تم تفعيل قاعدة مخاطر",
+        "refundIssued": "تم إصدار استرداد"
+      },
+      "alsoTitle": "المزيد في بيئة الاختبار",
+      "alsoBody": "مدفوعات متكررة وكشوفات وإشعارات ولوحة إدارة. كل سطح يشترك في الحسابات المحاكاة نفسها.",
+      "howTitle": "افتح محفظة في أربع خطوات",
+      "howDescription": "كل شيء يعمل في بيئة اختبار، لذا يمكنك الانتقال من التسجيل إلى دفعة مسوّاة دون بطاقة.",
+      "steps": {
+        "accountTitle": "أنشئ حساباً",
+        "accountDescription": "سجّل ببريد إلكتروني. دون وثائق هوية أو بيانات بنكية.",
+        "fundTitle": "اشحن المحفظة",
+        "fundDescription": "اشحن USD أو EUR أو MAD من المختبر. يسجل الدفتر الجانبين.",
+        "moveTitle": "أرسل أو استلم",
+        "moveDescription": "ادفع لشخص أو اطلب مالاً أو شارك رابط دفع.",
+        "recordTitle": "تابع السجل",
+        "recordDescription": "افتح أي معاملة لترى قيودها وحالتها وإيصالها."
+      },
+      "closingTitle": "جرّب وكسّر. إنها بيئة اختبار.",
+      "closingDescription": "فعّل قواعد الاحتيال وافتح نزاعاً وجرّب تحويلاً، ثم راجع الدفتر لترى كيف استجابت المنصة. لا أموال حقيقية ولا بنوك ولا تحقق هوية.",
+      "closingCta": "أنشئ حسابك",
+      "closingNote": "محاكاة، بلا أموال حقيقية.",
+      "riskLabel": "أموال حقيقية في الخطر",
+      "riskBalances": "أرصدة محاكاة",
+      "riskCurrencies": "USD وEUR وMAD",
+      "riskLedger": "الدفتر",
+      "riskLedgerValue": "متوازن",
+      "footerProduct": "المنتج",
+      "footerAccount": "الحساب",
+      "footerSignIn": "تسجيل الدخول",
+      "footerSignUp": "إنشاء حساب"
+    }
+  }
+}

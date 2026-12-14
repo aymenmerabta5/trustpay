@@ -9,6 +9,8 @@
       "title": "Your disputes",
       "description": "Open a claim on a completed payment, share evidence with the other party, and follow the timeline until an administrator decides.",
       "empty": "No disputes yet.",
+      "allStatuses": "All",
+      "noMatches": "No disputes match this filter.",
       "unavailable": "Disputes could not be loaded."
     },
     "protection": {
@@ -19,6 +21,7 @@
       "title": "Open a dispute",
       "paymentLabel": "Completed payment",
       "paymentPlaceholder": "Choose a payment",
+      "noPayments": "No completed payments are available to dispute.",
       "paymentsUnavailable": "Completed payments could not be loaded.",
       "amountLabel": "Disputed amount",
       "reasonLabel": "Reason",
@@ -53,6 +56,7 @@
       "timelineUnavailable": "Timeline could not be loaded.",
       "evidenceLink": "View evidence",
       "reason": "Reason",
+      "openedAt": "Opened",
       "dueAt": "Response due",
       "resolutionNote": "Decision note",
       "freezeNote": "Disputed funds remain frozen while this dispute is open or under review.",

@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
@@ -17,9 +17,16 @@ export function WalletWorkspace(model: WalletWorkspaceModel): React.JSX.Element 
   const locale = model.locale;
 
   return (
-    <ScrollView className="flex-1 bg-background">
+    <ScrollView
+      className="flex-1 bg-background"
+      refreshControl={
+        <RefreshControl refreshing={model.refreshing && !model.loading} onRefresh={model.refresh} />
+      }
+    >
       <View className="gap-4 p-5">
-        <Text className="text-2xl font-bold">{t("wallet.title")}</Text>
+        <Text accessibilityRole="header" className="text-2xl font-bold">
+          {t("wallet.title")}
+        </Text>
         <Text className="text-sm text-muted-foreground">{t("wallet.description")}</Text>
 
         {model.loadError ? (

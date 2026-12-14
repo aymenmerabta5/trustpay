@@ -1,55 +1,66 @@
 "use client";
+import { useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import { usePlatformI18n } from "@/lib/i18n";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
+import { pickKycDocument } from "./document-picker";
 import { submitKycDocument } from "./mutations";
 import { createProfilesTranslate, profileErrorKey, type KycDocumentType } from "./model";
 import { useInvalidateTrustpayProfiles, useKycStatusQuery } from "./queries";
 
-export interface KycFormValues {
+interface KycFormValues {
   documentType: KycDocumentType;
   fileName: string;
   mimeType: string;
 }
 
-/**
- * Mobile has no file-picker/storage upload dependency yet, so submission
- * sends document metadata only (the frozen schema allows this); the web app
- * uploads the real file through the storage service first.
- */
+interface KycDocumentSelection {
+  name: string;
+  mimeType: string;
+}
+
 export function useKycWorkspace() {
   const { locale } = usePlatformI18n();
   const t = createProfilesTranslate(locale);
   const invalidate = useInvalidateTrustpayProfiles();
   const kycQuery = useKycStatusQuery();
+  const [document, setDocument] = useState<KycDocumentSelection | null>(null);
+  const [fileMissing, setFileMissing] = useState(false);
+  const [pickError, setPickError] = useState(false);
 
   const mutation = useAuthOwnedMutation(
-    async (values: KycFormValues, isCurrent) => {
+    async (values: KycFormValues) => {
       await submitKycDocument({
         documentType: values.documentType,
-        fileName: values.fileName.trim(),
-        mimeType: values.mimeType.trim(),
+        fileName: values.fileName,
+        mimeType: values.mimeType,
       });
-      void isCurrent;
     },
     {
       onSuccess: async (_result, _values, isCurrent) => {
-        if (isCurrent()) await invalidate();
+        if (!isCurrent()) return;
+        setDocument(null);
+        setFileMissing(false);
+        await invalidate();
       },
     },
   );
 
   const form = useForm({
-    defaultValues: {
-      documentType: "passport",
-      fileName: "id.pdf",
-      mimeType: "application/pdf",
-    } as KycFormValues,
+    defaultValues: { documentType: "passport" } as { documentType: KycDocumentType },
     onSubmit: async ({ value }) => {
-      await mutation.run(value);
+      if (!document) {
+        setFileMissing(true);
+        return;
+      }
+      await mutation.run({
+        documentType: value.documentType,
+        fileName: document.name,
+        mimeType: document.mimeType,
+      });
     },
   });
-  const { documentType, fileName, mimeType } = useStore(form.store, (state) => state.values);
+  const { documentType } = useStore(form.store, (state) => state.values);
   const errorKey = profileErrorKey(mutation.error) ?? profileErrorKey(kycQuery.error);
   return {
     status: kycQuery.data?.kycStatus ?? "not_submitted",
@@ -57,12 +68,26 @@ export function useKycWorkspace() {
     loading: kycQuery.isPending,
     pending: mutation.isPending,
     documentType,
-    fileName,
-    mimeType,
+    fileName: document?.name ?? null,
+    fileMissing,
+    pickError,
     setDocumentType: (value: KycDocumentType) => form.setFieldValue("documentType", value),
-    setFileName: (value: string) => form.setFieldValue("fileName", value),
-    setMimeType: (value: string) => form.setFieldValue("mimeType", value),
+    pickDocument: async () => {
+      try {
+        const picked = await pickKycDocument();
+        if (!picked) return;
+        setDocument(picked);
+        setFileMissing(false);
+        setPickError(false);
+      } catch {
+        setPickError(true);
+      }
+    },
     error: mutation.error || kycQuery.error ? (errorKey ? t(errorKey) : t("genericError")) : null,
+    retry: () => {
+      mutation.reset();
+      void kycQuery.refetch();
+    },
     submit: () => {
       void form.handleSubmit();
     },

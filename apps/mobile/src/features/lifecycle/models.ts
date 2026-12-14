@@ -106,14 +106,20 @@ export interface RecurringFormValues {
   setAmount(value: string): void;
   currency: string;
   setCurrency(value: string): void;
+  currencyOptions: readonly string[];
   interval: RecurringIntervalValue;
-  cycleInterval(): void;
+  setInterval(value: RecurringIntervalValue): void;
+  intervalOptions: readonly RecurringIntervalValue[];
+  formattedAmount: string | null;
 }
 
 export interface RecurringListView {
   items: RecurringItem[];
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
+  refresh(): void;
+  retry(): void;
   pause(recurringId: string): void;
   resume(recurringId: string): void;
   cancel(recurringId: string): void;
@@ -121,7 +127,7 @@ export interface RecurringListView {
 
 export interface RefundRequestView {
   open: boolean;
-  toggleOpen(): void;
+  setOpen(open: boolean): void;
   amount: string;
   setAmount(value: string): void;
   reason: string;
@@ -130,4 +136,17 @@ export interface RefundRequestView {
   displayedError: string | null;
   submitted: boolean;
   submit(): void;
+}
+
+export interface RefundReviewsView {
+  items: RefundItem[];
+  loading: boolean;
+  refreshing: boolean;
+  error: string | null;
+  displayedError: string | null;
+  pending: boolean;
+  refresh(): void;
+  retry(): void;
+  approve(refundId: string): void;
+  reject(refundId: string): void;
 }

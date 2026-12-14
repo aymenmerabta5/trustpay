@@ -19,7 +19,10 @@
       "invalidCode": "Ce code est incorrect. Réessayez.",
       "loadError": "Impossible de charger cette vérification.",
       "loading": "Chargement de la vérification…",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "demoCode": "Code de démonstration : {code}",
+      "continuePayment": "Continuer le paiement",
+      "cancel": "Annuler"
     }
   }
 }

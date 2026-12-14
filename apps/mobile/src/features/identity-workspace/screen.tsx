@@ -1,6 +1,6 @@
 import type * as React from "react";
-import { ScrollView, View } from "react-native";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { RefreshControl, ScrollView, View } from "react-native";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useWorkspaceSelection } from "./use-workspace-selection";
@@ -14,7 +14,17 @@ export function WorkspaceScreen(): React.JSX.Element {
   const selection = useWorkspaceSelection();
   const { organizationId, teamId, permissions } = selection.queries;
   return (
-    <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic">
+    <ScrollView
+      className="flex-1 bg-background"
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      refreshControl={
+        <RefreshControl
+          refreshing={selection.refreshing}
+          onRefresh={() => void selection.refresh()}
+        />
+      }
+    >
       <View className="w-full max-w-[960px] self-center gap-5 p-5">
         <View className="gap-1">
           <Text className="text-xs font-semibold uppercase tracking-widest text-primary">
@@ -28,8 +38,14 @@ export function WorkspaceScreen(): React.JSX.Element {
         ) : null}
         {permissions.hasError ? (
           <Alert variant="destructive" accessibilityRole="alert">
+            <AlertTitle>{t("permissionsUnavailable")}</AlertTitle>
             <AlertDescription>{t("permissionsUnavailableDescription")}</AlertDescription>
-            <Button variant="outline" onPress={() => void permissions.retry()}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3 self-start"
+              onPress={() => void permissions.retry()}
+            >
               <Text>{t("retry")}</Text>
             </Button>
           </Alert>

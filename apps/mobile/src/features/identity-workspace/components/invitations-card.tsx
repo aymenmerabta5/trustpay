@@ -16,11 +16,17 @@ export function InvitationsCard({
 }): React.JSX.Element {
   const t = useTranslations("workspace");
   const { form } = model;
-  const roles = model.permissions.isOwner
-    ? (["owner", "admin", "member"] as const)
-    : (["admin", "member"] as const);
+  const roles = ["admin", "member"] as const;
   const roleLabel = (role: string) =>
     role === "owner" ? t("roles.owner") : role === "admin" ? t("roles.admin") : t("roles.member");
+  const statusLabel = (status: string) =>
+    status === "pending"
+      ? t("statuses.pending")
+      : status === "accepted"
+        ? t("statuses.accepted")
+        : status === "expired"
+          ? t("statuses.expired")
+          : t("statuses.cancelled");
   return (
     <Card>
       <CardHeader>
@@ -40,25 +46,31 @@ export function InvitationsCard({
                     value={field.state.value}
                     onChangeText={field.handleChange}
                     onBlur={field.handleBlur}
+                    placeholder={t("inviteEmailPlaceholder")}
                     keyboardType="email-address"
                     autoCapitalize="none"
+                    maxLength={255}
                   />
                 </View>
               )}
             </form.Field>
             <form.Field name="role">
               {(field) => (
-                <View className="flex-row flex-wrap gap-2">
-                  {roles.map((role) => (
-                    <Button
-                      key={role}
-                      variant={role === field.state.value ? "default" : "outline"}
-                      disabled={model.pending}
-                      onPress={() => field.handleChange(role)}
-                    >
-                      <Text>{roleLabel(role)}</Text>
-                    </Button>
-                  ))}
+                <View className="gap-2">
+                  <Text>{t("roleLabel")}</Text>
+                  <View className="flex-row flex-wrap gap-2">
+                    {roles.map((role) => (
+                      <Button
+                        key={role}
+                        size="sm"
+                        variant={role === field.state.value ? "default" : "outline"}
+                        disabled={model.pending}
+                        onPress={() => field.handleChange(role)}
+                      >
+                        <Text>{roleLabel(role)}</Text>
+                      </Button>
+                    ))}
+                  </View>
                 </View>
               )}
             </form.Field>
@@ -76,14 +88,19 @@ export function InvitationsCard({
             </Button>
           </>
         ) : null}
+        {!model.permissions.isPending &&
+        !model.permissions.hasError &&
+        !model.permissions.canReadInvitations ? (
+          <Text className="text-sm text-muted-foreground">{t("invitationsRestricted")}</Text>
+        ) : null}
         {model.invitations.map((invitation) => (
           <View key={invitation.id} className="gap-2 rounded-xl border border-border p-3">
             <Text className="font-medium">{invitation.email}</Text>
             <Text className="text-sm text-muted-foreground">
-              {roleLabel(invitation.role)} · {invitation.status}
+              {roleLabel(invitation.role)} · {statusLabel(invitation.status)}
             </Text>
             {invitation.status === "pending" ? (
-              <View className="flex-row gap-2">
+              <View className="flex-row flex-wrap gap-2">
                 {model.canAccept(invitation) ? (
                   <Button
                     size="sm"

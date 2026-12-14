@@ -162,7 +162,11 @@ export function useWalletWorkspace() {
     holds: holdsQuery.data ?? [],
     recentEntries,
     loading: summaryQuery.isPending || bankQuery.isPending,
-    refreshing: summaryQuery.isFetching,
+    refreshing:
+      summaryQuery.isFetching ||
+      bankQuery.isFetching ||
+      holdsQuery.isFetching ||
+      recentQuery.isFetching,
     loadError: Boolean(summaryQuery.error || bankQuery.error),
     formError,
     pending: mutation.isPending,

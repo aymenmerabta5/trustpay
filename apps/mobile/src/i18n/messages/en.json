@@ -31,10 +31,8 @@
     "dashboard": "Dashboard",
     "messages": "Messages",
     "notifications": "Notifications",
-    "storage": "Storage",
     "featureFlags": "Feature flags",
     "jobs": "Jobs",
-    "pdf": "PDF",
     "billing": "Billing",
     "settings": "Settings",
     "admin": "Admin",
@@ -62,10 +60,8 @@
     "dashboard": "Dashboard",
     "messages": "Messages",
     "notifications": "Notifications",
-    "storage": "Storage",
     "featureFlags": "Feature flags",
     "jobs": "Jobs",
-    "pdf": "PDF",
     "billing": "Billing",
     "settings": "Settings",
     "admin": "Admin",
@@ -116,24 +112,6 @@
     "evaluate": "Evaluate",
     "error": "Flag evaluation failed",
     "result": "Evaluation result"
-  },
-  "storage": {
-    "pending": "Working…",
-    "title": "Storage",
-    "description": "Upload, download, and manage your files.",
-    "defaultText": "Stored securely by GhostInit.",
-    "fileName": "File name",
-    "textContent": "Text content",
-    "uploaded": "Uploaded",
-    "uploadError": "Upload failed",
-    "upload": "Upload",
-    "objectId": "Object ID",
-    "downloaded": "Downloaded",
-    "downloadError": "Download failed",
-    "download": "Download",
-    "removed": "Removed",
-    "removeError": "Remove failed",
-    "remove": "Remove"
   },
   "jobs": {
     "statusTitle": "Job status",
@@ -195,63 +173,6 @@
     "selectConversationShort": "Select a conversation.",
     "sendError": "Message could not be sent",
     "jumpToLatest": "Jump to latest message"
-  },
-  "pdf": {
-    "mobileTitle": "PDF workspace",
-    "mobileDescription": "Generate on the authenticated server, then share natively.",
-    "dashboard": "Dashboard",
-    "template": "Template",
-    "templateDescription": "Choose a bounded sample document.",
-    "invoice": "Invoice",
-    "certificate": "Certificate",
-    "agreement": "Agreement",
-    "generating": "Generating…",
-    "generateShare": "Generate and share",
-    "documentWorkspace": "Document workspace",
-    "secureTitle": "Create a PDF",
-    "desktopDescription": "Uses the same authenticated, bounded renderer as the web and mobile apps.",
-    "generateDownload": "Generate and download",
-    "generationError": "PDF generation failed",
-    "webDescription": "Create an invoice, certificate, or agreement.",
-    "sample": {
-      "customer": "Example customer",
-      "recipient": "Example recipient",
-      "invoiceItem": "Pro subscription",
-      "invoiceNotes": "Generated from the authenticated PDF workspace.",
-      "certificateReason": "completed the secure PDF workflow",
-      "agreementTitle": "Service agreement",
-      "provider": "Provider",
-      "customerRole": "Customer",
-      "deliverService": "Deliver the documented service.",
-      "protectInformation": "Protect customer information."
-    },
-    "document": {
-      "invoice": "Invoice",
-      "billTo": "Bill to",
-      "dueDate": "Due date",
-      "currency": "Currency",
-      "description": "Description",
-      "quantity": "Qty",
-      "unit": "Unit",
-      "amount": "Amount",
-      "total": "Total",
-      "notes": "Notes",
-      "verification": "Verification",
-      "generatedWith": "Generated with GhostInit PDF",
-      "thankYou": "Thank you for your business",
-      "certificate": "Certificate",
-      "certifiesThat": "This is to certify that",
-      "issuedOn": "Issued on",
-      "validUntil": "Valid until",
-      "signature": "Signature",
-      "verify": "Verify",
-      "name": "Name",
-      "email": "Email",
-      "phone": "Phone",
-      "address": "Address",
-      "effective": "Effective",
-      "expiry": "Expiry"
-    }
   },
   "workspace": {
     "teamMembershipRequired": "You must belong to this team to make it active.",
@@ -1423,7 +1344,79 @@
       "securityTitle": "Disputes and risk",
       "securityDescription": "Fraud review, risk rules, and dispute workflows are simulated too — safe to explore and safe to break.",
       "footerTagline": "TrustPay — simulated payments, no real money.",
-      "footerDisclaimer": "Simulated — no real money. TrustPay holds no real funds and uses no real banks, cards, KYC, or payment providers."
+      "footerDisclaimer": "Simulated — no real money. TrustPay holds no real funds and uses no real banks, cards, KYC, or payment providers.",
+      "home": {
+        "howItWorksCta": "See how it works"
+      },
+      "heroNote": "No card, no bank, no real money.",
+      "walletPreview": {
+        "title": "Personal wallet",
+        "simulated": "Simulated",
+        "available": "Available balance",
+        "thisMonth": "this month",
+        "send": "Send",
+        "request": "Request",
+        "pay": "Pay",
+        "activity": "Recent activity",
+        "received": "Payment received",
+        "merchantPayment": "Merchant payment",
+        "transfer": "Transfer sent",
+        "completed": "Completed",
+        "pending": "Pending",
+        "linkPaid": "Payment link paid"
+      },
+      "trust": {
+        "balancesTitle": "Simulated balances",
+        "balancesDescription": "No real funds, ever.",
+        "currenciesTitle": "Three currencies",
+        "currenciesDescription": "USD, EUR and MAD.",
+        "ledgerTitle": "Double-entry ledger",
+        "ledgerDescription": "Every amount has two sides.",
+        "sandboxTitle": "Safe to explore",
+        "sandboxDescription": "Break it and try again."
+      },
+      "features": {
+        "debits": "Debits",
+        "credits": "Credits",
+        "difference": "Difference",
+        "balanced": "Balanced",
+        "linksTitle": "Get paid from a link",
+        "linksDescription": "Share a payment link or QR code. Every link carries its own token, status and receipt.",
+        "paid": "Paid",
+        "merchantTitle": "Merchant tools, built in",
+        "merchantDescription": "List products, take payments and follow payouts from a merchant workspace on the same ledger.",
+        "payout": "Payout",
+        "caseReview": "Case under review",
+        "riskTriggered": "Risk rule triggered",
+        "refundIssued": "Refund issued"
+      },
+      "alsoTitle": "Also in the sandbox",
+      "alsoBody": "Recurring payments, statements, notifications and an admin console. Every surface shares the same simulated accounts.",
+      "howTitle": "Open a wallet in four steps",
+      "howDescription": "Everything runs in a sandbox, so you can go from sign-up to a settled payment without a card.",
+      "steps": {
+        "accountTitle": "Create an account",
+        "accountDescription": "Sign up with an email. No identity documents, no bank details.",
+        "fundTitle": "Fund the wallet",
+        "fundDescription": "Top up USD, EUR or MAD from the lab. The ledger records both sides.",
+        "moveTitle": "Send or get paid",
+        "moveDescription": "Pay a person, request money or share a payment link.",
+        "recordTitle": "Follow the record",
+        "recordDescription": "Open any transaction to see its entries, status and receipt."
+      },
+      "closingTitle": "Break it. It's a sandbox.",
+      "closingDescription": "Trigger fraud rules, open a dispute, try a payout, then check the ledger and see how the platform responded. No real money, banks or identity checks are involved.",
+      "closingCta": "Create your account",
+      "closingNote": "Simulated, no real money.",
+      "riskLabel": "Real money at risk",
+      "riskBalances": "Simulated balances",
+      "riskCurrencies": "USD, EUR and MAD",
+      "riskLedger": "Ledger",
+      "riskLedgerValue": "Balanced",
+      "footerProduct": "Product",
+      "footerAccount": "Account",
+      "footerSignIn": "Sign in",
+      "footerSignUp": "Create account"
     }
   },
   "appShell": {
@@ -1464,7 +1457,15 @@
       "expiredTitle": "This link has expired",
       "closedTitle": "This link is closed",
       "notFound": "This payment link was not found.",
-      "unavailable": "This payment link could not be loaded."
+      "unavailable": "This payment link could not be loaded.",
+      "note": "Note",
+      "expires": "Expires",
+      "viewInvoice": "View invoice",
+      "invalidLink": "This payment link is not valid.",
+      "openAmount": "Payer chooses amount",
+      "emailInvalid": "Enter a valid email address, or leave it empty.",
+      "back": "Back",
+      "retry": "Retry"
     },
     "receipt": {
       "amount": "Amount",
@@ -1482,7 +1483,10 @@
       "placeholder": "https://…/pay/<code> or <code>",
       "open": "Open payment",
       "paste": "Paste from clipboard",
-      "invalid": "That does not look like a TrustPay payment link. Check the code and try again."
+      "invalid": "That does not look like a TrustPay payment link. Check the code and try again.",
+      "signInTitle": "Sign in required",
+      "signInDescription": "Paying from your wallet needs a TrustPay account. Sign in, then open the link again.",
+      "signIn": "Sign in"
     },
     "challenge": {
       "title": "Verification required",
@@ -1500,7 +1504,80 @@
       "sessionExpired": "This checkout has expired.",
       "linkClosed": "This payment link is closed or was already used.",
       "selfPayment": "You cannot pay your own checkout.",
-      "accountRequired": "Sign in or create a TrustPay account to pay from your wallet."
+      "accountRequired": "Sign in or create a TrustPay account to pay from your wallet.",
+      "merchantNotFound": "Create a merchant profile before creating payment links.",
+      "slugTaken": "That link address is already taken.",
+      "forbidden": "This belongs to another merchant or user.",
+      "invoiceNotFound": "This invoice was not found.",
+      "invoiceForbidden": "This invoice belongs to another user."
+    },
+    "links": {
+      "title": "Payment links",
+      "description": "Create a shareable simulated payment link or QR code that anyone can open to pay your merchant wallet.",
+      "back": "Back",
+      "openScan": "Scan or paste a payment link",
+      "createTitle": "Create payment link",
+      "titleLabel": "Title",
+      "descriptionLabel": "Note (optional)",
+      "amountLabel": "Amount",
+      "fixedAmountLabel": "Fixed amount",
+      "currencyLabel": "Currency",
+      "oneTimeLabel": "One-time link (closes after first payment)",
+      "oneTimeBadge": "One-time",
+      "create": "Create link",
+      "creating": "Creating…",
+      "createdTitle": "Payment link created",
+      "listTitle": "Your payment links",
+      "empty": "No payment links yet.",
+      "emptyDescription": "Create your first link above, then share its URL or QR code.",
+      "payLinkLabel": "Pay link",
+      "openAmount": "Payer chooses amount",
+      "qrToggle": "QR code",
+      "qrAlt": "QR code for this payment link",
+      "qrUnavailable": "The QR code could not be generated. Copy the link instead.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "share": "Share",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "unavailable": "Payment links could not be loaded.",
+      "signInTitle": "Sign in to manage payment links",
+      "signInDescription": "Payment links belong to your merchant account. Sign in to create and share them.",
+      "signIn": "Sign in"
+    },
+    "sessions": {
+      "title": "Recent checkouts",
+      "empty": "No checkout sessions yet.",
+      "netLabel": "Merchant net",
+      "invoiceLink": "View invoice",
+      "unavailable": "Checkout sessions could not be loaded."
+    },
+    "invoice": {
+      "title": "Purchase invoice",
+      "description": "Simulated purchase invoice for a completed TrustPay checkout.",
+      "merchant": "TrustPay merchant",
+      "amount": "Amount",
+      "fee": "Merchant fee",
+      "net": "Merchant net",
+      "tax": "Tax",
+      "payerEmail": "Payer email",
+      "issued": "Issued",
+      "due": "Due",
+      "download": "Download invoice (PDF)",
+      "downloading": "Preparing…",
+      "downloaded": "Invoice PDF downloaded.",
+      "share": "Share invoice (PDF)",
+      "sharing": "Preparing…",
+      "shared": "Invoice shared.",
+      "shareUnavailable": "Sharing is not available on this device.",
+      "pdfError": "The invoice PDF could not be generated. Please try again.",
+      "notFound": "This invoice was not found.",
+      "unavailable": "This invoice could not be loaded.",
+      "back": "Back",
+      "retry": "Retry",
+      "signInTitle": "Sign in to view this invoice",
+      "signIn": "Sign in",
+      "signInRequired": "Sign in to view this invoice."
     }
   },
   "disputes": {
@@ -1513,7 +1590,9 @@
       "title": "Your disputes",
       "description": "Open a claim on a completed payment, share evidence with the other party, and follow the timeline until an administrator decides.",
       "empty": "No disputes yet.",
-      "unavailable": "Disputes could not be loaded."
+      "unavailable": "Disputes could not be loaded.",
+      "allStatuses": "All",
+      "noMatches": "No disputes match this filter."
     },
     "protection": {
       "title": "Buyer protection",
@@ -1531,7 +1610,8 @@
       "submit": "Open dispute",
       "submitting": "Opening…",
       "createdTitle": "Dispute opened",
-      "viewDispute": "View the dispute timeline"
+      "viewDispute": "View the dispute timeline",
+      "noPayments": "No completed payments are available to dispute."
     },
     "reasons": {
       "product_not_received": "Item not received",
@@ -1578,7 +1658,8 @@
         "seller": "Seller",
         "admin": "Administrator",
         "party": "Party"
-      }
+      },
+      "openedAt": "Opened"
     },
     "admin": {
       "title": "Dispute review queue",
@@ -1658,7 +1739,8 @@
       "cancel": "Cancel",
       "approve": "Approve refund",
       "reject": "Reject",
-      "unavailable": "Refunds could not be loaded."
+      "unavailable": "Refunds could not be loaded.",
+      "requestedNotice": "Your request was sent. Follow its status in the refunds list."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -1683,11 +1765,14 @@
       "ended": "Ended",
       "failed": "Failed",
       "pending": "Pending"
+    },
+    "common": {
+      "retry": "Retry"
     }
   },
   "merchantMobile": {
     "title": "Merchant",
-    "description": "Your sales and payouts at a glance. Simulated — no real money. Manage products and invoices on the web.",
+    "description": "Your shop profile, products with payment links, numbered invoices, fees and payouts. Simulated — no real money.",
     "unavailable": "Merchant unavailable",
     "unavailableDescription": "Your merchant data could not be loaded. Please try again.",
     "retry": "Retry",
@@ -1696,13 +1781,50 @@
     "profile": {
       "slug": "Slug",
       "currency": "Currency",
-      "fee": "Fee"
+      "fee": "Fee",
+      "edit": "Edit profile & fees",
+      "editTitle": "Edit merchant profile",
+      "editDescription": "Update your business details and fee schedule. New fees apply to future invoices only.",
+      "businessNameLabel": "Business name",
+      "slugLabel": "Slug",
+      "emailLabel": "Business email",
+      "currencyLabel": "Currency",
+      "feeBpsLabel": "Fee (basis points)",
+      "feeFixedLabel": "Fixed fee (minor units)",
+      "feeHint": "290 basis points is 2.9%. The fixed fee is charged in minor units (30 = $0.30). Past invoices keep their original fee.",
+      "logoKey": "Logo",
+      "save": "Save changes"
     },
     "products": {
       "title": "Products",
-      "description": "Sellable items and their payment links.",
-      "empty": "No products yet.",
-      "linkLabel": "Payment link"
+      "description": "Sellable items. Each product gets a payment link buyers can open to pay.",
+      "empty": "No products yet",
+      "linkLabel": "Payment link",
+      "add": "Add product",
+      "emptyDescription": "Create your first product to mint its payment link.",
+      "createTitle": "New product",
+      "createDescription": "Create a product and its payment link in one step.",
+      "editTitle": "Edit product",
+      "editDescription": "Price changes apply to new sales and the payment link amount; past invoices keep their original amounts.",
+      "nameLabel": "Name",
+      "descriptionLabel": "Description (optional)",
+      "skuLabel": "SKU (optional)",
+      "skuPlaceholder": "NIMBUS-001",
+      "currencyLabel": "Currency",
+      "priceLabel": "Price",
+      "pricePlaceholder": "49.00",
+      "statusLabel": "Status",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "statusArchived": "Archived",
+      "linkHint": "Share this link (or its QR code) with buyers — payment settles to your merchant wallet net of fee.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "openLink": "Open",
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "create": "Create product",
+      "save": "Save changes"
     },
     "sales": {
       "title": "Sales",
@@ -1713,11 +1835,81 @@
     },
     "payouts": {
       "title": "Payouts",
-      "description": "Withdrawals from your merchant wallet to your simulated bank.",
-      "empty": "No payouts yet."
+      "description": "Move settled sales money from your merchant wallet to your simulated bank account.",
+      "empty": "No payouts yet",
+      "payoutNow": "Payout now",
+      "emptyDescription": "Payouts appear here once you withdraw settled sales proceeds.",
+      "dialogTitle": "Payout to simulated bank",
+      "dialogDescription": "Sends money from your merchant wallet to the simulated clearing account. Refunds already deducted from your balance reduce what can be paid out.",
+      "amountLabel": "Amount",
+      "amountPlaceholder": "100.00",
+      "currencyLabel": "Currency",
+      "minimumHint": "Minimum payout is {minimum}."
     },
     "errors": {
-      "generic": "Something went wrong. Please try again."
+      "generic": "The operation could not be completed. Please try again.",
+      "invalidInput": "Please review the entered details.",
+      "invalidAmount": "Enter a valid amount greater than zero.",
+      "invalidFeeSchedule": "Enter a valid fee: 0–10000 basis points and a non-negative fixed fee.",
+      "notFound": "That record was not found.",
+      "forbidden": "You are not allowed to do that.",
+      "selfPayment": "You cannot pay your own merchant invoice.",
+      "slugTaken": "That slug is already taken.",
+      "skuTaken": "A product with that SKU already exists.",
+      "conflict": "This conflicts with the current state. Please review and try again.",
+      "notPayable": "This invoice cannot be paid right now. It may need to be issued first.",
+      "alreadyPaid": "This invoice was already paid.",
+      "payerNotFound": "That payer was not found.",
+      "insufficientFunds": "Insufficient available balance for this payout.",
+      "belowThreshold": "The payout is below the minimum payout amount.",
+      "riskBlocked": "This operation was stopped by risk policy.",
+      "unauthorized": "You need to sign in to continue."
+    },
+    "onboarding": {
+      "title": "Become a merchant",
+      "description": "Create your business profile to sell products, issue invoices and receive payouts.",
+      "businessNameLabel": "Business name",
+      "slugLabel": "Slug",
+      "slugPlaceholder": "meridian",
+      "emailLabel": "Business email",
+      "currencyLabel": "Default currency",
+      "submit": "Create merchant profile"
+    },
+    "invoices": {
+      "title": "Invoices",
+      "description": "Numbered invoices to buyers, settled net of your fee schedule at issue time.",
+      "create": "New invoice",
+      "createTitle": "New invoice",
+      "createDescription": "Draft first, then issue it so the payer can pay. The fee is locked in when the invoice is created.",
+      "empty": "No invoices yet",
+      "emptyDescription": "Create an invoice to bill a buyer.",
+      "payer": "Payer",
+      "openPayer": "Any payer",
+      "payerEmailLabel": "Payer email (optional)",
+      "payerEmailPlaceholder": "alice@example.com",
+      "payerUserIdLabel": "Payer user ID (optional)",
+      "payerUserIdPlaceholder": "trustpay_alice",
+      "productLabel": "Product (optional)",
+      "productNone": "No product",
+      "amountLabel": "Amount",
+      "amountPlaceholder": "49.00",
+      "currencyLabel": "Currency",
+      "fee": "Fee",
+      "net": "You receive",
+      "due": "Due",
+      "issue": "Issue",
+      "void": "Void",
+      "pay": "Pay",
+      "feePreview": "Fee {fee} · You receive {net}",
+      "statusDraft": "Draft",
+      "statusIssued": "Issued",
+      "statusPaid": "Paid",
+      "statusVoided": "Voided",
+      "statusProcessing": "Processing"
+    },
+    "dialogs": {
+      "cancel": "Cancel",
+      "errorTitle": "Something went wrong"
     }
   },
   "profiles": {
@@ -1796,7 +1988,15 @@
     "kycInvalidTransition": "This document can no longer be changed.",
     "invalidDocument": "Documents must be images or PDFs.",
     "storageInvalid": "That file could not be verified for your account.",
-    "genericError": "This could not be saved. Please retry."
+    "genericError": "This could not be saved. Please retry.",
+    "nameNotSet": "Name not set",
+    "adminConsole": "Admin console",
+    "avatarUploadUnavailable": "Avatar upload is available on the web app. You can clear the current avatar here.",
+    "chooseDocument": "Choose document",
+    "noDocumentChosen": "No document selected yet.",
+    "pickError": "The system picker could not be opened. Try again.",
+    "signInRequired": "Sign in required",
+    "signIn": "Sign in"
   },
   "risk": {
     "challenge": {
@@ -1818,7 +2018,10 @@
       "invalidCode": "That code is incorrect. Try again.",
       "loadError": "Could not load this verification challenge.",
       "loading": "Loading verification…",
-      "retry": "Retry"
+      "retry": "Retry",
+      "demoCode": "Demo code: {code}",
+      "continuePayment": "Continue payment",
+      "cancel": "Cancel"
     }
   },
   "transfers": {
@@ -1837,7 +2040,8 @@
       "confirmSend": "Send now",
       "sending": "Sending…",
       "pending": "Pending",
-      "fxFeeNote": "A simulated FX fee may apply for cross-currency sends."
+      "fxFeeNote": "A simulated FX fee may apply for cross-currency sends.",
+      "sameCurrency": "Same"
     },
     "receipt": {
       "title": "Payment receipt",
@@ -1863,7 +2067,8 @@
       "received": "Received",
       "cancel": "Cancel",
       "confirmReceipt": "Confirm receipt",
-      "unavailable": "Transfers could not be loaded."
+      "unavailable": "Transfers could not be loaded.",
+      "retry": "Retry"
     },
     "request": {
       "title": "Request money",
@@ -1882,7 +2087,12 @@
       "pay": "Pay",
       "decline": "Decline",
       "cancel": "Cancel",
-      "unavailable": "Money requests could not be loaded."
+      "unavailable": "Money requests could not be loaded.",
+      "expires": "Expires",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "share": "Share link",
+      "retry": "Retry"
     },
     "requestPay": {
       "title": "Money request",
@@ -1901,7 +2111,8 @@
       "closedTitle": "Request closed",
       "closedDescription": "This request can no longer be paid.",
       "notFound": "This money request was not found.",
-      "unavailable": "This money request could not be loaded."
+      "unavailable": "This money request could not be loaded.",
+      "retry": "Retry"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -1914,7 +2125,8 @@
       "paymentHeld": "This payment is held for review and the funds are frozen.",
       "alreadyPaid": "This request was already paid.",
       "requestExpired": "This request has expired.",
-      "invalidAmount": "Enter a valid amount greater than zero."
+      "invalidAmount": "Enter a valid amount greater than zero.",
+      "recipientRequired": "Enter a recipient."
     },
     "status": {
       "pending": "Pending",
@@ -1944,7 +2156,8 @@
     "recentActivity": "Recent activity",
     "recentActivityDescription": "Your latest simulated transactions.",
     "noActivity": "No activity yet",
-    "noActivityDescription": "Top up your wallet to see your first transaction here."
+    "noActivityDescription": "Top up your wallet to see your first transaction here.",
+    "viewAll": "View all transactions"
   },
   "topup": {
     "title": "Top up wallet",
@@ -2001,7 +2214,8 @@
     "emptyDescription": "Try different filters, or top up your wallet to create one.",
     "loadMore": "Load more",
     "loadingMore": "Loading…",
-    "unavailable": "Transactions unavailable"
+    "unavailable": "Transactions unavailable",
+    "invalidDate": "Use a valid date (YYYY-MM-DD)."
   },
   "detail": {
     "back": "Back to transactions",
@@ -2016,7 +2230,10 @@
     "balanceAfter": "Balance after",
     "yours": "Yours",
     "unavailable": "Transaction unavailable",
-    "unavailableDescription": "This transaction could not be loaded. It may belong to another account."
+    "unavailableDescription": "This transaction could not be loaded. It may belong to another account.",
+    "transactionId": "Transaction ID",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "kinds": {
     "topup": "Top-up",
@@ -2026,5 +2243,455 @@
     "refund": "Refund",
     "escrow_capture": "Escrow release",
     "payout": "Payout"
+  },
+  "adminNative": {
+    "common": {
+      "simulated": "Simulated — no real money",
+      "loading": "Loading…",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "save": "Save",
+      "close": "Close",
+      "remove": "Remove",
+      "add": "Add"
+    },
+    "fraud": {
+      "title": "Fraud review",
+      "description": "Payments held, challenged or blocked by risk rules, awaiting an administrator decision.",
+      "queueTitle": "Review queue",
+      "empty": "No payments are waiting for review.",
+      "errorTitle": "Could not update the account lock",
+      "subject": "Subject",
+      "user": "User",
+      "decision": "Risk decision",
+      "score": "Score",
+      "reason": "Reason",
+      "amount": "Amount",
+      "createdAt": "Detected",
+      "review": "Review",
+      "selectHint": "Select a payment to review it.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "dismiss": "Dismiss",
+      "noteLabel": "Review note",
+      "noteDescription": "Recorded in the audit log with your decision.",
+      "notePlaceholder": "Why are you approving or rejecting this payment?",
+      "noteRequired": "A review note is required",
+      "reviewErrorTitle": "Review failed",
+      "decisions": {
+        "allow": "Allow",
+        "challenge": "Challenge",
+        "hold": "Hold",
+        "block": "Block"
+      },
+      "analytics": {
+        "title": "Fraud signals",
+        "description": "Risk decisions over the last 30 days, including the queue awaiting review.",
+        "evaluations": "Evaluations",
+        "blocked": "Blocked",
+        "held": "Held",
+        "pendingReview": "Pending review",
+        "empty": "No risk decisions in this period.",
+        "trendTitle": "Decision trend"
+      },
+      "lockTitle": "Account lock",
+      "lockDescription": "Locking bans the account until an administrator unlocks it.",
+      "userIdLabel": "User ID",
+      "userIdRequired": "A user ID is required",
+      "reasonLabel": "Reason (optional)",
+      "lock": "Lock account",
+      "unlock": "Unlock account",
+      "lockedNotice": "Account locked.",
+      "unlockedNotice": "Account unlocked."
+    },
+    "rules": {
+      "title": "Risk rules",
+      "description": "Simulated fraud rules. Changes take effect immediately for new evaluations.",
+      "empty": "No risk rules configured.",
+      "errorTitle": "Could not load risk rules",
+      "codeLabel": "Code",
+      "typeLabel": "Rule type",
+      "scopeLabel": "Scope",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "enable": "Enable",
+      "disable": "Disable",
+      "edit": "Edit",
+      "editing": "Editing",
+      "action": "Action on hit",
+      "score": "Score contribution",
+      "priority": "Priority",
+      "save": "Save rule",
+      "saveErrorTitle": "Could not save the rule",
+      "toggleErrorTitle": "Could not update the rule",
+      "noNumericFields": "This rule has no numeric thresholds to edit.",
+      "invalidNumber": "Enter a whole number",
+      "fields": {
+        "windowMinutes": "Window (minutes)",
+        "maxCount": "Max count in window",
+        "maxAmountMinor": "Max total (minor units)",
+        "thresholdMinor": "Threshold (minor units)",
+        "lowerBandMinor": "Lower band (minor units)",
+        "minCount": "Min count",
+        "maxFailedLogins": "Max failed logins"
+      },
+      "close": "Close",
+      "blacklist": {
+        "title": "Blacklist",
+        "description": "Blocked users, emails, devices and IP addresses. Matching activity is blocked.",
+        "empty": "The blacklist is empty.",
+        "kindLabel": "Entry kind",
+        "valueLabel": "Value",
+        "valuePlaceholder": "User ID, email, device ID, or IP address",
+        "valueRequired": "A value is required",
+        "add": "Add entry",
+        "remove": "Remove",
+        "errorTitle": "Blacklist action failed",
+        "kinds": {
+          "user": "User",
+          "email": "Email",
+          "device": "Device",
+          "ip": "IP address"
+        }
+      }
+    },
+    "lab": {
+      "badge": "Simulated — no real money",
+      "title": "Attack lab",
+      "description": "Run simulated attacks against the real TrustPay stack and watch the defenses respond. Lab personas only; nothing here touches demo accounts.",
+      "resetSandbox": "Reset sandbox",
+      "working": "Working…",
+      "runningScenario": "Running attack…",
+      "runAttack": "Run attack",
+      "compareButton": "Compare defense off vs on",
+      "retry": "Retry",
+      "loadError": "Attack lab unavailable",
+      "loadErrorDescription": "Scenarios, defenses and runs could not be loaded. Please try again.",
+      "errorTitle": "Something went wrong",
+      "scenariosTitle": "Scenarios",
+      "inspect": "Inspect",
+      "turnDefenseOn": "Defense on",
+      "turnDefenseOff": "Defense off",
+      "defenseOn": "Defense on",
+      "defenseOff": "Defense off",
+      "expectedDefense": "Expected defense",
+      "timelineTitle": "Step timeline",
+      "timelineDescription": "Each attack step recorded against the real services, with the risk decision.",
+      "noStepsTitle": "No steps yet",
+      "noStepsDescription": "Run an attack to watch its steps appear here.",
+      "verdictTitle": "Verdict",
+      "verdictDescription": "Money drained from the sandbox by completed attack steps, and the rule that stopped the attack.",
+      "verdictStopped": "Stopped",
+      "verdictSucceeded": "Attack succeeded",
+      "verdictBaseline": "Allowed as expected",
+      "drained": "Drained from sandbox",
+      "fundingSpent": "Sandbox funding",
+      "stoppedBy": "Stopped by",
+      "stepsSummary": "Steps",
+      "stepsCounts": "{allowed} allowed · {challenged} challenged · {held} held · {blocked} blocked",
+      "noRunTitle": "No run selected",
+      "noRunDescription": "Run an attack to see its verdict here.",
+      "comparisonTitle": "Defense off vs on",
+      "comparisonDescription": "The same scenario executed twice — defenses disabled first, then enabled. Rule state is always restored afterwards.",
+      "compareOff": "Defense OFF",
+      "compareOn": "Defense ON",
+      "riskFeedTitle": "Risk events",
+      "riskFeedDescription": "Rules that fired during this run, with their decisions.",
+      "noRiskEventsTitle": "No risk events",
+      "noRiskEventsDescription": "No rule fired in this run.",
+      "recentRunsTitle": "Recent runs",
+      "recentRunsDescription": "Select a run to inspect its timeline.",
+      "noRunsTitle": "No runs yet",
+      "noRunsDescription": "Completed lab runs will appear here.",
+      "errors": {
+        "unauthorized": "You need to sign in to continue.",
+        "forbidden": "Only administrators can run the attack lab.",
+        "invalid": "That request is invalid.",
+        "notFound": "That lab run was not found.",
+        "labUser": "Lab runs only target dedicated lab accounts.",
+        "generic": "The lab operation could not be completed. Please try again."
+      },
+      "decisions": {
+        "allowed": "ALLOWED",
+        "challenged": "CHALLENGED",
+        "held": "HELD",
+        "blocked": "BLOCKED"
+      },
+      "scenarios": {
+        "baseline": {
+          "title": "Baseline legitimate payment",
+          "description": "A small top-up and transfer that must be allowed."
+        },
+        "card_testing": {
+          "title": "Card testing",
+          "description": "15 tiny probes in rapid succession to test simulated cards."
+        },
+        "account_takeover": {
+          "title": "Account takeover",
+          "description": "New device drains $2,000.00 to a new recipient."
+        },
+        "phishing_payout": {
+          "title": "Phishing payout",
+          "description": "Victim is induced to pay a blacklisted identity."
+        },
+        "structuring": {
+          "title": "Structuring",
+          "description": "8 x $990.00 transfers just under the $1,000.00 threshold."
+        },
+        "velocity_fraud": {
+          "title": "Velocity fraud",
+          "description": "12 rapid P2P sends draining the victim wallet."
+        },
+        "refund_abuse": {
+          "title": "Refund abuse",
+          "description": "5 refund requests within an hour on one purchase."
+        },
+        "chargeback_abuse": {
+          "title": "Chargeback abuse",
+          "description": "Buyer disputes after confirmed delivery."
+        },
+        "merchant_collusion": {
+          "title": "Merchant collusion",
+          "description": "Circular $990.00 transfers between linked lab accounts."
+        },
+        "credential_stuffing": {
+          "title": "Credential stuffing",
+          "description": "20 failed logins replayed against one account."
+        }
+      }
+    },
+    "metrics": {
+      "title": "Metrics",
+      "description": "Operational metrics for payments, risk and disputes.",
+      "period": "Period",
+      "currency": "Currency",
+      "days7": "7 days",
+      "days30": "30 days",
+      "days90": "90 days",
+      "refresh": "Refresh",
+      "loading": "Loading metrics…",
+      "errorTitle": "Could not load metrics",
+      "errorDescription": "The analytics service did not return the operations overview. Try again in a moment.",
+      "retry": "Retry",
+      "kpis": {
+        "volume": "Processed volume",
+        "fees": "Fees collected",
+        "payments": "Completed payments",
+        "fraud": "Fraud decisions",
+        "activeUsers": "Active users",
+        "wallets": "Active wallets",
+        "openDisputes": "Open disputes",
+        "pendingReview": "Pending review"
+      },
+      "riskMix": {
+        "title": "Fraud mix",
+        "allow": "Allow",
+        "challenge": "Challenge",
+        "hold": "Hold",
+        "block": "Block",
+        "pending": "{count} awaiting review"
+      },
+      "disputes": {
+        "title": "Dispute pipeline",
+        "open": "Open",
+        "under_review": "Under review",
+        "resolved": "Resolved",
+        "withdrawn": "Withdrawn",
+        "total": "Total"
+      },
+      "rules": {
+        "title": "Top fraud rules",
+        "empty": "No rule hits in this period.",
+        "hits": "{count} hits",
+        "hold": "{count} hold",
+        "block": "{count} block"
+      },
+      "currencyBook": {
+        "title": "Currency book",
+        "empty": "No currencies yet.",
+        "balance": "Wallet float",
+        "held": "Held"
+      },
+      "systemWallets": {
+        "title": "System wallets",
+        "empty": "No system wallets configured."
+      },
+      "feed": {
+        "riskTitle": "Recent risk events",
+        "auditTitle": "Recent audit trail",
+        "empty": "Nothing to show yet.",
+        "score": "Score {score}",
+        "guest": "Guest"
+      },
+      "trend": {
+        "title": "Daily activity",
+        "empty": "No activity in this period."
+      },
+      "emptyTitle": "No metrics available",
+      "emptyDescription": "The analytics service returned no overview."
+    },
+    "audit": {
+      "title": "Audit log",
+      "description": "Administrator and system actions recorded by TrustPay.",
+      "loading": "Loading audit entries…",
+      "errorTitle": "Could not load the audit log",
+      "errorDescription": "The audit service did not return entries. Try again in a moment.",
+      "retry": "Retry",
+      "empty": "No audit entries yet.",
+      "actor": "Actor",
+      "entity": "Entity",
+      "amount": "Amount",
+      "systemActor": "System",
+      "emptyTitle": "The audit log is empty",
+      "emptyDescription": "Administrative actions will appear here as they happen."
+    }
+  },
+  "dashboardHome": {
+    "hero": {
+      "badge": "Simulated money"
+    },
+    "balances": {
+      "description": "Available and held funds across your simulated wallets."
+    },
+    "activity": {
+      "title": "Money movement",
+      "description": "Daily inflow and outflow over the selected period.",
+      "inflow": "In",
+      "outflow": "Out",
+      "range7": "7 days",
+      "range30": "30 days",
+      "range90": "90 days",
+      "totalIn": "Total in",
+      "totalOut": "Total out",
+      "entries": "{count} entries",
+      "empty": "No wallet activity in this period.",
+      "unavailable": "Activity is unavailable right now.",
+      "chartLabel": "Daily money movement",
+      "selectedSummary": "In {inflow} · Out {outflow} · {entries} entries"
+    },
+    "recent": {
+      "viewAll": "View all"
+    },
+    "quick": {
+      "description": "Jump straight to the tools you use most.",
+      "sendDescription": "Pay a TrustPay user.",
+      "requestDescription": "Create a payment request.",
+      "walletDescription": "Balances, top-ups and withdrawals.",
+      "transactionsDescription": "Search your full history.",
+      "disputesDescription": "Open or track a dispute.",
+      "settingsDescription": "Password and two-factor settings."
+    },
+    "operations": {
+      "adminDescription": "Monitor volume, fees, fraud and disputes across the platform."
+    },
+    "more": {
+      "title": "More tools"
+    }
+  },
+  "developer": {
+    "title": "Developer tools",
+    "description": "API keys authenticate server-side calls to the TrustPay developer procedures. Webhooks deliver signed payment events to your endpoint.",
+    "loading": "Loading developer data…",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "errorTitle": "Developer data is unavailable",
+    "genericError": "The developer operation failed. Try again.",
+    "signInRequired": "Sign in required",
+    "signIn": "Sign in",
+    "secretTitle": "Secret — shown once",
+    "secretNote": "Copy it now. It will not be shown again.",
+    "secretCopy": "Copy secret",
+    "secretCopied": "Secret copied to clipboard",
+    "secretDismiss": "Done",
+    "apiKeys": {
+      "title": "API keys",
+      "description": "Test keys start with tp_test_ and are stored hashed.",
+      "nameLabel": "Key name",
+      "namePlaceholder": "Server integration",
+      "scopesLabel": "Scopes (comma-separated)",
+      "scopesHint": "Known scopes: read, payments, webhooks.",
+      "create": "Create API key",
+      "creating": "Creating…",
+      "empty": "No API keys yet.",
+      "prefix": "Prefix",
+      "status": "Status",
+      "scopes": "Scopes",
+      "rotate": "Rotate",
+      "revoke": "Revoke",
+      "rotateConfirmTitle": "Rotate API key?",
+      "rotateConfirmDescription": "The current secret stops working immediately. The new secret is shown once.",
+      "revokeConfirmTitle": "Revoke API key?",
+      "revokeConfirmDescription": "Applications using this key lose access immediately.",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Endpoints receive HMAC-SHA256 signed event payloads.",
+      "urlLabel": "Endpoint URL",
+      "urlPlaceholder": "https://example.com/webhooks/trustpay",
+      "eventsLabel": "Events (comma-separated)",
+      "eventsHint": "Example: payment.completed, payment.failed, or * for all.",
+      "descriptionLabel": "Description",
+      "create": "Create webhook",
+      "creating": "Creating…",
+      "empty": "No webhook endpoints yet.",
+      "delete": "Delete",
+      "deleteConfirmTitle": "Delete webhook?",
+      "deleteConfirmDescription": "Deliveries to this endpoint stop immediately.",
+      "deliveriesTitle": "Deliveries",
+      "deliveriesHint": "Select an endpoint to inspect its recent deliveries.",
+      "deliveriesEmpty": "No deliveries for this endpoint.",
+      "retry": "Retry",
+      "retrying": "Retrying…",
+      "attempts": "attempts",
+      "responseCode": "HTTP {code}",
+      "selected": "Selected"
+    },
+    "statements": {
+      "title": "Statements & exports",
+      "description": "Monthly statement summaries and CSV exports reconcile against the ledger.",
+      "exportTitle": "Export statement (CSV)",
+      "exportDescription": "Exports ledger lines for one wallet currency and period.",
+      "currency": "Currency",
+      "currencyPlaceholder": "USD",
+      "from": "From",
+      "to": "To",
+      "datePlaceholder": "YYYY-MM-DD",
+      "export": "Download CSV",
+      "exporting": "Preparing CSV…",
+      "exportReady": "Export ready: {file}",
+      "exportCopied": "Sharing is unavailable here, so the CSV was copied to the clipboard instead.",
+      "invalidRange": "Enter a currency and a valid period (from must be before to).",
+      "monthlyTitle": "Monthly statements",
+      "noStatements": "No statements for the current month yet.",
+      "entries": "{count} entries",
+      "period": "{from} → {to}",
+      "opening": "Opening",
+      "closing": "Closing",
+      "detailTitle": "Statement detail",
+      "detailClose": "Close",
+      "totalsIn": "Money in",
+      "totalsOut": "Money out",
+      "linesTitle": "Ledger lines",
+      "linesEmpty": "No ledger lines in this statement.",
+      "lineMeta": "Balance after: {balance}",
+      "exportPeriod": "Export this period",
+      "loadingDetail": "Loading statement…",
+      "detailError": "The statement could not be loaded.",
+      "retry": "Retry"
+    }
+  },
+  "system": {
+    "maintenanceAccess": {
+      "hint": "Enter the administrator token to bypass maintenance for this session.",
+      "tokenLength": "Use a token between 32 and 512 characters.",
+      "invalidToken": "That token was not accepted.",
+      "rateLimited": "Too many attempts. Wait a minute, then try again.",
+      "unavailable": "Maintenance bypass is unavailable in this environment.",
+      "inactive": "This environment is not in maintenance mode.",
+      "network": "The server could not be reached. Check your connection and try again.",
+      "error": "The access request failed. Try again."
+    }
   }
 }

@@ -1,0 +1,14 @@
+{
+  "system": {
+    "maintenanceAccess": {
+      "hint": "Saisissez le jeton administrateur pour contourner la maintenance pendant cette session.",
+      "tokenLength": "Utilisez un jeton de 32 à 512 caractères.",
+      "invalidToken": "Ce jeton n'a pas été accepté.",
+      "rateLimited": "Trop de tentatives. Patientez une minute, puis réessayez.",
+      "unavailable": "Le contournement de maintenance n'est pas disponible dans cet environnement.",
+      "inactive": "Cet environnement n'est pas en mode maintenance.",
+      "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
+      "error": "La demande d'accès a échoué. Réessayez."
+    }
+  }
+}

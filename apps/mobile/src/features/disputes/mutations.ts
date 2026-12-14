@@ -58,3 +58,17 @@ export function escalateDispute(input: {
     ...(input.reason ? { reason: input.reason } : {}),
   });
 }
+
+export function resolveDispute(input: {
+  disputeId: string;
+  resolution: "resolved_buyer" | "resolved_seller" | "split";
+  resolutionNote?: string;
+  amountMinor?: number;
+}): Promise<DisputeItem> {
+  return orpcClient.payments.disputes.resolveDispute({
+    disputeId: input.disputeId,
+    resolution: input.resolution,
+    ...(input.resolutionNote ? { resolutionNote: input.resolutionNote } : {}),
+    ...(input.amountMinor !== undefined ? { amountMinor: input.amountMinor } : {}),
+  });
+}
