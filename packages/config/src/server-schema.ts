@@ -43,23 +43,37 @@ export const serverSchema = {
   JOB_HEARTBEAT_MS: z.coerce.number().int().min(1000).max(60000).default(10000),
   JOB_LEASE_MS: z.coerce.number().int().min(3000).max(900000).default(30000),
   JOB_SCHEDULER_TICK_MS: z.coerce.number().int().min(1000).max(300000).default(30000),
-  UPSTASH_REDIS_REST_URL: z
-    .string()
-    .max(2_048)
-    .url()
-    .refine(
-      (value) => value === value.trim() && !value.startsWith("REPLACE_WITH"),
-      "UPSTASH_REDIS_REST_URL must be configured without surrounding whitespace",
-    ),
-  UPSTASH_REDIS_REST_TOKEN: z
-    .string()
-    .min(1)
-    .max(4_096)
-    .regex(/^[\x21-\x7e]+$/)
-    .refine(
-      (value) => !value.startsWith("REPLACE_WITH"),
-      "UPSTASH_REDIS_REST_TOKEN must be configured",
-    ),
+  // Optional so local development can run without Upstash: the rate limiter
+  // falls back to an in-memory window in development/test and fails closed in
+  // production, and the cache adapter raises its own configuration error when
+  // used without credentials. Placeholder values count as "not configured".
+  UPSTASH_REDIS_REST_URL: z.preprocess(
+    (value) =>
+      typeof value === "string" && (value === "" || value.startsWith("REPLACE_WITH"))
+        ? undefined
+        : value,
+    z
+      .string()
+      .max(2_048)
+      .url()
+      .refine(
+        (value) => value === value.trim(),
+        "UPSTASH_REDIS_REST_URL must be configured without surrounding whitespace",
+      )
+      .optional(),
+  ),
+  UPSTASH_REDIS_REST_TOKEN: z.preprocess(
+    (value) =>
+      typeof value === "string" && (value === "" || value.startsWith("REPLACE_WITH"))
+        ? undefined
+        : value,
+    z
+      .string()
+      .min(1)
+      .max(4_096)
+      .regex(/^[\x21-\x7e]+$/)
+      .optional(),
+  ),
   STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
   STORAGE_BUCKET: z.string().min(1).default("REPLACE_WITH_STORAGE_BUCKET"),
   S3_REGION: z.string().min(1).default("us-east-1"),
