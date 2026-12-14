@@ -56,6 +56,15 @@ export const checkoutSessionDtoSchema = z.object({
   expiresAt: z.iso.datetime(),
   paidAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
+  // Additive (A05): invoice created on completion, guest payer email,
+  // and the last risk intent (challenge resume / wallet hold).
+  ledgerTransactionId: z.string().nullable().optional(),
+  transferId: z.string().nullable().optional(),
+  invoiceId: z.string().nullable().optional(),
+  guestEmail: z.string().nullable().optional(),
+  riskDecision: z.string().nullable().optional(),
+  holdId: z.string().nullable().optional(),
+  challengeRequired: z.boolean().optional(),
 });
 
 export const createCheckoutSessionInputSchema = z.object({
@@ -66,6 +75,10 @@ export const createCheckoutSessionInputSchema = z.object({
   idempotencyKey: idempotencyKeyInputSchema.optional(),
   expiresInMinutes: z.number().int().min(1).max(1440).optional(),
   meta: metadataInputSchema.optional(),
+  // Additive (A05): token alias for paymentLinkId (slug from /pay/[token])
+  // and the guest payer email captured before account creation.
+  paymentLinkToken: idInputSchema.optional(),
+  guestEmail: z.string().trim().email().max(255).optional(),
 });
 export const createCheckoutSessionOutputSchema = checkoutSessionDtoSchema;
 export const getCheckoutSessionInputSchema = z.object({ sessionId: idInputSchema });
@@ -73,11 +86,16 @@ export const getCheckoutSessionOutputSchema = checkoutSessionDtoSchema;
 export const payCheckoutSessionInputSchema = z.object({
   sessionId: idInputSchema,
   idempotencyKey: idempotencyKeyInputSchema,
+  // Additive (A05, A04 challenge pattern): step-up completed / guest email.
+  stepUpCompleted: z.boolean().optional(),
+  guestEmail: z.string().trim().email().max(255).optional(),
 });
 export const payCheckoutSessionOutputSchema = z.object({
   session: checkoutSessionDtoSchema,
   transferId: z.string().nullable(),
   ledgerTransactionId: z.string().nullable(),
+  // Additive (A05): purchase invoice created for this checkout.
+  invoiceId: z.string().nullable().optional(),
 });
 export const cancelCheckoutSessionInputSchema = z.object({ sessionId: idInputSchema });
 export const cancelCheckoutSessionOutputSchema = checkoutSessionDtoSchema;
@@ -100,6 +118,10 @@ export const paymentLinkDtoSchema = z.object({
   cancelUrl: z.string().nullable(),
   expiresAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
+  // Additive (A05): shareable token (the slug) and one-time mode.
+  token: z.string().optional(),
+  oneTime: z.boolean().optional(),
+  merchantSlug: z.string().nullable().optional(),
 });
 
 export const createPaymentLinkInputSchema = z.object({
@@ -111,6 +133,9 @@ export const createPaymentLinkInputSchema = z.object({
   successUrl: z.string().trim().max(1024).optional(),
   cancelUrl: z.string().trim().max(1024).optional(),
   expiresAt: z.iso.datetime().optional(),
+  // Additive (A05): merchant id/slug override and one-time mode.
+  merchantId: idInputSchema.optional(),
+  oneTime: z.boolean().optional(),
 });
 export const createPaymentLinkOutputSchema = paymentLinkDtoSchema;
 export const listPaymentLinksInputSchema = paginationInputSchema.extend({
@@ -125,6 +150,11 @@ export const updatePaymentLinkInputSchema = z.object({
   description: z.string().trim().max(1000).optional(),
   amountMinor: amountMinorInputSchema.nullable().optional(),
   status: z.enum(["active", "inactive", "archived"]).optional(),
+  // Additive (A05): mode flip and redirect/expiry edits.
+  oneTime: z.boolean().optional(),
+  successUrl: z.string().trim().max(1024).nullable().optional(),
+  cancelUrl: z.string().trim().max(1024).nullable().optional(),
+  expiresAt: z.iso.datetime().nullable().optional(),
 });
 export const updatePaymentLinkOutputSchema = paymentLinkDtoSchema;
 export const deactivatePaymentLinkInputSchema = z.object({ linkId: idInputSchema });

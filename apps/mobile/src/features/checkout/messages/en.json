@@ -1,0 +1,58 @@
+{
+  "checkout": {
+    "pay": {
+      "title": "Pay with TrustPay",
+      "description": "Review this simulated payment and pay it from your TrustPay wallet. No real money moves.",
+      "merchant": "Merchant",
+      "amount": "Amount",
+      "amountLabel": "Amount",
+      "guestEmailLabel": "Email for your invoice (optional)",
+      "guestEmailHint": "New to TrustPay? Use your email — after paying you can create an account to see your invoice and history.",
+      "pay": "Pay now",
+      "paying": "Paying…",
+      "paidTitle": "Payment complete",
+      "paidDescription": "This checkout is paid. Thank you.",
+      "invoiceReady": "Invoice",
+      "expiredTitle": "This link has expired",
+      "closedTitle": "This link is closed",
+      "notFound": "This payment link was not found.",
+      "unavailable": "This payment link could not be loaded."
+    },
+    "receipt": {
+      "amount": "Amount",
+      "fee": "Merchant fee",
+      "net": "Merchant receives",
+      "reference": "Reference"
+    },
+    "scan": {
+      "title": "Scan or paste a payment link",
+      "description": "Point your camera at a merchant QR code in a full build, or paste the payment link here to open the same checkout.",
+      "cameraTodoTitle": "Camera coming soon",
+      "cameraTodoDescription": "Live QR scanning is not available in this build yet. Paste the link or type the payment code below.",
+      "manualTitle": "Paste payment link",
+      "manualDescription": "Paste a TrustPay pay link (or its code) and continue.",
+      "placeholder": "https://…/pay/<code> or <code>",
+      "open": "Open payment",
+      "paste": "Paste from clipboard",
+      "invalid": "That does not look like a TrustPay payment link. Check the code and try again."
+    },
+    "challenge": {
+      "title": "Verification required",
+      "description": "For your protection, this payment needs an extra verification step before it can complete.",
+      "continue": "Complete verification",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalidAmount": "Enter a valid amount greater than zero.",
+      "insufficientFunds": "Insufficient available balance.",
+      "riskBlocked": "This payment was blocked by risk policy.",
+      "paymentHeld": "This payment is held for review and the funds are frozen.",
+      "alreadyPaid": "This checkout was already paid.",
+      "sessionExpired": "This checkout has expired.",
+      "linkClosed": "This payment link is closed or was already used.",
+      "selfPayment": "You cannot pay your own checkout.",
+      "accountRequired": "Sign in or create a TrustPay account to pay from your wallet."
+    }
+  }
+}

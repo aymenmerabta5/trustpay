@@ -8,6 +8,7 @@ export {
 } from "./composition/ledger";
 export { createLifecycleServiceForRequest } from "./composition/lifecycle";
 export { createDisputesServiceForRequest } from "./composition/disputes";
+export { createCheckoutServiceForRequest } from "./composition/checkout";
 export type {
   BillingCheckoutDto,
   BillingCheckoutInput,

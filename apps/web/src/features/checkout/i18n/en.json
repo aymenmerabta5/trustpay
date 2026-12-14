@@ -1,0 +1,99 @@
+{
+  "checkout": {
+    "links": {
+      "title": "Payment links",
+      "description": "Create a shareable simulated payment link or QR code that anyone can open to pay your merchant wallet.",
+      "createTitle": "Create payment link",
+      "titleLabel": "Title",
+      "descriptionLabel": "Note (optional)",
+      "amountLabel": "Amount",
+      "fixedAmountLabel": "Fixed amount",
+      "currencyLabel": "Currency",
+      "oneTimeLabel": "One-time link (closes after first payment)",
+      "oneTimeBadge": "One-time",
+      "create": "Create link",
+      "creating": "Creating…",
+      "createdTitle": "Payment link created",
+      "listTitle": "Your payment links",
+      "empty": "No payment links yet.",
+      "emptyDescription": "Create your first link above, then share its URL or QR code.",
+      "payLinkLabel": "Pay link",
+      "openAmount": "Payer chooses amount",
+      "qrToggle": "QR code",
+      "qrAlt": "QR code for this payment link",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "unavailable": "Payment links could not be loaded."
+    },
+    "sessions": {
+      "title": "Recent checkouts",
+      "empty": "No checkout sessions yet.",
+      "netLabel": "Merchant net",
+      "invoiceLink": "View invoice"
+    },
+    "pay": {
+      "title": "Pay with TrustPay",
+      "description": "Review this simulated payment and pay it from your TrustPay wallet. No real money moves.",
+      "merchant": "Merchant",
+      "amount": "Amount",
+      "amountLabel": "Amount",
+      "note": "Note",
+      "expires": "Expires",
+      "pay": "Pay now",
+      "paying": "Paying…",
+      "guestEmailLabel": "Email for your invoice (optional)",
+      "guestEmailHint": "New to TrustPay? Use your email — after paying you can create an account to see your invoice and history.",
+      "paidTitle": "Payment complete",
+      "paidDescription": "This checkout is paid. Your invoice is ready below.",
+      "viewInvoice": "View invoice",
+      "expiredTitle": "This link has expired",
+      "closedTitle": "This link is closed",
+      "notFound": "This payment link was not found.",
+      "unavailable": "This payment link could not be loaded."
+    },
+    "receipt": {
+      "amount": "Amount",
+      "fee": "Merchant fee",
+      "net": "Merchant receives",
+      "reference": "Reference"
+    },
+    "invoice": {
+      "title": "Purchase invoice",
+      "description": "Simulated purchase invoice for a completed TrustPay checkout.",
+      "merchant": "TrustPay merchant",
+      "amount": "Amount",
+      "fee": "Merchant fee",
+      "net": "Merchant net",
+      "payerEmail": "Payer email",
+      "issued": "Issued",
+      "download": "Download invoice (PDF)",
+      "downloading": "Preparing…",
+      "downloaded": "Invoice PDF downloaded.",
+      "notFound": "This invoice was not found.",
+      "unavailable": "This invoice could not be loaded."
+    },
+    "challenge": {
+      "title": "Verification required",
+      "description": "For your protection, this payment needs an extra verification step before it can complete.",
+      "continue": "Complete verification",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalidAmount": "Enter a valid amount greater than zero.",
+      "merchantNotFound": "Create a merchant profile before creating payment links.",
+      "slugTaken": "That link address is already taken.",
+      "forbidden": "This belongs to another merchant or user.",
+      "insufficientFunds": "Insufficient available balance.",
+      "riskBlocked": "This payment was blocked by risk policy.",
+      "paymentHeld": "This payment is held for review and the funds are frozen.",
+      "alreadyPaid": "This checkout was already paid.",
+      "sessionExpired": "This checkout has expired.",
+      "linkClosed": "This payment link is closed or was already used.",
+      "selfPayment": "You cannot pay your own checkout.",
+      "accountRequired": "Sign in or create a TrustPay account to pay from your wallet.",
+      "invoiceNotFound": "This invoice was not found.",
+      "invoiceForbidden": "This invoice belongs to another user."
+    }
+  }
+}
