@@ -1,0 +1,107 @@
+{
+  "lab": {
+    "badge": "محاكاة — لا أموال حقيقية",
+    "title": "مختبر الهجمات",
+    "description": "شغّل هجمات محاكاة ضد منظومة TrustPay الحقيقية — المحفظة والتحويلات ومحرك المخاطر — وراقب استجابة الدفاعات. شخصيات مختبرية فقط؛ لا شيء هنا يمس حسابات العرض. تُظهر شارات الخط الزمني المتحركة خطوات ALLOWED وCHALLENGED وHELD وBLOCKED.",
+    "resetSandbox": "إعادة تعيين بيئة الاختبار",
+    "working": "جارٍ العمل…",
+    "runningScenario": "الهجوم قيد التنفيذ…",
+    "runAttack": "شنّ الهجوم",
+    "compareButton": "قارن الدفاع معطّلًا ومفعّلًا",
+    "retry": "إعادة المحاولة",
+    "loadError": "مختبر الهجمات غير متاح",
+    "loadErrorDescription": "تعذّر تحميل السيناريوهات والدفاعات والتشغيلات. حاول مجددًا.",
+    "errorTitle": "حدث خطأ ما",
+    "scenariosTitle": "السيناريوهات",
+    "inspect": "فحص",
+    "turnDefenseOn": "تفعيل الدفاع",
+    "turnDefenseOff": "تعطيل الدفاع",
+    "defenseOn": "الدفاع مفعّل",
+    "defenseOff": "الدفاع معطّل",
+    "expectedDefense": "الدفاع المتوقع",
+    "timelineTitle": "الخط الزمني للخطوات",
+    "timelineDescription": "كل خطوة هجوم مسجلة عبر الخدمات الحقيقية مع قرار المخاطر.",
+    "noStepsTitle": "لا خطوات بعد",
+    "noStepsDescription": "شغّل هجومًا لترى خطواته هنا.",
+    "verdictTitle": "الحكم",
+    "verdictDescription": "الأموال المستنزفة من بيئة الاختبار بخطوات هجوم مكتملة، والقاعدة التي أوقفت الهجوم.",
+    "verdictStopped": "تم إيقافه",
+    "verdictSucceeded": "نجح الهجوم",
+    "verdictBaseline": "مسموح كما هو متوقع",
+    "drained": "المستنزف من بيئة الاختبار",
+    "fundingSpent": "تمويل بيئة الاختبار",
+    "stoppedBy": "أوقفته",
+    "stepsSummary": "الخطوات",
+    "stepsCounts": "{allowed} مسموح · {challenged} متحدى · {held} محتجزة · {blocked} محظورة",
+    "noRunTitle": "لا تشغيل محدد",
+    "noRunDescription": "شغّل هجومًا لترى حكمه هنا.",
+    "comparisonTitle": "الدفاع معطّل مقابل مفعّل",
+    "comparisonDescription": "نفس السيناريو منفذ مرتين — الدفاعات معطلة أولًا ثم مفعلة. تُستعاد حالة القواعد دائمًا بعد ذلك.",
+    "compareOff": "الدفاع معطّل",
+    "compareOn": "الدفاع مفعّل",
+    "riskFeedTitle": "أحداث المخاطر",
+    "riskFeedDescription": "القواعد التي انطلقت خلال هذا التشغيل مع قراراتها.",
+    "noRiskEventsTitle": "لا أحداث مخاطر",
+    "noRiskEventsDescription": "لم تنطلق أي قاعدة في هذا التشغيل.",
+    "recentRunsTitle": "التشغيلات الأخيرة",
+    "recentRunsDescription": "اختر تشغيلًا لفحص خطه الزمني.",
+    "noRunsTitle": "لا تشغيلات بعد",
+    "noRunsDescription": "ستظهر تشغيلات المختبر المكتملة هنا.",
+    "errors": {
+      "unauthorized": "تحتاج إلى تسجيل الدخول للمتابعة.",
+      "forbidden": "يمكن للمشرفين فقط تشغيل مختبر الهجمات.",
+      "invalid": "هذا الطلب غير صالح.",
+      "notFound": "تشغيل المختبر هذا غير موجود.",
+      "labUser": "تشغيلات المختبر تستهدف حسابات مختبرية مخصصة فقط.",
+      "generic": "تعذّر إكمال عملية المختبر. حاول مجددًا."
+    },
+    "decisions": {
+      "allowed": "ALLOWED",
+      "challenged": "CHALLENGED",
+      "held": "HELD",
+      "blocked": "BLOCKED"
+    },
+    "scenarios": {
+      "baseline": {
+        "title": "دفعة مشروعة أساسية",
+        "description": "شحن وتحويل صغيران يجب السماح بهما."
+      },
+      "card_testing": {
+        "title": "اختبار البطاقات",
+        "description": "15 مجسّات صغيرة متتالية لاختبار بطاقات محاكاة."
+      },
+      "account_takeover": {
+        "title": "الاستيلاء على الحساب",
+        "description": "جهاز جديد يستنزف 2,000.00 دولار إلى مستلم جديد."
+      },
+      "phishing_payout": {
+        "title": "دفعة تصيّد",
+        "description": "تُخدع الضحية للدفع إلى هوية مدرجة في القائمة السوداء."
+      },
+      "structuring": {
+        "title": "التجميع دون الحد",
+        "description": "8 تحويلات بقيمة 990.00 دولارًا دون حد 1,000.00 دولار بقليل."
+      },
+      "velocity_fraud": {
+        "title": "احتيال السرعة",
+        "description": "12 إرسالًا سريعًا بين الأفراد يستنزف محفظة الضحية."
+      },
+      "refund_abuse": {
+        "title": "إساءة طلب الاسترداد",
+        "description": "5 طلبات استرداد خلال ساعة على عملية شراء واحدة."
+      },
+      "chargeback_abuse": {
+        "title": "إساءة رد الرسوم",
+        "description": "ينازع المشتري بعد تأكيد التسليم."
+      },
+      "merchant_collusion": {
+        "title": "تواطؤ التاجر",
+        "description": "تحويلات دائرية بقيمة 990.00 دولارًا بين حسابات مرتبطة."
+      },
+      "credential_stuffing": {
+        "title": "حشو بيانات الاعتماد",
+        "description": "20 محاولة تسجيل دخول فاشلة تُعاد على حساب واحد."
+      }
+    }
+  }
+}

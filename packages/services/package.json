@@ -16,7 +16,8 @@
     "./wallet": "./src/wallet/index.ts",
     "./profiles": "./src/profiles/index.ts",
     "./risk": "./src/risk/index.ts",
-    "./transfers": "./src/transfers/index.ts"
+    "./transfers": "./src/transfers/index.ts",
+    "./lab": "./src/lab/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
