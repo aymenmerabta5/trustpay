@@ -1,0 +1,13 @@
+naa_section,naa_label_fr,scf_revenue_account,scf_account_label_fr,note
+A,"Agriculture, sylviculture et pêche",70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+C,Industries manufacturières,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+F,Construction,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+G,Commerce ; réparation d'automobiles et de motocycles,700,Ventes de marchandises,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+H,Transports et entreposage,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+I,Hébergement et restauration,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+J,Information et communication,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+M,"Activités spécialisées, scientifiques et techniques",70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+N,Activités de services administratifs et de soutien,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+Q,Santé humaine et action sociale,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+S,Autres activités de services,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.
+AUTRES,Secteur non renseigné / < 15 000 agents,70,Ventes de marchandises/produits/services,Conservative mapping; only accounts verified in the ONCA plan-comptable tool are used.

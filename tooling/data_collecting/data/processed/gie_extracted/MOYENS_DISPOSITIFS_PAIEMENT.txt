@@ -1,0 +1,421 @@
+PDF: MOYENS_DISPOSITIFS_PAIEMENT.pdf
+pages: 9
+
+--- page 1 ---
+Source GIE Monétique 1
+
+--- page 2 ---
+Parcours de lecture
+01 CARTES INTERBANCAIRES
+02 PARC ATM
+03 PARC TPE
+04 PARC WEB-MARCHANDS
+Source GIE Monétique 2
+
+[table 1]
+ |  |  |  |  | 
+ | 01 |  |  | CARTES INTERBANCAIRES | 
+ |  |  |  |  | 
+
+[table 2]
+ |  |  | 
+ | 02 |  | PARC ATM
+ |  |  | 
+
+[table 3]
+ |  |  | 
+ | 03 |  | PARC TPE
+ |  |  | 
+
+[table 4]
+ |  |  | 
+ | 04 |  | PARC WEB-MARCHANDS
+ |  |  | 
+
+--- page 3 ---
+Les chiffres clés-Fin octobre 2026-
+24,08 M 10,52 M
+Cartes en circulation Cartes actives
+5 000
+1 119
+135 932
+ATM en
+Web-marchands
+exploitation TPE en exploitation
+Source GIE Monétique 3
+
+[table 1]
+ |  |  |  |  |  | 
+ | 24,08 M |  |  | 10,52 M |  | 
+ | Cartes en circulation |  |  | Cartes actives |  | 
+5 000
+ATM en
+exploitation |  | 135 932
+TPE en exploitation |  |  | 1 119
+Web-marchands | 
+
+[table 2]
+5 000
+ATM en
+exploitation
+
+[table 3]
+135 932
+TPE en exploitation
+
+[table 4]
+1 119
+Web-marchands
+
+--- page 4 ---
+Cartes interbancaires
+Cartes interbancaires en circulation
+Année Total cartes
+Évolution
+2026 en circulation
+Janv-26 22 122 735 /
+Févr-26 22 336 752 0,97%
+Mars-26 22 528 684 0,86%
+Avr-26 22 734 822 0,92%
+Mai-26 22 987 215 1,11%
+Juin-26 23 082 475 0,41%
+Juil-26 23 286 895 0,89%
+Août-26 23 544 616 1,11%
+Sept-26 23 803 861 1,10%
+Oct-26 24 077 212 1,15%
+À fin octobre 2026, le parc total de cartes de paiement a atteint 24,08 millions
+d’unités, contre 22,12 millions en janvier 2026, enregistrant ainsi une progression
+de 08,83% sur la période, correspondant à près de 1,95 million de cartes
+supplémentaires.
+Cette évolution est demeurée positive tout au long de la période, avec un rythme de
+croissance mensuel relativement régulier, avoisinant 01% par mois.
+Cartes interbancaires en circulation par produit
+Nombre de cartes
+Année
+CIB Épargne Débit CIB
+2026 Edahabia Total
+Particulier Particulier Différé Affaire
+Janv-26 2 298 785 1 705 878 26 695 262 745 17 828 632 22 122 735
+Févr-26 2 350 560 1 708 131 28 038 268 292 17 981 731 22 122 735
+Mars-26 2 344 902 1 714 998 29 480 272 864 18 166 440 22 336 752
+Avr-26 2 369 388 1 721 481 31 094 278 442 18 334 417 22 528 684
+Mai-26 2 404 540 1 728 401 32 408 285 646 18 536 220 22 734 822
+Juin-26 2 428 218 1 735 579 33 355 290 441 18 594 882 22 987 215
+Juil-26 2 453 057 1 746 403 33 780 293 832 18 759 823 23 082 475
+Août-26 2 485 489 1 749 710 34 208 296 199 18 979 010 23 286 895
+Sept-26 2 531 409 1 752 807 34 783 301 227 19 183 635 23 544 616
+Oct-26 2 588 376 1 783 433 36 363 305 076 19 363 964 24 077 212
+Source GIE Monétique 4
+
+[table 1]
+ | Année |  |  | Total cartes |  | Évolution |  | 
+ | 2026 |  |  | en circulation |  |  |  | 
+Janv-26 |  |  | 22 122 735 |  |  |  | / | 
+ | Févr-26 |  |  | 22 336 752 |  |  | 0,97% | 
+Mars-26 |  |  | 22 528 684 |  |  | 0,86% |  | 
+ | Avr-26 |  |  | 22 734 822 |  |  | 0,92% | 
+Mai-26 |  |  | 22 987 215 |  |  | 1,11% |  | 
+ | Juin-26 |  |  | 23 082 475 |  |  | 0,41% | 
+Juil-26 |  |  | 23 286 895 |  |  | 0,89% |  | 
+ | Août-26 |  |  | 23 544 616 |  |  | 1,11% | 
+Sept-26 |  |  | 23 803 861 |  |  | 1,10% |  | 
+ | Oct-26 |  |  | 24 077 212 |  |  | 1,15% | 
+
+[table 2]
+Année
+2026 |  |  |  | Nombre de cartes |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+ |  |  |  | CIB |  |  | Épargne |  |  | Débit |  |  | CIB |  | Edahabia |  |  | Total |  | 
+ |  |  |  | Particulier |  |  | Particulier |  |  | Différé |  |  | Affaire |  |  |  |  |  |  | 
+Janv-26 |  |  | 2 298 785 |  |  | 1 705 878 |  |  | 26 695 |  |  | 262 745 |  |  | 17 828 632 |  |  | 22 122 735 |  | 
+ | Févr-26 |  |  | 2 350 560 |  |  | 1 708 131 |  |  | 28 038 |  |  | 268 292 |  |  | 17 981 731 |  |  | 22 122 735 | 
+Mars-26 |  |  | 2 344 902 |  |  | 1 714 998 |  |  | 29 480 |  |  | 272 864 |  |  | 18 166 440 |  |  | 22 336 752 |  | 
+ | Avr-26 |  |  | 2 369 388 |  |  | 1 721 481 |  |  | 31 094 |  |  | 278 442 |  |  | 18 334 417 |  |  | 22 528 684 | 
+Mai-26 |  |  | 2 404 540 |  |  | 1 728 401 |  |  | 32 408 |  |  | 285 646 |  |  | 18 536 220 |  |  | 22 734 822 |  | 
+ | Juin-26 |  |  | 2 428 218 |  |  | 1 735 579 |  |  | 33 355 |  |  | 290 441 |  |  | 18 594 882 |  |  | 22 987 215 | 
+Juil-26 |  |  | 2 453 057 |  |  | 1 746 403 |  |  | 33 780 |  |  | 293 832 |  |  | 18 759 823 |  |  | 23 082 475 |  | 
+ | Août-26 |  |  | 2 485 489 |  |  | 1 749 710 |  |  | 34 208 |  |  | 296 199 |  |  | 18 979 010 |  |  | 23 286 895 | 
+Sept-26 |  |  | 2 531 409 |  |  | 1 752 807 |  |  | 34 783 |  |  | 301 227 |  |  | 19 183 635 |  |  | 23 544 616 |  | 
+ | Oct-26 |  |  | 2 588 376 |  |  | 1 783 433 |  |  | 36 363 |  |  | 305 076 |  |  | 19 363 964 |  |  | 24 077 212 | 
+
+[table 3]
+Année
+2026
+
+--- page 5 ---
+L’évolution du parc de cartes en circulation est principalement portée par les cartes
+Edahabia, qui représentent, au mois d’octobre, 80,42% du parc total des cartes en
+circulation, contre 19,58% pour les cartes CIB.
+Les cartes « CIB affaires » ne représentent que 6,47% de l’ensemble des cartes « CIB »
+en circulation, soit une part à 1,27% du total des cartes en circulation.
+De leur côté, les cartes particulier Épargne et Débit Différé ont connu des progressions
+continues du mois au mois.
+Cartes interbancaires en circulation par technologie
+Année Nombre de cartes
+2026 Contact Only Dual Interface Total
+Janv-26 21 653 389 469 346 22 122 735
+Févr-26 21 857 119 479 633 22 336 752
+Mars-26 22 041 517 487 167 22 528 684
+Avr-26 22 237 538 497 284 22 734 822
+Mai-26 22 485 780 501 435 22 987 215
+Juin-26 22 572 489 509 986 23 082 475
+Juil-26 22 764 560 522 335 23 286 895
+Août-26 22 993 541 551 075 23 544 616
+Sept-26 23 244 185 559 676 23 803 861
+Oct-26 23 511 570 565 642 24 077 212
+Entre janvier et octobre 2026, le parc de cartes a progressé de manière continue. Cette
+évolution est portée principalement par les cartes Contact Only, qui représentent
+97,65% du parc. La part des cartes Dual Interface n’est que de 02,35% pour un
+nombre de 565 642 cartes.
+Source GIE Monétique 5
+
+[table 1]
+ | Année |  |  | Nombre de cartes |  |  |  |  |  |  | 
+ | 2026 |  |  | Contact Only |  |  | Dual Interface |  |  | Total | 
+Janv-26 |  |  | 21 653 389 |  |  | 469 346 |  |  | 22 122 735 |  | 
+ | Févr-26 |  |  | 21 857 119 |  |  | 479 633 |  |  | 22 336 752 | 
+Mars-26 |  |  | 22 041 517 |  |  | 487 167 |  |  | 22 528 684 |  | 
+ | Avr-26 |  |  | 22 237 538 |  |  | 497 284 |  |  | 22 734 822 | 
+Mai-26 |  |  | 22 485 780 |  |  | 501 435 |  |  | 22 987 215 |  | 
+ | Juin-26 |  |  | 22 572 489 |  |  | 509 986 |  |  | 23 082 475 | 
+Juil-26 |  |  | 22 764 560 |  |  | 522 335 |  |  | 23 286 895 |  | 
+ | Août-26 |  |  | 22 993 541 |  |  | 551 075 |  |  | 23 544 616 | 
+Sept-26 |  |  | 23 244 185 |  |  | 559 676 |  |  | 23 803 861 |  | 
+ | Oct-26 |  |  | 23 511 570 |  |  | 565 642 |  |  | 24 077 212 | 
+
+--- page 6 ---
+Cartes actives1
+Nombre de cartes actives
+Année
+Ratio
+2026 CIB Edahabia Total
+(Cartes actives/Cartes en circulation)
+Janv-26 770 745 8 803 946 9 574 691 43,28%
+Févr-26 683 033 8 998 707 9 681 740 43,34%
+Mars-26 660 599 8 938 074 9 598 673 42,61%
+Avr-26 643 937 9 200 892 9 844 829 43,30%
+Mai-26 667 152 9 326 989 9 994 141 43,48%
+Juin-26 634 605 9 878 701 10 513 306 45,55%
+Juil-26 712 940 9 769 807 10 482 747 45,02%
+Août-26 729 535 9 306 451 10 035 986 42,63%
+Sept-26 744 427 9 938 723 10 683 150 44,88%
+Oct-26 749 865 9 770 429 10 520 294 43,76%
+Le nombre total de cartes actives a enregistré une évolution globalement positive entre
+janvier et octobre 2026, passant de 9,57 millions de cartes 43,28% à 10,52 millions
+43,76%, soit une progression de 9,88%. Cette progression a toutefois été marquée
+par des fluctuations mensuelles.
+La période allant de janvier à octobre 2026 a été marquée par une progression du
+parc de cartes en circulation, accompagnée d’une augmentation du nombre de cartes
+effectivement utilisées. Toutefois, cette évolution demeure contrastée selon les
+catégories de cartes.
+Il convient néanmoins de souligner que le taux d’inactivité du parc demeure élevé,
+dans la mesure où plus de 50% des cartes n’ont enregistré aucune transaction
+durant cette période.
+Source GIE Monétique 6
+
+[table 1]
+Année
+2026 |  |  |  | Nombre de cartes actives |  |  |  |  |  |  |  |  |  | 
+ |  |  | CIB |  |  | Edahabia |  |  | Total |  |  |  | Ratio | 
+ |  |  |  |  |  |  |  |  |  |  |  |  | (Cartes actives/Cartes en circulation) | 
+Janv-26 |  |  | 770 745 |  |  | 8 803 946 |  |  | 9 574 691 |  |  | 43,28% |  | 
+ | Févr-26 |  |  | 683 033 |  |  | 8 998 707 |  |  | 9 681 740 |  |  | 43,34% | 
+Mars-26 |  |  | 660 599 |  |  | 8 938 074 |  |  | 9 598 673 |  |  |  | 42,61% | 
+ | Avr-26 |  |  | 643 937 |  |  | 9 200 892 |  |  | 9 844 829 |  |  | 43,30% | 
+Mai-26 |  |  | 667 152 |  |  | 9 326 989 |  |  | 9 994 141 |  |  | 43,48% |  | 
+ | Juin-26 |  |  | 634 605 |  |  | 9 878 701 |  |  | 10 513 306 |  |  | 45,55% | 
+Juil-26 |  |  | 712 940 |  |  | 9 769 807 |  |  | 10 482 747 |  |  | 45,02% |  | 
+ | Août-26 |  |  | 729 535 |  |  | 9 306 451 |  |  | 10 035 986 |  |  | 42,63% | 
+Sept-26 |  |  | 744 427 |  |  | 9 938 723 |  |  | 10 683 150 |  |  | 44,88% |  | 
+ | Oct-26 |  |  | 749 865 |  |  | 9 770 429 |  |  | 10 520 294 |  |  | 43,76% | 
+
+[table 2]
+Année
+2026
+
+[table 3]
+ |  | 
+ | La période allant de janvier à octobre 2026 a été marquée par une progression du | 
+ | parc de cartes en circulation, accompagnée d’une augmentation du nombre de cartes | 
+ | effectivement utilisées. Toutefois, cette évolution demeure contrastée selon les | 
+ | catégories de cartes. | 
+ | Il convient néanmoins de souligner que le taux d’inactivité du parc demeure élevé, | 
+ | dans la mesure où plus de 50% des cartes n’ont enregistré aucune transaction | 
+ | durant cette période. | 
+ |  | 
+
+--- page 7 ---
+Distributeur/Guichet Automatique de Billets
+Nombre d'ATM (GAB/DAB) Nombre d'ATM/
+Année
+en exploitation 100 000 personnes adultes
+Janv-26 4 699 14,07
+Févr-26 4 710 14,11
+Mars-26 4 713 14,12
+Avr-26 4 756 14,24
+Mai-26 4 849 14,52
+Juin-26 4 919 14,73
+Juil-26 4 960 14,86
+Août-26 4 967 14,88
+Sept-26 4 971 14,89
+Oct-26 5 000 14,98
+À fin octobre 2026, le nombre total de DAB/GAB en exploitation a atteint 5 000 ATM,
+correspondant à un ratio de 14,98 automates pour 100 000 personnes adultes. À
+titre de comparaison, la moyenne mondiale s'établissait à 41,91 automates pour
+100 000 personnes adultes en 2024.
+À fin octobre 2026, le parc des distributeurs automatiques de billets (ATM) a
+enregistré une augmentation nette de 301 unités par rapport à janvier 2026. Cette
+évolution traduit la poursuite de l’extension du réseau de distribution automatique
+et contribue à améliorer l’accessibilité aux services monétiques. Le renforcement de
+ce parc vise notamment à accompagner le développement des usages liés aux
+retraits d’espèces et aux autres services bancaires proposés à travers les
+distributeurs automatiques.
+Source GIE Monétique 7
+
+[table 1]
+Année |  |  |  | Nombre d'ATM (GAB/DAB) |  |  | Nombre d'ATM/ | 
+ |  |  |  | en exploitation |  |  | 100 000 personnes adultes | 
+Janv-26 |  |  | 4 699 |  |  | 14,07 |  | 
+ | Févr-26 |  |  | 4 710 |  |  | 14,11 | 
+Mars-26 |  |  | 4 713 |  |  | 14,12 |  | 
+ | Avr-26 |  |  | 4 756 |  |  | 14,24 | 
+Mai-26 |  |  | 4 849 |  |  | 14,52 |  | 
+ | Juin-26 |  |  | 4 919 |  |  | 14,73 | 
+Juil-26 |  |  | 4 960 |  |  | 14,86 |  | 
+ | Août-26 |  |  | 4 967 |  |  | 14,88 | 
+Sept-26 |  |  | 4 971 |  |  | 14,89 |  | 
+ | Oct-26 |  |  | 5 000 |  |  | 14,98 | 
+
+[table 2]
+ |  | 
+ | À fin octobre 2026, le parc des distributeurs automatiques de billets (ATM) a | 
+ | enregistré une augmentation nette de 301 unités par rapport à janvier 2026. Cette | 
+ | évolution traduit la poursuite de l’extension du réseau de distribution automatique | 
+ | et contribue à améliorer l’accessibilité aux services monétiques. Le renforcement de | 
+ | ce parc vise notamment à accompagner le développement des usages liés aux | 
+ | retraits d’espèces et aux autres services bancaires proposés à travers les | 
+ | distributeurs automatiques. | 
+ |  | 
+
+--- page 8 ---
+Terminaux de Paiement Électronique
+Nombre de TPE
+Année Évolution
+en exploitation
+Janv-26 78 924 /
+Févr-26 78 295 -0,80%
+Mars-26 104 472 33,43%
+Avr-26 112 046 7,25%
+Mai-26 115 837 3,38%
+Juin-26 119 430 3,10%
+Juil-26 116 315 -2,61%
+Août-26 126 115 8,43%
+Sept-26 129 231 2,47%
+Oct-26 135 932 5,19%
+Le parc de TPE a atteint 135 932 terminaux en octobre 2026 contre 78 924 en janvier,
+soit une augmentation significative de 57 008 terminaux (+72,23%).
+À fin octobre 2026, le parc de TPE en exploitation a poursuivi sa progression,
+traduisant les efforts soutenus des membres du GIE Monétique et des acteurs
+techniques concernés, notamment : la SATIM, SSB et les prestataires agréés, en vue
+d’étendre le réseau d’acceptation et de favoriser la dotation des différents secteurs
+d’activité, tant publics que privés de dispositifs de paiement électronique.
+La dynamique de dotation des commerçants en TPE se poursuit, soutenue par les
+efforts engagés en vue d’en consolider le rythme et de l’accélérer davantage, dans la
+perspective d’élargir progressivement le réseau d’acceptation des paiements
+électroniques et d’en renforcer la couverture à l’échelle nationale.
+Source GIE Monétique 8
+
+[table 1]
+Année |  |  | Nombre de TPE
+en exploitation |  |  | Évolution |  | 
+Janv-26 |  |  | 78 924 |  |  |  | / | 
+ | Févr-26 |  |  | 78 295 |  |  | -0,80% | 
+Mars-26 |  |  | 104 472 |  |  |  | 33,43% | 
+ | Avr-26 |  |  | 112 046 |  |  | 7,25% | 
+Mai-26 |  |  | 115 837 |  |  |  | 3,38% | 
+ | Juin-26 |  |  | 119 430 |  |  | 3,10% | 
+Juil-26 |  |  | 116 315 |  |  |  | -2,61% | 
+ | Août-26 |  |  | 126 115 |  |  | 8,43% | 
+Sept-26 |  |  | 129 231 |  |  |  | 2,47% | 
+ | Oct-26 |  |  | 135 932 |  |  | 5,19% | 
+
+[table 2]
+Nombre de TPE
+en exploitation
+
+[table 3]
+ |  | 
+ | À fin octobre 2026, le parc de TPE en exploitation a poursuivi sa progression, | 
+ | traduisant les efforts soutenus des membres du GIE Monétique et des acteurs | 
+ | techniques concernés, notamment : la SATIM, SSB et les prestataires agréés, en vue | 
+ | d’étendre le réseau d’acceptation et de favoriser la dotation des différents secteurs | 
+ | d’activité, tant publics que privés de dispositifs de paiement électronique. | 
+ | La dynamique de dotation des commerçants en TPE se poursuit, soutenue par les | 
+ | efforts engagés en vue d’en consolider le rythme et de l’accélérer davantage, dans la | 
+ | perspective d’élargir progressivement le réseau d’acceptation des paiements | 
+ | électroniques et d’en renforcer la couverture à l’échelle nationale. | 
+ |  | 
+
+--- page 9 ---
+Web-marchands
+Année Nombre de web-
+Évolution
+2026 marchands
+Janv-26 644 /
+Févr-26 859 33,39%
+Mars-26 859 _
+Avr-26 886 3,14%
+Mai-26 985 11,17%
+Juin-26 1 004 1,93%
+Juil-26 1 051 4,68%
+Août-26 1 084 3,14%
+Sept-26 1 109 2,31%
+Oct-26 1 119 0,90%
+Le nombre de web-marchands est passé de 644 en janvier à 1 119 en octobre, soit
+une hausse de 475 nouveaux web-marchands, soit une évolution de 73,76%.
+L’évolution des besoins et la transformation progressive des habitudes de
+consommation et d’utilisation des services, conjuguées à l’essor du commerce
+électronique et des services numériques, ont contribué à une progression significative
+du nombre de web-marchands intégrés à la plateforme de paiement sur Internet.
+Dans cette perspective, l’allègement de la procédure d’intégration à ladite plateforme,
+concrétisé par la mise en exploitation du portail CIBWeb en 2022, a constitué un levier
+important d’accélération du processus d’intégration des commerçants et des
+administrations.
+Cette dynamique a connu une accélération particulière à partir de 2023, année
+marquée par l’intégration de plusieurs administrations et établissements publics,
+notamment la Direction Générale du Domaine National, la Direction Générale des
+Impôts, la Direction Générale des Douanes, le Ministère de la Justice, ainsi que des
+organismes tels que l’OPGI et l’AADL. Elle s’est également étendue aux plateformes de
+type « Marketplace ».
+Source GIE Monétique 9
+
+[table 1]
+ | Année |  |  | Nombre de web- |  | Évolution |  | 
+ | 2026 |  |  | marchands |  |  |  | 
+Janv-26 |  |  | 644 |  |  |  | / | 
+ | Févr-26 |  |  | 859 |  |  | 33,39% | 
+Mars-26 |  |  | 859 |  |  |  | _ | 
+ | Avr-26 |  |  | 886 |  |  | 3,14% | 
+Mai-26 |  |  | 985 |  |  |  | 11,17% | 
+ | Juin-26 |  |  | 1 004 |  |  | 1,93% | 
+Juil-26 |  |  | 1 051 |  |  |  | 4,68% | 
+ | Août-26 |  |  | 1 084 |  |  | 3,14% | 
+Sept-26 |  |  | 1 109 |  |  |  | 2,31% | 
+ | Oct-26 |  |  | 1 119 |  |  | 0,90% | 
+
+[table 2]
+ |  | 
+ | L’évolution des besoins et la transformation progressive des habitudes de | 
+ | consommation et d’utilisation des services, conjuguées à l’essor du commerce | 
+ | électronique et des services numériques, ont contribué à une progression significative | 
+ | du nombre de web-marchands intégrés à la plateforme de paiement sur Internet. | 
+ | Dans cette perspective, l’allègement de la procédure d’intégration à ladite plateforme, | 
+ | concrétisé par la mise en exploitation du portail CIBWeb en 2022, a constitué un levier | 
+ | important d’accélération du processus d’intégration des commerçants et des | 
+ | administrations. | 
+ | Cette dynamique a connu une accélération particulière à partir de 2023, année | 
+ | marquée par l’intégration de plusieurs administrations et établissements publics, | 
+ | notamment la Direction Générale du Domaine National, la Direction Générale des | 
+ | Impôts, la Direction Générale des Douanes, le Ministère de la Justice, ainsi que des | 
+ | organismes tels que l’OPGI et l’AADL. Elle s’est également étendue aux plateformes de | 
+ | type « Marketplace ». | 
+ |  | 

@@ -1,0 +1,106 @@
+PDF: ACTIVITÉ_RETRAIT_SUR_ATM.pdf
+pages: 4
+
+--- page 1 ---
+Source GIE Monétique 1
+
+--- page 2 ---
+Parcours de lecture
+01 Évolution mensuelle
+Valeur moyenne par opération
+02
+de retrait
+Source GIE Monétique 2
+
+[table 1]
+ |  |  |  |  | 
+ | 01 |  |  | Évolution mensuelle | 
+ |  |  |  |  | 
+
+[table 2]
+ |  |  | 
+02 |  | Valeur moyenne par opération | 
+ |  | de retrait | 
+ |  |  | 
+
+--- page 3 ---
+Activité retrait sur ATM
+Évolution mensuelle
+Année Évolution Évolution
+Volume1 Valeur2
+2026 en volume en valeur
+Janv-26 20 012 975 376 007 060 500,00 / /
+Févr-26 19 912 319 378 609 457 050,00 -0,50% 0,69%
+Mars-26 23 273 890 441 340 918 500,00 16,29% 17,38%
+Avr-26 21 855 387 388 319 148 000,00 -6,09% -12,01%
+Mai-26 24 293 074 472 959 147 000,00 11,15% 21,80%
+Juin-26 21 966 608 391 277 094 500,00 -9,58% -17,27%
+Juil-26 23 582 310 425 881 544 000,00 7,36% 8,84%
+Août-26 24 057 817 431 725 539 500,00 2,02% 1,37%
+Sept-26 25 493 653 471 101 348 000,00 5,97% 9,12%
+Oct-26 24 868 875 440 233 450 500,00 -2,45% -6,55%
+En volume de transactions mensuel, l’activité retrait a enregistré une progression de
+plus de quatre (04) millions de transactions en comparant le mois de janvier à octobre
+2026, passant ainsi de 20,01 millions en janvier à 24,87 millions en octobre. Le
+montant mensuel correspondant est passé quant à lui, de 376,01 à 440,23 milliards
+DZD.
+En termes de volumes et de valeurs mensuels concernant les retraits effectués sur les
+ATM (DAB/GAB), l’analyse fait ressortir des fluctuations au cours de la période
+étudiée, avec des niveaux particulièrement élevés en mars et en mai, sous l’effet
+notamment des besoins accrus en liquidités liés aux périodes des fêtes religieuses et
+du mois sacré.
+Il y a lieu de mentionner qu’à partir du début de semestre 2026, l’activité retrait
+enregistre un niveau de volume et de valeur important comparativement au premier
+semestre de la même année, confirmant la place des retraits par cartes au sein de la
+société.
+1 Nombre total de transactions réalisées
+2 Montant total de transactions réalisées
+Source GIE Monétique 3
+
+[table 1]
+ | Année |  | Volume1 |  |  | Valeur2 |  |  |  | Évolution |  |  | Évolution | 
+ | 2026 |  |  |  |  |  |  |  |  | en volume |  |  | en valeur | 
+Janv-26 |  |  |  | 20 012 975 |  |  | 376 007 060 500,00 |  | / |  |  | / |  | 
+ | Févr-26 |  |  | 19 912 319 |  |  | 378 609 457 050,00 |  |  | -0,50% |  |  | 0,69% | 
+Mars-26 |  |  | 23 273 890 |  |  |  | 441 340 918 500,00 |  |  | 16,29% |  | 17,38% |  | 
+ | Avr-26 |  |  | 21 855 387 |  |  | 388 319 148 000,00 |  |  | -6,09% |  |  | -12,01% | 
+Mai-26 |  |  | 24 293 074 |  |  |  | 472 959 147 000,00 |  | 11,15% |  |  |  | 21,80% | 
+ | Juin-26 |  |  | 21 966 608 |  |  | 391 277 094 500,00 |  |  | -9,58% |  |  | -17,27% | 
+Juil-26 |  |  | 23 582 310 |  |  |  | 425 881 544 000,00 |  | 7,36% |  |  | 8,84% |  | 
+ | Août-26 |  |  | 24 057 817 |  |  | 431 725 539 500,00 |  |  | 2,02% |  |  | 1,37% | 
+Sept-26 |  |  | 25 493 653 |  |  |  | 471 101 348 000,00 |  | 5,97% |  |  | 9,12% |  | 
+ | Oct-26 |  |  | 24 868 875 |  |  | 440 233 450 500,00 |  |  | -2,45% |  |  | -6,55% | 
+
+--- page 4 ---
+Valeur moyenne par opération de retrait
+Année Valeur3 moyenne
+Volume Valeur
+2026 /Retrait
+Janv-26 20 012 975 376 007 060 500,00 18 788,16
+Févr-26 19 912 319 378 609 457 050,00 19 013,83
+Mars-26 23 273 890 441 340 918 500,00 18 962,92
+Avr-26 21 855 387 388 319 148 000,00 17 767,66
+Mai-26 24 293 074 472 959 147 000,00 19 468,89
+Juin-26 21 966 608 391 277 094 500,00 17 812,36
+Juil-26 23 582 310 425 881 544 000,00 18 059,37
+Août-26 24 057 817 431 725 539 500,00 17 945,33
+Sept-26 25 493 653 471 101 348 000,00 18 479,16
+Oct-26 24 868 875 440 233 450 500,00 17 702,19
+Sur la période janvier-octobre 2026, la valeur moyenne par opération de retrait est
+restée relativement stable, oscillant entre 17 000,00 et 19 000,00 DZD.
+3 Montant moyen de transactions réalisées
+Source GIE Monétique 4
+
+[table 1]
+ | Année |  | Volume |  |  | Valeur |  |  |  | Valeur3 moyenne | 
+ | 2026 |  |  |  |  |  |  |  |  | /Retrait | 
+Janv-26 |  |  |  | 20 012 975 |  |  | 376 007 060 500,00 |  |  | 18 788,16 | 
+ | Févr-26 |  |  | 19 912 319 |  |  | 378 609 457 050,00 |  |  | 19 013,83 | 
+Mars-26 |  |  | 23 273 890 |  |  |  | 441 340 918 500,00 |  |  | 18 962,92 | 
+ | Avr-26 |  |  | 21 855 387 |  |  | 388 319 148 000,00 |  |  | 17 767,66 | 
+Mai-26 |  |  | 24 293 074 |  |  |  | 472 959 147 000,00 |  |  | 19 468,89 | 
+ | Juin-26 |  |  | 21 966 608 |  |  | 391 277 094 500,00 |  |  | 17 812,36 | 
+Juil-26 |  |  | 23 582 310 |  |  |  | 425 881 544 000,00 |  |  | 18 059,37 | 
+ | Août-26 |  |  | 24 057 817 |  |  | 431 725 539 500,00 |  |  | 17 945,33 | 
+Sept-26 |  |  | 25 493 653 |  |  |  | 471 101 348 000,00 |  |  | 18 479,16 | 
+ | Oct-26 |  |  | 24 868 875 |  |  | 440 233 450 500,00 |  |  | 17 702,19 | 

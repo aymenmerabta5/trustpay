@@ -1,0 +1,391 @@
+PDF: ACTIVITÉ_PAIEMENT_MOBILE.pdf
+pages: 9
+
+--- page 1 ---
+Source GIE Monétique 1
+
+--- page 2 ---
+Parcours de lecture
+Activité paiement mobile intra-bancaire
+➢ Évolution mensuelle
+01
+➢ Valeur moyenne par opération de
+paiement mobile
+Activité transfert P2P intra-bancaire
+➢ Évolution mensuelle
+02
+➢ Valeur moyenne par opération de
+transfert P2P
+Activité paiement mobile interbancaire
+➢ Activité « paiement QR-Code » en
+03
+interbancaire
+➢ Activité « Transferts P2P » en
+interbancaire
+Source GIE Monétique 2
+
+[table 1]
+ |  |  | 
+01 |  | Activité paiement mobile intra-bancaire | 
+ |  | ➢ Évolution mensuelle | 
+ |  | ➢ Valeur moyenne par opération de | 
+ |  | paiement mobile | 
+ |  |  | 
+
+[table 2]
+ |  |  | 
+02 |  | Activité transfert P2P intra-bancaire | 
+ |  | ➢ Évolution mensuelle | 
+ |  | ➢ Valeur moyenne par opération de | 
+ |  | transfert P2P | 
+ |  |  | 
+
+[table 3]
+ |  |  | 
+03 |  | Activité paiement mobile interbancaire | 
+ |  | ➢ Activité « paiement QR-Code » en | 
+ |  | interbancaire | 
+ |  | ➢ Activité « Transferts P2P » en | 
+ |  | interbancaire | 
+ |  |  | 
+
+--- page 3 ---
+Activité paiement mobile intra-bancaire
+Évolution mensuelle
+Année Évolution Évolution
+Volume1 Valeur2
+2026 en volume en valeur
+Janv-26 6 376 162 5 500 105 737,35 / /
+Févr-26 5 601 556 5 313 815 050,64 -12,15% -3,39%
+Mars-26 6 218 353 5 967 601 356,79 -2,47% 8,50%
+Avr-26 6 457 511 5 777 769 162,66 3,85% -3,18%
+Mai-26 6 750 319 6 154 820 716,61 4,53% 6,53%
+Juin-26 6 884 836 6 086 039 172,07 1,99% -1,12%
+Juil-26 7 621 256 6 801 500 401,16 10,70% 11,76%
+Août-26 7 624 927 7 084 008 323,63 0,05% 4,15%
+Sept-26 7 917 066 7 722 645 317,35 3,83% 9,02%
+Oct-26 7 544 874 7 281 650 310,02 -4,70% -5,71%
+Sur les dix (10) premiers mois de l’année 2026, l’évolution mensuelle des volumes et
+des valeurs des transactions effectuées fait ressortir une tendance globalement
+haussière, marquée par quelques fluctuations.
+Le mois de septembre a enregistré le niveau le plus élevé de la période, avec 7,92
+millions de transactions pour une valeur de 7,72 milliards DZD.
+En octobre, une baisse a toutefois été observée, avec un recul de 4,70% en volume et
+de 5,71% en valeur par rapport au mois précédent. Malgré cette diminution, les
+niveaux enregistrés en octobre demeurent supérieurs à ceux du début de l'année,
+traduisant une progression globale de 18,33% en volume et de 32,39% en valeur par
+rapport à janvier 2026.
+1 Nombre total de transactions réalisées
+2 Montant total de transactions réalisées
+Source GIE Monétique 3
+
+[table 1]
+ | Année |  | Volume1 |  |  | Valeur2 |  |  |  | Évolution |  |  | Évolution | 
+ | 2026 |  |  |  |  |  |  |  |  | en volume |  |  | en valeur | 
+Janv-26 |  |  |  | 6 376 162 |  |  | 5 500 105 737,35 |  | / |  |  | / |  | 
+ | Févr-26 |  |  | 5 601 556 |  |  | 5 313 815 050,64 |  |  | -12,15% |  |  | -3,39% | 
+Mars-26 |  |  | 6 218 353 |  |  |  | 5 967 601 356,79 |  | -2,47% |  |  | 8,50% |  | 
+ | Avr-26 |  |  | 6 457 511 |  |  | 5 777 769 162,66 |  |  | 3,85% |  |  | -3,18% | 
+Mai-26 |  |  | 6 750 319 |  |  |  | 6 154 820 716,61 |  | 4,53% |  |  | 6,53% |  | 
+ | Juin-26 |  |  | 6 884 836 |  |  | 6 086 039 172,07 |  |  | 1,99% |  |  | -1,12% | 
+Juil-26 |  |  | 7 621 256 |  |  |  | 6 801 500 401,16 |  |  | 10,70% |  |  | 11,76% | 
+ | Août-26 |  |  | 7 624 927 |  |  | 7 084 008 323,63 |  |  | 0,05% |  |  | 4,15% | 
+Sept-26 |  |  | 7 917 066 |  |  |  | 7 722 645 317,35 |  | 3,83% |  |  | 9,02% |  | 
+ | Oct-26 |  |  | 7 544 874 |  |  | 7 281 650 310,02 |  |  | -4,70% |  |  | -5,71% | 
+
+--- page 4 ---
+Valeur moyenne par opération de paiement mobile
+Année Valeur moyenne3
+Volume Valeur
+2026 /Paiement
+Janv-26 6 376 162 5 500 105 737,35 862,60
+Févr-26 5 601 556 5 313 815 050,64 948,63
+Mars-26 6 218 353 5 967 601 356,79 959,68
+Avr-26 6 457 511 5 777 769 162,66 894,74
+Mai-26 6 750 319 6 154 820 716,61 911,78
+Juin-26 6 884 836 6 086 039 172,07 883,98
+Juil-26 7 621 256 6 801 500 401,16 892,44
+Août-26 7 624 927 7 084 008 323,63 929,06
+Sept-26 7 917 066 7 722 645 317,35 975,44
+Oct-26 7 544 874 7 281 650 310,02 965,11
+Le montant moyen mensuel des transactions effectuées via mobile varie entre
+862,60 et 975,44 DZD.
+3 Montant moyen de transactions réalisées
+Source GIE Monétique 4
+
+[table 1]
+ | Année |  | Volume |  |  | Valeur |  |  |  | Valeur moyenne3 | 
+ | 2026 |  |  |  |  |  |  |  |  | /Paiement | 
+Janv-26 |  |  |  | 6 376 162 |  |  | 5 500 105 737,35 |  |  | 862,60 | 
+ | Févr-26 |  |  | 5 601 556 |  |  | 5 313 815 050,64 |  |  | 948,63 | 
+Mars-26 |  |  | 6 218 353 |  |  |  | 5 967 601 356,79 |  |  | 959,68 | 
+ | Avr-26 |  |  | 6 457 511 |  |  | 5 777 769 162,66 |  |  | 894,74 | 
+Mai-26 |  |  | 6 750 319 |  |  |  | 6 154 820 716,61 |  |  | 911,78 | 
+ | Juin-26 |  |  | 6 884 836 |  |  | 6 086 039 172,07 |  |  | 883,98 | 
+Juil-26 |  |  | 7 621 256 |  |  |  | 6 801 500 401,16 |  |  | 892,44 | 
+ | Août-26 |  |  | 7 624 927 |  |  | 7 084 008 323,63 |  |  | 929,06 | 
+Sept-26 |  |  | 7 917 066 |  |  |  | 7 722 645 317,35 |  |  | 975,44 | 
+ | Oct-26 |  |  | 7 544 874 |  |  | 7 281 650 310,02 |  |  | 965,11 | 
+
+--- page 5 ---
+Activité transferts P2P intra-bancaire
+Évolution mensuelle
+Année Évolution Évolution
+Volume Valeur
+2026 en volume en valeur
+Janv-26 4 775 613 62 687 511 304,44 / /
+Févr-26 4 251 856 60 446 892 874,73 -10,97% -3,57%
+Mars-26 4 362 003 59 822 589 905,90 2,59% -1,03%
+Avr-26 5 160 092 68 559 583 537,41 18,30% 14,60%
+Mai-26 5 207 262 74 330 838 274,63 19,38% 24,25%
+Juin-26 5 360 084 71 173 653 596,47 2,93% -4,25%
+Juil-26 5 638 642 75 858 215 268,26 5,20% 6,58%
+Août-26 5 773 980 78 412 691 701,15 2,40% 3,37%
+Sept-26 6 146 240 82 483 105 860,47 6,45% 5,19%
+Oct-26 6 196 943 81 542 598 818,81 0,82% -1,14%
+L’évolution des opérations de transfert P2P intra-bancaires entre janvier et octobre
+2026 fait ressortir une tendance globalement haussière, malgré quelques fluctuations.
+Le volume des transactions a progressé de manière notable à partir du mois d’avril,
+pour atteindre 6,20 millions d’opérations en octobre 2026, contre 4,78 millions en
+janvier, soit une hausse globale d’environ 29,76%.
+En termes de valeur, les transactions ont également enregistré une progression,
+passant de 62,69 milliards DZD en janvier à 81,54 milliards DZD en octobre, soit
+une augmentation de 30,08%.
+Par ailleurs, le mois de mai a enregistré la plus forte progression mensuelle, aussi bien
+en volume (19,38%) qu’en valeur (24,25%), tandis que le volume des transactions a
+atteint son niveau le plus élevé en octobre.
+Source GIE Monétique 5
+
+[table 1]
+ | Année |  | Volume |  |  | Valeur |  |  |  | Évolution |  |  | Évolution | 
+ | 2026 |  |  |  |  |  |  |  |  | en volume |  |  | en valeur | 
+Janv-26 |  |  |  | 4 775 613 |  |  | 62 687 511 304,44 |  | / |  |  | / |  | 
+ | Févr-26 |  |  | 4 251 856 |  |  | 60 446 892 874,73 |  |  | -10,97% |  |  | -3,57% | 
+Mars-26 |  |  | 4 362 003 |  |  |  | 59 822 589 905,90 |  | 2,59% |  |  | -1,03% |  | 
+ | Avr-26 |  |  | 5 160 092 |  |  | 68 559 583 537,41 |  |  | 18,30% |  |  | 14,60% | 
+Mai-26 |  |  | 5 207 262 |  |  |  | 74 330 838 274,63 |  |  | 19,38% |  |  | 24,25% | 
+ | Juin-26 |  |  | 5 360 084 |  |  | 71 173 653 596,47 |  |  | 2,93% |  |  | -4,25% | 
+Juil-26 |  |  | 5 638 642 |  |  |  | 75 858 215 268,26 |  | 5,20% |  |  | 6,58% |  | 
+ | Août-26 |  |  | 5 773 980 |  |  | 78 412 691 701,15 |  |  | 2,40% |  |  | 3,37% | 
+Sept-26 |  |  | 6 146 240 |  |  |  | 82 483 105 860,47 |  | 6,45% |  |  | 5,19% |  | 
+ | Oct-26 |  |  | 6 196 943 |  |  | 81 542 598 818,81 |  |  | 0,82% |  |  | -1,14% | 
+
+--- page 6 ---
+Valeur moyenne par opération de transfert P2P
+Année Valeur moyenne
+Volume Valeur
+2026 /Paiement
+Janv-26 4 775 613 62 687 511 304,44 13 126,59
+Févr-26 4 251 856 60 446 892 874,73 14 216,59
+Mars-26 4 362 003 59 822 589 905,90 13 714,48
+Avr-26 5 160 092 68 559 583 537,41 13 286,50
+Mai-26 5 207 262 74 330 838 274,63 14 274,46
+Juin-26 5 360 084 71 173 653 596,47 13 278,46
+Juil-26 5 638 642 75 858 215 268,26 13 453,28
+Août-26 5 773 980 78 412 691 701,15 13 580,35
+Sept-26 6 146 240 82 483 105 860,47 13 420,09
+Oct-26 6 196 943 81 542 598 818,81 13 158,52
+Le montant moyen mensuel des transferts P2P varie entre 13 126,59 et 14 274,46
+DZD.
+Source GIE Monétique 6
+
+[table 1]
+ | Année |  | Volume |  |  | Valeur |  |  |  | Valeur moyenne | 
+ | 2026 |  |  |  |  |  |  |  |  | /Paiement | 
+Janv-26 |  |  |  | 4 775 613 |  |  | 62 687 511 304,44 |  |  | 13 126,59 | 
+ | Févr-26 |  |  | 4 251 856 |  |  | 60 446 892 874,73 |  |  | 14 216,59 | 
+Mars-26 |  |  | 4 362 003 |  |  |  | 59 822 589 905,90 |  |  | 13 714,48 | 
+ | Avr-26 |  |  | 5 160 092 |  |  | 68 559 583 537,41 |  |  | 13 286,50 | 
+Mai-26 |  |  | 5 207 262 |  |  |  | 74 330 838 274,63 |  |  | 14 274,46 | 
+ | Juin-26 |  |  | 5 360 084 |  |  | 71 173 653 596,47 |  |  | 13 278,46 | 
+Juil-26 |  |  | 5 638 642 |  |  |  | 75 858 215 268,26 |  |  | 13 453,28 | 
+ | Août-26 |  |  | 5 773 980 |  |  | 78 412 691 701,15 |  |  | 13 580,35 | 
+Sept-26 |  |  | 6 146 240 |  |  |  | 82 483 105 860,47 |  |  | 13 420,09 | 
+ | Oct-26 |  |  | 6 196 943 |  |  | 81 542 598 818,81 |  |  | 13 158,52 | 
+
+--- page 7 ---
+Activité paiement mobile interbancaire
+Le paiement mobile intra-bancaire était déjà disponible en Algérie, notamment, à
+travers BaridiPay d’Algérie Poste, ainsi que les applications de la Banque Nationale
+d'Algérie et d’AL SALAM BANK ALGERIA, qui ont été les premières à offrir ce service,
+limitée uniquement à leur clientèle respective, comme l’illustrent les chiffres présentés
+précédemment.
+L’interopérabilité, matérialisée par la mise en service depuis juin 2024 du switch
+mobile national, suivie par le déploiement de solutions de paiement mobile,
+interconnectées à travers ce switch, a permis d’élargir le périmètre d’exploitation de
+ce service et a donné une nouvelle dynamique à l’activité de paiement électronique.
+Le paiement mobile interbancaire en Algérie a été officiellement lancé en janvier 2025,
+sous l’appellation « DZ Mob Pay » .Le dispositif compte actuellement
+sept (07) banques participantes et devrait être progressivement étendu à l’ensemble
+des autres acteurs de la place interbancaire.
+Nombre de comptes mobile Nombre de comptes mobile
+Année
+"Particuliers en service" "Commerçants en service"
+Mars-25 6 429 1 129
+Avr-25 13 321 2 193
+Mai-25 26 136 4 337
+Juin-25 35 674 6 254
+Juil-25 47 016 8 440
+Août-25 55 508 8 896
+Sept-25 64 752 9 812
+Oct-25 78 212 11 828
+Nov-25 88 479 13 401
+Déc-25 95 014 14 283
+Janv-26 98 519 14 994
+Févr-26 102 721 15 415
+Mars-26 106 089 15 944
+Avr-26 112 897 17 081
+Mai-26 118 369 17 762
+Juin-26 126 114 18 294
+Juil-26 130 245 18 637
+Août-26 131 705 18 730
+Sept-26 138 388 19 763
+Oct-26 144 124 20 805
+Source GIE Monétique 7
+
+[table 1]
+Année |  |  |  | Nombre de comptes mobile |  |  | Nombre de comptes mobile | 
+ |  |  |  | "Particuliers en service" |  |  | "Commerçants en service" | 
+Mars-25 |  |  |  | 6 429 |  |  | 1 129 | 
+ | Avr-25 |  |  | 13 321 |  |  | 2 193 | 
+Mai-25 |  |  |  | 26 136 |  |  | 4 337 | 
+ | Juin-25 |  |  | 35 674 |  |  | 6 254 | 
+Juil-25 |  |  |  | 47 016 |  |  | 8 440 | 
+ | Août-25 |  |  | 55 508 |  |  | 8 896 | 
+Sept-25 |  |  |  | 64 752 |  |  | 9 812 | 
+ | Oct-25 |  |  | 78 212 |  |  | 11 828 | 
+Nov-25 |  |  |  | 88 479 |  |  | 13 401 | 
+ | Déc-25 |  |  | 95 014 |  |  | 14 283 | 
+Janv-26 |  |  |  | 98 519 |  |  | 14 994 | 
+ | Févr-26 |  |  | 102 721 |  |  | 15 415 | 
+Mars-26 |  |  |  | 106 089 |  |  | 15 944 | 
+ | Avr-26 |  |  | 112 897 |  |  | 17 081 | 
+Mai-26 |  |  |  | 118 369 |  |  | 17 762 | 
+ | Juin-26 |  |  | 126 114 |  |  | 18 294 | 
+Juil-26 |  |  |  | 130 245 |  |  | 18 637 | 
+ | Août-26 |  |  | 131 705 |  |  | 18 730 | 
+Sept-26 |  |  |  | 138 388 |  |  | 19 763 | 
+ | Oct-26 |  |  | 144 124 |  |  | 20 805 | 
+
+--- page 8 ---
+L’activité du paiement mobile interbancaire a poursuit sa progression au cours du
+mois d’octobre 2026, avec une évolution positive du nombre de comptes mobiles en
+service. Le nombre de comptes « Particuliers » atteint ainsi 144 124, contre 138 388
+en septembre, soit une augmentation de 5 736 comptes (+4,15%). De même, le
+nombre de comptes « Commerçants » s’établit à 20 805, contre 19 763 le mois
+précédent, enregistrant une hausse de 1 042 comptes (+5,27%).
+Cette évolution traduit la poursuite de la progression du paiement mobile
+interbancaire, à travers l’augmentation du nombre de comptes en service, tant auprès
+des particuliers que des commerçants.
+Activité « paiement QR-Code »
+Nombre de transactions
+Année
+"paiements QR-Code"
+Mars-25 174
+Avr-25 349
+Mai-25 529
+Juin-25 761
+Juil-25 1 151
+Août-25 1 291
+Sept-25 1 491
+Oct-25 1 831
+Nov-25 2 304
+Déc-25 2 801
+Janv-26 3 125
+Févr-26 3 534
+Mars-26 3 790
+Avr-26 4 151
+Mai-26 4 376
+Juin-26 4 576
+Juil-26 4 842
+Août-26 4 938
+Sept-26 5 192
+Oct-26 5 396
+L’activité de paiement par QR-Code a poursuit sa progression au cours du mois
+d’octobre 2026, avec un total de 5 396 transactions, contre 5 192 en septembre, soit
+une hausse de 3,93%. Cette évolution traduit la poursuite de l’adoption de ce mode
+de paiement par les utilisateurs et les commerçants. La tendance haussière observée
+depuis le début de l’année se maintient, confirmant le développement progressif des
+paiements électroniques par QR-Code.
+Source GIE Monétique 8
+
+[table 1]
+Année |  |  | Nombre de transactions
+"paiements QR-Code" |  | 
+Mars-25 |  |  |  | 174 | 
+ | Avr-25 |  |  | 349 | 
+Mai-25 |  |  |  | 529 | 
+ | Juin-25 |  |  | 761 | 
+Juil-25 |  |  |  | 1 151 | 
+ | Août-25 |  |  | 1 291 | 
+Sept-25 |  |  |  | 1 491 | 
+ | Oct-25 |  |  | 1 831 | 
+Nov-25 |  |  |  | 2 304 | 
+ | Déc-25 |  |  | 2 801 | 
+Janv-26 |  |  |  | 3 125 | 
+ | Févr-26 |  |  | 3 534 | 
+Mars-26 |  |  |  | 3 790 | 
+ | Avr-26 |  |  | 4 151 | 
+Mai-26 |  |  |  | 4 376 | 
+ | Juin-26 |  |  | 4 576 | 
+Juil-26 |  |  |  | 4 842 | 
+ | Août-26 |  |  | 4 938 | 
+Sept-26 |  |  |  | 5 192 | 
+ | Oct-26 |  |  | 5 396 | 
+
+[table 2]
+Nombre de transactions
+"paiements QR-Code"
+
+--- page 9 ---
+Activité « Transferts P2P » en interbancaires
+Mois Nombre de "Transferts P2P"
+Mars-25 780
+Avr-25 1 940
+Mai-25 2 930
+Juin-25 3 832
+Juil-25 4 422
+Août-25 4 977
+Sept-25 5 483
+Oct-25 6 309
+Nov-25 6 509
+Déc-25 7 187
+Janv-26 8 096
+Févr-26 8 640
+Mars-26 9 050
+Avr-26 9 630
+Mai-26 9 987
+Juin-26 10 493
+Juil-26 11 071
+Août-26 11 201
+Sept-26 11 519
+Oct-26 11 796
+L’activité des transferts P2P interbancaires a poursuit également sa croissance en
+octobre 2026, atteignant 11 796 transactions contre 11 519 en septembre, soit une
+progression de 02,40%. Cette évolution confirme la tendance haussière observée
+depuis le début de l’année et témoigne d’une adoption progressive du transfert
+d’argent interbancaire par les utilisateurs.
+Source GIE Monétique 9
+
+[table 1]
+ | Mois |  |  | Nombre de "Transferts P2P" | 
+Mars-25 |  |  |  | 780 | 
+ | Avr-25 |  |  | 1 940 | 
+Mai-25 |  |  |  | 2 930 | 
+ | Juin-25 |  |  | 3 832 | 
+Juil-25 |  |  |  | 4 422 | 
+ | Août-25 |  |  | 4 977 | 
+Sept-25 |  |  |  | 5 483 | 
+ | Oct-25 |  |  | 6 309 | 
+Nov-25 |  |  |  | 6 509 | 
+ | Déc-25 |  |  | 7 187 | 
+Janv-26 |  |  |  | 8 096 | 
+ | Févr-26 |  |  | 8 640 | 
+Mars-26 |  |  |  | 9 050 | 
+ | Avr-26 |  |  | 9 630 | 
+Mai-26 |  |  |  | 9 987 | 
+ | Juin-26 |  |  | 10 493 | 
+Juil-26 |  |  |  | 11 071 | 
+ | Août-26 |  |  | 11 201 | 
+Sept-26 |  |  |  | 11 519 | 
+ | Oct-26 |  |  | 11 796 | 

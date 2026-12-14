@@ -1,0 +1,14 @@
+metric,value,unit,as_of
+cards_in_circulation,24077212.0,cards,2026-10
+cards_active,10520294.0,cards,2026-10
+cards_active_ratio,0.4376,ratio,2026-10
+cards_active_cib,749865.0,cards,2026-10
+cards_active_edahabia,9770429.0,cards,2026-10
+cards_edahabia,19363964.0,cards,2026-10
+cards_cib_particulier,1783433.0,cards,2026-10
+cards_cib_epargne,2588376.0,cards,2026-10
+cards_cib_debit_differe,36363.0,cards,2026-10
+cards_cib_affaire,305076.0,cards,2026-10
+atm_in_service,5000.0,terminals,2026-10
+tpe_in_service,135932.0,terminals,2026-10
+web_merchants,1119.0,merchants,2026-10

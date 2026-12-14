@@ -1,0 +1,151 @@
+{
+  "rows": 400000,
+  "fraud": 3685,
+  "fraud_rate": 0.0092125,
+  "period": [
+    "2026-01-01 00:05:44",
+    "2026-10-31 23:59:59"
+  ],
+  "channels": {
+    "mobile": 180060,
+    "p2p": 122843,
+    "internet": 71101,
+    "tpe": 25996
+  },
+  "amount_dzd": {
+    "internet": {
+      "mean": 5348.44,
+      "median": 2550.71
+    },
+    "mobile": {
+      "mean": 825.79,
+      "median": 597.08
+    },
+    "p2p": {
+      "mean": 13623.31,
+      "median": 8205.09
+    },
+    "tpe": {
+      "mean": 8870.89,
+      "median": 5920.82
+    }
+  },
+  "calibration": {
+    "internet": {
+      "official_avg": 5348.44,
+      "simulated_mean": 5348.44,
+      "rel_pct": 0.0,
+      "official_share": 0.176,
+      "simulated_share": 0.1778
+    },
+    "mobile": {
+      "official_avg": 825.79,
+      "simulated_mean": 825.79,
+      "rel_pct": 0.0,
+      "official_share": 0.4502,
+      "simulated_share": 0.4501
+    },
+    "p2p": {
+      "official_avg": 13623.31,
+      "simulated_mean": 13623.31,
+      "rel_pct": -0.0,
+      "official_share": 0.3083,
+      "simulated_share": 0.3071
+    },
+    "tpe": {
+      "official_avg": 8870.89,
+      "simulated_mean": 8870.89,
+      "rel_pct": 0.0,
+      "official_share": 0.0655,
+      "simulated_share": 0.065
+    }
+  },
+  "month_share": {
+    "2026-01": 0.0805,
+    "2026-02": 0.0802,
+    "2026-03": 0.0851,
+    "2026-04": 0.0948,
+    "2026-05": 0.1118,
+    "2026-06": 0.0974,
+    "2026-07": 0.103,
+    "2026-08": 0.1112,
+    "2026-09": 0.1191,
+    "2026-10": 0.1168
+  },
+  "month_target": {
+    "2026-01": 0.0807,
+    "2026-02": 0.0806,
+    "2026-03": 0.085,
+    "2026-04": 0.0949,
+    "2026-05": 0.1119,
+    "2026-06": 0.097,
+    "2026-07": 0.1035,
+    "2026-08": 0.1114,
+    "2026-09": 0.119,
+    "2026-10": 0.1159
+  },
+  "split": {
+    "train": 180991,
+    "test": 138841,
+    "val": 80168
+  },
+  "split_fraud": {
+    "test": 1327,
+    "train": 1596,
+    "val": 762
+  },
+  "split_time": {
+    "test": [
+      "2026-08-01 00:00:44",
+      "2026-10-31 23:59:59"
+    ],
+    "train": [
+      "2026-01-01 00:05:44",
+      "2026-05-31 23:55:11"
+    ],
+    "val": [
+      "2026-06-01 00:02:08",
+      "2026-07-31 23:53:50"
+    ]
+  },
+  "fraud_scenarios": {
+    "small_burst": 1651,
+    "account_takeover": 873,
+    "merchant_collusion": 586,
+    "stolen_device": 294,
+    "sim_swap": 158,
+    "phishing": 123
+  },
+  "merchants": 20000,
+  "payers": 49978,
+  "wilayas": 58,
+  "wilayas_payer_home": 56,
+  "sectors": 11,
+  "devices": 64837,
+  "device_is_new": {
+    "rows": 4874,
+    "fraud": 2455,
+    "precision": 0.5037
+  },
+  "failed_pins_1h": {
+    "rows_gt0": 24456,
+    "fraud_gt0": 480,
+    "legit_gt0": 23976,
+    "by_scenario": {
+      "none": 23976,
+      "sim_swap": 158,
+      "small_burst": 149,
+      "stolen_device": 89,
+      "account_takeover": 51,
+      "merchant_collusion": 22,
+      "phishing": 11
+    }
+  },
+  "hard_case_rows": 3350,
+  "hard_case_types": {
+    "legit_small_burst_new_device": 1699,
+    "fraud_small_burst_new_device": 1651
+  },
+  "hard_case_fraud_rows": 1651,
+  "hard_case_legit_rows": 1699
+}

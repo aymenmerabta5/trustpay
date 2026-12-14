@@ -1,0 +1,112 @@
+PDF: ACTIVITÉ_PAIEMENT_SUR_INTERNET_AN.pdf
+pages: 3
+
+--- page 1 ---
+Source GIE Monétique 1
+
+--- page 2 ---
+Évolution annuelle
+Service Prestataire Vente de Sport et
+Année Télécom Transport Assurance Facturier Volume1 Valeur2
+Administratif de service biens loisir
+2016 6 536 388 51 391 - - - - 7 366 15 009 842,02
+2017 87 286 5 677 2 467 12 414 - - - - 107 844 267 993 423,40
+2018 138 495 871 6 439 29 722 1 455 - - - 176 982 332 592 583,28
+2019 141 552 6 292 8 342 38 806 2 432 5 056 - - 202 480 503 870 361,61
+2020 4 210 284 11 350 4 845 85 676 68 395 213 175 235 - 4 593 960 5 423 727 074,80
+2021 6 993 135 72 164 8 372 120 841 155 640 457 726 13 468 - 7 821 346 11 176 475 535,68
+2022 7 490 626 195 490 23 571 302 273 153 957 705 114 24 169 152 925 9 048 125 18 151 104 423,96
+2023 8 400 869 371 317 36 996 640 485 4 086 659 1 055 672 51 154 708 212 15 351 364 32 196 672 024,03
+2024 9 838 682 758 764 61 739 1 447 168 5 248 922 1 386 790 106 219 746 198 19 594 482 51 945 560 351,45
+2025 12 243 812 1 271 387 97 501 1 811 828 7 648 535 3 358 841 156 408 535 336 27 123 648 145 069 271 749,30
+Montant moyen Évolution Évolution
+Année
+/Paiement en volume en valeur
+2016 2 037,72 / /
+2017 2 485,01 1 364,08% 1 685,45%
+2018 1 879,25 64,11% 24,10%
+2019 2 488,49 14,41% 51,50%
+2020 1 180,62 2 168,85% 976,41%
+2021 1 428,97 70,25% 106,07%
+2022 2 006,06 15,69% 62,40%
+2023 2 097,32 69,66% 77,38%
+2024 2 651,03 27,64% 61,34%
+2025 5 348,44 38,42% 179,27%
+Le paiement sur internet poursuit sa tendance évolutive aussi bien en volume qu’en valeur.
+Cette tendance s’explique en partie par certaines décisions des pouvoirs publics relatives à l’adoption du service de
+paiement online pour le règlement de prestations précises, notamment :
+− Paiement des tickets d’accès aux infrastructures sportives ;
+− Paiement des tranches et loyers AADL ;
+− Paiement des frais de Hadj ;
+− Paiement des frais d’inscription aux examens du BEM et du baccalauréat, les frais d’inscription des universités.
+1 Nombre total de transactions réalisées
+2 Montant total des transactions réalisées
+Source GIE Monétique 2
+
+[table 1]
+Année |  |  | Télécom |  |  | Transport |  |  | Assurance |  |  | Facturier |  |  |  | Service |  |  | Prestataire |  |  | Vente de |  |  | Sport et |  | Volume1 |  |  | Valeur2 |  | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | Administratif |  |  | de service |  |  | biens |  |  | loisir |  |  |  |  |  |  | 
+2016 |  |  | 6 536 |  |  | 388 |  |  | 51 |  |  | 391 |  |  |  | - |  |  | - |  |  | - |  |  | - |  | 7 366 |  |  | 15 009 842,02 |  | 
+ | 2017 |  |  | 87 286 |  |  | 5 677 |  |  | 2 467 |  |  | 12 414 |  |  | - |  |  | - |  |  | - |  |  | - |  |  | 107 844 |  |  | 267 993 423,40 | 
+2018 |  |  | 138 495 |  |  | 871 |  |  | 6 439 |  |  | 29 722 |  |  | 1 455 |  |  |  | - |  |  | - |  |  | - |  | 176 982 |  |  | 332 592 583,28 |  | 
+ | 2019 |  |  | 141 552 |  |  | 6 292 |  |  | 8 342 |  |  | 38 806 |  |  | 2 432 |  |  | 5 056 |  |  | - |  |  | - |  |  | 202 480 |  |  | 503 870 361,61 | 
+2020 |  |  | 4 210 284 |  |  | 11 350 |  |  | 4 845 |  |  | 85 676 |  |  | 68 395 |  |  | 213 175 |  |  | 235 |  |  |  | - |  | 4 593 960 |  |  |  | 5 423 727 074,80 | 
+ | 2021 |  |  | 6 993 135 |  |  | 72 164 |  |  | 8 372 |  |  | 120 841 |  |  | 155 640 |  |  | 457 726 |  |  | 13 468 |  |  | - |  |  | 7 821 346 |  |  | 11 176 475 535,68 | 
+2022 |  |  | 7 490 626 |  |  | 195 490 |  |  | 23 571 |  |  | 302 273 |  |  | 153 957 |  |  | 705 114 |  |  | 24 169 |  |  |  | 152 925 |  | 9 048 125 |  |  |  | 18 151 104 423,96 | 
+ | 2023 |  |  | 8 400 869 |  |  | 371 317 |  |  | 36 996 |  |  | 640 485 |  |  | 4 086 659 |  |  | 1 055 672 |  |  | 51 154 |  |  | 708 212 |  |  | 15 351 364 |  |  | 32 196 672 024,03 | 
+2024 |  |  |  | 9 838 682 |  |  | 758 764 |  |  | 61 739 |  |  | 1 447 168 |  |  | 5 248 922 |  |  | 1 386 790 |  |  | 106 219 |  |  | 746 198 |  |  | 19 594 482 |  |  | 51 945 560 351,45 | 
+ | 2025 |  |  | 12 243 812 |  |  | 1 271 387 |  |  | 97 501 |  |  | 1 811 828 |  |  | 7 648 535 |  |  | 3 358 841 |  |  | 156 408 |  |  | 535 336 |  |  | 27 123 648 |  |  | 145 069 271 749,30 | 
+
+[table 2]
+Année |  |  |  | Montant moyen |  |  | Évolution |  |  | Évolution | 
+ |  |  |  | /Paiement |  |  | en volume |  |  | en valeur | 
+2016 |  |  | 2 037,72 |  |  |  | / |  |  | / | 
+ | 2017 |  |  | 2 485,01 |  |  | 1 364,08% |  |  | 1 685,45% | 
+2018 |  |  | 1 879,25 |  |  |  | 64,11% |  |  | 24,10% | 
+ | 2019 |  |  | 2 488,49 |  |  | 14,41% |  |  | 51,50% | 
+2020 |  |  | 1 180,62 |  |  |  | 2 168,85% |  |  | 976,41% | 
+ | 2021 |  |  | 1 428,97 |  |  | 70,25% |  |  | 106,07% | 
+2022 |  |  | 2 006,06 |  |  |  | 15,69% |  |  | 62,40% | 
+ | 2023 |  |  | 2 097,32 |  |  | 69,66% |  |  | 77,38% | 
+2024 |  |  | 2 651,03 |  |  |  | 27,64% |  |  | 61,34% | 
+ | 2025 |  |  | 5 348,44 |  |  | 38,42% |  |  | 179,27% | 
+
+--- page 3 ---
+Évolution annuelle par type d’activité
+Service Prestataire Vente de Sport et Valeur
+Année Télécom Transport Assurance Facturier
+Administratif de service biens loisir moyenne3
+2020 92% 0,20% 0,10% 2% 1% 5% 0,01% - 1 180,62
+2021 89% 1% 0,10% 2% 2% 6% 0,20% - 1 428,97
+2022 83% 2% 0,30% 3% 2% 8% 0,30% 2% 2 006,06
+2023 55% 2% 0,20% 4% 27% 7% 0,30% 5% 2 097,32
+2024 50% 4% 0,30% 7% 27% 7% 1% 4% 2 651,03
+2025 45% 5% 0,40% 7% 28% 12% 1% 2% 5 348,44
+En 2020, l’activité du paiement sur internet était fortement dominée par le secteur des « Télécom », qui représentait
+plus de 92% de l’ensemble des transactions enregistrées durant cette année. Les autres secteurs, tels que les facturiers,
+l’assurance ou encore le transport, ne contribuaient qu’à hauteur de 6,5% cumulés.
+En termes de niveau d’adoption par secteur d’activité, il est
+constaté un changement progressif de tendance sur
+certains domaines d’activité (services administratifs et les
+prestataires de services), par rapport à l’activité « Télécom »,
+qui quant à elle et malgré une nette évolution en volume et
+en valeur, ne possède que 45% des parts sur l’ensemble des
+transactions sur internet enregistrées en 2025, elle qui était
+à 92% des parts en 2020.
+Il y a lieu aussi de mentionner le passage du montant
+moyen annuel par transaction de 1 180,00 DZD en 2020 à
+presque 5 400,00 DZD en 2025.
+Ces facteurs marquent ainsi l’évolution qualitative qu’enregistre l’activité des paiements sur internet, signe d’une
+adoption et d’une confiance de plus en plus positive envers ce mode de paiement.
+3 Montant moyen des transactions réalisées
+Source GIE Monétique 3
+
+[table 1]
+Année |  |  | Télécom |  |  | Transport |  |  | Assurance |  |  | Facturier |  |  |  | Service |  |  | Prestataire |  |  | Vente de |  |  | Sport et |  |  | Valeur | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | Administratif |  |  | de service |  |  | biens |  |  | loisir |  |  | moyenne3 | 
+2020 |  |  |  | 92% |  | 0,20% |  |  | 0,10% |  |  | 2% |  |  | 1% |  |  | 5% |  |  | 0,01% |  |  | - |  |  | 1 180,62 |  | 
+ | 2021 |  |  | 89% |  |  | 1% |  |  | 0,10% |  |  | 2% |  |  | 2% |  |  | 6% |  |  | 0,20% |  |  | - |  |  | 1 428,97 | 
+2022 |  |  |  | 83% |  | 2% |  |  | 0,30% |  |  | 3% |  |  | 2% |  |  | 8% |  |  | 0,30% |  |  | 2% |  |  | 2 006,06 |  | 
+ | 2023 |  |  | 55% |  |  | 2% |  |  | 0,20% |  |  | 4% |  |  | 27% |  |  | 7% |  |  | 0,30% |  |  | 5% |  |  | 2 097,32 | 
+2024 |  |  |  | 50% |  |  | 4% |  |  | 0,30% |  |  | 7% |  |  | 27% |  |  | 7% |  |  | 1% |  |  | 4% |  |  | 2 651,03 | 
+ | 2025 |  |  | 45% |  |  | 5% |  |  | 0,40% |  |  | 7% |  |  | 28% |  |  | 12% |  |  | 1% |  |  | 2% |  |  | 5 348,44 | 

@@ -1,0 +1,81 @@
+PDF: ACTIVITÉ_PAIEMENT_MOBILE_AN.pdf
+pages: 3
+
+--- page 1 ---
+Source GIE Monétique 1
+
+--- page 2 ---
+Activité paiement mobile intra-bancaire
+Année Valeur moyenne3 Évolution Évolution
+Volume1 Valeur2
+2022 /Paiement en volume en valeur
+Nov-22 2 019 180 1 462 237 873,38 724,17 / /
+Déc-22 2 165 941 1 491 356 478,36 688,55 7,27% 1,99%
+Valeur moyenne Évolution Évolution
+Année Volume Valeur
+/Paiement en volume en valeur
+2023 39 283 478 27 855 521 037,78 709,09 / /
+2024 58 465 858 43 590 424 114,00 745,57 48,83% 56,49%
+2025 69 390 626 57 302 081 691,09 825,79 18,69% 31,46%
+Malgré une activité intra-bancaire, limitée seulement à trois (03) Membres du GIE
+Monétique, le paiement mobile poursuit son rythme d’évolution et continue à
+enregistrer a enregistré un volume de transactions important, près de 70 millions de
+transactions en 2025, pour un montant global de 57 milliards DZD.
+Le valeur moyenne par transaction est passé de 709,09 DZD en 2023 à 825,79 DZD
+en 2025 ; soit une augmentation de 116,70 DZD, indiquant que le paiement mobile
+est principalement utilisé pour des petites transactions du quotidien, essentiellement
+les recharges téléphoniques.
+1 Nombre total de transactions réalisées
+2 Montant total des transactions réalisées
+3 Montant moyen de transactions réalisées
+Source GIE Monétique 2
+
+[table 1]
+ | Année |  | Volume1 |  |  | Valeur2 |  |  |  | Valeur moyenne3 |  |  | Évolution |  |  | Évolution | 
+ | 2022 |  |  |  |  |  |  |  |  | /Paiement |  |  | en volume |  |  | en valeur | 
+Nov-22 |  |  |  | 2 019 180 |  |  | 1 462 237 873,38 |  | 724,17 |  |  | / |  |  | / |  | 
+ | Déc-22 |  |  | 2 165 941 |  |  | 1 491 356 478,36 |  |  | 688,55 |  |  | 7,27% |  |  | 1,99% | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Année |  |  | Volume |  |  | Valeur |  |  |  | Valeur moyenne |  |  | Évolution |  |  | Évolution | 
+ |  |  |  |  |  |  |  |  |  | /Paiement |  |  | en volume |  |  | en valeur | 
+2023 |  |  |  | 39 283 478 |  |  | 27 855 521 037,78 |  | 709,09 |  |  | / |  |  | / |  | 
+ | 2024 |  |  | 58 465 858 |  |  | 43 590 424 114,00 |  |  | 745,57 |  |  | 48,83% |  |  | 56,49% | 
+2025 |  |  |  | 69 390 626 |  | 57 302 081 691,09 |  |  |  | 825,79 |  |  | 18,69% |  |  | 31,46% | 
+
+--- page 3 ---
+Activité transferts P2P intra-bancaire
+Année Valeur moyenne Évolution Évolution
+Volume Valeur
+2022 /Paiement en volume en valeur
+Nov-22 765 550 9 388 682 740,95 12 263,97 / /
+Déc-22 813 291 10 381 124 624,28 12 764,34 6,24% 10,57%
+Valeur moyenne Évolution Évolution
+Année Volume Valeur
+/Paiement en volume en valeur
+2023 17 841 108 241 073 627 614,25 13 512,26 / /
+2024 36 236 137 503 679 854 885,90 13 899,93 103,10% 108,93%
+2025 47 523 335 647 425 029 112,79 13 623,31 31,15% 28,54%
+Le service transferts P2P (de personne à personne) à partir de solutions de paiement
+mobile, constitue incontestablement le service le plus sollicité parmi les moyens de
+paiement électronique mis en exploitation et enregistre depuis sa mise en service, des
+niveaux d’activité de plus en plus élevés, tant en volume qu’en valeur des transactions.
+Entre 2024 et 2025, c’est plus de 10 millions de transactions en plus qui ont été
+enregistrées, passant de 36,2 millions à 47,5 millions de transactions, pour des
+valeurs de 503,6 milliards de dinars en 2024 et 647,4 milliards de dinars en 2025.
+Ce phénomène peut être expliqué en partie par certains facteurs favorables pour
+l’adoption de ce service, notamment le fait qu’il répond à un besoin réel du
+consommateur algérien, alliant à la fois rapidité et simplicité, adapté à des usages
+quotidiens.
+Source GIE Monétique 3
+
+[table 1]
+ | Année |  | Volume |  |  | Valeur |  |  |  | Valeur moyenne |  |  | Évolution |  |  | Évolution | 
+ | 2022 |  |  |  |  |  |  |  |  | /Paiement |  |  | en volume |  |  | en valeur | 
+Nov-22 |  |  |  | 765 550 |  |  | 9 388 682 740,95 |  | 12 263,97 |  |  | / |  |  | / |  | 
+ | Déc-22 |  |  | 813 291 |  |  | 10 381 124 624,28 |  |  | 12 764,34 |  |  | 6,24% |  |  | 10,57% | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Année |  |  | Volume |  |  | Valeur |  |  |  | Valeur moyenne |  |  | Évolution |  |  | Évolution | 
+ |  |  |  |  |  |  |  |  |  | /Paiement |  |  | en volume |  |  | en valeur | 
+2023 |  |  |  | 17 841 108 |  |  | 241 073 627 614,25 |  | 13 512,26 |  |  | / |  |  | / |  | 
+ | 2024 |  |  | 36 236 137 |  |  | 503 679 854 885,90 |  |  | 13 899,93 |  |  | 103,10% |  |  | 108,93% | 
+2025 |  |  |  | 47 523 335 |  | 647 425 029 112,79 |  |  |  | 13 623,31 |  |  | 31,15% |  |  | 28,54% | 
