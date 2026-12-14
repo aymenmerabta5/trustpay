@@ -117,10 +117,38 @@ export function createPostgresRetrievalStore(options: { pool: Pool }): PostgresR
   const { pool } = options;
 
   async function denseSearch(input: DenseSearchInput): Promise<RankedCandidate[]> {
+    const dimensions = input.embedding.length;
+    if (dimensions === 0) {
+      throw new RetrievalError("RETRIEVAL_INVALID_REQUEST", "query embedding is empty");
+    }
+    // unnest() zips arrays to the shorter length and pads the rest with NULL,
+    // so a dimension mismatch would silently produce a partial dot product.
+    // Probe the stored vectors for this model/revision and fail loudly instead.
+    const { rows: dimensionRows } = await pool.query<{ dimensions: number | null }>(
+      `SELECT DISTINCT array_length(embedding, 1) AS dimensions
+         FROM retrieval_chunks
+        WHERE embedding_model = $1 AND embedding_revision = $2`,
+      [input.model, input.revision],
+    );
+    const mismatched = dimensionRows.find(
+      (row) => row.dimensions !== null && row.dimensions !== dimensions,
+    );
+    if (mismatched) {
+      throw new RetrievalError(
+        "RETRIEVAL_INDEX_FAILED",
+        `retrieval index vectors have ${mismatched.dimensions} dimensions but the query embedding has ${dimensions}`,
+      );
+    }
+
     const params = new Params();
     const vector = params.add([...input.embedding]);
     const model = params.add(input.model);
-    const conditions = [`c.embedding_model = ${model}`, "c.injection_risk = false"];
+    const revision = params.add(input.revision);
+    const conditions = [
+      `c.embedding_model = ${model}`,
+      `c.embedding_revision = ${revision}`,
+      "c.injection_risk = false",
+    ];
     appendFilters(conditions, params, input.filter);
     const limit = params.add(input.limit);
     const { rows } = await pool.query<RankedRow>(
@@ -419,11 +447,17 @@ export function createPostgresRetrievalStore(options: { pool: Pool }): PostgresR
     );
   }
 
-  async function readIndexStats(): Promise<{ chunkCount: number; averageDocumentLength: number }> {
+  async function readIndexStats(
+    model?: string,
+  ): Promise<{ chunkCount: number; averageDocumentLength: number }> {
+    // BM25's document frequency and average length must describe one corpus:
+    // mixing embedding models would skew every score of the active index.
     const { rows } = await pool.query<{ chunk_count: number; average_document_length: number }>(
       `SELECT count(*)::int AS chunk_count,
               coalesce(avg(term_count), 0)::float8 AS average_document_length
-         FROM retrieval_chunks`,
+         FROM retrieval_chunks
+        ${model ? "WHERE embedding_model = $1" : ""}`,
+      model ? [model] : [],
     );
     return {
       chunkCount: rows[0]?.chunk_count ?? 0,

@@ -114,6 +114,36 @@
         "metrics": "Metrics"
       }
     },
+    "cost": {
+      "title": "Expected cost by action (DZD)",
+      "action": "Recommended action",
+      "amountBand": "Amount band",
+      "expectedLoss": "Expected loss",
+      "expectedFraudLoss": "Expected fraud loss",
+      "chosen": "Chosen action cost",
+      "actions": {
+        "approve": "Approve",
+        "review": "Manual review",
+        "challenge": "Step-up challenge (OTP / biometric)",
+        "hold": "Hold settlement",
+        "block": "Block"
+      },
+      "bands": {
+        "micro": "Micro (< 1,000 DZD)",
+        "low": "Low (1,000 – 10,000 DZD)",
+        "medium": "Medium (10,000 – 50,000 DZD)",
+        "high": "High (50,000 – 200,000 DZD)",
+        "very_high": "Very high (≥ 200,000 DZD)",
+        "unknown": "Unknown"
+      },
+      "items": {
+        "approve": "Approve",
+        "review": "Review",
+        "challenge": "Challenge",
+        "hold": "Hold",
+        "block": "Block"
+      }
+    },
     "queue": {
       "title": "Analyst queue",
       "description": "QR payments flagged for review or blocked by the fraud model. A review flag is a candidate, not a confirmed fraud.",
@@ -153,6 +183,12 @@
       "slaDue": "SLA due",
       "environment": "Environment",
       "modelVersion": "Model",
+      "amount": "Amount",
+      "payer": "Payer",
+      "merchant": "Merchant",
+      "device": "Device",
+      "ipAddress": "IP address",
+      "thresholds": "Thresholds (review / block)",
       "claim": "Claim",
       "release": "Release",
       "reopen": "Reopen",
@@ -185,6 +221,7 @@
         "reopen": "Reopened",
         "override": "Overridden",
         "expire": "Expired",
+        "rescore": "Re-scored by model",
         "import": "Flagged by model"
       }
     },

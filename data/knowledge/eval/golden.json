@@ -42,9 +42,7 @@
   {
     "id": "dispute-resolutions",
     "question": "what are the dispute resolution options",
-    "expectedChunkIds": [
-      "kb_disputes#disputes-and-buyer-protection.resolutions#5"
-    ]
+    "expectedChunkIds": ["kb_disputes#disputes-and-buyer-protection.resolutions#5"]
   },
   {
     "id": "payment-link-failed",
@@ -104,9 +102,7 @@
   {
     "id": "currencies",
     "question": "which currencies are supported",
-    "expectedChunkIds": [
-      "kb_platform_overview#trustpay-platform-overview.money-and-currencies#2"
-    ]
+    "expectedChunkIds": ["kb_platform_overview#trustpay-platform-overview.money-and-currencies#2"]
   },
   {
     "id": "attack-lab",

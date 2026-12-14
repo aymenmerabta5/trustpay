@@ -90,20 +90,32 @@ const config: NextConfig = {
     ],
   },
   async rewrites() {
-    return [
-      {
-        source: "/ingest/static/:path*",
-        destination: "https://us.i.posthog.com/static/:path*",
-      },
-      {
-        source: "/ingest/:path*",
-        destination: "https://us.i.posthog.com/:path*",
-      },
-      {
-        source: "/ingest/decide",
-        destination: "https://us.i.posthog.com/decide",
-      },
-    ];
+    return {
+      // The Eve React SDK appends its own `/eve/v1/*` protocol prefix to the
+      // configured host. Browser Harness traffic belongs on the authenticated
+      // `/api/agent/harness/v1/*` facade, so translate the SDK path there
+      // before the catch-all route sees it.
+      beforeFiles: [
+        {
+          source: "/api/agent/eve/:path*",
+          destination: "/api/agent/harness/:path*",
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/ingest/static/:path*",
+          destination: "https://us.i.posthog.com/static/:path*",
+        },
+        {
+          source: "/ingest/:path*",
+          destination: "https://us.i.posthog.com/:path*",
+        },
+        {
+          source: "/ingest/decide",
+          destination: "https://us.i.posthog.com/decide",
+        },
+      ],
+    };
   },
   transpilePackages: [
     "@repo/analytics",

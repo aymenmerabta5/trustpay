@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "@/lib/orpc";
+import type { AnalystQueueStatus } from "./types";
 
 export function fraudQueueQueryKey() {
   return orpc.payments.risk.listFraudQueue.key({ type: "query" });
@@ -33,4 +34,65 @@ export function riskErrorMessage(error: unknown, fallback: string): string | nul
   if (!error) return null;
   if (error instanceof Error && error.message) return error.message;
   return fallback;
+}
+
+// --- QR fraud analyst queue: list, case detail, decision log and metrics ---
+
+export function analystQueueQueryKey() {
+  return orpc.payments.risk.listAnalystQueue.key({ type: "query" });
+}
+
+export function analystItemQueryKey() {
+  return orpc.payments.risk.getAnalystQueueItem.key({ type: "query" });
+}
+
+export function analystDecisionsQueryKey() {
+  return orpc.payments.risk.listAnalystDecisions.key({ type: "query" });
+}
+
+export function fraudMetricsQueryKey() {
+  return orpc.payments.risk.getFraudMetrics.key({ type: "query" });
+}
+
+export function useAnalystQueueQuery(status: AnalystQueueStatus | null) {
+  return useQuery(
+    orpc.payments.risk.listAnalystQueue.queryOptions({
+      input: { limit: 25, ...(status ? { status } : {}) },
+    }),
+  );
+}
+
+export function useAnalystQueueItemQuery(queueId: string | null) {
+  return useQuery(
+    orpc.payments.risk.getAnalystQueueItem.queryOptions({
+      input: { queueId: queueId ?? "" },
+      enabled: queueId !== null,
+    }),
+  );
+}
+
+export function useAnalystDecisionsQuery(queueId: string | null) {
+  return useQuery(
+    orpc.payments.risk.listAnalystDecisions.queryOptions({
+      input: { limit: 25, ...(queueId ? { queueId } : {}) },
+      enabled: queueId !== null,
+    }),
+  );
+}
+
+export function useFraudMetricsQuery(days = 30) {
+  return useQuery(orpc.payments.risk.getFraudMetrics.queryOptions({ input: { days } }));
+}
+
+/** Invalidate every analyst-queue view after a lifecycle action. */
+export function useInvalidateAnalystQueue(): () => Promise<void> {
+  const client = useQueryClient();
+  return async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: analystQueueQueryKey() }),
+      client.invalidateQueries({ queryKey: analystItemQueryKey() }),
+      client.invalidateQueries({ queryKey: analystDecisionsQueryKey() }),
+      client.invalidateQueries({ queryKey: fraudMetricsQueryKey() }),
+    ]);
+  };
 }

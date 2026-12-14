@@ -276,6 +276,28 @@ export const setAccountLockedOutputSchema = z.object({
 // --- C1 QR fraud detection: model scoring, analyst queue, decision log ---
 
 export const fraudDecisionValueSchema = z.enum(["approve", "review", "block"]);
+/** Internal action; challenge/hold/review all surface as `review`. */
+export const fraudActionSchema = z.enum(["approve", "review", "challenge", "hold", "block"]);
+export const fraudAmountBandSchema = z.enum(["micro", "low", "medium", "high", "very_high"]);
+
+export const fraudExpectedLossDtoSchema = z.object({
+  action: fraudActionSchema,
+  decision: fraudDecisionValueSchema,
+  amountBand: fraudAmountBandSchema,
+  thresholds: z.object({ review: z.number(), block: z.number() }),
+  fraudProbability: z.number(),
+  amountDzd: z.number(),
+  expectedFraudLossDzd: z.number(),
+  costs: z.object({
+    approve: z.number(),
+    review: z.number(),
+    challenge: z.number(),
+    hold: z.number(),
+    block: z.number(),
+  }),
+  chosenCostDzd: z.number(),
+  friction: z.object({ challenge: z.number(), hold: z.number(), block: z.number() }),
+});
 export const analystDispositionSchema = z.enum(["confirmed_fraud", "legitimate", "escalated"]);
 export const analystQueueStatusSchema = z.enum([
   "pending",
@@ -332,10 +354,13 @@ export const scoreQrPaymentOutputSchema = z.object({
   assessmentId: z.string(),
   queueId: z.string().nullable(),
   decision: fraudDecisionValueSchema,
+  action: fraudActionSchema,
   modelDecision: fraudDecisionValueSchema,
   ruleDecision: fraudDecisionValueSchema,
   score: z.number(),
   thresholds: z.object({ review: z.number(), block: z.number() }),
+  amountBand: fraudAmountBandSchema.nullable(),
+  expectedLoss: fraudExpectedLossDtoSchema.nullable(),
   reasonCodes: z.array(fraudReasonCodeDtoSchema),
   explanations: z.array(z.string()),
   modelName: z.string(),
@@ -353,10 +378,19 @@ export const analystQueueItemDtoSchema = z.object({
   modelVersion: z.string().nullable(),
   score: z.number().nullable(),
   decision: z.string(),
+  recommendedAction: fraudActionSchema.nullable(),
+  amountBand: fraudAmountBandSchema.nullable(),
+  expectedLossMinor: z.number().int().nullable(),
   thresholdReview: z.number().nullable(),
   thresholdBlock: z.number().nullable(),
   reasonCodes: z.array(z.string()),
   explanations: z.array(z.string()),
+  amountMinor: z.number().int().nullable(),
+  currency: z.string().nullable(),
+  payerUserId: z.string().nullable(),
+  merchantId: z.string().nullable(),
+  deviceId: z.string().nullable(),
+  ipAddress: z.string().nullable(),
   priority: z.number().int(),
   status: z.string(),
   assignedAnalystId: z.string().nullable(),

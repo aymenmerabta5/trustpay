@@ -28,12 +28,12 @@ Neo4j loses no fact, and `retrieval:graph:build` + `graph:apply` restores it.
 
 Every default runs on a CPU with no GPU:
 
-| Piece | Default | CPU notes |
-| --- | --- | --- |
-| Embeddings | `local-hash-384` (pure TypeScript hashed n-gram embedder) | No model download, no native deps |
-| Reranker | `heuristic-lexical-v1` (deterministic lexical/structural) | Pure TypeScript |
-| Graph store | Neo4j 5.26 Community in Docker | CPU container, 512 MB heap default |
-| Answer | Extractive fallback | The optional gateway model is the only network call |
+| Piece       | Default                                                   | CPU notes                                           |
+| ----------- | --------------------------------------------------------- | --------------------------------------------------- |
+| Embeddings  | `local-hash-384` (pure TypeScript hashed n-gram embedder) | No model download, no native deps                   |
+| Reranker    | `heuristic-lexical-v1` (deterministic lexical/structural) | Pure TypeScript                                     |
+| Graph store | Neo4j 5.26 Community in Docker                            | CPU container, 512 MB initial / 1 GB max heap       |
+| Answer      | Extractive fallback                                       | The optional gateway model is the only network call |
 
 To use a real small embedding model on CPU, run any OpenAI-compatible
 embeddings server (for example a CPU TEI container serving
@@ -44,19 +44,19 @@ GPU. Nothing in the pipeline requires CUDA.
 
 ## Layout
 
-| Path | Responsibility |
-| --- | --- |
-| `packages/modules/src/retrieval/domain` | pure chunking, tokenizer, BM25 math, RRF, graph schema/builder |
-| `packages/services/src/retrieval` | contracts, errors, ports, policy, retrieval/ingest/graph use cases, evaluation |
-| `packages/api/src/adapters/retrieval` | Postgres, Neo4j HTTP, embedding/reranker/answer adapters, runtime composition |
-| `packages/api/src/workers/retrieval/cli.ts` | ingest / graph / search / ask / evaluate / pipeline / status |
-| `packages/database/src/schema/retrieval.ts` | Drizzle schema for documents, chunks, postings, index meta |
-| `data/knowledge/trustpay/*.md` | the knowledge corpus (12 documents) |
-| `data/knowledge/graph-seed.json` | curated ontology entities and relationships |
-| `data/knowledge/eval/golden.json` | evaluation questions with expected chunk ids |
-| `apps/harness/agent/tools/search_trustpay_knowledge.ts` | agent tool (signed call to the app) |
-| `packages/api/src/retrieval/internal-search.ts` | HMAC-authenticated internal endpoint |
-| `apps/web/src/app/api/agent/internal/knowledge/route.ts` | Next route mounting the endpoint |
+| Path                                                     | Responsibility                                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `packages/modules/src/retrieval/domain`                  | pure chunking, tokenizer, BM25 math, RRF, graph schema/builder                 |
+| `packages/services/src/retrieval`                        | contracts, errors, ports, policy, retrieval/ingest/graph use cases, evaluation |
+| `packages/api/src/adapters/retrieval`                    | Postgres, Neo4j HTTP, embedding/reranker/answer adapters, runtime composition  |
+| `packages/api/src/workers/retrieval/cli.ts`              | ingest / graph / search / ask / evaluate / pipeline / status                   |
+| `packages/database/src/schema/retrieval.ts`              | Drizzle schema for documents, chunks, postings, index meta                     |
+| `data/knowledge/trustpay/*.md`                           | the knowledge corpus (12 documents)                                            |
+| `data/knowledge/graph-seed.json`                         | curated ontology entities and relationships                                    |
+| `data/knowledge/eval/golden.json`                        | evaluation questions with expected chunk ids                                   |
+| `apps/harness/agent/tools/search_trustpay_knowledge.ts`  | agent tool (signed call to the app)                                            |
+| `packages/api/src/retrieval/internal-search.ts`          | HMAC-authenticated internal endpoint                                           |
+| `apps/web/src/app/api/agent/internal/knowledge/route.ts` | Next route mounting the endpoint                                               |
 
 ## Storage
 
@@ -124,6 +124,9 @@ hop over published relationships, then bridges back to chunks two ways:
 
 The arm is **fail-open**: any Neo4j error is logged, reported as
 `diagnostics.graph = "failed"`, and dense + BM25 still answer.
+`RETRIEVAL_GRAPH_ENABLED=false` disables the arm even when credentials are
+present, and `RETRIEVAL_REQUIRE_RERANK=true` makes a reranker failure an error
+instead of falling back to fusion order.
 
 ## Build, apply, verify
 
@@ -137,7 +140,7 @@ bun run retrieval:graph:verify                   # read-only Neo4j vs artifact c
 bun run retrieval:search -- "why is my payment held"
 bun run retrieval:ask -- "how do I open a dispute"
 bun run retrieval:evaluate                      # golden set -> data/retrieval/evaluation-report.json
-bun run retrieval:pipeline -- --apply-graph      # all of the above
+bun run retrieval:pipeline -- --apply-graph      # ingest + graph build/apply (+ verify)
 ```
 
 Apply refuses an artifact whose SHA-256, `buildId` or batch validation does not
@@ -171,10 +174,10 @@ overlap, never mixing two heading paths in one chunk. Identities are positional
 
 The golden set has 18 questions over the seeded corpus. On the CPU defaults:
 
-| Metric | Value |
-| --- | --- |
-| Recall@10 | 0.944 |
-| MRR | 0.917 |
+| Metric                    | Value |
+| ------------------------- | ----- |
+| Recall@10                 | 0.944 |
+| MRR                       | 0.917 |
 | Citation hit rate (top 3) | 0.944 |
 
 One case (`where do admins review held payments`) misses at k=10 - reported

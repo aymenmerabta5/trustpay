@@ -114,6 +114,36 @@
         "metrics": "Métriques"
       }
     },
+    "cost": {
+      "title": "Coût attendu par action (DZD)",
+      "action": "Action recommandée",
+      "amountBand": "Tranche de montant",
+      "expectedLoss": "Perte attendue",
+      "expectedFraudLoss": "Perte de fraude attendue",
+      "chosen": "Coût de l'action choisie",
+      "actions": {
+        "approve": "Approuver",
+        "review": "Revue manuelle",
+        "challenge": "Défi d'authentification (OTP / biométrie)",
+        "hold": "Mise en attente du règlement",
+        "block": "Bloquer"
+      },
+      "bands": {
+        "micro": "Micro (< 1 000 DZD)",
+        "low": "Faible (1 000 – 10 000 DZD)",
+        "medium": "Moyen (10 000 – 50 000 DZD)",
+        "high": "Élevé (50 000 – 200 000 DZD)",
+        "very_high": "Très élevé (≥ 200 000 DZD)",
+        "unknown": "Inconnu"
+      },
+      "items": {
+        "approve": "Approuver",
+        "review": "Revue",
+        "challenge": "Défi",
+        "hold": "Attente",
+        "block": "Blocage"
+      }
+    },
     "queue": {
       "title": "File d'attente analyste",
       "description": "Paiements QR signalés pour revue ou bloqués par le modèle de fraude. Un signalement est un candidat, pas une fraude confirmée.",
@@ -153,6 +183,12 @@
       "slaDue": "Échéance SLA",
       "environment": "Environnement",
       "modelVersion": "Modèle",
+      "amount": "Montant",
+      "payer": "Payeur",
+      "merchant": "Marchand",
+      "device": "Appareil",
+      "ipAddress": "Adresse IP",
+      "thresholds": "Seuils (revue / blocage)",
       "claim": "Prendre",
       "release": "Libérer",
       "reopen": "Réouvrir",
@@ -185,6 +221,7 @@
         "reopen": "Réouvert",
         "override": "Remplacé",
         "expire": "Expiré",
+        "rescore": "Réévalué par le modèle",
         "import": "Signalé par le modèle"
       }
     },

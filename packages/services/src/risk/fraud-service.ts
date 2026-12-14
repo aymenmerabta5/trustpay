@@ -1,25 +1,29 @@
 import "server-only";
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import {
   analystDecisions,
   analystQueue,
   db as defaultDb,
   fraudAssessments,
+  hashDecisionEntry,
   riskRules,
   transfers,
   users,
+  type FraudCostBreakdown,
 } from "@repo/database";
 import type { AuditPort } from "../ledger/ports";
 import type { RiskActor } from "../ledger/contracts";
 import { RiskError } from "./errors";
+import { summarizeDispositions } from "./fraud/metrics";
 import {
   FRAUD_MODEL_BUNDLE,
   FRAUD_MODEL_VERSION,
   detectQrFraud,
   type FraudDetectionResult,
 } from "./fraud/model";
+import type { FraudAction } from "./fraud/cost-policy";
 import type {
   AnalystDecisionRecord,
   AnalystDisposition,
@@ -37,6 +41,7 @@ type Executor = Database | Transaction;
 export interface FraudServiceDependencies {
   database?: Database;
   now?: () => Date;
+  /** AuditPort (`audit_logs` writer); composed by the transport alongside the risk service. */
   audit?: AuditPort;
 }
 
@@ -48,6 +53,38 @@ const OPEN_STATUSES = ["pending", "in_review", "escalated"] as const;
 const DISPOSITIONS: readonly string[] = ["confirmed_fraud", "legitimate", "escalated"];
 const STATUSES: readonly string[] = ["pending", "in_review", "decided", "escalated", "expired"];
 const ENVIRONMENTS: readonly string[] = ["production", "sandbox", "benchmark"];
+
+/** Queue urgency for the cost-sensitive action: block first, review last. */
+function queueUrgency(action: FraudAction): { priority: number; slaHours: number } {
+  switch (action) {
+    case "block":
+      return { priority: 1, slaHours: 2 };
+    case "hold":
+      return { priority: 2, slaHours: 4 };
+    case "challenge":
+      return { priority: 3, slaHours: 12 };
+    case "review":
+      return { priority: 4, slaHours: 24 };
+    default:
+      return { priority: 5, slaHours: 48 };
+  }
+}
+
+function toMinor(dzd: number): number {
+  return Math.round(dzd * 100);
+}
+
+function costBreakdown(detection: FraudDetectionResult): FraudCostBreakdown | null {
+  if (!detection.expectedLoss) return null;
+  const costs = detection.expectedLoss.costs;
+  return {
+    approve: toMinor(costs.approve),
+    review: toMinor(costs.review),
+    challenge: toMinor(costs.challenge),
+    hold: toMinor(costs.hold),
+    block: toMinor(costs.block),
+  };
+}
 
 function requireActor(actor: RiskActor | null | undefined): RiskActor {
   if (!actor?.userId?.trim()) {
@@ -96,10 +133,6 @@ function logCursorWhere(cursor?: string) {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return undefined;
   return sql`((${analystDecisions.occurredAt}, ${analystDecisions.id}) < (${at}, ${value}) OR (${analystDecisions.occurredAt} < ${at}))`;
-}
-
-function stablePayload(parts: Record<string, unknown>): string {
-  return JSON.stringify(parts, Object.keys(parts).sort());
 }
 
 function normalizeNotes(notes?: string): string | null {
@@ -230,39 +263,40 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
     // Serialize the chain tail across concurrent transactions.
     await tx.execute(sql`select pg_advisory_xact_lock(741852963::bigint)`);
     const [previous] = await tx
-      .select({ entryHash: analystDecisions.entryHash })
+      .select({ entryHash: analystDecisions.entryHash, occurredAt: analystDecisions.occurredAt })
       .from(analystDecisions)
       .orderBy(desc(analystDecisions.occurredAt), desc(analystDecisions.id))
       .limit(1);
     const id = randomUUID();
-    const occurredAt = now();
+    // Strictly monotonic even when the wall clock is skewed backwards: the
+    // chain order (occurredAt, id) must match insertion order.
+    const wallClock = now();
+    const occurredAt = previous
+      ? new Date(Math.max(wallClock.getTime(), previous.occurredAt.getTime() + 1))
+      : wallClock;
     const prevHash = previous?.entryHash ?? null;
     const reasonCodes = input.reasonCodes ?? null;
     const scoreSnapshot = input.scoreSnapshot ?? null;
     const notes = input.notes ?? null;
     const requestId = input.requestId ?? null;
-    const entryHash = createHash("sha256")
-      .update(
-        stablePayload({
-          id,
-          prevHash,
-          queueId: input.queueId,
-          txnId: input.txnId,
-          actorType: input.actorType,
-          actorId: input.actorId,
-          action: input.action,
-          fromStatus: input.fromStatus,
-          toStatus: input.toStatus,
-          dispositionBefore: input.dispositionBefore,
-          dispositionAfter: input.dispositionAfter,
-          reasonCodes,
-          scoreSnapshot,
-          notes,
-          requestId,
-          occurredAt: occurredAt.toISOString(),
-        }),
-      )
-      .digest("hex");
+    const entryHash = hashDecisionEntry({
+      id,
+      prevHash,
+      queueId: input.queueId,
+      txnId: input.txnId,
+      actorType: input.actorType,
+      actorId: input.actorId,
+      action: input.action,
+      fromStatus: input.fromStatus,
+      toStatus: input.toStatus,
+      dispositionBefore: input.dispositionBefore,
+      dispositionAfter: input.dispositionAfter,
+      reasonCodes,
+      scoreSnapshot,
+      notes,
+      requestId,
+      occurredAt,
+    });
     await tx.insert(analystDecisions).values({
       id,
       queueId: input.queueId,
@@ -291,9 +325,28 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
     return row;
   }
 
+  interface QueueEvidence {
+    amountMinor: number | null;
+    currency: string | null;
+    payerUserId: string | null;
+    merchantId: string | null;
+    deviceId: string | null;
+    ipAddress: string | null;
+  }
+
+  const NO_EVIDENCE: QueueEvidence = {
+    amountMinor: null,
+    currency: null,
+    payerUserId: null,
+    merchantId: null,
+    deviceId: null,
+    ipAddress: null,
+  };
+
   function queueItem(
     row: typeof analystQueue.$inferSelect,
     explanations: string[],
+    evidence: QueueEvidence = NO_EVIDENCE,
   ): AnalystQueueItem {
     return {
       id: row.id,
@@ -306,10 +359,19 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       modelVersion: row.modelVersion,
       score: row.score,
       decision: row.decision,
+      recommendedAction: row.recommendedAction as FraudAction | null,
+      amountBand: row.amountBand as AnalystQueueItem["amountBand"],
+      expectedLossMinor: row.expectedLossMinor,
       thresholdReview: row.thresholdReview,
       thresholdBlock: row.thresholdBlock,
       reasonCodes: row.reasonCodes,
       explanations,
+      amountMinor: evidence.amountMinor,
+      currency: evidence.currency,
+      payerUserId: evidence.payerUserId,
+      merchantId: evidence.merchantId,
+      deviceId: evidence.deviceId,
+      ipAddress: evidence.ipAddress,
       priority: row.priority,
       status: row.status,
       assignedAnalystId: row.assignedAnalystId,
@@ -465,6 +527,9 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         merchantTxnCount1h,
       },
       { blacklisted },
+      // The cost matrix is denominated in DZD; other currencies keep the
+      // probability-only thresholds instead of pretending their amount is DZD.
+      { costMatrix: currency === "DZD" ? undefined : null },
     );
 
     const reasonCodeStrings = [...new Set(detection.reasonCodes.map((reason) => reason.code))];
@@ -487,6 +552,15 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           score: detection.score,
           reviewThreshold: detection.thresholds.review,
           blockThreshold: detection.thresholds.block,
+          action: detection.action,
+          amountBand: detection.amountBand,
+          expectedLossMinor: detection.expectedLoss
+            ? toMinor(detection.expectedLoss.chosenCostDzd)
+            : null,
+          expectedFraudLossMinor: detection.expectedLoss
+            ? toMinor(detection.expectedLoss.expectedFraudLossDzd)
+            : null,
+          costBreakdown: costBreakdown(detection),
           reasonCodes: detection.reasonCodes.map((reason) => ({ ...reason })),
           explanations: detection.explanations,
           modelName: detection.modelName,
@@ -504,15 +578,57 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           inArray(analystQueue.status, [...OPEN_STATUSES]),
         );
         const [existing] = await tx
-          .select({ id: analystQueue.id })
+          .select({
+            id: analystQueue.id,
+            status: analystQueue.status,
+            disposition: analystQueue.disposition,
+          })
           .from(analystQueue)
           .where(openWhere)
           .limit(1);
         if (existing) {
+          // Re-score the open entry in place so the queue (and its evidence
+          // join through assessmentId) shows the newest assessment. The
+          // unique-open index keeps one row per payment.
           queueId = existing.id;
+          const { priority } = queueUrgency(detection.action);
+          await tx
+            .update(analystQueue)
+            .set({
+              assessmentId: assessment.id,
+              environment,
+              modelName: detection.modelName,
+              modelVersion: detection.modelVersion,
+              score: detection.score,
+              decision: detection.decision,
+              recommendedAction: detection.action,
+              amountBand: detection.amountBand,
+              expectedLossMinor: detection.expectedLoss
+                ? toMinor(detection.expectedLoss.chosenCostDzd)
+                : null,
+              thresholdReview: detection.thresholds.review,
+              thresholdBlock: detection.thresholds.block,
+              reasonCodes: reasonCodeStrings,
+              priority,
+              updatedAt: now(),
+            })
+            .where(eq(analystQueue.id, existing.id));
+          await appendDecision(tx, {
+            queueId: existing.id,
+            txnId,
+            actorType: "system",
+            actorId: "qr-fraud-detector",
+            action: "rescore",
+            fromStatus: existing.status,
+            toStatus: existing.status,
+            dispositionBefore: existing.disposition,
+            dispositionAfter: existing.disposition,
+            reasonCodes: reasonCodeStrings,
+            scoreSnapshot: detection.score,
+            notes: `Re-scored by ${detection.modelName} (${detection.modelVersion}).`,
+          });
         } else {
-          const priority = detection.decision === "block" ? 1 : 2;
-          const slaHours = detection.decision === "block" ? 2 : 24;
+          const { priority, slaHours } = queueUrgency(detection.action);
           const flaggedAt = now();
           const [queueRow] = await tx
             .insert(analystQueue)
@@ -526,6 +642,11 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
               modelVersion: detection.modelVersion,
               score: detection.score,
               decision: detection.decision,
+              recommendedAction: detection.action,
+              amountBand: detection.amountBand,
+              expectedLossMinor: detection.expectedLoss
+                ? toMinor(detection.expectedLoss.chosenCostDzd)
+                : null,
               thresholdReview: detection.thresholds.review,
               thresholdBlock: detection.thresholds.block,
               reasonCodes: reasonCodeStrings,
@@ -575,6 +696,11 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       meta: {
         payerUserId,
         decision: detection.decision,
+        action: detection.action,
+        amountBand: detection.amountBand,
+        expectedLossMinor: detection.expectedLoss
+          ? toMinor(detection.expectedLoss.chosenCostDzd)
+          : null,
         score: detection.score,
         queueId: persisted.queueId,
         reasonCodes: reasonCodeStrings,
@@ -585,10 +711,13 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       assessmentId: persisted.assessment.id,
       queueId: persisted.queueId,
       decision: detection.decision,
+      action: detection.action,
       modelDecision: detection.modelDecision,
       ruleDecision: detection.ruleDecision,
       score: detection.score,
       thresholds: detection.thresholds,
+      amountBand: detection.amountBand,
+      expectedLoss: detection.expectedLoss,
       reasonCodes: detection.reasonCodes,
       explanations: detection.explanations,
       modelName: detection.modelName,
@@ -630,13 +759,24 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       const cw = cursorWhere(analystQueue.flaggedAt, analystQueue.id, input.cursor);
       if (cw) conditions.push(cw);
       const rows = await database
-        .select({ queue: analystQueue, explanations: fraudAssessments.explanations })
+        .select({
+          queue: analystQueue,
+          explanations: fraudAssessments.explanations,
+          amountMinor: fraudAssessments.amountMinor,
+          currency: fraudAssessments.currency,
+          payerUserId: fraudAssessments.actorUserId,
+          merchantId: fraudAssessments.merchantId,
+          deviceId: fraudAssessments.deviceId,
+          ipAddress: fraudAssessments.ipAddress,
+        })
         .from(analystQueue)
         .leftJoin(fraudAssessments, eq(analystQueue.assessmentId, fraudAssessments.id))
         .where(conditions.length ? and(...conditions) : undefined)
         .orderBy(desc(analystQueue.flaggedAt), desc(analystQueue.id))
         .limit(limit + 1);
-      const items = rows.slice(0, limit).map((row) => queueItem(row.queue, row.explanations ?? []));
+      const items = rows
+        .slice(0, limit)
+        .map((row) => queueItem(row.queue, row.explanations ?? [], row));
       const last = items.at(-1);
       return {
         items,
@@ -651,13 +791,22 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         throw new RiskError("RISK_QUEUE_NOT_FOUND", "Analyst queue item was not found");
       }
       const [row] = await database
-        .select({ queue: analystQueue, explanations: fraudAssessments.explanations })
+        .select({
+          queue: analystQueue,
+          explanations: fraudAssessments.explanations,
+          amountMinor: fraudAssessments.amountMinor,
+          currency: fraudAssessments.currency,
+          payerUserId: fraudAssessments.actorUserId,
+          merchantId: fraudAssessments.merchantId,
+          deviceId: fraudAssessments.deviceId,
+          ipAddress: fraudAssessments.ipAddress,
+        })
         .from(analystQueue)
         .leftJoin(fraudAssessments, eq(analystQueue.assessmentId, fraudAssessments.id))
         .where(eq(analystQueue.id, queueId))
         .limit(1);
       if (!row) throw new RiskError("RISK_QUEUE_NOT_FOUND", "Analyst queue item was not found");
-      return queueItem(row.queue, row.explanations ?? []);
+      return queueItem(row.queue, row.explanations ?? [], row);
     },
 
     async claimQueueItem(actor: RiskActor, input: { queueId: string }): Promise<AnalystQueueItem> {
@@ -1146,16 +1295,20 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       const [openRow] = await database
         .select({
           open: sql<number>`count(*)::int`,
+          pending: sql<number>`count(*) filter (where ${analystQueue.status} = 'pending')::int`,
           oldest: sql<string | null>`min(${analystQueue.flaggedAt})`,
           escalated: sql<number>`count(*) filter (where ${analystQueue.status} = 'escalated')::int`,
         })
         .from(analystQueue)
         .where(inArray(analystQueue.status, [...OPEN_STATUSES]));
 
+      // Decisions are windowed by when they were decided, not when they were
+      // flagged; legacy rows without decidedAt fall back to flaggedAt.
+      const decidedWindow = sql`coalesce(${analystQueue.decidedAt}, ${analystQueue.flaggedAt}) >= ${from}`;
       const [decidedRow] = await database
         .select({ decided: sql<number>`count(*)::int` })
         .from(analystQueue)
-        .where(and(eq(analystQueue.status, "decided"), gte(analystQueue.flaggedAt, from)));
+        .where(and(eq(analystQueue.status, "decided"), decidedWindow));
 
       const dispositionRows = await database
         .select({
@@ -1164,26 +1317,10 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           total: sql<number>`count(*)::int`,
         })
         .from(analystQueue)
-        .where(
-          and(
-            gte(analystQueue.flaggedAt, from),
-            inArray(analystQueue.disposition, [...DISPOSITIONS]),
-          ),
-        )
+        .where(and(decidedWindow, inArray(analystQueue.disposition, [...DISPOSITIONS])))
         .groupBy(analystQueue.disposition, analystQueue.dispositionSource);
 
-      const human = { confirmedFraud: 0, legitimate: 0, escalated: 0 };
-      const simulated = { confirmedFraud: 0, legitimate: 0, escalated: 0 };
-      for (const row of dispositionRows) {
-        const target =
-          row.source === "analyst" ? human : row.source === "simulated" ? simulated : null;
-        if (!target) continue;
-        if (row.disposition === "confirmed_fraud") target.confirmedFraud += row.total;
-        else if (row.disposition === "legitimate") target.legitimate += row.total;
-        else if (row.disposition === "escalated") target.escalated += row.total;
-      }
-      const humanDecided = human.confirmedFraud + human.legitimate;
-      const humanReviewed = humanDecided + human.escalated;
+      const dispositions = summarizeDispositions(dispositionRows);
       const oldest = openRow?.oldest ? new Date(openRow.oldest) : null;
 
       return {
@@ -1203,13 +1340,13 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
             : null,
         },
         human: {
-          ...human,
-          precisionAtReview: humanReviewed > 0 ? human.confirmedFraud / humanReviewed : null,
-          confirmationRate: humanDecided > 0 ? human.confirmedFraud / humanDecided : null,
+          ...dispositions.human,
+          precisionAtReview: dispositions.precisionAtReview,
+          confirmationRate: dispositions.confirmationRate,
         },
-        simulated,
-        falseAlarms: human.legitimate,
-        pendingReview: openRow?.open ?? 0,
+        simulated: dispositions.simulated,
+        falseAlarms: dispositions.falseAlarms,
+        pendingReview: openRow?.pending ?? 0,
         modelBenchmark: {
           modelVersion: FRAUD_MODEL_VERSION,
           publishedTestPrAuc: layout.publishedTestPrAuc,

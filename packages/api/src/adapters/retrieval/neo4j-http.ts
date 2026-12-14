@@ -31,7 +31,8 @@ export class Neo4jHttpError extends Error {
 }
 
 export function neo4jConfigFromEnv(config: RetrievalConfig["graph"]): Neo4jHttpConfig | null {
-  if (!config.url || !config.username || !config.password) return null;
+  // `enabled` is false when credentials are missing or RETRIEVAL_GRAPH_ENABLED=false.
+  if (!config.enabled || !config.url || !config.username || !config.password) return null;
   return {
     url: config.url.replace(/\/+$/, ""),
     database: config.database,

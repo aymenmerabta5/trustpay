@@ -22,6 +22,23 @@ export {
   type FraudModelPipeline,
 } from "./fraud/model";
 export {
+  DEFAULT_FRAUD_COST_MATRIX,
+  FRAUD_AMOUNT_BANDS,
+  actionToDecision,
+  amountBandFor,
+  decideFraudAction,
+  decisionToAction,
+  fraudActionCosts,
+  thresholdsForAmount,
+  type FraudAction,
+  type FraudActionCosts,
+  type FraudAmountBand,
+  type FraudAmountBandSpec,
+  type FraudCostDecision,
+  type FraudCostFriction,
+  type FraudCostMatrix,
+} from "./fraud/cost-policy";
+export {
   FRAUD_DECISION_SEVERITY,
   assessFraud,
   describeFraudSignals,

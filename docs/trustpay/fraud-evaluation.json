@@ -86,72 +86,72 @@
   },
   "prCurve": [
     {
-      "threshold": 8e-06,
+      "threshold": 8e-6,
       "precision": 0.00956,
       "recall": 1.0
     },
     {
-      "threshold": 1.8e-05,
+      "threshold": 1.8e-5,
       "precision": 0.00972,
       "recall": 1.0
     },
     {
-      "threshold": 2.1e-05,
+      "threshold": 2.1e-5,
       "precision": 0.00989,
       "recall": 1.0
     },
     {
-      "threshold": 2.4e-05,
+      "threshold": 2.4e-5,
       "precision": 0.01007,
       "recall": 1.0
     },
     {
-      "threshold": 2.6e-05,
+      "threshold": 2.6e-5,
       "precision": 0.01025,
       "recall": 1.0
     },
     {
-      "threshold": 2.9e-05,
+      "threshold": 2.9e-5,
       "precision": 0.01044,
       "recall": 1.0
     },
     {
-      "threshold": 3.2e-05,
+      "threshold": 3.2e-5,
       "precision": 0.01064,
       "recall": 1.0
     },
     {
-      "threshold": 3.5e-05,
+      "threshold": 3.5e-5,
       "precision": 0.01084,
       "recall": 1.0
     },
     {
-      "threshold": 3.9e-05,
+      "threshold": 3.9e-5,
       "precision": 0.01106,
       "recall": 1.0
     },
     {
-      "threshold": 4.3e-05,
+      "threshold": 4.3e-5,
       "precision": 0.01128,
       "recall": 1.0
     },
     {
-      "threshold": 5e-05,
+      "threshold": 5e-5,
       "precision": 0.01151,
       "recall": 1.0
     },
     {
-      "threshold": 5.9e-05,
+      "threshold": 5.9e-5,
       "precision": 0.01175,
       "recall": 1.0
     },
     {
-      "threshold": 7.4e-05,
+      "threshold": 7.4e-5,
       "precision": 0.012,
       "recall": 1.0
     },
     {
-      "threshold": 9.6e-05,
+      "threshold": 9.6e-5,
       "precision": 0.01225,
       "recall": 0.99925
     },

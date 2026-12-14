@@ -12,19 +12,19 @@ from false alarms.
 
 ## Where things live
 
-| Piece | Path |
-| --- | --- |
-| CatBoost serving bundle | `packages/services/src/risk/fraud/artifacts/trustpay-fraud-catboost.json` |
-| TypeScript inference runtime | `packages/services/src/risk/fraud/catboost-runtime.ts` |
-| Feature pipeline (34 training features) | `packages/services/src/risk/fraud/features.ts` |
-| Two-threshold policy + rules + reason codes | `packages/services/src/risk/fraud/policy.ts` |
-| Detector entry point | `packages/services/src/risk/fraud/model.ts` |
-| Scoring, queue, dispositions, metrics | `packages/services/src/risk/fraud-service.ts` |
-| Tables | `packages/database/src/schema/risk.ts` (`fraud_assessments`, `analyst_queue`, `analyst_decisions`) |
-| oRPC procedures | `packages/api/src/risk/{schemas,contract,actions,procedures}.ts` |
-| Admin console | `apps/web/src/features/risk-admin/` (`/admin/fraud`) |
-| Benchmark report | `docs/trustpay/fraud-evaluation.json` |
-| Training / export / evaluation | `tooling/models/catboost/` |
+| Piece                                       | Path                                                                                               |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| CatBoost serving bundle                     | `packages/services/src/risk/fraud/artifacts/trustpay-fraud-catboost.json`                          |
+| TypeScript inference runtime                | `packages/services/src/risk/fraud/catboost-runtime.ts`                                             |
+| Feature pipeline (34 training features)     | `packages/services/src/risk/fraud/features.ts`                                                     |
+| Two-threshold policy + rules + reason codes | `packages/services/src/risk/fraud/policy.ts`                                                       |
+| Detector entry point                        | `packages/services/src/risk/fraud/model.ts`                                                        |
+| Scoring, queue, dispositions, metrics       | `packages/services/src/risk/fraud-service.ts`                                                      |
+| Tables                                      | `packages/database/src/schema/risk.ts` (`fraud_assessments`, `analyst_queue`, `analyst_decisions`) |
+| oRPC procedures                             | `packages/api/src/risk/{schemas,contract,actions,procedures}.ts`                                   |
+| Admin console                               | `apps/web/src/features/risk-admin/` (`/admin/fraud`)                                               |
+| Benchmark report                            | `docs/trustpay/fraud-evaluation.json`                                                              |
+| Training / export / evaluation              | `tooling/models/catboost/`                                                                         |
 
 ## The model
 
@@ -41,11 +41,11 @@ from false alarms.
 
 ### Head-to-head (5-seed test PR-AUC, same protocol)
 
-| Model | Test PR-AUC | Refit train+val PR-AUC | ROC-AUC | Val PR-AUC |
-| --- | --- | --- | --- | --- |
-| **CatBoost** | **0.93134** | **0.93308** | 0.98757 | **0.93711** |
-| XGBoost | 0.92776 | 0.93110 | **0.98826** | 0.93589 |
-| LightGBM | 0.92478 | 0.92635 | 0.98721 | 0.93680 |
+| Model        | Test PR-AUC | Refit train+val PR-AUC | ROC-AUC     | Val PR-AUC  |
+| ------------ | ----------- | ---------------------- | ----------- | ----------- |
+| **CatBoost** | **0.93134** | **0.93308**            | 0.98757     | **0.93711** |
+| XGBoost      | 0.92776     | 0.93110                | **0.98826** | 0.93589     |
+| LightGBM     | 0.92478     | 0.92635                | 0.98721     | 0.93680     |
 
 CatBoost wins test PR-AUC under both the standard split and the refit
 protocol, and has very low seed variance. The margin over XGBoost (~0.004 AP)
@@ -93,10 +93,10 @@ is not separately calibrated):
 
 The thresholds are chosen on **validation only**:
 
-| Threshold | Value | Rule |
-| --- | --- | --- |
-| review | 0.163050 | F2-optimal (recall-leaning) |
-| block | 0.247937 | smallest validation threshold with precision >= 95% |
+| Threshold | Value    | Rule                                                |
+| --------- | -------- | --------------------------------------------------- |
+| review    | 0.163050 | F2-optimal (recall-leaning)                         |
+| block     | 0.247937 | smallest validation threshold with precision >= 95% |
 
 Transparent rules can only **raise** severity: blacklist match -> block,
 failed PINs (>=3) on a new device -> block (SIM-swap pattern), a small-payment
@@ -109,15 +109,15 @@ review. Each decision carries reason codes (`RC_NEW_DEVICE`, `RC_VELOCITY_1H`,
 
 The trade-off is explicit and measured on the test split:
 
-| | Value |
-| --- | --- |
-| Fraud flagged (review or block) | 1,187 of 1,327 |
-| **Missed fraud** (approved) | **140 rows (10.5%)** |
-| Legitimate payments incorrectly flagged | 108 (77 blocked) |
-| Precision, review operating point | 0.9166 |
-| Precision reweighted to the assumed real prevalence | **0.7794** |
-| Precision, block operating point | 0.9387 (reweighted 0.8311) |
-| Event-level fraud recall | 0.8747 |
+|                                                     | Value                      |
+| --------------------------------------------------- | -------------------------- |
+| Fraud flagged (review or block)                     | 1,187 of 1,327             |
+| **Missed fraud** (approved)                         | **140 rows (10.5%)**       |
+| Legitimate payments incorrectly flagged             | 108 (77 blocked)           |
+| Precision, review operating point                   | 0.9166                     |
+| Precision reweighted to the assumed real prevalence | **0.7794**                 |
+| Precision, block operating point                    | 0.9387 (reweighted 0.8311) |
+| Event-level fraud recall                            | 0.8747                     |
 
 Lowering the thresholds catches more fraud but flags more legitimate
 customers; raising them does the reverse. The review threshold is tuned for
@@ -128,6 +128,59 @@ them fraud, tier precision 0.205) versus 1,256 blocks -- the model is very
 confident on most rows, so "review" is a small tier, not a broad safety net.
 The reweighted precision matters because the simulation oversamples fraud
 3.09x; at the assumed real prevalence 0.30%, 92% precision becomes ~78%.
+
+### Amount-aware, cost-sensitive action
+
+The probability thresholds only choose the score band. On top of them,
+`cost-policy.ts` compares the expected loss of each action in DZD (the cost
+layer is applied to DZD payments only):
+
+```
+approve   = p * A
+challenge = p * A * residualAfterChallenge + (1 - p) * challengeFriction
+hold      = p * A * residualAfterHold      + (1 - p) * holdFriction
+review    = p * A * residualAfterReview    + reviewCost
+block     = p * A * residualAfterBlock     + (1 - p) * falseBlockCost
+```
+
+`A` is the payment amount, `p` the model score. Friction is a fixed cost plus
+`abandonmentRate * A * margin`, so fraud loss grows with the full amount while
+friction only grows with the PSP margin: a large payment is never cheaper to
+block just because it is large.
+
+Amount bands tighten the thresholds and raise the proof required for an
+irreversible block:
+
+| Band      | Amount (DZD)     | Review × | Block × | Block confidence floor |
+| --------- | ---------------- | -------- | ------- | ---------------------- |
+| micro     | < 1,000          | 1.25     | 1.50    | 0.50                   |
+| low       | 1,000 – 10,000   | 1.10     | 1.15    | 0.50                   |
+| medium    | 10,000 – 50,000  | 1.00     | 1.00    | 0.60                   |
+| high      | 50,000 – 200,000 | 0.85     | 0.90    | 0.80                   |
+| very_high | >= 200,000       | 0.70     | 0.80    | 0.90                   |
+
+Default cost matrix (`DEFAULT_FRAUD_COST_MATRIX`): challenge 50 DZD + 5%
+abandonment, hold 120 DZD + 10% abandonment (only above 50,000 DZD), review
+250 DZD, false block 500 DZD + 50% churn, margin 2%, residual fraud 12% after a
+challenge, 3% after a hold, 2% after a review, 0% after a block.
+
+Policy table (the cost table breaks ties, the table sets the guardrails):
+
+- `score >= block` (or the band floor): high/very-high amounts are **blocked**;
+  smaller amounts take the cheapest of challenge / hold / block, never approve.
+- `review <= score < block`: **never block**. Micro/low -> **challenge**,
+  very-high -> **hold settlement**, medium/high -> the cheapest of review,
+  challenge or hold.
+- `score < review`: approve unless a step-up's expected cost is lower (large
+  amount, moderate probability).
+
+Internal actions are persisted and mapped back to the required three outputs:
+`approve -> approve`, `review | challenge | hold -> review`, `block -> block`.
+Every assessment stores `action`, `amount_band`, `expected_loss_minor`,
+`expected_fraud_loss_minor` and the full `cost_breakdown`; the queue mirrors the
+action and expected loss, and the audit entry carries them too. The web scorer
+and the analyst queue (web and mobile) display the action, amount band and
+expected loss.
 
 ## Analyst queue and decision log
 
@@ -143,6 +196,18 @@ The reweighted precision matters because the simulation oversamples fraud
 - Every action appends to `analyst_decisions` with actor, server time and a
   SHA-256 hash chain (`prev_hash`, `entry_hash`); rows are never updated or
   deleted by the service.
+- Appends are serialized under a Postgres advisory lock and `occurred_at` is
+  forced strictly monotonic, so the canonical chain order `(occurred_at, id)`
+  matches insertion order even under clock skew. `verifyDecisionChain`
+  (exported from `@repo/database/schema`) recomputes each payload hash and
+  reports the first broken link; the demo seed uses the same payload builder.
+- A payment that is re-scored while its queue item is still open updates that
+  item with the newest assessment and appends a `rescore` entry instead of
+  leaving a stale snapshot.
+- Queue reads join the assessment, so an analyst sees the amount and currency,
+  payer, merchant, device, IP and the two thresholds next to the explanations.
+- `fraud.payment_scored` and queue actions are written to `audit_logs` through
+  the same audit port as the general risk service.
 
 API procedures under `payments.risk`:
 `scoreQrPayment`, `listAnalystQueue`, `getAnalystQueueItem`,
@@ -165,19 +230,25 @@ The admin console and `getFraudMetrics` keep these separate:
 - **Simulated dispositions** – shown with a SIM label and excluded from every
   human metric (precision, confirmation rate, false alarms).
 
+Definitions used by `getFraudMetrics`: `precisionAtReview` is
+`confirmed_fraud / (confirmed_fraud + legitimate)` (an escalation is a third
+outcome, not a negative), dispositions are windowed by `decided_at` with a
+`flagged_at` fallback, and `pendingReview` counts items still in `pending`
+rather than every open item.
+
 `docs/trustpay/fraud-evaluation.json` holds the offline benchmark
 (`python tooling/models/catboost/c1_report.py`):
 
-| Metric (test split, Aug–Oct) | Value |
-| --- | --- |
-| Rows / fraud rows | 138,841 / 1,327 |
-| PR-AUC / ROC-AUC | 0.93137 / 0.98739 |
-| Fraud flagged review or block | 1,187 (1,179 blocked) |
-| Fraud missed (approved) | 140 |
-| Legitimate payments incorrectly flagged | 108 (77 blocked) |
-| Precision at review / recall | 0.9166 / 0.8945 |
-| Precision reweighted to real prevalence | 0.7794 |
-| Event-level fraud recall | 0.87469 (407 events) |
+| Metric (test split, Aug–Oct)            | Value                 |
+| --------------------------------------- | --------------------- |
+| Rows / fraud rows                       | 138,841 / 1,327       |
+| PR-AUC / ROC-AUC                        | 0.93137 / 0.98739     |
+| Fraud flagged review or block           | 1,187 (1,179 blocked) |
+| Fraud missed (approved)                 | 140                   |
+| Legitimate payments incorrectly flagged | 108 (77 blocked)      |
+| Precision at review / recall            | 0.9166 / 0.8945       |
+| Precision reweighted to real prevalence | 0.7794                |
+| Event-level fraud recall                | 0.87469 (407 events)  |
 
 The simulated analyst dispositions in that report are **simulated** (a noisy
 85% / 92% analyst) and are labelled as such; they are only there to show how
@@ -189,10 +260,10 @@ The dataset contains legitimate phone-shopping bursts and fraudulent
 small-burst attacks, both on brand-new devices. Measured on the test split
 (`hardCase` in `fraud-evaluation.json`):
 
-| Slice | Rows | Mean score | Flagged | Blocked |
-| --- | --- | --- | --- | --- |
-| Fraud small burst, new device | 555 | 0.9496 | 98.7% | 98.4% |
-| Legitimate small burst, new device | 486 | 0.0095 | 0.6% | 0.6% |
+| Slice                              | Rows | Mean score | Flagged | Blocked |
+| ---------------------------------- | ---- | ---------- | ------- | ------- |
+| Fraud small burst, new device      | 555  | 0.9496     | 98.7%   | 98.4%   |
+| Legitimate small burst, new device | 486  | 0.0095     | 0.6%    | 0.6%    |
 
 So with the scenario-generated features the model separates this "hard case"
 almost perfectly -- it is not hard for the model as trained. The honest view

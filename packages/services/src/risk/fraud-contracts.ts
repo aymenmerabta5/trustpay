@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { FraudDecisionValue, FraudReasonCode } from "./fraud/policy";
+import type { FraudAction, FraudAmountBand, FraudCostDecision } from "./fraud/cost-policy";
 
 export type { FraudDecisionValue, FraudReasonCode };
 
@@ -22,6 +23,7 @@ export type AnalystDecisionAction =
   | "reopen"
   | "override"
   | "expire"
+  | "rescore"
   | "import";
 
 export interface FraudVelocitySignals {
@@ -63,10 +65,14 @@ export interface FraudScoreResult {
   assessmentId: string;
   queueId: string | null;
   decision: FraudDecisionValue;
+  /** Internal action: approve / review / challenge / hold / block. */
+  action: FraudAction;
   modelDecision: FraudDecisionValue;
   ruleDecision: FraudDecisionValue;
   score: number;
   thresholds: { review: number; block: number };
+  amountBand: FraudAmountBand | null;
+  expectedLoss: FraudCostDecision | null;
   reasonCodes: FraudReasonCode[];
   explanations: string[];
   modelName: string;
@@ -84,10 +90,22 @@ export interface AnalystQueueItem {
   modelVersion: string | null;
   score: number | null;
   decision: string;
+  /** Cost-sensitive action (challenge / hold / block / review / approve). */
+  recommendedAction: FraudAction | null;
+  amountBand: FraudAmountBand | null;
+  /** Expected loss of the recommended action, in minor units (DZD). */
+  expectedLossMinor: number | null;
   thresholdReview: number | null;
   thresholdBlock: number | null;
   reasonCodes: string[];
   explanations: string[];
+  /** Payment evidence joined from `fraud_assessments` (null when missing). */
+  amountMinor: number | null;
+  currency: string | null;
+  payerUserId: string | null;
+  merchantId: string | null;
+  deviceId: string | null;
+  ipAddress: string | null;
   priority: number;
   status: string;
   assignedAnalystId: string | null;

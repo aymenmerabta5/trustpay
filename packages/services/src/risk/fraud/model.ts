@@ -19,6 +19,7 @@ import {
   type FraudRuleContext,
   type FraudThresholds,
 } from "./policy";
+import type { FraudCostMatrix } from "./cost-policy";
 
 export interface FraudModelPipeline extends FraudFeatureLayout {
   catFeatureValues: Record<string, string[]>;
@@ -62,14 +63,25 @@ const POLICY: FraudPolicyConfig = {
   modelVersion: FRAUD_MODEL_VERSION,
 };
 
+export interface FraudDetectionOptions {
+  /**
+   * Cost matrix for the expected-loss layer. Omit for the default DZD matrix;
+   * pass `null` to disable it (the amount is not in DZD).
+   */
+  costMatrix?: FraudCostMatrix | null;
+}
+
 /** Score one QR payment and return the explained approve/review/block decision. */
 export function detectQrFraud(
   input: FraudFeatureInput,
   context: FraudRuleContext = {},
+  options: FraudDetectionOptions = {},
 ): FraudDetectionResult {
   const features: FraudFeatures = buildFraudFeatures(input, FRAUD_MODEL_BUNDLE.pipeline);
   const score = predictFraudProbability(FRAUD_MODEL_BUNDLE.model, features.floats, features.cats);
-  const assessment = assessFraud({ score, values: features.values, policy: POLICY, context });
+  const policy: FraudPolicyConfig =
+    options.costMatrix === undefined ? POLICY : { ...POLICY, costMatrix: options.costMatrix };
+  const assessment = assessFraud({ score, values: features.values, policy, context });
   return {
     ...assessment,
     features: features.values,

@@ -30,6 +30,8 @@ export interface EmbeddingPort {
 export interface DenseSearchInput {
   readonly embedding: readonly number[];
   readonly model: string;
+  /** Embedding revision of the query vector; chunks from other revisions must not be compared. */
+  readonly revision: string;
   readonly limit: number;
   readonly filter: RetrievalFilter;
 }
@@ -182,7 +184,8 @@ export interface RetrievalIndexWriterPort {
     postings: readonly TermPostingInput[],
   ): Promise<void>;
   writeIndexMeta(meta: IndexMetaInput): Promise<void>;
-  readIndexStats(): Promise<{ chunkCount: number; averageDocumentLength: number }>;
+  /** Corpus stats for BM25; pass the active embedding model to exclude other indexes. */
+  readIndexStats(model?: string): Promise<{ chunkCount: number; averageDocumentLength: number }>;
   pruneDocuments(keepArtifactIds: readonly string[]): Promise<number>;
   analyze(): Promise<void>;
 }

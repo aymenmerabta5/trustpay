@@ -1240,7 +1240,8 @@
       "suspensionReason": "سبب الإيقاف",
       "manageDescription": "اعرض المستخدمين وأوقفهم ورقِّهم.",
       "openUsers": "فتح المستخدمين",
-      "createDescription": "إضافة حسابات مباشرة."
+      "createDescription": "إضافة حسابات مباشرة.",
+      "analystTab": "قائمة المحللين"
     },
     "list": {
       "title": "إدارة المستخدمين",

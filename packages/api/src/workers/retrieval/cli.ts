@@ -135,7 +135,7 @@ async function main(): Promise<void> {
       return;
     }
     case "status": {
-      const stats = await runtime.store.readIndexStats();
+      const stats = await runtime.store.readIndexStats(runtime.embedding.model);
       print({
         embeddingModel: runtime.embedding.model,
         embeddingRevision: runtime.embedding.revision,

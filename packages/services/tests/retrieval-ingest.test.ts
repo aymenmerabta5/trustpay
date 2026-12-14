@@ -29,6 +29,7 @@ function createWriter() {
   const chunks: ChunkRecordInput[] = [];
   const postings: TermPostingInput[] = [];
   const metas: IndexMetaInput[] = [];
+  const statsModels: (string | undefined)[] = [];
   let pruned = 0;
   const writer: RetrievalIndexWriterPort = {
     async upsertDocument(record) {
@@ -43,7 +44,8 @@ function createWriter() {
     async writeIndexMeta(meta) {
       metas.push(meta);
     },
-    async readIndexStats() {
+    async readIndexStats(model) {
+      statsModels.push(model);
       return { chunkCount: chunks.length, averageDocumentLength: 9 };
     },
     async pruneDocuments() {
@@ -53,7 +55,7 @@ function createWriter() {
       pruned += 0;
     },
   };
-  return { writer, documents, chunks, postings, metas };
+  return { writer, documents, chunks, postings, metas, statsModels };
 }
 
 const markdown = `# Wallet
@@ -67,7 +69,7 @@ Top up from a simulated bank account.
 
 describe("ingest service", () => {
   test("chunks, embeds, posts terms and writes index metadata", async () => {
-    const { writer, documents, chunks, postings, metas } = createWriter();
+    const { writer, documents, chunks, postings, metas, statsModels } = createWriter();
     const service = createIngestService({ embedding, writer });
     const report = await service.ingest([
       {
@@ -93,6 +95,7 @@ describe("ingest service", () => {
     expect(metas[0]?.tokenizerVersion).toBe("lexical-fold-v1");
     expect(metas[0]?.embeddingModel).toBe("test-embedding");
     expect(metas[0]?.averageDocumentLength).toBe(9);
+    expect(statsModels).toEqual(["test-embedding"]);
     for (const chunk of chunks) {
       expect(chunk.embedding).toHaveLength(4);
       expect(chunk.termCount).toBeGreaterThan(0);

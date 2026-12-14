@@ -11,6 +11,7 @@ const PRESETS: readonly ScorerPreset[] = ["ordinary", "hardCase", "simSwap", "ne
 /** QR payment scoring workspace: presets, payment fields, explained decision. */
 export function PaymentScorer({
   translate,
+  locale,
   form,
   result,
   pending,
@@ -48,6 +49,7 @@ export function PaymentScorer({
       </Card>
       <FraudDecisionCard
         translate={translate}
+        locale={locale}
         result={result}
         pending={pending}
         errorText={errorText}

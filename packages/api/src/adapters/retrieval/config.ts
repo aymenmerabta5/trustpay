@@ -46,6 +46,8 @@ export interface RetrievalConfig {
     readonly model: string;
     readonly timeoutMs: number;
   };
+  /** Fail the search instead of degrading to fusion order when reranking fails. */
+  readonly requireRerank: boolean;
   readonly artifactDir: string;
   readonly knowledgeDir: string;
 }
@@ -131,6 +133,7 @@ export function readRetrievalConfig(): RetrievalConfig {
       model: optional("RETRIEVAL_ANSWER_MODEL") ?? "openai/gpt-4o-mini",
       timeoutMs: integer("RETRIEVAL_ANSWER_TIMEOUT_MS", 20_000),
     },
+    requireRerank: process.env.RETRIEVAL_REQUIRE_RERANK === "true",
     artifactDir: optional("RETRIEVAL_ARTIFACT_DIR") ?? "data/retrieval",
     knowledgeDir: optional("RETRIEVAL_KNOWLEDGE_DIR") ?? "data/knowledge",
   };

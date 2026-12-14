@@ -1,6 +1,11 @@
-import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { analystDecisions, analystQueue, fraudAssessments, users } from "../schema/index";
+import {
+  analystDecisions,
+  analystQueue,
+  fraudAssessments,
+  hashDecisionEntry,
+  users,
+} from "../schema/index";
 import type { SeedContext } from "./index";
 
 /**
@@ -278,12 +283,68 @@ function queueTimes(ctx: SeedContext, ageHours: number) {
   return { flaggedAt, slaDueAt: new Date(flaggedAt.getTime() + 24 * 3_600_000) };
 }
 
+interface SeedDecision {
+  id: string;
+  queueId: string;
+  txnId: string;
+  actorType: "system" | "analyst" | "supervisor" | "simulator";
+  actorId: string;
+  action: string;
+  fromStatus: string | null;
+  toStatus: string;
+  dispositionBefore: string | null;
+  dispositionAfter: string | null;
+  reasonCodes: string[] | null;
+  scoreSnapshot: number;
+  notes: string | null;
+  occurredAt: Date;
+}
+
+/**
+ * The decision log is one global hash chain, so seed rows must be inserted in
+ * (occurredAt,id) order even though the demo cases are listed newest-first.
+ */
+function planDecisions(ctx: SeedContext): SeedDecision[] {
+  const planned: SeedDecision[] = [];
+  for (const item of CASES) {
+    const times = queueTimes(ctx, item.queue.ageHours);
+    for (const [index, entry] of item.log.entries()) {
+      planned.push({
+        id: `${item.queueId.slice(0, 24)}${String(index + 1).padStart(4, "0")}${item.queueId.slice(28)}`,
+        queueId: item.queueId,
+        txnId: item.txnId,
+        actorType: entry.actorType,
+        actorId: entry.actorId,
+        action: entry.action,
+        fromStatus: index === 0 ? null : index === 1 ? "pending" : "in_review",
+        toStatus:
+          entry.action === "import"
+            ? "pending"
+            : entry.action === "claim"
+              ? "in_review"
+              : entry.action === "escalate"
+                ? "escalated"
+                : "decided",
+        dispositionBefore: null,
+        dispositionAfter: entry.dispositionAfter,
+        reasonCodes: entry.dispositionAfter ? ["RC_MANUAL_REFERRAL"] : null,
+        scoreSnapshot: item.score,
+        notes: entry.notes,
+        occurredAt: new Date(times.flaggedAt.getTime() + index * 60_000),
+      });
+    }
+  }
+  return planned.sort(
+    (a, b) =>
+      a.occurredAt.getTime() - b.occurredAt.getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
+}
+
 export async function seedFraud(ctx: SeedContext): Promise<void> {
   const { db } = ctx;
   const [admin] = await db.select({ id: users.id }).from(users).where(eq(users.id, ADMIN)).limit(1);
   if (!admin) return;
 
-  let previousHash: string | null = null;
   for (const item of CASES) {
     const times = queueTimes(ctx, item.queue.ageHours);
     const decidedAt =
@@ -350,58 +411,30 @@ export async function seedFraud(ctx: SeedContext): Promise<void> {
         updatedAt: decidedAt ?? times.flaggedAt,
       })
       .onConflictDoNothing();
+  }
 
-    for (const [index, entry] of item.log.entries()) {
-      const id = `${item.queueId.slice(0, 24)}${String(index + 1).padStart(4, "0")}${item.queueId.slice(28)}`;
-      const [existing] = await db
-        .select({ entryHash: analystDecisions.entryHash })
-        .from(analystDecisions)
-        .where(eq(analystDecisions.id, id))
-        .limit(1);
-      if (existing) {
-        // Keep the chain continuous across re-seeds instead of forking it.
-        previousHash = existing.entryHash;
-        continue;
-      }
-      const occurredAt = new Date(times.flaggedAt.getTime() + index * 60_000);
-      const entryHash: string = createHash("sha256")
-        .update(
-          JSON.stringify({
-            previousHash,
-            id,
-            queueId: item.queueId,
-            action: entry.action,
-            actorId: entry.actorId,
-            occurredAt: occurredAt.toISOString(),
-          }),
-        )
-        .digest("hex");
-      await db.insert(analystDecisions).values({
-        id,
-        queueId: item.queueId,
-        txnId: item.txnId,
-        actorType: entry.actorType,
-        actorId: entry.actorId,
-        action: entry.action,
-        fromStatus: index === 0 ? null : index === 1 ? "pending" : "in_review",
-        toStatus:
-          entry.action === "import"
-            ? "pending"
-            : entry.action === "claim"
-              ? "in_review"
-              : entry.action === "escalate"
-                ? "escalated"
-                : "decided",
-        dispositionBefore: null,
-        dispositionAfter: entry.dispositionAfter,
-        reasonCodes: entry.dispositionAfter ? ["RC_MANUAL_REFERRAL"] : null,
-        scoreSnapshot: item.score,
-        notes: entry.notes,
-        occurredAt,
-        prevHash: previousHash,
-        entryHash,
-      });
-      previousHash = entryHash;
+  // One global chain: insert the planned rows in (occurredAt,id) order and
+  // hash exactly the payload the fraud service uses.
+  let previousHash: string | null = null;
+  for (const decision of planDecisions(ctx)) {
+    const [existing] = await db
+      .select({ entryHash: analystDecisions.entryHash })
+      .from(analystDecisions)
+      .where(eq(analystDecisions.id, decision.id))
+      .limit(1);
+    if (existing) {
+      // Keep the chain continuous across re-seeds instead of forking it.
+      previousHash = existing.entryHash;
+      continue;
     }
+    const chainEntry = { ...decision, prevHash: previousHash, requestId: null };
+    const entryHash = hashDecisionEntry(chainEntry);
+    await db.insert(analystDecisions).values({
+      ...decision,
+      occurredAt: decision.occurredAt,
+      prevHash: previousHash,
+      entryHash,
+    });
+    previousHash = entryHash;
   }
 }

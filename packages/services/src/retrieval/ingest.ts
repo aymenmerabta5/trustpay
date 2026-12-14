@@ -137,7 +137,7 @@ export function createIngestService(deps: IngestServiceDependencies): IngestServ
           : await deps.writer.pruneDocuments(
               documents.map((document) => document.document.artifactId),
             );
-      const stats = await deps.writer.readIndexStats();
+      const stats = await deps.writer.readIndexStats(embeddingModel);
       await deps.writer.writeIndexMeta({
         embeddingModel,
         embeddingRevision,

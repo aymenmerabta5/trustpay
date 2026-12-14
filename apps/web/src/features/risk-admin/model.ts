@@ -191,6 +191,54 @@ export function dispositionMessageKey(value: string): RiskMessageKey {
   }
 }
 
+/** Internal cost-sensitive action -> label (challenge/hold/review are step-ups). */
+export function costActionMessageKey(value: string | null): RiskMessageKey {
+  switch (value) {
+    case "approve":
+      return "cost.actions.approve";
+    case "challenge":
+      return "cost.actions.challenge";
+    case "hold":
+      return "cost.actions.hold";
+    case "block":
+      return "cost.actions.block";
+    default:
+      return "cost.actions.review";
+  }
+}
+
+export function amountBandMessageKey(value: string | null): RiskMessageKey {
+  switch (value) {
+    case "micro":
+      return "cost.bands.micro";
+    case "low":
+      return "cost.bands.low";
+    case "medium":
+      return "cost.bands.medium";
+    case "high":
+      return "cost.bands.high";
+    case "very_high":
+      return "cost.bands.very_high";
+    default:
+      return "cost.bands.unknown";
+  }
+}
+
+export function costItemMessageKey(value: string): RiskMessageKey {
+  switch (value) {
+    case "review":
+      return "cost.items.review";
+    case "challenge":
+      return "cost.items.challenge";
+    case "hold":
+      return "cost.items.hold";
+    case "block":
+      return "cost.items.block";
+    default:
+      return "cost.items.approve";
+  }
+}
+
 export function queueActionMessageKey(value: string): RiskMessageKey {
   switch (value) {
     case "claim":
@@ -209,6 +257,8 @@ export function queueActionMessageKey(value: string): RiskMessageKey {
       return "queue.action.override";
     case "expire":
       return "queue.action.expire";
+    case "rescore":
+      return "queue.action.rescore";
     default:
       return "queue.action.import";
   }

@@ -19,3 +19,22 @@ export interface RiskAmountSnapshot {
   amountMinor: number;
   currency: string;
 }
+
+// --- QR fraud analyst queue: decision log and metrics ---
+
+export type AnalystQueueItem = Awaited<
+  ReturnType<ApiClient["payments"]["risk"]["listAnalystQueue"]>
+>["items"][number];
+export type AnalystDecisionRecord = Awaited<
+  ReturnType<ApiClient["payments"]["risk"]["listAnalystDecisions"]>
+>["items"][number];
+export type FraudMetrics = Awaited<ReturnType<ApiClient["payments"]["risk"]["getFraudMetrics"]>>;
+
+type AnalystQueueInput = NonNullable<
+  Parameters<ApiClient["payments"]["risk"]["listAnalystQueue"]>[0]
+>;
+export type AnalystQueueStatus = NonNullable<AnalystQueueInput["status"]>;
+export type AnalystQueueDecision = NonNullable<AnalystQueueInput["decision"]>;
+export type AnalystDisposition = NonNullable<
+  Parameters<ApiClient["payments"]["risk"]["setAnalystDisposition"]>[0]
+>["disposition"];

@@ -15,6 +15,7 @@ import {
 import {
   isPaidAgentOperation,
   isValidHarnessSessionId,
+  normalizeHarnessMessageBody,
   type AgentAdmissionDecision,
   type AgentSessionActor,
 } from "@repo/services/harness";
@@ -392,6 +393,7 @@ export async function handleHarnessFacadeRequest(request: Request): Promise<Resp
       if (!parsed.ok) return parsed.response;
       body = { ...parsed.value };
       Reflect.deleteProperty(body, "forwardedPrincipal");
+      body = normalizeHarnessMessageBody(body).body;
       if (decision.route.kind === "create" || decision.route.kind === "follow") {
         const current = forwardedPrincipal(actor, browserOrigin, admissionLeaseId ?? undefined);
         body.forwardedPrincipal =

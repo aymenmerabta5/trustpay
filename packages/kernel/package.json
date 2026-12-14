@@ -5,6 +5,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "test": "bun test",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings .",
     "format": "oxfmt --write .",

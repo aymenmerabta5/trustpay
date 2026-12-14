@@ -1240,7 +1240,8 @@
       "suspensionReason": "Suspension reason",
       "manageDescription": "List, ban, and promote users.",
       "openUsers": "Open users",
-      "createDescription": "Add accounts directly."
+      "createDescription": "Add accounts directly.",
+      "analystTab": "Analyst queue"
     },
     "list": {
       "title": "User administration",

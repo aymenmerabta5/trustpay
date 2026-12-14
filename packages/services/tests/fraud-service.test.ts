@@ -42,6 +42,7 @@ afterAll(async () => {
       .where(inArray(dbModule.analystDecisions.queueId, queueIds));
     await db.delete(dbModule.analystQueue).where(inArray(dbModule.analystQueue.id, queueIds));
   }
+
   await db
     .delete(dbModule.fraudAssessments)
     .where(sql`${dbModule.fraudAssessments.subjectId} like ${`${runId}%`}`);
@@ -187,5 +188,84 @@ describe("fraud service DB integration (local dev database)", () => {
     expect(metrics.human.confirmedFraud).toBeGreaterThanOrEqual(1);
     expect(metrics.simulated.legitimate).toBeGreaterThanOrEqual(1);
     expect(metrics.falseAlarms).toBe(metrics.human.legitimate);
+  });
+
+  it("re-scores an open queue entry in place and keeps the chain monotonic", async () => {
+    if (!dbModule || !fraudModule) return; // self-skip
+    // A frozen clock proves occurredAt is forced strictly forward by the chain.
+    const frozen = new Date("2026-08-15T12:00:00.000Z");
+    const audited: { action: string; entityType: string }[] = [];
+    const fraud = fraudModule.createFraudService({
+      database: dbModule.db,
+      now: () => new Date(frozen),
+      audit: {
+        record: async (entry) => {
+          audited.push({ action: entry.action, entityType: entry.entityType });
+          return { id: "test-audit" };
+        },
+      },
+    });
+    const payerId = await makeUser("payer-rescore");
+    const adminId = await makeUser("admin-rescore", "admin");
+    const admin = { userId: adminId, role: "admin" };
+    const txnId = `${runId}-rescore`;
+
+    const first = await fraud.scorePayment(
+      { userId: payerId, role: "user" },
+      {
+        ...basePayment,
+        amountDzd: 800,
+        deviceAgeDays: 0,
+        subjectId: txnId,
+        velocity: { payerTxnCount1h: 8, deviceTxnCount1h: 8, merchantTxnCount1h: 6 },
+      },
+    );
+    expect(first.queueId).not.toBeNull();
+
+    const second = await fraud.scorePayment(
+      { userId: payerId, role: "user" },
+      {
+        ...basePayment,
+        amountDzd: 900,
+        deviceAgeDays: 0,
+        failedPins1h: 4,
+        subjectId: txnId,
+        velocity: { payerTxnCount1h: 9, deviceTxnCount1h: 9, merchantTxnCount1h: 7 },
+      },
+    );
+    expect(second.decision).toBe("block");
+    expect(second.queueId).toBe(first.queueId);
+
+    const item = await fraud.getQueueItem(admin, first.queueId!);
+    expect(item.assessmentId).toBe(second.assessmentId);
+    expect(item.score).toBe(second.score);
+    expect(item.decision).toBe("block");
+    expect(item.priority).toBe(1);
+    expect(item.reasonCodes).toEqual([...new Set(second.reasonCodes.map((r) => r.code))]);
+    expect(item.explanations).toEqual(second.explanations);
+
+    const log = await fraud.listDecisionLog(admin, { queueId: first.queueId! });
+    expect(log.items.map((entry) => entry.action).sort()).toEqual(["import", "rescore"]);
+    const verification = dbModule.verifyDecisionChain(log.items);
+    expect(verification.valid).toBe(true);
+    const ordered = [...log.items].sort(dbModule.compareDecisionChainEntries);
+    for (let index = 1; index < ordered.length; index += 1) {
+      expect(ordered[index]!.occurredAt.getTime()).toBeGreaterThan(
+        ordered[index - 1]!.occurredAt.getTime(),
+      );
+    }
+
+    await fraud.claimQueueItem(admin, { queueId: first.queueId! });
+    await fraud.setDisposition(admin, {
+      queueId: first.queueId!,
+      disposition: "confirmed_fraud",
+    });
+    expect(audited.map((entry) => entry.action)).toEqual(
+      expect.arrayContaining([
+        "fraud.payment_scored",
+        "fraud.queue_claimed",
+        "fraud.disposition_set",
+      ]),
+    );
   });
 });

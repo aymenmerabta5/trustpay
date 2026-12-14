@@ -84,6 +84,7 @@ export function createRetrievalService(deps: RetrievalServiceDependencies): Retr
       deps.index.denseSearch({
         embedding,
         model: deps.embedding.model,
+        revision: deps.embedding.revision,
         limit: RETRIEVAL_LIMITS.denseCandidates,
         filter: normalized.filter,
       }),

@@ -1240,7 +1240,8 @@
       "suspensionReason": "Motif de suspension",
       "manageDescription": "Répertorier, suspendre et promouvoir les utilisateurs.",
       "openUsers": "Ouvrir les utilisateurs",
-      "createDescription": "Ajouter directement des comptes."
+      "createDescription": "Ajouter directement des comptes.",
+      "analystTab": "File d'analystes"
     },
     "list": {
       "title": "Administration des utilisateurs",

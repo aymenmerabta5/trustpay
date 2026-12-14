@@ -15,7 +15,7 @@ import {
   createRetrievalService,
   type RetrievalLogger,
 } from "@repo/services/retrieval";
-import { readRetrievalConfig, type RetrievalConfig } from "./config";
+import { isGraphConfigured, readRetrievalConfig, type RetrievalConfig } from "./config";
 import { createEmbeddingAdapter } from "./embedding";
 import { createReranker } from "./reranker";
 import { createGatewayAnswerer } from "./answerer";
@@ -39,7 +39,9 @@ export function createRetrievalRuntime(options: RetrievalRuntimeOptions = {}) {
   const reranker = createReranker(config.reranker);
   const answerer = createGatewayAnswerer(config.answer);
 
-  const neo4jConfig = neo4jConfigFromEnv(config.graph);
+  // RETRIEVAL_GRAPH_ENABLED=false must disable the graph arm even when
+  // Neo4j credentials are present; errors at query time stay fail-open.
+  const neo4jConfig = isGraphConfigured(config) ? neo4jConfigFromEnv(config.graph) : null;
   const client = neo4jConfig ? new Neo4jHttpClient(neo4jConfig) : null;
   const graph = client
     ? createNeo4jGraphRetrieval({
@@ -56,6 +58,7 @@ export function createRetrievalRuntime(options: RetrievalRuntimeOptions = {}) {
     graph: graph ?? undefined,
     reranker: reranker ?? undefined,
     answerer: answerer ?? undefined,
+    requireRerank: config.requireRerank,
     logger: options.logger,
   });
   const ingest = createIngestService({ embedding, writer: store });

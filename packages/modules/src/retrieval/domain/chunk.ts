@@ -77,6 +77,21 @@ export function documentUid(document: ChunkSourceDocument): string {
   return `doc_${sha256Hex(CHUNK_IDENTITY_VERSION, document.artifactId, document.documentId).slice(0, 24)}`;
 }
 
+/**
+ * Stable artifact id for a corpus file: `kb_` plus the extension-less relative
+ * path with separators and punctuation folded to underscores. Ingest and the
+ * golden-set test must agree on this mapping or chunk ids silently drift.
+ */
+export function knowledgeArtifactId(relativePath: string): string {
+  return `kb_${relativePath
+    .replace(/\.md$/i, "")
+    .split(/[\\/]/)
+    .join("_")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase()}`;
+}
+
 export function slugSectionPath(headingPath: readonly string[]): string {
   const parts = headingPath.map((heading) =>
     heading

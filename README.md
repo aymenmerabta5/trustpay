@@ -21,7 +21,12 @@ each payment in-process (TypeScript runtime, no Python sidecar), two thresholds
 turn the score into `approve / review / block`, and flagged payments land in an
 analyst queue with `confirmed_fraud / legitimate / escalated` dispositions and
 an append-only, hash-chained decision log. Model flags, human-confirmed fraud
-and false alarms are reported separately. See
+and false alarms are reported separately. The analyst queue, case evidence and
+metrics are available in the web admin console (`/admin/fraud`) and the mobile
+admin console. Agent messages are normalized before they reach the Harness
+model: card numbers, IBANs, CVVs, passwords and credentials are replaced with
+`[REDACTED_*]` placeholders on the server-side facade, so both the web and
+mobile agent clients are covered. See
 [`docs/trustpay/FRAUD-DETECTION.md`](docs/trustpay/FRAUD-DETECTION.md) and the
 benchmark in [`docs/trustpay/fraud-evaluation.json`](docs/trustpay/fraud-evaluation.json).
 

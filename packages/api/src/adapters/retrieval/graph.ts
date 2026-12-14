@@ -70,6 +70,10 @@ WHERE seed.publicationState = $published
   AND seed.observationState = $promoted
   AND seed.schemaVersion = $schemaVersion
   AND ANY(key IN coalesce(seed.aliasKeys, []) WHERE ANY(term IN $terms WHERE key CONTAINS term))
+WITH seed
+ORDER BY size([term IN $terms WHERE ANY(key IN coalesce(seed.aliasKeys, []) WHERE key CONTAINS term)]) DESC,
+         seed.candidateClusterId
+LIMIT $entityLimit
 OPTIONAL MATCH (seed)-[rel]-(neighbor:GraphEntity)
 WHERE neighbor IS NULL OR (
   neighbor.publicationState = $published
@@ -84,9 +88,6 @@ RETURN seed { .candidateClusterId, .label, .aliases, .aliasKeys, .artifactIds,
               .publicationState, .reviewState, .observationState, .schemaVersion } AS seed,
        collect(DISTINCT neighbor { .candidateClusterId, .artifactIds, .publicationState,
                                    .reviewState, .observationState, .schemaVersion }) AS neighbors
-ORDER BY size([term IN $terms WHERE ANY(key IN coalesce(seed.aliasKeys, []) WHERE key CONTAINS term)]) DESC,
-         seed.candidateClusterId
-LIMIT $entityLimit
 `;
 
 const EVIDENCE_QUERY = `
@@ -212,16 +213,17 @@ export function createNeo4jGraphRetrieval(options: {
       }
 
       if (scores.size === 0) return { candidates: [], buildId: null };
-      const entityIds = [...scores.entries()]
+      const rankedEntities = [...scores.entries()]
         .sort(
           ([leftId, leftScore], [rightId, rightScore]) =>
             rightScore - leftScore || leftId.localeCompare(rightId),
         )
         .slice(0, config.entityLimit);
+      const entityIds = rankedEntities.map(([entityId]) => entityId);
 
       const [evidenceRows, buildRows] = await Promise.all([
         client.run<EvidenceRow>(EVIDENCE_QUERY, {
-          entityIds: entityIds.map(([entityId]) => entityId),
+          entityIds,
           published: PUBLISHED.publicationState,
           approved: PUBLISHED.reviewState,
           promoted: PUBLISHED.observationState,
@@ -269,7 +271,7 @@ export function createNeo4jGraphRetrieval(options: {
         }),
         bridge.findChunksByAnchors({
           artifactIds: [...artifactIds].sort(),
-          entityIds: [],
+          entityIds,
           terms,
           model: embeddingModel,
           limit: config.candidateLimit,

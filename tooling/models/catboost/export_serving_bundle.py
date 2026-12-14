@@ -81,17 +81,38 @@ def feature_layout():
 
 def evaluation_summary() -> dict:
     if not EVAL.exists():
-        return {}
+        raise SystemExit(
+            f"missing evaluation report {EVAL}: the serving bundle must publish the "
+            "review/block thresholds, otherwise scoring crashes. Run the CatBoost "
+            "evaluation first (or restore the report)."
+        )
     report = json.loads(EVAL.read_text(encoding="utf-8"))
     published = report.get("published", {})
     summary = report.get("summary", {})
+    thresholds = {
+        "review": published.get("policies", {}).get("review", {}).get("thr"),
+        "block": published.get("policies", {}).get("block", {}).get("thr"),
+    }
+    missing = [
+        name
+        for name, value in thresholds.items()
+        if not isinstance(value, (int, float)) or isinstance(value, bool)
+    ]
+    if missing:
+        raise SystemExit(
+            f"incomplete evaluation report {EVAL}: missing numeric "
+            f"{', '.join(missing)} threshold(s) under published.policies. "
+            "Refusing to write a bundle that cannot score payments."
+        )
+    if not 0 < thresholds["review"] < thresholds["block"] < 1:
+        raise SystemExit(
+            f"invalid thresholds in {EVAL}: expected 0 < review < block < 1, got "
+            f"review={thresholds['review']} block={thresholds['block']}"
+        )
     return {
         "modelVersion": "trustpay-fraud-catboost/2026-12-14",
         "seeds": report.get("seeds", []),
-        "thresholds": {
-            "review": published.get("policies", {}).get("review", {}).get("thr"),
-            "block": published.get("policies", {}).get("block", {}).get("thr"),
-        },
+        "thresholds": thresholds,
         "policyNotes": {
             "review": "F2-optimal threshold on validation (favours recall over precision).",
             "block": "Smallest validation threshold reaching >=95% precision.",

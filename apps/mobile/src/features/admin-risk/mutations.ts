@@ -1,6 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "@/lib/orpc";
-import { blacklistQueryKey, fraudQueueQueryKey, riskRulesQueryKey } from "./queries";
+import {
+  blacklistQueryKey,
+  fraudQueueQueryKey,
+  riskRulesQueryKey,
+  useInvalidateAnalystQueue,
+} from "./queries";
 import type { BlacklistEntry } from "./types";
 
 export function useReviewRiskEventMutation() {
@@ -49,4 +54,41 @@ export function useBlacklistMutations() {
 
 function entryKey(entry: BlacklistEntry): string {
   return `${entry.kind}:${entry.value}`;
+}
+
+// --- QR fraud analyst queue lifecycle actions ---
+
+export function useClaimAnalystQueueItemMutation() {
+  const invalidate = useInvalidateAnalystQueue();
+  return useMutation(
+    orpc.payments.risk.claimAnalystQueueItem.mutationOptions({ onSuccess: () => invalidate() }),
+  );
+}
+
+export function useReleaseAnalystQueueItemMutation() {
+  const invalidate = useInvalidateAnalystQueue();
+  return useMutation(
+    orpc.payments.risk.releaseAnalystQueueItem.mutationOptions({ onSuccess: () => invalidate() }),
+  );
+}
+
+export function useSetAnalystDispositionMutation() {
+  const invalidate = useInvalidateAnalystQueue();
+  return useMutation(
+    orpc.payments.risk.setAnalystDisposition.mutationOptions({ onSuccess: () => invalidate() }),
+  );
+}
+
+export function useEscalateAnalystQueueItemMutation() {
+  const invalidate = useInvalidateAnalystQueue();
+  return useMutation(
+    orpc.payments.risk.escalateAnalystQueueItem.mutationOptions({ onSuccess: () => invalidate() }),
+  );
+}
+
+export function useReopenAnalystQueueItemMutation() {
+  const invalidate = useInvalidateAnalystQueue();
+  return useMutation(
+    orpc.payments.risk.reopenAnalystQueueItem.mutationOptions({ onSuccess: () => invalidate() }),
+  );
 }

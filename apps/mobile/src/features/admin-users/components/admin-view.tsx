@@ -14,12 +14,22 @@ import { AdminDisputesWorkspace } from "@/features/admin-disputes/admin-disputes
 import { AttackLabWorkspace } from "@/features/admin-lab/attack-lab-workspace";
 import { AuditWorkspace } from "@/features/admin-metrics/audit-workspace";
 import { MetricsWorkspace } from "@/features/admin-metrics/metrics-workspace";
+import { AnalystWorkspace } from "@/features/admin-risk/analyst-workspace";
 import { FraudWorkspace } from "@/features/admin-risk/fraud-workspace";
 import { RulesWorkspace } from "@/features/admin-risk/rules-workspace";
 import type { useAdminIdentity } from "../queries";
 import { UsersWorkspace } from "../users-workspace";
 
-const ADMIN_SECTIONS = ["users", "fraud", "rules", "disputes", "lab", "metrics", "audit"] as const;
+const ADMIN_SECTIONS = [
+  "users",
+  "fraud",
+  "analyst",
+  "rules",
+  "disputes",
+  "lab",
+  "metrics",
+  "audit",
+] as const;
 type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
 export function AdminView({
@@ -91,6 +101,7 @@ export function AdminView({
               <TabsList className="bg-muted">
                 <TabsTrigger value="users">{header("users")}</TabsTrigger>
                 <TabsTrigger value="fraud">{trustpay("nav.fraud")}</TabsTrigger>
+                <TabsTrigger value="analyst">{t("native.analystTab")}</TabsTrigger>
                 <TabsTrigger value="rules">{trustpay("nav.riskRules")}</TabsTrigger>
                 <TabsTrigger value="disputes">{trustpay("nav.adminDisputes")}</TabsTrigger>
                 <TabsTrigger value="lab">{trustpay("nav.lab")}</TabsTrigger>
@@ -103,6 +114,9 @@ export function AdminView({
             </TabsContent>
             <TabsContent value="fraud">
               <FraudWorkspace />
+            </TabsContent>
+            <TabsContent value="analyst">
+              <AnalystWorkspace />
             </TabsContent>
             <TabsContent value="rules">
               <RulesWorkspace />

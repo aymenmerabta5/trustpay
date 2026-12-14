@@ -2,8 +2,11 @@
 
 import { Badge } from "@/components/ui/badge";
 import {
+  amountBandMessageKey,
+  costActionMessageKey,
   dispositionMessageKey,
   formatEventTime,
+  formatRiskAmount,
   queueDecisionMessageKey,
   queueStatusMessageKey,
 } from "../model";
@@ -30,6 +33,19 @@ export function ReviewCaseSummary({
         : selected.finalLabel === 0
           ? translate("queue.finalLabel.legitimate")
           : translate("queue.finalLabel.open");
+  const amount =
+    selected.amountMinor !== null && selected.currency
+      ? formatRiskAmount({ amountMinor: selected.amountMinor, currency: selected.currency }, locale)
+      : null;
+  const thresholds =
+    selected.thresholdReview !== null && selected.thresholdBlock !== null
+      ? `${selected.thresholdReview.toFixed(3)} / ${selected.thresholdBlock.toFixed(3)}`
+      : null;
+  const evidence = (value: string | null) => (
+    <code dir="ltr" className="break-all text-xs">
+      {value ?? "—"}
+    </code>
+  );
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
@@ -57,6 +73,32 @@ export function ReviewCaseSummary({
         <dd>{selected.environment}</dd>
         <dt className="text-muted-foreground">{translate("queue.modelVersion")}</dt>
         <dd className="break-all">{selected.modelVersion ?? "—"}</dd>
+        <dt className="text-muted-foreground">{translate("queue.amount")}</dt>
+        <dd className="tabular-nums">{amount ?? "—"}</dd>
+        <dt className="text-muted-foreground">{translate("queue.thresholds")}</dt>
+        <dd className="tabular-nums">{thresholds ?? "—"}</dd>
+        <dt className="text-muted-foreground">{translate("cost.action")}</dt>
+        <dd>
+          {selected.recommendedAction
+            ? translate(costActionMessageKey(selected.recommendedAction))
+            : "—"}
+        </dd>
+        <dt className="text-muted-foreground">{translate("cost.amountBand")}</dt>
+        <dd>{selected.amountBand ? translate(amountBandMessageKey(selected.amountBand)) : "—"}</dd>
+        <dt className="text-muted-foreground">{translate("cost.expectedLoss")}</dt>
+        <dd className="tabular-nums">
+          {selected.expectedLossMinor !== null
+            ? formatRiskAmount({ amountMinor: selected.expectedLossMinor, currency: "DZD" }, locale)
+            : "—"}
+        </dd>
+        <dt className="text-muted-foreground">{translate("queue.payer")}</dt>
+        <dd>{evidence(selected.payerUserId)}</dd>
+        <dt className="text-muted-foreground">{translate("queue.merchant")}</dt>
+        <dd>{evidence(selected.merchantId)}</dd>
+        <dt className="text-muted-foreground">{translate("queue.device")}</dt>
+        <dd>{evidence(selected.deviceId)}</dd>
+        <dt className="text-muted-foreground">{translate("queue.ipAddress")}</dt>
+        <dd>{evidence(selected.ipAddress)}</dd>
         <dt className="text-muted-foreground">{translate("queue.slaDue")}</dt>
         <dd>{selected.slaDueAt ? formatEventTime(selected.slaDueAt, locale) : "—"}</dd>
         <dt className="text-muted-foreground">{translate("queue.outcomeLabel")}</dt>

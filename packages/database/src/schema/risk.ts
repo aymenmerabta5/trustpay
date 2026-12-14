@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   bigint,
   boolean,
@@ -83,6 +84,15 @@ export type FraudReasonSnapshot = {
   source: string;
 };
 
+/** Expected cost of every action, in minor units (centimes / DZD). */
+export type FraudCostBreakdown = {
+  approve: number;
+  review: number;
+  challenge: number;
+  hold: number;
+  block: number;
+};
+
 export const fraudAssessments = pgTable(
   "fraud_assessments",
   {
@@ -102,6 +112,12 @@ export const fraudAssessments = pgTable(
     score: doublePrecision("score").notNull(),
     reviewThreshold: doublePrecision("review_threshold").notNull(),
     blockThreshold: doublePrecision("block_threshold").notNull(),
+    /** Cost-sensitive action: approve / review / challenge / hold / block. */
+    action: text("action"),
+    amountBand: text("amount_band"),
+    expectedLossMinor: bigint("expected_loss_minor", { mode: "number" }),
+    expectedFraudLossMinor: bigint("expected_fraud_loss_minor", { mode: "number" }),
+    costBreakdown: jsonb("cost_breakdown").$type<FraudCostBreakdown>(),
     reasonCodes: jsonb("reason_codes").$type<FraudReasonSnapshot[]>().notNull().default([]),
     explanations: jsonb("explanations").$type<string[]>().notNull().default([]),
     modelName: text("model_name").notNull(),
@@ -136,6 +152,10 @@ export const analystQueue = pgTable(
     modelVersion: text("model_version"),
     score: doublePrecision("score"),
     decision: text("decision").notNull(),
+    /** Cost-sensitive action recommended by the detector (see fraud_assessments). */
+    recommendedAction: text("recommended_action"),
+    amountBand: text("amount_band"),
+    expectedLossMinor: bigint("expected_loss_minor", { mode: "number" }),
     thresholdReview: doublePrecision("threshold_review"),
     thresholdBlock: doublePrecision("threshold_block"),
     reasonCodes: jsonb("reason_codes").$type<string[]>().notNull().default([]),
@@ -216,3 +236,108 @@ export const analystDecisions = pgTable(
     index("analyst_decisions_txn_idx").on(table.txnId, table.occurredAt),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Decision-log hash chain (pure, shared by the fraud service and the seed).
+//
+// The payload is the canonical tamper-evidence format of `analyst_decisions`:
+// every hashed column is included, `occurredAt` is ISO-8601, and keys are
+// sorted so the service and the seed produce byte-identical input.
+// ---------------------------------------------------------------------------
+
+export interface DecisionChainEntry {
+  id: string;
+  prevHash: string | null;
+  queueId: string;
+  txnId: string;
+  actorType: string;
+  actorId: string;
+  action: string;
+  fromStatus: string | null;
+  toStatus: string | null;
+  dispositionBefore: string | null;
+  dispositionAfter: string | null;
+  reasonCodes: string[] | null;
+  scoreSnapshot: number | null;
+  notes: string | null;
+  requestId: string | null;
+  occurredAt: Date;
+}
+
+export interface DecisionChainRecord extends DecisionChainEntry {
+  entryHash: string | null;
+}
+
+export type DecisionChainViolation = "prev_hash" | "entry_hash";
+
+export interface DecisionChainVerification {
+  valid: boolean;
+  /** Index (in occurredAt,id order) of the first invalid entry, if any. */
+  index: number | null;
+  entryId: string | null;
+  violation: DecisionChainViolation | null;
+}
+
+/** JSON with sorted keys: the exact bytes that are hashed. */
+export function stableDecisionPayload(parts: Readonly<Record<string, unknown>>): string {
+  return JSON.stringify(parts, Object.keys(parts).sort());
+}
+
+export function decisionEntryPayload(entry: DecisionChainEntry): Record<string, unknown> {
+  return {
+    id: entry.id,
+    prevHash: entry.prevHash,
+    queueId: entry.queueId,
+    txnId: entry.txnId,
+    actorType: entry.actorType,
+    actorId: entry.actorId,
+    action: entry.action,
+    fromStatus: entry.fromStatus,
+    toStatus: entry.toStatus,
+    dispositionBefore: entry.dispositionBefore,
+    dispositionAfter: entry.dispositionAfter,
+    reasonCodes: entry.reasonCodes,
+    scoreSnapshot: entry.scoreSnapshot,
+    notes: entry.notes,
+    requestId: entry.requestId,
+    occurredAt: entry.occurredAt.toISOString(),
+  };
+}
+
+export function hashDecisionEntry(entry: DecisionChainEntry): string {
+  return createHash("sha256")
+    .update(stableDecisionPayload(decisionEntryPayload(entry)))
+    .digest("hex");
+}
+
+/** Canonical chain order: occurredAt ascending, then id ascending. */
+export function compareDecisionChainEntries(
+  a: Pick<DecisionChainEntry, "id" | "occurredAt">,
+  b: Pick<DecisionChainEntry, "id" | "occurredAt">,
+): number {
+  const byTime = a.occurredAt.getTime() - b.occurredAt.getTime();
+  if (byTime !== 0) return byTime;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/**
+ * Recompute the chain in (occurredAt,id) order and report the first violation:
+ * a broken `prevHash` link or an `entryHash` that does not match the payload.
+ * A slice that starts mid-chain is accepted (its first prevHash is not checked),
+ * so a single queue's history can be verified too.
+ */
+export function verifyDecisionChain(
+  entries: readonly DecisionChainRecord[],
+): DecisionChainVerification {
+  const ordered = [...entries].sort(compareDecisionChainEntries);
+  for (const [index, entry] of ordered.entries()) {
+    const previous = index > 0 ? ordered[index - 1] : null;
+    if (previous && entry.prevHash !== previous.entryHash) {
+      return { valid: false, index, entryId: entry.id, violation: "prev_hash" };
+    }
+    if (!entry.entryHash || entry.entryHash !== hashDecisionEntry(entry)) {
+      return { valid: false, index, entryId: entry.id, violation: "entry_hash" };
+    }
+  }
+  return { valid: true, index: null, entryId: null, violation: null };
+}

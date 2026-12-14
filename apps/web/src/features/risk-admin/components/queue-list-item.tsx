@@ -2,8 +2,10 @@
 
 import { Badge } from "@/components/ui/badge";
 import {
+  costActionMessageKey,
   dispositionMessageKey,
   formatEventTime,
+  formatRiskAmount,
   queueDecisionMessageKey,
   queueStatusMessageKey,
 } from "../model";
@@ -53,6 +55,11 @@ export function QueueListItem({
         <Badge variant={decisionVariant(item.decision)}>
           {translate(queueDecisionMessageKey(item.decision))}
         </Badge>
+        {item.recommendedAction ? (
+          <Badge variant={item.recommendedAction === "block" ? "destructive" : "outline"}>
+            {translate(costActionMessageKey(item.recommendedAction))}
+          </Badge>
+        ) : null}
         <Badge variant="outline">{translate(queueStatusMessageKey(item.status))}</Badge>
         {item.score !== null ? (
           <span className="text-sm font-medium tabular-nums">
@@ -66,6 +73,12 @@ export function QueueListItem({
           </Badge>
         ) : null}
         <span className="max-w-48 truncate text-sm text-muted-foreground">{item.txnId}</span>
+        {item.expectedLossMinor !== null ? (
+          <span className="text-xs tabular-nums text-muted-foreground">
+            {translate("cost.expectedLoss")}:{" "}
+            {formatRiskAmount({ amountMinor: item.expectedLossMinor, currency: "DZD" }, locale)}
+          </span>
+        ) : null}
         <span className="ms-auto text-xs text-muted-foreground">
           {formatEventTime(item.flaggedAt, locale)}
         </span>

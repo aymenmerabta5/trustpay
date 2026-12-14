@@ -1,4 +1,5 @@
 import { ORPCError } from "@orpc/server";
+import { createLedgerService } from "@repo/services/ledger";
 import {
   createFraudService,
   createRiskService,
@@ -149,10 +150,19 @@ function queueDto(item: AnalystQueueItem) {
     modelVersion: item.modelVersion,
     score: item.score,
     decision: item.decision,
+    recommendedAction: item.recommendedAction,
+    amountBand: item.amountBand,
+    expectedLossMinor: item.expectedLossMinor,
     thresholdReview: item.thresholdReview,
     thresholdBlock: item.thresholdBlock,
     reasonCodes: item.reasonCodes,
     explanations: item.explanations,
+    amountMinor: item.amountMinor,
+    currency: item.currency,
+    payerUserId: item.payerUserId,
+    merchantId: item.merchantId,
+    deviceId: item.deviceId,
+    ipAddress: item.ipAddress,
     priority: item.priority,
     status: item.status,
     assignedAnalystId: item.assignedAnalystId,
@@ -193,8 +203,10 @@ function decisionDto(record: AnalystDecisionRecord) {
 }
 
 export function createRiskActions<TContext extends RiskTransportContext>() {
-  const service = createRiskService();
-  const fraud = createFraudService();
+  // One audit port (`audit_logs` writer) shared by the risk and fraud services.
+  const ledger = createLedgerService();
+  const service = createRiskService({ ledger });
+  const fraud = createFraudService({ audit: { record: (entry) => ledger.record(entry) } });
   return {
     evaluateRisk: async ({
       context,
@@ -539,10 +551,26 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
           assessmentId: result.assessmentId,
           queueId: result.queueId,
           decision: result.decision,
+          action: result.action,
           modelDecision: result.modelDecision,
           ruleDecision: result.ruleDecision,
           score: result.score,
           thresholds: result.thresholds,
+          amountBand: result.amountBand,
+          expectedLoss: result.expectedLoss
+            ? {
+                action: result.expectedLoss.action,
+                decision: result.expectedLoss.decision,
+                amountBand: result.expectedLoss.amountBand,
+                thresholds: result.expectedLoss.thresholds,
+                fraudProbability: result.expectedLoss.fraudProbability,
+                amountDzd: result.expectedLoss.amountDzd,
+                expectedFraudLossDzd: result.expectedLoss.expectedFraudLossDzd,
+                costs: { ...result.expectedLoss.costs },
+                chosenCostDzd: result.expectedLoss.chosenCostDzd,
+                friction: { ...result.expectedLoss.friction },
+              }
+            : null,
           reasonCodes: result.reasonCodes.map((reason) => ({ ...reason })),
           explanations: result.explanations,
           modelName: result.modelName,

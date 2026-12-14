@@ -8,6 +8,7 @@ export {
   type AuthorizeAgentSessionInput,
   type ClaimAgentSessionInput,
 } from "./ownership";
+export { normalizeHarnessMessageBody } from "./message-normalization";
 export {
   HARNESS_ADMISSION_LEASE_MS,
   HARNESS_MAX_CONCURRENT_OPERATIONS,

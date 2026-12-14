@@ -26,6 +26,7 @@
     "./retrieval": "./src/retrieval/index.ts"
   },
   "scripts": {
+    "test": "bun --conditions=react-server test --preload ../../scripts/test-env.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings .",
     "format": "oxfmt --write .",

@@ -12,6 +12,7 @@
     "./workers/storage/cleanup": "./src/workers/storage/cleanup.ts"
   },
   "scripts": {
+    "test": "bun --conditions=react-server test",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings .",
     "format": "oxfmt --write .",

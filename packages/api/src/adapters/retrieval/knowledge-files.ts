@@ -16,6 +16,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative } from "node:path";
+import { knowledgeArtifactId } from "@repo/modules/retrieval";
 import type { IngestDocumentInput } from "@repo/services/retrieval";
 
 interface FrontMatter {
@@ -49,23 +50,13 @@ async function listMarkdown(directory: string): Promise<string[]> {
   return files;
 }
 
-function slugArtifactId(relativePath: string): string {
-  return `kb_${relativePath
-    .replace(/\.md$/i, "")
-    .split(/[\\/]/)
-    .join("_")
-    .replace(/[^A-Za-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .toLowerCase()}`;
-}
-
 export async function loadKnowledgeCorpus(directory: string): Promise<IngestDocumentInput[]> {
   const files = await listMarkdown(directory);
   const documents: IngestDocumentInput[] = [];
   const seen = new Set<string>();
   for (const file of files) {
-    const relativePath = relative(directory, file);
-    const artifactId = slugArtifactId(relativePath);
+    const relativePath = relative(directory, file).split("\\").join("/");
+    const artifactId = knowledgeArtifactId(relativePath);
     if (seen.has(artifactId)) throw new Error(`duplicate knowledge artifact id: ${artifactId}`);
     seen.add(artifactId);
     const { fields, body } = parseFrontMatter(await readFile(file, "utf8"));
@@ -73,7 +64,7 @@ export async function loadKnowledgeCorpus(directory: string): Promise<IngestDocu
     documents.push({
       document: {
         artifactId,
-        documentId: relativePath.split("\\").join("/"),
+        documentId: relativePath,
         title: fields.title ?? relativePath.replace(/\.md$/i, ""),
         sourceId: fields.source ?? "trustpay-docs",
         sourceName: fields.sourceName ?? "trustpay documentation",
@@ -84,7 +75,7 @@ export async function loadKnowledgeCorpus(directory: string): Promise<IngestDocu
           .split(",")
           .map((value) => value.trim())
           .filter(Boolean),
-        metadata: { path: relativePath.split("\\").join("/") },
+        metadata: { path: relativePath },
       },
       markdown: body,
     });
