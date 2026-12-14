@@ -20,6 +20,8 @@ export interface ApiContext {
   notificationActor?: import("@repo/services/notifications").NotificationActor | null;
   jobActor?: import("@repo/services/jobs").JobActor | null;
   storageActor?: import("@repo/services/storage").StorageActor | null;
+  paymentsActor?: import("@repo/services/ledger").PaymentsActor | null;
+  riskActor?: import("@repo/services/ledger").RiskActor | null;
 }
 
 export async function createContext(headers: Headers): Promise<ApiContext> {
@@ -59,6 +61,8 @@ export async function createContext(headers: Headers): Promise<ApiContext> {
     notificationActor: user.banned ? null : { userId: user.id },
     jobActor: user.banned ? null : { userId: user.id },
     storageActor: user.banned ? null : { id: user.id, banned: false },
+    paymentsActor: user.banned ? null : { userId: user.id, role: user.role ?? null },
+    riskActor: user.banned ? null : { userId: user.id, role: user.role ?? null },
   };
 }
 

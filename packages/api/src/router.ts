@@ -13,6 +13,22 @@ import { createJobProcedures } from "./jobs/procedures";
 import { createJobsServiceForRequest } from "./composition/jobs";
 import { createStorageProcedures } from "./storage/procedures";
 import { createOwnedStorageServiceForRequest } from "./composition/storage";
+import { createWalletProcedures } from "./wallet/procedures";
+import { createProfilesProcedures } from "./profiles/procedures";
+import { createContactsProcedures } from "./profiles/procedures";
+import { createTransfersProcedures } from "./transfers/procedures";
+import { createRequestsProcedures } from "./transfers/procedures";
+import { createCheckoutProcedures } from "./checkout/procedures";
+import { createLinksProcedures } from "./checkout/procedures";
+import { createMerchantProcedures } from "./merchant/procedures";
+import { createRefundsProcedures } from "./lifecycle/procedures";
+import { createRecurringProcedures } from "./lifecycle/procedures";
+import { createRiskProcedures } from "./risk/procedures";
+import { createDisputesProcedures } from "./disputes/procedures";
+import { createDeveloperProcedures } from "./developer/procedures";
+import { createStatementsProcedures } from "./developer/procedures";
+import { createPaymentsAdminProcedures } from "./admin/procedures";
+import { createLabProcedures } from "./lab/procedures";
 
 const implementer = implement<typeof appContract, ApiContext>(appContract);
 
@@ -35,5 +51,23 @@ export const appRouter = os
       storage: createStorageProcedures<ApiContext>((context) =>
         createOwnedStorageServiceForRequest(context),
       ),
+      payments: {
+        wallet: createWalletProcedures<ApiContext>(),
+        profiles: createProfilesProcedures<ApiContext>(),
+        contacts: createContactsProcedures<ApiContext>(),
+        transfers: createTransfersProcedures<ApiContext>(),
+        requests: createRequestsProcedures<ApiContext>(),
+        checkout: createCheckoutProcedures<ApiContext>(),
+        links: createLinksProcedures<ApiContext>(),
+        merchant: createMerchantProcedures<ApiContext>(),
+        refunds: createRefundsProcedures<ApiContext>(),
+        recurring: createRecurringProcedures<ApiContext>(),
+        risk: createRiskProcedures<ApiContext>(),
+        disputes: createDisputesProcedures<ApiContext>(),
+        dev: createDeveloperProcedures<ApiContext>(),
+        statements: createStatementsProcedures<ApiContext>(),
+        admin: createPaymentsAdminProcedures<ApiContext>(),
+      },
+      lab: createLabProcedures<ApiContext>(),
     }),
   );

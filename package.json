@@ -53,7 +53,8 @@
     "start:web": "bun run --cwd apps/web start",
     "storage:cleanup-worker": "bun --conditions=react-server packages/api/src/workers/storage/cleanup.ts --ghostinit-storage-cleanup-worker",
     "test": "turbo run test",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "seed:trustpay": "bun packages/database/src/seed/index.ts"
   },
   "devDependencies": {
     "bun-types": "1.4.5",

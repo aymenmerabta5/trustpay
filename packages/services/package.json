@@ -10,7 +10,8 @@
     "./identity": "./src/identity/index.ts",
     "./jobs": "./src/jobs/index.ts",
     "./notifications": "./src/notifications/index.ts",
-    "./storage": "./src/storage/index.ts"
+    "./storage": "./src/storage/index.ts",
+    "./ledger": "./src/ledger/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
