@@ -1,13 +1,17 @@
 "use client";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAppForm } from "@/components/ui/form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
-import { fileToBase64, submitKycDocument, uploadStorageObject, type KycDocumentType } from "./mutations";
+import {
+  fileToBase64,
+  submitKycDocument,
+  uploadStorageObject,
+  type KycDocumentType,
+} from "./mutations";
 import { profileErrorKey } from "./model";
-import { invalidateTrustpayProfiles, useKycStatusQuery } from "./queries";
+import { useInvalidateTrustpayProfiles, useKycStatusQuery } from "./queries";
 
 export interface KycFormValues {
   documentType: KycDocumentType;
@@ -15,7 +19,7 @@ export interface KycFormValues {
 
 export function useKycWorkspace() {
   const t = useTranslations("profiles");
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateTrustpayProfiles();
   const kycQuery = useKycStatusQuery();
   const [documentFile, setDocumentFile] = React.useState<File | null>(null);
   const [fileMissing, setFileMissing] = React.useState(false);
@@ -41,7 +45,7 @@ export function useKycWorkspace() {
         if (!isCurrent()) return;
         setDocumentFile(null);
         setFileMissing(false);
-        await invalidateTrustpayProfiles(queryClient);
+        await invalidate();
         toast.success(t("documentSubmitted"));
       },
     },
@@ -67,10 +71,7 @@ export function useKycWorkspace() {
     pending: mutation.isPending,
     fileMissing,
     fileName: documentFile?.name ?? null,
-    error:
-      mutation.error || kycQuery.error
-        ? (errorKey ? t(errorKey) : t("genericError"))
-        : null,
+    error: mutation.error || kycQuery.error ? (errorKey ? t(errorKey) : t("genericError")) : null,
     onDocumentFile(file: File | null) {
       setDocumentFile(file);
       if (file) setFileMissing(false);

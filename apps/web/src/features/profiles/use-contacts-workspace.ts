@@ -1,6 +1,5 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
 import { useAppForm } from "@/components/ui/form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import {
@@ -11,7 +10,7 @@ import {
   updateContact,
 } from "./mutations";
 import { profileErrorKey } from "./model";
-import { useContactsQuery, useRecentContactsQuery, invalidateTrustpayProfiles } from "./queries";
+import { useContactsQuery, useInvalidateTrustpayProfiles, useRecentContactsQuery } from "./queries";
 import type { ContactItem as ContactRow } from "./queries";
 
 export interface ContactFormValues {
@@ -29,7 +28,7 @@ type ContactAction =
 
 export function useContactsWorkspace() {
   const t = useTranslations("profiles");
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateTrustpayProfiles();
   const contactsQuery = useContactsQuery();
   const recentsQuery = useRecentContactsQuery();
 
@@ -62,7 +61,7 @@ export function useContactsWorkspace() {
     },
     {
       onSuccess: async () => {
-        await invalidateTrustpayProfiles(queryClient);
+        await invalidate();
       },
     },
   );

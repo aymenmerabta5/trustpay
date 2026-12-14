@@ -36,12 +36,7 @@ export function TrustPayProfileIdentityCard(): React.JSX.Element {
       </Alert>
     );
   }
-  return (
-    <IdentityEditor
-      key={profileQuery.data.userId}
-      initialProfile={profileQuery.data}
-    />
-  );
+  return <IdentityEditor key={profileQuery.data.userId} initialProfile={profileQuery.data} />;
 }
 
 function IdentityEditor({ initialProfile }: { initialProfile: UserProfile }): React.JSX.Element {

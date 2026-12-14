@@ -98,7 +98,10 @@ export function KycView({
                       ) : null}
                     </Field>
                   </FieldGroup>
-                  <form.SubmitButton className="w-auto self-start" pendingLabel={t("documentSubmitting")}>
+                  <form.SubmitButton
+                    className="w-auto self-start"
+                    pendingLabel={t("documentSubmitting")}
+                  >
                     {t("documentSubmit")}
                   </form.SubmitButton>
                 </Form>
@@ -117,7 +120,13 @@ export function KycView({
                     <span className="min-w-0 flex-1 truncate text-sm" dir="auto">
                       {document.fileName}
                     </span>
-                    <Badge variant="secondary">{t(DOCUMENT_TYPE_KEYS[document.documentType as keyof typeof DOCUMENT_TYPE_KEYS] ?? "docTypePassport")}</Badge>
+                    <Badge variant="secondary">
+                      {t(
+                        DOCUMENT_TYPE_KEYS[
+                          document.documentType as keyof typeof DOCUMENT_TYPE_KEYS
+                        ] ?? "docTypePassport",
+                      )}
+                    </Badge>
                     <Badge variant="outline">{t(kycDocumentStatusKey(document.status))}</Badge>
                     {document.reviewNote ? (
                       <span className="w-full text-sm text-muted-foreground" dir="auto">

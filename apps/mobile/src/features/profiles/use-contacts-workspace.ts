@@ -71,8 +71,8 @@ export function useContactsWorkspace() {
     },
   );
 
-  const form = useForm<ContactFormValues>({
-    defaultValues: { identifier: "", label: "", isTrusted: false },
+  const form = useForm({
+    defaultValues: { identifier: "", label: "", isTrusted: false } as ContactFormValues,
     onSubmit: async ({ value }) => {
       if (!value.identifier.trim()) return;
       const outcome = await mutation.run({ kind: "create", values: value });

@@ -1,11 +1,8 @@
 "use client";
+import * as React from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { orpcClient } from "@/lib/orpc";
-import {
-  authScopedQueryKey,
-  currentQueryAuthScope,
-  type QueryAuthScope,
-} from "@/lib/query-client";
+import { authScopedQueryKey, currentQueryAuthScope, type QueryAuthScope } from "@/lib/query-client";
 
 export type ProfilesScope = QueryAuthScope;
 
@@ -27,10 +24,7 @@ export function trustpayProfileQueryKey(scope: QueryAuthScope | null, segment: s
     : ["auth", "anonymous", "trustpay-profiles", segment];
 }
 
-function useScopedProfileQuery<T>(
-  segment: string,
-  queryFn: () => Promise<T>,
-) {
+function useScopedProfileQuery<T>(segment: string, queryFn: () => Promise<T>) {
   const queryClient = useQueryClient();
   const scope = currentQueryAuthScope(queryClient);
   return useQuery({
@@ -69,7 +63,16 @@ export function useSecurityCenterQuery() {
 /** Invalidate every TrustPay profiles query owned by the current account. */
 export async function invalidateTrustpayProfiles(queryClient: QueryClient): Promise<void> {
   await queryClient.invalidateQueries({
-    predicate: (query) =>
-      query.queryKey.some((part) => part === PROFILES_QUERY_ROOT[0]),
+    predicate: (query) => query.queryKey.some((part) => part === PROFILES_QUERY_ROOT[0]),
   });
+}
+
+/**
+ * Workflow-facing invalidation callback. Kept in this adapter so feature
+ * workflow hooks never import the query library directly
+ * (`frontend-remote-owner`); mirrors the mobile profiles feature.
+ */
+export function useInvalidateTrustpayProfiles(): () => Promise<void> {
+  const queryClient = useQueryClient();
+  return React.useCallback(() => invalidateTrustpayProfiles(queryClient), [queryClient]);
 }

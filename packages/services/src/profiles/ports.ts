@@ -18,9 +18,10 @@ export interface ProfilePort {
   getByUserId(userId: string): Promise<UserProfileRecord | null>;
   getByUsername(username: string): Promise<PublicProfileRecord | null>;
   /** Lightweight KYC read: `not_submitted`/`none` when no profile exists. */
-  getKycStatus(
-    userId: string,
-  ): Promise<{ kycStatus: KycStatusSnapshot["kycStatus"]; kycLevel: KycStatusSnapshot["kycLevel"] }>;
+  getKycStatus(userId: string): Promise<{
+    kycStatus: KycStatusSnapshot["kycStatus"];
+    kycLevel: KycStatusSnapshot["kycLevel"];
+  }>;
   isBlocked(ownerUserId: string, contactUserId: string): Promise<boolean>;
   isBlockedEitherWay(firstUserId: string, secondUserId: string): Promise<boolean>;
   listRecentContacts(userId: string, limit?: number): Promise<ContactRecord[]>;
@@ -39,9 +40,7 @@ export interface ProfilesServicePort extends ProfilePort {
     },
   ): Promise<UserProfileRecord>;
   setUsername(userId: string, username: string): Promise<UserProfileRecord>;
-  checkUsername(
-    username: string,
-  ): Promise<{ username: string; available: boolean }>;
+  checkUsername(username: string): Promise<{ username: string; available: boolean }>;
   getPublicProfileByUsername(username: string): Promise<PublicProfileRecord>;
   getKycStatusSnapshot(userId: string): Promise<KycStatusSnapshot>;
   submitKycDocument(
@@ -52,11 +51,10 @@ export interface ProfilesServicePort extends ProfilePort {
     userId: string,
     input?: { limit?: number; cursor?: string },
   ): Promise<ProfilePage<import("./contracts").KycDocumentRecord>>;
-  listPendingKycDocuments(
-    input?: { limit?: number; cursor?: string },
-  ): Promise<
-    ProfilePage<import("./contracts").KycDocumentRecord & { username: string | null }>
-  >;
+  listPendingKycDocuments(input?: {
+    limit?: number;
+    cursor?: string;
+  }): Promise<ProfilePage<import("./contracts").KycDocumentRecord & { username: string | null }>>;
   approveKycDocument(
     adminUserId: string,
     documentId: string,

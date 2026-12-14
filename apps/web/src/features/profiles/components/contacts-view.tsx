@@ -8,9 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
-import { contactSubtitle, contactTitle } from "../model";
+import { contactTitle } from "../model";
 import type { ContactsWorkspace } from "../use-contacts-workspace";
-import type { ContactItem } from "../queries";
+import { ContactRow } from "./contact-row";
 
 export function ContactsView({
   form,
@@ -59,7 +59,11 @@ export function ContactsView({
               </form.AppField>
               <form.AppField name="label">
                 {(field) => (
-                  <field.TextField label={t("contactLabelLabel")} maxLength={120} disabled={pending} />
+                  <field.TextField
+                    label={t("contactLabelLabel")}
+                    maxLength={120}
+                    disabled={pending}
+                  />
                 )}
               </form.AppField>
               <form.AppField name="isTrusted">
@@ -104,86 +108,5 @@ export function ContactsView({
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function ContactRow({
-  contact,
-  pending,
-  toggleTrusted,
-  remove,
-  block,
-  unblock,
-}: {
-  contact: ContactItem;
-  pending: boolean;
-  toggleTrusted(contact: ContactItem): void;
-  remove(contactId: string): void;
-  block(contactUserId: string): void;
-  unblock(contactUserId: string): void;
-}): React.JSX.Element {
-  const t = useTranslations("profiles");
-  const subtitle = contactSubtitle(contact);
-  return (
-    <li className="flex flex-col gap-2 rounded-lg border border-border px-3 py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-medium" dir="auto">
-          {contactTitle(contact)}
-        </span>
-        {contact.isTrusted && !contact.isBlocked ? (
-          <Badge variant="secondary">{t("trusted")}</Badge>
-        ) : null}
-        {contact.isBlocked ? <Badge variant="destructive">{t("blocked")}</Badge> : null}
-      </div>
-      {subtitle ? (
-        <span className="text-sm text-muted-foreground" dir="auto">
-          {subtitle}
-        </span>
-      ) : null}
-      <div className="flex flex-wrap gap-2">
-        {!contact.isBlocked ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={pending}
-            onClick={() => toggleTrusted(contact)}
-          >
-            {contact.isTrusted ? t("makeUntrusted") : t("makeTrusted")}
-          </Button>
-        ) : null}
-        {contact.contactUserId && contact.isBlocked ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={pending}
-            onClick={() => unblock(contact.contactUserId!)}
-          >
-            {t("unblock")}
-          </Button>
-        ) : null}
-        {contact.contactUserId && !contact.isBlocked ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={pending}
-            onClick={() => block(contact.contactUserId!)}
-          >
-            {t("block")}
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={pending}
-          onClick={() => remove(contact.id)}
-        >
-          {t("remove")}
-        </Button>
-      </div>
-    </li>
   );
 }

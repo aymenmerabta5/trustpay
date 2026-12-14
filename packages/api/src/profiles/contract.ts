@@ -108,7 +108,10 @@ export const profilesContract = {
       .input(listPendingKycDocumentsInputSchema)
       .output(listPendingKycDocumentsOutputSchema),
     approveKycDocument: oc
-      .route({ method: "POST", path: "/payments/profiles/admin/kyc/documents/{documentId}/approve" })
+      .route({
+        method: "POST",
+        path: "/payments/profiles/admin/kyc/documents/{documentId}/approve",
+      })
       .errors(profilesContractErrors)
       .input(approveKycDocumentInputSchema)
       .output(approveKycDocumentOutputSchema),

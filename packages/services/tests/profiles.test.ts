@@ -167,15 +167,8 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!dbModule) return;
-  const {
-    auditLogs,
-    contacts,
-    kycDocuments,
-    sessions,
-    storedObjects,
-    userProfiles,
-    users,
-  } = dbModule;
+  const { auditLogs, contacts, kycDocuments, sessions, storedObjects, userProfiles, users } =
+    dbModule;
   const { inArray } = await import("drizzle-orm");
   await dbModule.db.delete(contacts).where(inArray(contacts.userId, [...TEST_USER_IDS]));
   await dbModule.db.delete(kycDocuments).where(inArray(kycDocuments.userId, [...TEST_USER_IDS]));
@@ -292,10 +285,7 @@ describe("profiles DB behavior (local dev database)", () => {
     });
     expect(carolContact.contactUserId).toBe(CAROL);
 
-    await expectCode(
-      service.createContact(BOB, { identifier: BOB }),
-      "PROFILE_CONTACT_SELF",
-    );
+    await expectCode(service.createContact(BOB, { identifier: BOB }), "PROFILE_CONTACT_SELF");
     await expectCode(
       service.createContact(BOB, { identifier: "@alice_two" }),
       "PROFILE_CONTACT_EXISTS",
@@ -306,10 +296,7 @@ describe("profiles DB behavior (local dev database)", () => {
       service.updateContact(ALICE, aliceContact.id, { label: "Hijacked" }),
       "PROFILE_CONTACT_NOT_FOUND",
     );
-    await expectCode(
-      service.removeContact(ALICE, aliceContact.id),
-      "PROFILE_CONTACT_NOT_FOUND",
-    );
+    await expectCode(service.removeContact(ALICE, aliceContact.id), "PROFILE_CONTACT_NOT_FOUND");
 
     const blocked = await service.blockContact(BOB, CAROL);
     expect(blocked.isBlocked).toBe(true);

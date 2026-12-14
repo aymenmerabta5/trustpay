@@ -3,11 +3,7 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { usePlatformI18n } from "@/lib/i18n";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { submitKycDocument } from "./mutations";
-import {
-  createProfilesTranslate,
-  profileErrorKey,
-  type KycDocumentType,
-} from "./model";
+import { createProfilesTranslate, profileErrorKey, type KycDocumentType } from "./model";
 import { useInvalidateTrustpayProfiles, useKycStatusQuery } from "./queries";
 
 export interface KycFormValues {
@@ -43,12 +39,12 @@ export function useKycWorkspace() {
     },
   );
 
-  const form = useForm<KycFormValues>({
+  const form = useForm({
     defaultValues: {
       documentType: "passport",
       fileName: "id.pdf",
       mimeType: "application/pdf",
-    },
+    } as KycFormValues,
     onSubmit: async ({ value }) => {
       await mutation.run(value);
     },
@@ -66,10 +62,7 @@ export function useKycWorkspace() {
     setDocumentType: (value: KycDocumentType) => form.setFieldValue("documentType", value),
     setFileName: (value: string) => form.setFieldValue("fileName", value),
     setMimeType: (value: string) => form.setFieldValue("mimeType", value),
-    error:
-      mutation.error || kycQuery.error
-        ? (errorKey ? t(errorKey) : t("genericError"))
-        : null,
+    error: mutation.error || kycQuery.error ? (errorKey ? t(errorKey) : t("genericError")) : null,
     submit: () => {
       void form.handleSubmit();
     },

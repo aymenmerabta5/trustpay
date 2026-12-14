@@ -127,9 +127,7 @@ export async function seedProfiles(ctx: SeedContext): Promise<void> {
     const [existing] = await db
       .select({ id: kycDocuments.id })
       .from(kycDocuments)
-      .where(
-        and(eq(kycDocuments.userId, input.userId), eq(kycDocuments.fileName, input.fileName)),
-      )
+      .where(and(eq(kycDocuments.userId, input.userId), eq(kycDocuments.fileName, input.fileName)))
       .limit(1);
     if (existing) return;
     await db.insert(kycDocuments).values({

@@ -107,12 +107,7 @@ export function ProfileIdentityView({
                 {t("save")}
               </form.SubmitButton>
               {avatarSet ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={clearAvatar}
-                >
+                <Button type="button" variant="outline" disabled={pending} onClick={clearAvatar}>
                   {t("clearAvatar")}
                 </Button>
               ) : null}

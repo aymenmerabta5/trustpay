@@ -1,13 +1,12 @@
 "use client";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAppForm } from "@/components/ui/form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { fileToBase64, setUsername, updateMyProfile, uploadStorageObject } from "./mutations";
 import { profileErrorKey } from "./model";
-import { invalidateTrustpayProfiles, useMyProfileQuery, type UserProfile } from "./queries";
+import { useInvalidateTrustpayProfiles, useMyProfileQuery, type UserProfile } from "./queries";
 
 export interface ProfileFormValues {
   username: string;
@@ -16,9 +15,7 @@ export interface ProfileFormValues {
   locale: "en" | "fr" | "ar";
 }
 
-type ProfileAction =
-  | { kind: "save"; values: ProfileFormValues }
-  | { kind: "clearAvatar" };
+type ProfileAction = { kind: "save"; values: ProfileFormValues } | { kind: "clearAvatar" };
 
 function normalizeUsernameInput(value: string): string {
   return value.trim().replace(/^@+/, "").toLowerCase();
@@ -26,7 +23,7 @@ function normalizeUsernameInput(value: string): string {
 
 export function useProfileWorkspace(initialProfile: UserProfile) {
   const t = useTranslations("profiles");
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateTrustpayProfiles();
   const profileQuery = useMyProfileQuery();
   const [avatarFile, setAvatarFile] = React.useState<File | null>(null);
 
@@ -62,7 +59,7 @@ export function useProfileWorkspace(initialProfile: UserProfile) {
     {
       onSuccess: async (_result, action, isCurrent) => {
         if (!isCurrent()) return;
-        await invalidateTrustpayProfiles(queryClient);
+        await invalidate();
         if (action.kind === "save") {
           setAvatarFile(null);
           toast.success(t("saved"));

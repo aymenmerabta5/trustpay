@@ -22,19 +22,11 @@ export function submitKycDocument(input: {
   return orpcClient.payments.profiles.submitKycDocument(input);
 }
 
-export function createContact(input: {
-  identifier: string;
-  label?: string;
-  isTrusted?: boolean;
-}) {
+export function createContact(input: { identifier: string; label?: string; isTrusted?: boolean }) {
   return orpcClient.payments.contacts.createContact(input);
 }
 
-export function updateContact(input: {
-  contactId: string;
-  label?: string;
-  isTrusted?: boolean;
-}) {
+export function updateContact(input: { contactId: string; label?: string; isTrusted?: boolean }) {
   return orpcClient.payments.contacts.updateContact(input);
 }
 

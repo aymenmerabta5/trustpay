@@ -126,7 +126,9 @@ export function createProfilesActions<TContext extends ProfilesTransportContext>
 ) {
   return {
     getMyProfile: async ({ context }: Call<TContext, Record<string, never>>) =>
-      await invokeProfile(async () => profileDto(await service.getMyProfile(requirePaymentsUser(context)))),
+      await invokeProfile(async () =>
+        profileDto(await service.getMyProfile(requirePaymentsUser(context))),
+      ),
     updateMyProfile: async ({
       context,
       input,
@@ -171,12 +173,7 @@ export function createProfilesActions<TContext extends ProfilesTransportContext>
     }: Call<
       TContext,
       {
-        documentType:
-          | "passport"
-          | "id_card"
-          | "drivers_license"
-          | "selfie"
-          | "proof_of_address";
+        documentType: "passport" | "id_card" | "drivers_license" | "selfie" | "proof_of_address";
         fileName: string;
         mimeType: string;
         storageObjectId?: string;
@@ -296,15 +293,11 @@ export function createContactsActions<TContext extends ProfilesTransportContext>
       ),
     blockContact: async ({ context, input }: Call<TContext, { contactUserId: string }>) =>
       await invokeProfile(async () =>
-        contactDto(
-          await service.blockContact(requirePaymentsUser(context), input.contactUserId),
-        ),
+        contactDto(await service.blockContact(requirePaymentsUser(context), input.contactUserId)),
       ),
     unblockContact: async ({ context, input }: Call<TContext, { contactUserId: string }>) =>
       await invokeProfile(async () =>
-        contactDto(
-          await service.unblockContact(requirePaymentsUser(context), input.contactUserId),
-        ),
+        contactDto(await service.unblockContact(requirePaymentsUser(context), input.contactUserId)),
       ),
     listRecentContacts: async ({ context, input }: Call<TContext, { limit?: number }>) =>
       await invokeProfile(async () => {

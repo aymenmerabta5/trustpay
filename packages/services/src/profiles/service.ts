@@ -90,9 +90,13 @@ async function persist<T>(work: () => Promise<T>): Promise<T> {
     return await work();
   } catch (error) {
     if (isProfileError(error)) throw error;
-    throw new ProfileError("PROFILE_PERSISTENCE_FAILED", "The profile operation could not be committed", {
-      cause: error,
-    });
+    throw new ProfileError(
+      "PROFILE_PERSISTENCE_FAILED",
+      "The profile operation could not be committed",
+      {
+        cause: error,
+      },
+    );
   }
 }
 
@@ -196,12 +200,13 @@ export function createProfilesService(deps: ProfilesServiceDependencies = {}) {
       .onConflictDoNothing({ target: userProfiles.userId })
       .returning();
     if (inserted) return inserted;
-    const [ raced ] = await tx
+    const [raced] = await tx
       .select()
       .from(userProfiles)
       .where(eq(userProfiles.userId, userId))
       .limit(1);
-    if (!raced) throw new ProfileError("PROFILE_PERSISTENCE_FAILED", "Profile could not be created");
+    if (!raced)
+      throw new ProfileError("PROFILE_PERSISTENCE_FAILED", "Profile could not be created");
     return raced;
   }
 
@@ -366,9 +371,7 @@ export function createProfilesService(deps: ProfilesServiceDependencies = {}) {
         const rows = await database
           .select()
           .from(contacts)
-          .where(
-            and(eq(contacts.userId, ownerId), ne(contacts.label, BLOCKED_CONTACT_LABEL)),
-          )
+          .where(and(eq(contacts.userId, ownerId), ne(contacts.label, BLOCKED_CONTACT_LABEL)))
           .orderBy(desc(contacts.updatedAt), desc(contacts.id))
           .limit(boundedLimit);
         return rows.map(toContact);
@@ -405,7 +408,10 @@ export function createProfilesService(deps: ProfilesServiceDependencies = {}) {
           }
           if (input.avatarStorageObjectId !== undefined) {
             if (input.avatarStorageObjectId === null) {
-              await tx.update(users).set({ image: null, updatedAt: at }).where(eq(users.id, ownerId));
+              await tx
+                .update(users)
+                .set({ image: null, updatedAt: at })
+                .where(eq(users.id, ownerId));
             } else {
               await verifyOwnedStorageObject(tx, ownerId, input.avatarStorageObjectId, {
                 imageOnly: true,
@@ -428,7 +434,9 @@ export function createProfilesService(deps: ProfilesServiceDependencies = {}) {
       const validation = validateUsername(username);
       if (!validation.ok) {
         throw new ProfileError(
-          validation.reason === "reserved" ? "PROFILE_USERNAME_RESERVED" : "PROFILE_USERNAME_INVALID",
+          validation.reason === "reserved"
+            ? "PROFILE_USERNAME_RESERVED"
+            : "PROFILE_USERNAME_INVALID",
           validation.reason === "reserved" ? "Username is reserved" : "Username is invalid",
         );
       }
@@ -528,10 +536,7 @@ export function createProfilesService(deps: ProfilesServiceDependencies = {}) {
           const locked: ProfileRow = profile ?? ensured;
           const status = asKycStatus(locked.kycStatus);
           if (status === "verified") {
-            throw new ProfileError(
-              "PROFILE_KYC_ALREADY_VERIFIED",
-              "KYC is already verified",
-            );
+            throw new ProfileError("PROFILE_KYC_ALREADY_VERIFIED", "KYC is already verified");
           }
           if (!canSubmitKycDocument(status)) {
             throw new ProfileError(
@@ -769,10 +774,7 @@ export function createProfilesService(deps: ProfilesServiceDependencies = {}) {
               .select({ id: contacts.id })
               .from(contacts)
               .where(
-                and(
-                  eq(contacts.userId, ownerId),
-                  eq(contacts.contactUserId, target.contactUserId),
-                ),
+                and(eq(contacts.userId, ownerId), eq(contacts.contactUserId, target.contactUserId)),
               )
               .limit(1);
             if (existing) {
@@ -892,7 +894,8 @@ export function createProfilesService(deps: ProfilesServiceDependencies = {}) {
               set: { label: BLOCKED_CONTACT_LABEL, isTrusted: false, updatedAt: at },
             })
             .returning();
-          if (!row) throw new ProfileError("PROFILE_PERSISTENCE_FAILED", "Contact could not be blocked");
+          if (!row)
+            throw new ProfileError("PROFILE_PERSISTENCE_FAILED", "Contact could not be blocked");
           await audit(tx, {
             actorUserId: ownerId,
             action: "profile.contact_blocked",
@@ -1020,4 +1023,3 @@ export async function getKycStatusForUser(
 ): Promise<{ kycStatus: KycStatusValue; kycLevel: KycLevel }> {
   return await createProfilePort(deps).getKycStatus(userId);
 }
-
