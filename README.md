@@ -1,6 +1,34 @@
-# trustpay
+# TrustPay
 
-Generated with ghostinit. Runtime: bun
+**TrustPay is a simulated payments platform — no real money.** It models a
+PayPal-like experience end to end (wallets, send/request, payment links,
+recurring payments, merchant payouts, disputes, fraud/risk review) with
+simulated balances only: money is tracked in integer minor units in a
+double-entry ledger, and no real banks, cards, KYC providers, or payment
+providers are involved. Balances shown in TrustPay are worthless by design —
+the simulation is safe to explore and safe to break.
+
+TrustPay is built on the [GhostInit](https://github.com/aymenmerabta5/ghostinit)
+modular-monolith base (Bun 1.4.5, Next.js 16 web, Expo mobile,
+PostgreSQL + Drizzle, typed oRPC API, Better Auth). Internal identifiers
+(`@repo/*` packages, workspace names) are unchanged from the generated base;
+only the product brand, routes, and copy are TrustPay's.
+
+## Run TrustPay locally
+
+From the repository root:
+
+```bash
+bun run install:verified   # committed clone; fresh --no-install output uses install:bootstrap
+bun run db:generate        # after schema changes
+bun run db:migrate         # or: bun run db:push for a quick local database
+bun run dev                # web (and mobile tooling) dev servers
+```
+
+Quality gates: `bun run typecheck`, `bun run lint:all`,
+`bun run format:check`, `bun run test`, `bun run build`, and
+`ghostinit check --json`. See `AGENTS.md` for the binding architecture,
+i18n (EN/FR/AR), and frontend-boundary rules.
 
 Dependency installs reject package versions published less than 604800 seconds ago. The generated `bunfig.toml` has no minimum-release-age exclusions.
 

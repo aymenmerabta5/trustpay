@@ -1368,5 +1368,53 @@
       "mappingFailed": "The account was updated, but its application role couldn't be saved.",
       "compensationFailed": "The role update failed and the previous identity state couldn't be restored."
     }
+  },
+  "trustpay": {
+    "appName": "TrustPay",
+    "appShortName": "TrustPay",
+    "tagline": "Simulated payments, without real money.",
+    "description": "TrustPay is a simulated PayPal-like payments platform: wallets, transfers, payment links, recurring payments, merchant payouts, and disputes — modelled end to end with simulated balances only.",
+    "disclaimer": "Simulated — no real money. TrustPay holds no real funds and uses no real banks, cards, KYC, or payment providers.",
+    "siteTitle": "TrustPay — Simulated payments platform",
+    "siteDescription": "TrustPay is a simulated payments platform. No real money is involved.",
+    "manifestName": "TrustPay",
+    "manifestShortName": "TrustPay",
+    "manifestDescription": "Simulated payments platform — no real money.",
+    "nav": {
+      "section": "TrustPay",
+      "wallet": "Wallet",
+      "send": "Send money",
+      "request": "Request money",
+      "transactions": "Transactions",
+      "pay": "Pay",
+      "merchant": "Merchant",
+      "recurring": "Recurring",
+      "disputes": "Disputes",
+      "adminSection": "TrustPay admin",
+      "fraud": "Fraud review",
+      "riskRules": "Risk rules",
+      "adminDisputes": "Admin disputes",
+      "lab": "Lab",
+      "metrics": "Metrics",
+      "audit": "Audit log"
+    },
+    "marketing": {
+      "heroEyebrow": "Simulated payments platform",
+      "heroTitle": "Move simulated money,",
+      "heroTitleAccent": "without real risk.",
+      "heroDescription": "TrustPay models a PayPal-like wallet, payments, and merchant flows end to end — with simulated balances only. No real money ever moves.",
+      "heroPrimaryCta": "Create account",
+      "heroSecondaryCta": "View wallet",
+      "featuresTitle": "Everything simulated, nothing real.",
+      "featuresDescription": "Wallets, transfers, payment links, recurring payments, and disputes — modelled with integer minor units and a double-entry ledger, never touching a real bank or card.",
+      "walletTitle": "Simulated wallet",
+      "walletDescription": "Hold simulated balances by currency, top up in the lab, and see every ledger entry behind your balance.",
+      "sendTitle": "Send and request",
+      "sendDescription": "Move simulated money between accounts by email or handle, with explicit pending and completed states.",
+      "securityTitle": "Disputes and risk",
+      "securityDescription": "Fraud review, risk rules, and dispute workflows are simulated too — safe to explore and safe to break.",
+      "footerTagline": "TrustPay — simulated payments, no real money.",
+      "footerDisclaimer": "Simulated — no real money. TrustPay holds no real funds and uses no real banks, cards, KYC, or payment providers."
+    }
   }
 }

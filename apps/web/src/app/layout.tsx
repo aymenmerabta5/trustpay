@@ -4,15 +4,14 @@ import type { Metadata } from "next";
 import { AppProviders } from "../components/providers";
 import { AppShell } from "../components/app-shell";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
-import { getSurfaceTranslations } from "../lib/translations.server";
 import { StandaloneLocaleLoadingFallback } from "../lib/translations.standalone";
 import { localeDirection, type Locale } from "../i18n/routing";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getSurfaceTranslations("metadata");
+  const t = await getTranslations("trustpay");
   return { title: t("siteTitle"), description: t("siteDescription") };
 }
 

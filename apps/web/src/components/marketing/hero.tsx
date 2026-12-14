@@ -3,37 +3,31 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Folder, FolderTree } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getSurfaceTranslations } from "@/lib/translations.server";
+import { getTranslations } from "next-intl/server";
 
 export async function MarketingHero(): Promise<React.JSX.Element> {
   const t = await getSurfaceTranslations("marketing");
+  const tp = await getTranslations("trustpay.marketing");
   return (
     <section className="grid items-center gap-10 pt-6 sm:pt-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pt-16">
       <div className="flex min-w-0 flex-col items-start gap-7">
+        <p className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand">
+          {tp("heroEyebrow")}
+        </p>
         <h1 className="text-[2.625rem] font-semibold leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[3.5rem]">
-          <span className="block">{t("hero.title")}</span>
-          <span className="block text-primary">{t("hero.titleAccent")}</span>
+          <span className="block">{tp("heroTitle")}</span>
+          <span className="block text-brand">{tp("heroTitleAccent")}</span>
         </h1>
         <p className="max-w-[43ch] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-          {t("hero.descriptionNext")}
+          {tp("heroDescription")}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button size="lg" render={<Link href="/auth/sign-up" />} nativeButton={false}>
-            {t("hero.primaryCta")}
+            {tp("heroPrimaryCta")}
             <ArrowRight className="rtl:rotate-180" data-icon="inline-end" aria-hidden />
           </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            render={
-              <a
-                href="https://github.com/aymenmerabta5/ghostinit"
-                target="_blank"
-                rel="noreferrer"
-              />
-            }
-            nativeButton={false}
-          >
-            {t("hero.secondaryCta")}
+          <Button size="lg" variant="outline" render={<Link href="/wallet" />} nativeButton={false}>
+            {tp("heroSecondaryCta")}
             <ArrowUpRight data-icon="inline-end" aria-hidden />
           </Button>
         </div>

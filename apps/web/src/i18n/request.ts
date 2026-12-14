@@ -7,6 +7,7 @@ import {
   localeDirection,
   type Locale,
 } from "./routing";
+import { mergeCatalogWithFeatureFragments } from "./merge-feature-messages";
 
 interface LocalePreference {
   locale: Locale;
@@ -54,7 +55,10 @@ export async function resolveRequestLocale(): Promise<Locale> {
 
 export default getRequestConfig(async () => {
   const locale = await resolveRequestLocale();
-  const messages = (await import(`../../messages/${locale}.json`)).default;
+  const baseMessages = (await import(`../../messages/${locale}.json`)).default;
+  // Deep-merge per-feature fragments (src/features/<feature>/i18n/<locale>.json)
+  // onto the base catalog. See merge-feature-messages.ts for the convention.
+  const messages = mergeCatalogWithFeatureFragments(baseMessages, locale);
 
   return {
     locale,

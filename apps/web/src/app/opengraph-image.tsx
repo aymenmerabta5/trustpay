@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "GhostInit";
+export const alt = "TrustPay — simulated payments platform, no real money";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -13,12 +13,15 @@ export default function Image(): ImageResponse {
         height: "100%",
         alignItems: "center",
         justifyContent: "center",
-        background: "#000",
+        background: "#0e7c86",
         color: "#fff",
         fontSize: 64,
+        flexDirection: "column",
+        gap: 16,
       }}
     >
-      GhostInit
+      <span>TrustPay</span>
+      <span style={{ fontSize: 28 }}>Simulated payments — no real money</span>
     </div>,
     { ...size },
   );
