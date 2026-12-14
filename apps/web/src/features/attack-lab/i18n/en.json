@@ -1,0 +1,107 @@
+{
+  "lab": {
+    "badge": "Simulated — no real money",
+    "title": "Attack lab",
+    "description": "Run simulated attacks against the real TrustPay stack — wallet, transfers and the risk engine — and watch the defenses respond. Lab personas only; nothing here touches demo accounts. Animated timeline badges show ALLOWED, CHALLENGED, HELD and BLOCKED steps.",
+    "resetSandbox": "Reset sandbox",
+    "working": "Working…",
+    "runningScenario": "Running attack…",
+    "runAttack": "Run attack",
+    "compareButton": "Compare defense off vs on",
+    "retry": "Retry",
+    "loadError": "Attack lab unavailable",
+    "loadErrorDescription": "Scenarios, defenses and runs could not be loaded. Please try again.",
+    "errorTitle": "Something went wrong",
+    "scenariosTitle": "Scenarios",
+    "inspect": "Inspect",
+    "turnDefenseOn": "Defense on",
+    "turnDefenseOff": "Defense off",
+    "defenseOn": "Defense on",
+    "defenseOff": "Defense off",
+    "expectedDefense": "Expected defense",
+    "timelineTitle": "Step timeline",
+    "timelineDescription": "Each attack step recorded against the real services, with the risk decision.",
+    "noStepsTitle": "No steps yet",
+    "noStepsDescription": "Run an attack to watch its steps appear here.",
+    "verdictTitle": "Verdict",
+    "verdictDescription": "Money drained from the sandbox by completed attack steps, and the rule that stopped the attack.",
+    "verdictStopped": "Stopped",
+    "verdictSucceeded": "Attack succeeded",
+    "verdictBaseline": "Allowed as expected",
+    "drained": "Drained from sandbox",
+    "fundingSpent": "Sandbox funding",
+    "stoppedBy": "Stopped by",
+    "stepsSummary": "Steps",
+    "stepsCounts": "{allowed} allowed · {challenged} challenged · {held} held · {blocked} blocked",
+    "noRunTitle": "No run selected",
+    "noRunDescription": "Run an attack to see its verdict here.",
+    "comparisonTitle": "Defense off vs on",
+    "comparisonDescription": "The same scenario executed twice — defenses disabled first, then enabled. Rule state is always restored afterwards.",
+    "compareOff": "Defense OFF",
+    "compareOn": "Defense ON",
+    "riskFeedTitle": "Risk events",
+    "riskFeedDescription": "Rules that fired during this run, with their decisions.",
+    "noRiskEventsTitle": "No risk events",
+    "noRiskEventsDescription": "No rule fired in this run.",
+    "recentRunsTitle": "Recent runs",
+    "recentRunsDescription": "Select a run to inspect its timeline.",
+    "noRunsTitle": "No runs yet",
+    "noRunsDescription": "Completed lab runs will appear here.",
+    "errors": {
+      "unauthorized": "You need to sign in to continue.",
+      "forbidden": "Only administrators can run the attack lab.",
+      "invalid": "That request is invalid.",
+      "notFound": "That lab run was not found.",
+      "labUser": "Lab runs only target dedicated lab accounts.",
+      "generic": "The lab operation could not be completed. Please try again."
+    },
+    "decisions": {
+      "allowed": "ALLOWED",
+      "challenged": "CHALLENGED",
+      "held": "HELD",
+      "blocked": "BLOCKED"
+    },
+    "scenarios": {
+      "baseline": {
+        "title": "Baseline legitimate payment",
+        "description": "A small top-up and transfer that must be allowed."
+      },
+      "card_testing": {
+        "title": "Card testing",
+        "description": "15 tiny probes in rapid succession to test simulated cards."
+      },
+      "account_takeover": {
+        "title": "Account takeover",
+        "description": "New device drains $2,000.00 to a new recipient."
+      },
+      "phishing_payout": {
+        "title": "Phishing payout",
+        "description": "Victim is induced to pay a blacklisted identity."
+      },
+      "structuring": {
+        "title": "Structuring",
+        "description": "8 x $990.00 transfers just under the $1,000.00 threshold."
+      },
+      "velocity_fraud": {
+        "title": "Velocity fraud",
+        "description": "12 rapid P2P sends draining the victim wallet."
+      },
+      "refund_abuse": {
+        "title": "Refund abuse",
+        "description": "5 refund requests within an hour on one purchase."
+      },
+      "chargeback_abuse": {
+        "title": "Chargeback abuse",
+        "description": "Buyer disputes after confirmed delivery."
+      },
+      "merchant_collusion": {
+        "title": "Merchant collusion",
+        "description": "Circular $990.00 transfers between linked lab accounts."
+      },
+      "credential_stuffing": {
+        "title": "Credential stuffing",
+        "description": "20 failed logins replayed against one account."
+      }
+    }
+  }
+}

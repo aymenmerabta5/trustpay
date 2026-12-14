@@ -1,0 +1,107 @@
+{
+  "lab": {
+    "badge": "Simulé — aucun argent réel",
+    "title": "Laboratoire d'attaques",
+    "description": "Lancez des attaques simulées contre la vraie pile TrustPay — portefeuille, transferts et moteur de risque — et observez la réponse des défenses. Personnages de laboratoire uniquement ; rien ici ne touche les comptes de démo. Les badges animés ALLOWED, CHALLENGED, HELD et BLOCKED montrent chaque étape.",
+    "resetSandbox": "Réinitialiser le bac à sable",
+    "working": "En cours…",
+    "runningScenario": "Attaque en cours…",
+    "runAttack": "Lancer l'attaque",
+    "compareButton": "Comparer défense off vs on",
+    "retry": "Réessayer",
+    "loadError": "Laboratoire indisponible",
+    "loadErrorDescription": "Les scénarios, les défenses et les exécutions n'ont pas pu être chargés. Réessayez.",
+    "errorTitle": "Une erreur s'est produite",
+    "scenariosTitle": "Scénarios",
+    "inspect": "Inspecter",
+    "turnDefenseOn": "Défense activée",
+    "turnDefenseOff": "Défense désactivée",
+    "defenseOn": "Défense activée",
+    "defenseOff": "Défense désactivée",
+    "expectedDefense": "Défense attendue",
+    "timelineTitle": "Chronologie des étapes",
+    "timelineDescription": "Chaque étape de l'attaque enregistrée via les vrais services, avec la décision de risque.",
+    "noStepsTitle": "Aucune étape pour le moment",
+    "noStepsDescription": "Lancez une attaque pour voir ses étapes apparaître ici.",
+    "verdictTitle": "Verdict",
+    "verdictDescription": "Argent drainé du bac à sable par les étapes réussies, et la règle qui a arrêté l'attaque.",
+    "verdictStopped": "Arrêtée",
+    "verdictSucceeded": "Attaque réussie",
+    "verdictBaseline": "Autorisée comme prévu",
+    "drained": "Drainé du bac à sable",
+    "fundingSpent": "Financement du bac à sable",
+    "stoppedBy": "Arrêtée par",
+    "stepsSummary": "Étapes",
+    "stepsCounts": "{allowed} autorisées · {challenged} contestées · {held} retenues · {blocked} bloquées",
+    "noRunTitle": "Aucune exécution sélectionnée",
+    "noRunDescription": "Lancez une attaque pour voir son verdict ici.",
+    "comparisonTitle": "Défense off vs on",
+    "comparisonDescription": "Le même scénario exécuté deux fois — défenses désactivées d'abord, puis activées. L'état des règles est toujours restauré ensuite.",
+    "compareOff": "Défense OFF",
+    "compareOn": "Défense ON",
+    "riskFeedTitle": "Événements de risque",
+    "riskFeedDescription": "Règles déclenchées pendant cette exécution, avec leurs décisions.",
+    "noRiskEventsTitle": "Aucun événement de risque",
+    "noRiskEventsDescription": "Aucune règle ne s'est déclenchée dans cette exécution.",
+    "recentRunsTitle": "Exécutions récentes",
+    "recentRunsDescription": "Sélectionnez une exécution pour inspecter sa chronologie.",
+    "noRunsTitle": "Aucune exécution pour le moment",
+    "noRunsDescription": "Les exécutions de laboratoire effectuées apparaîtront ici.",
+    "errors": {
+      "unauthorized": "Vous devez vous connecter pour continuer.",
+      "forbidden": "Seuls les administrateurs peuvent utiliser le laboratoire d'attaques.",
+      "invalid": "Cette demande est invalide.",
+      "notFound": "Cette exécution de laboratoire est introuvable.",
+      "labUser": "Le laboratoire ne cible que des comptes de laboratoire dédiés.",
+      "generic": "L'opération de laboratoire n'a pas pu être terminée. Réessayez."
+    },
+    "decisions": {
+      "allowed": "ALLOWED",
+      "challenged": "CHALLENGED",
+      "held": "HELD",
+      "blocked": "BLOCKED"
+    },
+    "scenarios": {
+      "baseline": {
+        "title": "Paiement légitime de référence",
+        "description": "Un petit rechargement et un transfert qui doivent être autorisés."
+      },
+      "card_testing": {
+        "title": "Test de cartes",
+        "description": "15 micro-sondes rapprochées pour tester des cartes simulées."
+      },
+      "account_takeover": {
+        "title": "Détournement de compte",
+        "description": "Un nouvel appareil vide 2 000,00 $ vers un nouveau destinataire."
+      },
+      "phishing_payout": {
+        "title": "Paiement par hameçonnage",
+        "description": "La victime est incitée à payer une identité sur liste noire."
+      },
+      "structuring": {
+        "title": "Structuration",
+        "description": "8 transferts de 990,00 $ juste sous le seuil de 1 000,00 $."
+      },
+      "velocity_fraud": {
+        "title": "Fraude de vélocité",
+        "description": "12 envois P2P rapides qui vident le portefeuille de la victime."
+      },
+      "refund_abuse": {
+        "title": "Abus de remboursement",
+        "description": "5 demandes de remboursement en une heure sur un même achat."
+      },
+      "chargeback_abuse": {
+        "title": "Abus de contestation",
+        "description": "L'acheteur conteste après une livraison confirmée."
+      },
+      "merchant_collusion": {
+        "title": "Collusion marchande",
+        "description": "Transferts circulaires de 990,00 $ entre comptes liés."
+      },
+      "credential_stuffing": {
+        "title": "Credential stuffing",
+        "description": "20 échecs de connexion rejoués contre un seul compte."
+      }
+    }
+  }
+}

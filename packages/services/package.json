@@ -19,7 +19,8 @@
     "./transfers": "./src/transfers/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./disputes": "./src/disputes/index.ts",
-    "./checkout": "./src/checkout/index.ts"
+    "./checkout": "./src/checkout/index.ts",
+    "./lab": "./src/lab/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

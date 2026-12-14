@@ -59,6 +59,8 @@ export const labScenarioDtoSchema = z.object({
   code: labScenarioCodeSchema,
   label: z.string(),
   description: z.string(),
+  // Additive (A10, announced): expected defense rule codes for the UI card.
+  expectedDefense: z.string(),
 });
 
 export const labRunDtoSchema = z.object({
@@ -79,6 +81,8 @@ export const labRunEventDtoSchema = z.object({
   kind: z.string(),
   actorUserId: z.string().nullable(),
   message: z.string(),
+  // Additive (A10, announced): flat step meta for timeline badges.
+  meta: metadataValueSchema,
   createdAt: z.iso.datetime(),
 });
 
