@@ -1,0 +1,37 @@
+{
+  "merchantMobile": {
+    "title": "Marchand",
+    "description": "Vos ventes et versements en un coup d'œil. Simulation — aucun argent réel. Gérez produits et factures sur le web.",
+    "unavailable": "Espace marchand indisponible",
+    "unavailableDescription": "Vos données marchand n'ont pas pu être chargées. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "notMerchantTitle": "Pas encore marchand",
+    "notMerchantDescription": "Créez un profil marchand sur le web pour vendre des produits, émettre des factures et recevoir des versements.",
+    "profile": {
+      "slug": "Slug",
+      "currency": "Devise",
+      "fee": "Frais"
+    },
+    "products": {
+      "title": "Produits",
+      "description": "Articles vendables et leurs liens de paiement.",
+      "empty": "Aucun produit pour l'instant.",
+      "linkLabel": "Lien de paiement"
+    },
+    "sales": {
+      "title": "Ventes",
+      "description": "Factures réglées nettes des frais.",
+      "empty": "Aucune vente pour l'instant.",
+      "gross": "Brut",
+      "fee": "Frais"
+    },
+    "payouts": {
+      "title": "Versements",
+      "description": "Retraits de votre portefeuille marchand vers votre banque simulée.",
+      "empty": "Aucun versement pour l'instant."
+    },
+    "errors": {
+      "generic": "Quelque chose s'est mal passé. Veuillez réessayer."
+    }
+  }
+}

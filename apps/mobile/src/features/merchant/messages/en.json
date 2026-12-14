@@ -1,0 +1,37 @@
+{
+  "merchantMobile": {
+    "title": "Merchant",
+    "description": "Your sales and payouts at a glance. Simulated — no real money. Manage products and invoices on the web.",
+    "unavailable": "Merchant unavailable",
+    "unavailableDescription": "Your merchant data could not be loaded. Please try again.",
+    "retry": "Retry",
+    "notMerchantTitle": "Not a merchant yet",
+    "notMerchantDescription": "Create a merchant profile on the web to sell products, issue invoices and receive payouts.",
+    "profile": {
+      "slug": "Slug",
+      "currency": "Currency",
+      "fee": "Fee"
+    },
+    "products": {
+      "title": "Products",
+      "description": "Sellable items and their payment links.",
+      "empty": "No products yet.",
+      "linkLabel": "Payment link"
+    },
+    "sales": {
+      "title": "Sales",
+      "description": "Invoices settled net of fees.",
+      "empty": "No sales yet.",
+      "gross": "Gross",
+      "fee": "Fee"
+    },
+    "payouts": {
+      "title": "Payouts",
+      "description": "Withdrawals from your merchant wallet to your simulated bank.",
+      "empty": "No payouts yet."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    }
+  }
+}
