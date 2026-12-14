@@ -20,7 +20,8 @@
     "./lifecycle": "./src/lifecycle/index.ts",
     "./disputes": "./src/disputes/index.ts",
     "./checkout": "./src/checkout/index.ts",
-    "./lab": "./src/lab/index.ts"
+    "./lab": "./src/lab/index.ts",
+    "./merchant": "./src/merchant/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

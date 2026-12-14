@@ -10,6 +10,7 @@ export { createLifecycleServiceForRequest } from "./composition/lifecycle";
 export { createDisputesServiceForRequest } from "./composition/disputes";
 export { createCheckoutServiceForRequest } from "./composition/checkout";
 export { createLabServiceForRequest } from "./composition/lab";
+export { createMerchantServiceForRequest } from "./composition/merchant";
 export type {
   BillingCheckoutDto,
   BillingCheckoutInput,

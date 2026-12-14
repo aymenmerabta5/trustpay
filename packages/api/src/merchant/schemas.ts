@@ -42,6 +42,10 @@ export const metadataValueSchema = z.record(
 
 export const emptyInputSchema = z.object({}).strict();
 
+// Additive (A06, announced): nullable logo/payment-link/image keys derived
+// from storage + the A05 payment_links table. All new fields are nullable
+// and every new input field below is optional, so frozen consumers remain
+// compatible.
 export const merchantDtoSchema = z.object({
   id: z.string(),
   ownerUserId: z.string(),
@@ -52,6 +56,7 @@ export const merchantDtoSchema = z.object({
   status: z.string(),
   feeBps: z.number().int(),
   feeFixedMinor: amountMinorValueSchema,
+  logoStorageKey: z.string().nullable(),
   createdAt: z.iso.datetime(),
 });
 
@@ -64,6 +69,9 @@ export const productDtoSchema = z.object({
   currency: currencyValueSchema,
   priceMinor: amountMinorValueSchema,
   status: z.string(),
+  paymentLinkId: z.string().nullable(),
+  paymentLinkSlug: z.string().nullable(),
+  imageStorageKey: z.string().nullable(),
   createdAt: z.iso.datetime(),
 });
 
@@ -103,6 +111,7 @@ export const createMerchantInputSchema = z.object({
   slug: z.string().trim().min(3).max(64),
   email: z.string().trim().email().max(255),
   currency: currencyCodeInputSchema.optional(),
+  logoStorageKey: z.string().trim().min(1).max(512).optional(),
 });
 export const createMerchantOutputSchema = merchantDtoSchema;
 export const updateMerchantInputSchema = z.object({
@@ -110,6 +119,7 @@ export const updateMerchantInputSchema = z.object({
   email: z.string().trim().email().max(255).optional(),
   feeBps: z.number().int().min(0).max(10000).optional(),
   feeFixedMinor: z.number().int().min(0).optional(),
+  logoStorageKey: z.string().trim().min(1).max(512).optional(),
 });
 export const updateMerchantOutputSchema = merchantDtoSchema;
 export const listProductsInputSchema = paginationInputSchema;
@@ -128,13 +138,23 @@ export const updateProductInputSchema = z.object({
   description: z.string().trim().max(2000).optional(),
   priceMinor: amountMinorInputSchema.optional(),
   status: z.enum(["active", "inactive", "archived"]).optional(),
+  imageStorageKey: z.string().trim().min(1).max(512).optional(),
 });
 export const updateProductOutputSchema = productDtoSchema;
 export const deactivateProductInputSchema = z.object({ productId: idInputSchema });
 export const deactivateProductOutputSchema = productDtoSchema;
+export const invoiceLineItemInputSchema = z.object({
+  productId: idInputSchema.optional(),
+  name: z.string().trim().min(1).max(200),
+  quantity: z.number().int().min(1).max(100000),
+  unitPriceMinor: amountMinorInputSchema,
+});
 export const createInvoiceInputSchema = z.object({
   payerUserId: idInputSchema.optional(),
   payerEmail: z.string().trim().email().max(255).optional(),
+  productId: idInputSchema.optional(),
+  checkoutSessionId: idInputSchema.optional(),
+  lineItems: z.array(invoiceLineItemInputSchema).max(50).optional(),
   currency: currencyCodeInputSchema,
   amountMinor: amountMinorInputSchema,
   taxMinor: z.number().int().min(0).optional(),
