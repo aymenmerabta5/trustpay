@@ -63,6 +63,10 @@ export const riskRuleDtoSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   scope: z.string(),
+  // Additive (A08): rule condition jsonb + derived rule type, so the admin
+  // UI can edit thresholds without a second round-trip.
+  condition: z.record(z.string(), z.unknown()).optional(),
+  ruleType: z.string().nullable().optional(),
   action: z.string(),
   scoreContribution: z.number().int(),
   enabled: z.boolean(),
@@ -83,6 +87,9 @@ export const riskEventDtoSchema = z.object({
   reason: z.string().nullable(),
   ipAddress: z.string().nullable(),
   createdAt: z.iso.datetime(),
+  // Additive (A08): payload snapshot / review metadata + user agent.
+  userAgent: z.string().nullable().optional(),
+  meta: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const evaluateRiskInputSchema = z.object({
@@ -94,6 +101,9 @@ export const evaluateRiskInputSchema = z.object({
   ipAddress: z.string().trim().max(64).optional(),
   userAgent: z.string().trim().max(512).optional(),
   meta: metadataInputSchema.optional(),
+  // Additive (A08): payment/wallet references stored on the risk event.
+  walletId: idInputSchema.optional(),
+  subjectId: idInputSchema.optional(),
 });
 export const evaluateRiskOutputSchema = riskEvaluationDtoSchema;
 export const listRulesInputSchema = paginationInputSchema.extend({
@@ -120,6 +130,9 @@ export const updateRuleInputSchema = z.object({
   scoreContribution: z.number().int().min(0).optional(),
   enabled: z.boolean().optional(),
   priority: z.number().int().optional(),
+  // Additive (A08): editable thresholds/scope so admins can tune rules.
+  scope: z.string().trim().min(1).max(64).optional(),
+  condition: z.record(z.string(), z.unknown()).optional(),
 });
 export const updateRuleOutputSchema = riskRuleDtoSchema;
 export const deleteRuleInputSchema = z.object({ ruleId: idInputSchema });
@@ -139,3 +152,87 @@ export const reviewRiskEventInputSchema = z.object({
   note: z.string().trim().max(2000).optional(),
 });
 export const reviewRiskEventOutputSchema = riskEventDtoSchema;
+
+// --- Additive A08 procedures: step-up challenges, blacklist, account lock ---
+
+export const challengePayloadInputSchema = z.record(z.string(), z.unknown());
+
+export const createChallengeInputSchema = z.object({
+  action: z.string().trim().min(1).max(64),
+  actorUserId: idInputSchema.optional(),
+  counterpartyUserId: idInputSchema.optional(),
+  currency: currencyCodeInputSchema,
+  amountMinor: amountMinorInputSchema,
+  ipAddress: z.string().trim().max(64).optional(),
+  userAgent: z.string().trim().max(512).optional(),
+  meta: metadataInputSchema.optional(),
+  walletId: idInputSchema.optional(),
+  subjectId: idInputSchema.optional(),
+  payload: challengePayloadInputSchema,
+  ttlMinutes: z.number().int().min(1).max(60).optional(),
+  idempotencyKey: idempotencyKeyInputSchema.optional(),
+});
+export const createChallengeOutputSchema = z.object({
+  challengeId: z.string(),
+  status: z.string(),
+  decision: z.string(),
+  expiresAt: z.iso.datetime().nullable(),
+  // Simulated delivery: the code is returned to the authenticated owner so
+  // the demo/lab can complete the flow (A11 wires real email delivery).
+  otpCode: z.string().nullable(),
+});
+
+export const getChallengeInputSchema = z.object({ challengeId: idInputSchema });
+export const getChallengeOutputSchema = z.object({
+  challengeId: z.string(),
+  status: z.string(),
+  decision: z.string(),
+  score: z.number().int(),
+  reason: z.string().nullable(),
+  subjectType: z.string(),
+  subjectId: z.string().nullable(),
+  userId: z.string().nullable(),
+  amountMinor: z.number().int().nullable(),
+  currency: z.string().nullable(),
+  payload: z.record(z.string(), z.unknown()),
+  expiresAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+});
+
+export const verifyChallengeInputSchema = z.object({
+  challengeId: idInputSchema,
+  code: z.string().trim().regex(/^\d{6}$/),
+});
+export const verifyChallengeOutputSchema = z.object({
+  challengeId: z.string(),
+  verified: z.boolean(),
+  alreadyConsumed: z.boolean(),
+  resumed: z.boolean(),
+  status: z.string(),
+  referenceId: z.string().nullable(),
+});
+
+export const blacklistEntryDtoSchema = z.object({
+  kind: z.enum(["user", "email", "device", "ip"]),
+  value: z.string(),
+});
+export const listBlacklistInputSchema = emptyInputSchema;
+export const listBlacklistOutputSchema = pageSchema(blacklistEntryDtoSchema);
+export const addBlacklistEntryInputSchema = z.object({
+  kind: z.enum(["user", "email", "device", "ip"]),
+  value: z.string().trim().min(1).max(320),
+});
+export const addBlacklistEntryOutputSchema = blacklistEntryDtoSchema;
+export const removeBlacklistEntryInputSchema = addBlacklistEntryInputSchema;
+export const removeBlacklistEntryOutputSchema = z.object({ removed: z.boolean() });
+
+export const setAccountLockedInputSchema = z.object({
+  userId: idInputSchema,
+  locked: z.boolean(),
+  reason: z.string().trim().max(500).optional(),
+});
+export const setAccountLockedOutputSchema = z.object({
+  userId: z.string(),
+  locked: z.boolean(),
+  banned: z.boolean(),
+});

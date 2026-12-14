@@ -16,6 +16,21 @@ import {
   listFraudQueueOutputSchema,
   reviewRiskEventInputSchema,
   reviewRiskEventOutputSchema,
+  // Additive (A08)
+  createChallengeInputSchema,
+  createChallengeOutputSchema,
+  getChallengeInputSchema,
+  getChallengeOutputSchema,
+  verifyChallengeInputSchema,
+  verifyChallengeOutputSchema,
+  listBlacklistInputSchema,
+  listBlacklistOutputSchema,
+  addBlacklistEntryInputSchema,
+  addBlacklistEntryOutputSchema,
+  removeBlacklistEntryInputSchema,
+  removeBlacklistEntryOutputSchema,
+  setAccountLockedInputSchema,
+  setAccountLockedOutputSchema,
 } from "./schemas";
 
 const riskContractErrors = {
@@ -69,4 +84,40 @@ export const riskContract = {
     .errors(riskContractErrors)
     .input(reviewRiskEventInputSchema)
     .output(reviewRiskEventOutputSchema),
+  // Additive (A08): step-up challenge intents (OTP resume), blacklist, lock.
+  createChallenge: oc
+    .route({ method: "POST", path: "/payments/risk/challenges" })
+    .errors(riskContractErrors)
+    .input(createChallengeInputSchema)
+    .output(createChallengeOutputSchema),
+  getChallenge: oc
+    .route({ method: "GET", path: "/payments/risk/challenges/{challengeId}" })
+    .errors(riskContractErrors)
+    .input(getChallengeInputSchema)
+    .output(getChallengeOutputSchema),
+  verifyChallenge: oc
+    .route({ method: "POST", path: "/payments/risk/challenges/{challengeId}/verify" })
+    .errors(riskContractErrors)
+    .input(verifyChallengeInputSchema)
+    .output(verifyChallengeOutputSchema),
+  listBlacklist: oc
+    .route({ method: "GET", path: "/payments/risk/blacklist" })
+    .errors(riskContractErrors)
+    .input(listBlacklistInputSchema)
+    .output(listBlacklistOutputSchema),
+  addBlacklistEntry: oc
+    .route({ method: "POST", path: "/payments/risk/blacklist" })
+    .errors(riskContractErrors)
+    .input(addBlacklistEntryInputSchema)
+    .output(addBlacklistEntryOutputSchema),
+  removeBlacklistEntry: oc
+    .route({ method: "POST", path: "/payments/risk/blacklist/remove" })
+    .errors(riskContractErrors)
+    .input(removeBlacklistEntryInputSchema)
+    .output(removeBlacklistEntryOutputSchema),
+  setAccountLocked: oc
+    .route({ method: "POST", path: "/payments/risk/accounts/{userId}/lock" })
+    .errors(riskContractErrors)
+    .input(setAccountLockedInputSchema)
+    .output(setAccountLockedOutputSchema),
 };

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createLedgerService } from "../../ledger/index";
-import { allowAllRiskPort } from "../../ledger/adapters/allow-all-risk";
+import { createRiskPort } from "../../risk/index";
 
 /**
  * Minimal composition wiring (A01). The ledger is exposed here for the
@@ -13,6 +13,8 @@ export function createLedgerServiceForRequest() {
 }
 
 export function createRiskPortForRequest() {
-  // A08 replaces the allow-all stub with the real risk evaluator.
-  return allowAllRiskPort;
+  // A08: real `risk_rules`-backed evaluator (allow-all stub no longer wired;
+  // `allowAllRiskPort` remains exported from @repo/services/ledger for tests).
+  const { evaluate } = createRiskPort();
+  return { evaluate };
 }
