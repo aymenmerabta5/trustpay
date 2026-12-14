@@ -81,3 +81,16 @@
 (per-package `oxfmt` applied), `bun test` for kernel + services ledger.
 Failures caused by other agents' in-flight work, if any, are listed
 explicitly in the handoff â€” never suppressed.
+
+## Wave 3 integration complete (integrator, 2026-12-14)
+
+All 12 slices merged to main. Final verification on a clean DB (docker volume reset + migrate + seed):
+- 105 services tests pass sequentially (ledger, wallet, profiles, transfers, checkout, merchant, lifecycle, disputes, risk, developer, lab)
+- Clean-worktree gates: lint:all PASS, format:check PASS, turbo test PASS, production build PASS (web+harness)
+- HTTP acceptance smoke (prod server): alice/admin seeded login 200, wallet getSummary 200 (USD available 50000), lab listScenarios 200, structuring ON -> verdict=stopped stoppedBy=structuring_hold, OFF -> verdict=succeeded drained 792000, all 8 risk rules restored.
+
+Integrator fixes: seed password hash format (salt:hash, scrypt r=16, hex-string salt, NFKC — seeded logins verified), developer test throwaway clearing wallet (was diverging seeded clearing by -7500), job handler registration (recurring/escrow/webhook), mobile RefundAction mount, mobile i18n fold (10 fragments, 1748 keys x3), disputes.withdrawDispute exposed.
+
+Known pre-existing env issues (not TrustPay code): ghostinit@0.1.1 does not resolve in this environment (repo-local lint:all architecture checks pass instead); untracked tooling/data_collecting/ in the main checkout breaks workspace-glob linters there (clean worktrees pass); .env.local UPSTASH placeholders need dummy values for local server runs.
+
+Demo: bun run seed:trustpay, logins admin/alice/bob/merchant/attacker@trustpay.test / TrustPay123!; attack lab at /admin/lab.
