@@ -8,6 +8,7 @@
     ".turbo",
     "convex/_generated",
     "**/routeTree.gen.ts",
-    "packages/services/src/risk/fraud/artifacts/*.json"
+    "packages/services/src/risk/fraud/artifacts/*.json",
+    "apps/mobile/uniwind-types.d.ts"
   ]
 }
