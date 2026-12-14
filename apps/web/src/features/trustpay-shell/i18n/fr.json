@@ -1,0 +1,83 @@
+{
+  "trustpayShell": {
+    "badge": "Simulé — aucun argent réel",
+    "emptyTitle": "Rien ici pour le moment",
+    "emptyDescription": "Cette zone TrustPay est un placeholder de la vague 0. Son agent de tranche y livrera le vrai flux simulé ensuite.",
+    "detailLabel": "Référence :",
+    "fragmentNote": "Fragment de démo : ce texte est livré dans features/trustpay-shell/i18n/fr.json et fusionné en profondeur dans le catalogue au moment de la requête.",
+    "routes": {
+      "wallet": {
+        "title": "Portefeuille",
+        "description": "Vos soldes simulés et le grand livre derrière eux apparaîtront ici."
+      },
+      "send": {
+        "title": "Envoyer de l'argent",
+        "description": "Envoyez ici de l'argent simulé vers un autre compte TrustPay."
+      },
+      "request": {
+        "title": "Demander de l'argent",
+        "description": "Demandez ici de l'argent simulé à un autre compte TrustPay."
+      },
+      "transactions": {
+        "title": "Transactions",
+        "description": "Votre historique de paiements simulés apparaîtra ici."
+      },
+      "transactionDetail": {
+        "title": "Transaction",
+        "description": "Le détail d'une transaction simulée apparaîtra ici."
+      },
+      "pay": {
+        "title": "Payer",
+        "description": "Payez ici une facture simulée ou un lien de paiement."
+      },
+      "payToken": {
+        "title": "Payer (lien de paiement)",
+        "description": "Le paiement d'un lien de paiement simulé apparaîtra ici."
+      },
+      "merchant": {
+        "title": "Marchand",
+        "description": "Le compte marchand, les versements et les liens de paiement apparaîtront ici."
+      },
+      "recurring": {
+        "title": "Paiements récurrents",
+        "description": "Vos paiements récurrents simulés et mandats apparaîtront ici."
+      },
+      "disputes": {
+        "title": "Litiges",
+        "description": "Vos litiges de paiement simulés apparaîtront ici."
+      },
+      "disputeDetail": {
+        "title": "Litige",
+        "description": "Le détail d'un litige simulé apparaîtra ici."
+      },
+      "requestToken": {
+        "title": "Demande d'argent",
+        "description": "Le détail d'une demande d'argent simulée apparaîtra ici."
+      },
+      "adminFraud": {
+        "title": "Revue fraude",
+        "description": "Les signaux fraude simulés et la file de revue apparaîtront ici."
+      },
+      "adminRiskRules": {
+        "title": "Règles de risque",
+        "description": "Les règles de risque simulées apparaîtront ici."
+      },
+      "adminDisputes": {
+        "title": "Litiges admin",
+        "description": "Les litiges simulés en attente d'une décision administrateur apparaîtront ici."
+      },
+      "adminLab": {
+        "title": "Laboratoire",
+        "description": "Les recharges simulées et les outils de données de test apparaîtront ici."
+      },
+      "adminMetrics": {
+        "title": "Métriques",
+        "description": "Les métriques simulées de la plateforme apparaîtront ici."
+      },
+      "adminAudit": {
+        "title": "Journal d'audit",
+        "description": "Le journal d'audit simulé apparaîtra ici."
+      }
+    }
+  }
+}

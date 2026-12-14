@@ -1,0 +1,83 @@
+{
+  "trustpayShell": {
+    "badge": "Simulated — no real money",
+    "emptyTitle": "Nothing here yet",
+    "emptyDescription": "This TrustPay area is a placeholder from Wave 0. Its slice agent lands the real simulated workflow here next.",
+    "detailLabel": "Reference:",
+    "fragmentNote": "Demo fragment: this copy ships in features/trustpay-shell/i18n/en.json and is deep-merged into the catalog at request time.",
+    "routes": {
+      "wallet": {
+        "title": "Wallet",
+        "description": "Your simulated balances and the ledger behind them will appear here."
+      },
+      "send": {
+        "title": "Send money",
+        "description": "Send simulated money to another TrustPay account here."
+      },
+      "request": {
+        "title": "Request money",
+        "description": "Request simulated money from another TrustPay account here."
+      },
+      "transactions": {
+        "title": "Transactions",
+        "description": "Your simulated payment history will appear here."
+      },
+      "transactionDetail": {
+        "title": "Transaction",
+        "description": "Detail for one simulated transaction will appear here."
+      },
+      "pay": {
+        "title": "Pay",
+        "description": "Pay a simulated invoice or payment link here."
+      },
+      "payToken": {
+        "title": "Pay (payment link)",
+        "description": "Checkout for one simulated payment link will appear here."
+      },
+      "merchant": {
+        "title": "Merchant",
+        "description": "Merchant account, payouts, and payment links will appear here."
+      },
+      "recurring": {
+        "title": "Recurring payments",
+        "description": "Your simulated recurring payments and mandates will appear here."
+      },
+      "disputes": {
+        "title": "Disputes",
+        "description": "Your simulated payment disputes will appear here."
+      },
+      "disputeDetail": {
+        "title": "Dispute",
+        "description": "Detail for one simulated dispute will appear here."
+      },
+      "requestToken": {
+        "title": "Money request",
+        "description": "Detail for one simulated money request will appear here."
+      },
+      "adminFraud": {
+        "title": "Fraud review",
+        "description": "Simulated fraud signals and review queue will appear here."
+      },
+      "adminRiskRules": {
+        "title": "Risk rules",
+        "description": "Simulated risk rules will appear here."
+      },
+      "adminDisputes": {
+        "title": "Admin disputes",
+        "description": "Simulated disputes awaiting an administrator decision will appear here."
+      },
+      "adminLab": {
+        "title": "Lab",
+        "description": "Simulated top-ups and test-data tools will appear here."
+      },
+      "adminMetrics": {
+        "title": "Metrics",
+        "description": "Simulated platform metrics will appear here."
+      },
+      "adminAudit": {
+        "title": "Audit log",
+        "description": "The simulated audit log will appear here."
+      }
+    }
+  }
+}

@@ -1368,5 +1368,53 @@
       "mappingFailed": "Le compte a été mis à jour, mais son rôle applicatif n'a pas pu être enregistré.",
       "compensationFailed": "La mise à jour du rôle a échoué et l'état d'identité précédent n'a pas pu être rétabli."
     }
+  },
+  "trustpay": {
+    "appName": "TrustPay",
+    "appShortName": "TrustPay",
+    "tagline": "Paiements simulés, sans argent réel.",
+    "description": "TrustPay est une plateforme de paiements simulée inspirée de PayPal : portefeuilles, transferts, liens de paiement, paiements récurrents, versements marchands et litiges — modélisés de bout en bout avec des soldes simulés uniquement.",
+    "disclaimer": "Simulé — aucun argent réel. TrustPay ne détient aucun fonds réel et n'utilise ni banques, ni cartes, ni vérification d'identité (KYC), ni prestataires de paiement réels.",
+    "siteTitle": "TrustPay — Plateforme de paiements simulés",
+    "siteDescription": "TrustPay est une plateforme de paiements simulés. Aucun argent réel n'est impliqué.",
+    "manifestName": "TrustPay",
+    "manifestShortName": "TrustPay",
+    "manifestDescription": "Plateforme de paiements simulés — aucun argent réel.",
+    "nav": {
+      "section": "TrustPay",
+      "wallet": "Portefeuille",
+      "send": "Envoyer de l'argent",
+      "request": "Demander de l'argent",
+      "transactions": "Transactions",
+      "pay": "Payer",
+      "merchant": "Marchand",
+      "recurring": "Récurrents",
+      "disputes": "Litiges",
+      "adminSection": "Administration TrustPay",
+      "fraud": "Revue fraude",
+      "riskRules": "Règles de risque",
+      "adminDisputes": "Litiges admin",
+      "lab": "Laboratoire",
+      "metrics": "Métriques",
+      "audit": "Journal d'audit"
+    },
+    "marketing": {
+      "heroEyebrow": "Plateforme de paiements simulés",
+      "heroTitle": "Déplacez de l'argent simulé,",
+      "heroTitleAccent": "sans risque réel.",
+      "heroDescription": "TrustPay modélise un portefeuille, des paiements et des flux marchands inspirés de PayPal de bout en bout — avec des soldes simulés uniquement. Aucun argent réel ne circule jamais.",
+      "heroPrimaryCta": "Créer un compte",
+      "heroSecondaryCta": "Voir le portefeuille",
+      "featuresTitle": "Tout est simulé, rien n'est réel.",
+      "featuresDescription": "Portefeuilles, transferts, liens de paiement, paiements récurrents et litiges — modélisés en unités monétaires entières avec un grand livre en partie double, sans jamais toucher une vraie banque ni une vraie carte.",
+      "walletTitle": "Portefeuille simulé",
+      "walletDescription": "Conservez des soldes simulés par devise, rechargez-les dans le laboratoire et consultez chaque écriture du grand livre derrière votre solde.",
+      "sendTitle": "Envoyer et demander",
+      "sendDescription": "Transférez de l'argent simulé entre comptes par e-mail ou identifiant, avec des états en attente et terminés explicites.",
+      "securityTitle": "Litiges et risques",
+      "securityDescription": "La revue fraude, les règles de risque et les litiges sont simulés aussi — libre d'explorer et libre de casser.",
+      "footerTagline": "TrustPay — paiements simulés, aucun argent réel.",
+      "footerDisclaimer": "Simulé — aucun argent réel. TrustPay ne détient aucun fonds réel et n'utilise ni banques, ni cartes, ni vérification d'identité (KYC), ni prestataires de paiement réels."
+    }
   }
 }

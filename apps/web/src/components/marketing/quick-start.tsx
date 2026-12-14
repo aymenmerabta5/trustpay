@@ -22,7 +22,7 @@ export async function MarketingQuickStart(): Promise<React.JSX.Element> {
           <code>cd trustpay</code>
         </li>
         <li className="min-w-0 break-all">
-          <code>bun run install:bootstrap</code>
+          <code>bun run install:verified</code>
         </li>
         <li className="min-w-0">
           <code>bun run dev</code>

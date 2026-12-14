@@ -1,33 +1,35 @@
 import type * as React from "react";
 
 import { getSurfaceTranslations } from "@/lib/translations.server";
+import { getTranslations } from "next-intl/server";
 
 export async function MarketingFeatures(): Promise<React.JSX.Element> {
   const t = await getSurfaceTranslations("marketing");
+  const tp = await getTranslations("trustpay.marketing");
   return (
     <section className="space-y-10 border-t border-border pt-12 sm:pt-16">
       <div className="max-w-2xl space-y-4">
         <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          {t("features.title")}
+          {tp("featuresTitle")}
         </h2>
         <p className="max-w-[58ch] text-base leading-7 text-muted-foreground">
-          {t("features.description")}
+          {tp("featuresDescription")}
         </p>
       </div>
       <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="space-y-7">
           <article>
             <h3 className="text-xl font-semibold leading-snug tracking-tight">
-              {t("features.architectureTitle")}
+              {tp("walletTitle")}
             </h3>
             <p className="mt-3 max-w-[48ch] text-sm leading-6 text-muted-foreground">
-              {t("features.architectureDescription")}
+              {tp("walletDescription")}
             </p>
           </article>
           <dl className="space-y-5 border-t border-border pt-6">
             {[
-              { title: t("single.authTitle"), description: t("single.authDescriptionNext") },
-              { title: t("features.apiTitle"), description: t("features.apiDescriptionNext") },
+              { title: tp("sendTitle"), description: tp("sendDescription") },
+              { title: tp("securityTitle"), description: tp("securityDescription") },
             ].map(({ title, description }) => (
               <div key={title} className="space-y-1.5">
                 <dt className="text-sm font-semibold text-foreground">{title}</dt>

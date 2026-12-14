@@ -16,6 +16,7 @@ import type { WorkspaceIdentity } from "./workspace-identity";
 import { WorkspaceIdentityStatus } from "./workspace-identity-status";
 
 import { WORKSPACE_NAVIGATION, isCurrentPath } from "@/features/app-shell/navigation-model";
+import { TrustpayNavigation } from "@/features/trustpay-shell/components/navigation-links";
 
 const ICONS = {
   dashboard: LayoutDashboard,
@@ -64,6 +65,7 @@ export function WorkspaceNavigation({
           );
         },
       )}
+      <TrustpayNavigation pathname={pathname} onNavigate={onNavigate} isAdmin={isAdmin} />
     </nav>
   );
 }
