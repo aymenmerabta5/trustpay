@@ -216,7 +216,6 @@ describe("developer DB integration (self-skips without a local DB)", () => {
   it("reconciles statement totals with seeded ledger entries", async () => {
     if (!dbModule || !developerModule || !ledgerModule) return;
     const { wallets } = dbModule;
-    const { eq, and } = await import("drizzle-orm");
     // Throwaway clearing wallet (never the seeded one): cleanup deletes this
     // suite's ledger transactions, which would otherwise leave the seeded
     // clearing balance permanently diverged from its entries (the recurring
