@@ -24,6 +24,22 @@ import {
   updateContactOutputSchema,
   removeContactInputSchema,
   removeContactOutputSchema,
+  // Additive (A02, announced in handoff): admin KYC review, contact
+  // block/unblock + recents, and the security-center pass-through.
+  blockContactInputSchema,
+  blockContactOutputSchema,
+  unblockContactInputSchema,
+  unblockContactOutputSchema,
+  listRecentContactsInputSchema,
+  listRecentContactsOutputSchema,
+  listPendingKycDocumentsInputSchema,
+  listPendingKycDocumentsOutputSchema,
+  approveKycDocumentInputSchema,
+  approveKycDocumentOutputSchema,
+  rejectKycDocumentInputSchema,
+  rejectKycDocumentOutputSchema,
+  getSecurityCenterInputSchema,
+  getSecurityCenterOutputSchema,
 } from "./schemas";
 
 const profilesContractErrors = {
@@ -77,6 +93,31 @@ export const profilesContract = {
     .errors(profilesContractErrors)
     .input(listKycDocumentsInputSchema)
     .output(listKycDocumentsOutputSchema),
+  // Additive (A02): security-center data pass-through (2FA + active sessions).
+  getSecurityCenter: oc
+    .route({ method: "GET", path: "/payments/profiles/security" })
+    .errors(profilesContractErrors)
+    .input(getSecurityCenterInputSchema)
+    .output(getSecurityCenterOutputSchema),
+  // Additive (A02): admin KYC review queue. A12 surfaces these in the admin
+  // users page; the procedures themselves are admin-only (requireAdmin).
+  admin: {
+    listPendingKycDocuments: oc
+      .route({ method: "GET", path: "/payments/profiles/admin/kyc/documents" })
+      .errors(profilesContractErrors)
+      .input(listPendingKycDocumentsInputSchema)
+      .output(listPendingKycDocumentsOutputSchema),
+    approveKycDocument: oc
+      .route({ method: "POST", path: "/payments/profiles/admin/kyc/documents/{documentId}/approve" })
+      .errors(profilesContractErrors)
+      .input(approveKycDocumentInputSchema)
+      .output(approveKycDocumentOutputSchema),
+    rejectKycDocument: oc
+      .route({ method: "POST", path: "/payments/profiles/admin/kyc/documents/{documentId}/reject" })
+      .errors(profilesContractErrors)
+      .input(rejectKycDocumentInputSchema)
+      .output(rejectKycDocumentOutputSchema),
+  },
 };
 
 export const contactsContract = {
@@ -100,4 +141,20 @@ export const contactsContract = {
     .errors(profilesContractErrors)
     .input(removeContactInputSchema)
     .output(removeContactOutputSchema),
+  // Additive (A02): block/unblock a user and recent-recipient ordering.
+  blockContact: oc
+    .route({ method: "POST", path: "/payments/contacts/block" })
+    .errors(profilesContractErrors)
+    .input(blockContactInputSchema)
+    .output(blockContactOutputSchema),
+  unblockContact: oc
+    .route({ method: "POST", path: "/payments/contacts/unblock" })
+    .errors(profilesContractErrors)
+    .input(unblockContactInputSchema)
+    .output(unblockContactOutputSchema),
+  listRecentContacts: oc
+    .route({ method: "GET", path: "/payments/contacts/recents" })
+    .errors(profilesContractErrors)
+    .input(listRecentContactsInputSchema)
+    .output(listRecentContactsOutputSchema),
 };

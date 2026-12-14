@@ -50,6 +50,8 @@ export const userProfileDtoSchema = z.object({
   locale: z.string(),
   kycStatus: z.string(),
   kycLevel: z.string(),
+  // Additive (A02): owned storage object id backing `users.image`.
+  avatarStorageObjectId: z.string().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -58,6 +60,8 @@ export const publicProfileDtoSchema = z.object({
   userId: z.string(),
   username: z.string().nullable(),
   displayName: z.string().nullable(),
+  // Additive (A02).
+  avatarStorageObjectId: z.string().nullable(),
 });
 
 export const kycDocumentDtoSchema = z.object({
@@ -83,6 +87,8 @@ export const updateMyProfileInputSchema = z.object({
   displayName: z.string().trim().min(1).max(160).optional(),
   phone: z.string().trim().min(6).max(32).optional(),
   locale: z.enum(["en", "fr", "ar"]).optional(),
+  // Additive (A02): owned storage object id for the avatar; null clears it.
+  avatarStorageObjectId: z.string().trim().min(1).max(256).nullable().optional(),
 });
 export const updateMyProfileOutputSchema = userProfileDtoSchema;
 export const getProfileByUsernameInputSchema = z.object({
@@ -116,6 +122,8 @@ export const contactDtoSchema = z.object({
   phone: z.string().nullable(),
   label: z.string(),
   isTrusted: z.boolean(),
+  // Additive (A02): derived from the reserved blocked label encoding.
+  isBlocked: z.boolean(),
   createdAt: z.iso.datetime(),
 });
 
@@ -137,3 +145,45 @@ export const updateContactInputSchema = z.object({
 export const updateContactOutputSchema = contactDtoSchema;
 export const removeContactInputSchema = z.object({ contactId: idInputSchema });
 export const removeContactOutputSchema = z.object({ removed: z.boolean() });
+
+// ---------------------------------------------------------------------------
+// Additive A02 schemas (announced in handoff; frozen shapes above unchanged)
+// ---------------------------------------------------------------------------
+
+export const blockContactInputSchema = z.object({ contactUserId: idInputSchema });
+export const blockContactOutputSchema = contactDtoSchema;
+export const unblockContactInputSchema = z.object({ contactUserId: idInputSchema });
+export const unblockContactOutputSchema = contactDtoSchema;
+export const listRecentContactsInputSchema = z.object({
+  limit: z.number().int().min(1).max(100).optional(),
+});
+export const listRecentContactsOutputSchema = pageSchema(contactDtoSchema);
+
+export const adminKycDocumentDtoSchema = kycDocumentDtoSchema.extend({
+  userId: z.string(),
+  username: z.string().nullable(),
+});
+export const listPendingKycDocumentsInputSchema = paginationInputSchema;
+export const listPendingKycDocumentsOutputSchema = pageSchema(adminKycDocumentDtoSchema);
+export const approveKycDocumentInputSchema = z.object({ documentId: idInputSchema });
+export const approveKycDocumentOutputSchema = kycDocumentDtoSchema;
+export const rejectKycDocumentInputSchema = z.object({
+  documentId: idInputSchema,
+  reviewNote: z.string().trim().max(500).optional(),
+});
+export const rejectKycDocumentOutputSchema = kycDocumentDtoSchema;
+
+export const securitySessionDtoSchema = z.object({
+  id: z.string(),
+  createdAt: z.iso.datetime(),
+  authenticatedAt: z.iso.datetime(),
+  expiresAt: z.iso.datetime(),
+  ipAddress: z.string().nullable(),
+  userAgent: z.string().nullable(),
+  isCurrent: z.boolean(),
+});
+export const getSecurityCenterInputSchema = emptyInputSchema;
+export const getSecurityCenterOutputSchema = z.object({
+  twoFactorEnabled: z.boolean(),
+  sessions: z.array(securitySessionDtoSchema),
+});

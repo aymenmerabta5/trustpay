@@ -11,7 +11,8 @@
     "./jobs": "./src/jobs/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./storage": "./src/storage/index.ts",
-    "./ledger": "./src/ledger/index.ts"
+    "./ledger": "./src/ledger/index.ts",
+    "./profiles": "./src/profiles/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
