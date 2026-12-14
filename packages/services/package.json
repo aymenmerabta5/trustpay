@@ -12,7 +12,8 @@
     "./notifications": "./src/notifications/index.ts",
     "./storage": "./src/storage/index.ts",
     "./ledger": "./src/ledger/index.ts",
-    "./developer": "./src/developer/index.ts"
+    "./developer": "./src/developer/index.ts",
+    "./wallet": "./src/wallet/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

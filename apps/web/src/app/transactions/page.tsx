@@ -1,11 +1,21 @@
 import type * as React from "react";
 import { Suspense } from "react";
-import { TrustpayShellPlaceholder } from "@/features/trustpay-shell/placeholder-screen";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { createRequestApplicationForRequest } from "@repo/services/application";
+import { TransactionsPage } from "@/features/wallet/transactions-page";
 
-export default function TransactionsPage(): React.JSX.Element {
+async function TransactionsContent(): Promise<React.JSX.Element> {
+  const application = await createRequestApplicationForRequest(new Headers(await headers()));
+  const me = await application.me();
+  if (!me.user) redirect("/auth/sign-in");
+  return <TransactionsPage />;
+}
+
+export default function Page(): React.JSX.Element {
   return (
     <Suspense fallback={<div className="min-h-64" aria-busy="true" />}>
-      <TrustpayShellPlaceholder route="transactions" />
+      <TransactionsContent />
     </Suspense>
   );
 }
