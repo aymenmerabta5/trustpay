@@ -13,7 +13,8 @@
     "./storage": "./src/storage/index.ts",
     "./ledger": "./src/ledger/index.ts",
     "./developer": "./src/developer/index.ts",
-    "./wallet": "./src/wallet/index.ts"
+    "./wallet": "./src/wallet/index.ts",
+    "./profiles": "./src/profiles/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

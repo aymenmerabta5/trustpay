@@ -11,6 +11,7 @@ import { TwoFactorCard } from "@/features/settings/two-factor-card";
 import { PasskeyCard } from "@/features/settings/passkey-card";
 import { DangerZoneCard } from "@/features/account-deletion/account-deletion";
 import { SessionsCard } from "@/features/settings/sessions-card";
+import { TrustPayContactsCard } from "@/features/profiles/contacts-card";
 
 async function SettingsData(): Promise<React.JSX.Element> {
   const application = await createRequestApplicationForRequest(new Headers(await headers()));
@@ -34,6 +35,8 @@ async function SettingsData(): Promise<React.JSX.Element> {
         </div>
         <PasskeyCard />
         <SessionsCard initialSessions={initialSessions} initialScope={initialScope} />
+        {/* A02 TrustPay section (additive). */}
+        <TrustPayContactsCard />
         <DangerZoneCard />
       </div>
     </RequestOwnedSnapshot>
