@@ -1,0 +1,113 @@
+{
+  "disputes": {
+    "common": {
+      "loading": "Chargement…",
+      "retry": "Réessayer"
+    },
+    "list": {
+      "pageTitle": "Litiges et protection de l'acheteur",
+      "title": "Vos litiges",
+      "description": "Ouvrez un litige sur un paiement terminé, partagez vos preuves avec l'autre partie et suivez la chronologie jusqu'à la décision d'un administrateur.",
+      "empty": "Aucun litige pour le moment.",
+      "unavailable": "Impossible de charger les litiges."
+    },
+    "protection": {
+      "title": "Protection de l'acheteur",
+      "body": "Les paiements terminés éligibles sont couverts pendant 180 jours après le paiement. Tant qu'un litige est ouvert ou en cours d'examen, les fonds contestés restent bloqués en séquestre (commande) ou signalés sur le paiement jusqu'à la résolution, au retrait ou à la décision. Vous conservez le droit au remboursement intégral du montant contesté si l'administrateur tranche en votre faveur."
+    },
+    "open": {
+      "title": "Ouvrir un litige",
+      "paymentLabel": "Paiement terminé",
+      "paymentPlaceholder": "Choisissez un paiement",
+      "paymentsUnavailable": "Impossible de charger les paiements terminés.",
+      "amountLabel": "Montant contesté",
+      "reasonLabel": "Motif",
+      "detailsLabel": "Détails (facultatif)",
+      "detailsPlaceholder": "Que s'est-il passé ?",
+      "submit": "Ouvrir le litige",
+      "submitting": "Ouverture…",
+      "createdTitle": "Litige ouvert",
+      "viewDispute": "Voir la chronologie du litige"
+    },
+    "reasons": {
+      "product_not_received": "Article non reçu",
+      "not_as_described": "Non conforme à la description",
+      "fraud": "Non autorisé ou fraude",
+      "duplicate": "Double facturation",
+      "credit_not_processed": "Crédit non traité",
+      "other": "Autre"
+    },
+    "status": {
+      "open": "Ouvert",
+      "under_review": "En cours d'examen",
+      "resolved": "Résolu",
+      "withdrawn": "Retiré"
+    },
+    "detail": {
+      "title": "Chronologie du litige",
+      "back": "Retour aux litiges",
+      "unavailable": "Impossible de charger ce litige.",
+      "unavailableTitle": "Litige indisponible",
+      "timelineTitle": "Chronologie",
+      "timelineEmpty": "Aucune activité pour le moment.",
+      "timelineUnavailable": "Impossible de charger la chronologie.",
+      "evidenceLink": "Voir la preuve",
+      "reason": "Motif",
+      "dueAt": "Réponse attendue avant le",
+      "resolutionNote": "Note de décision",
+      "freezeNote": "Les fonds contestés restent bloqués tant que ce litige est ouvert ou en cours d'examen.",
+      "escalate": "Escalader pour examen",
+      "updated": "Mis à jour",
+      "evidenceSent": "Preuve ajoutée à la chronologie.",
+      "messageSent": "Message ajouté à la chronologie.",
+      "escalatedNotice": "Le litige est maintenant en cours d'examen. Les preuves ne sont plus acceptées.",
+      "evidenceTitle": "Ajouter une preuve",
+      "evidenceBodyLabel": "Description de la preuve",
+      "evidenceUrlLabel": "Lien de preuve (photo ou fichier, facultatif)",
+      "evidenceSubmit": "Envoyer la preuve",
+      "messageTitle": "Écrire à l'autre partie",
+      "messageLabel": "Message",
+      "messageSubmit": "Envoyer le message",
+      "closedNote": "Les preuves et messages sont clos pour ce litige.",
+      "actors": {
+        "buyer": "Acheteur",
+        "seller": "Vendeur",
+        "admin": "Administrateur",
+        "party": "Partie"
+      }
+    },
+    "admin": {
+      "title": "File d'examen des litiges",
+      "description": "Administrateurs uniquement. Consultez la chronologie, puis remboursez l'acheteur, libérez les fonds au vendeur ou partagez le montant contesté.",
+      "queueTitle": "Litiges",
+      "empty": "Aucun litige dans la file.",
+      "unavailable": "Impossible de charger les litiges.",
+      "selectHint": "Sélectionnez un litige pour voir sa chronologie.",
+      "openedBy": "Ouvert par",
+      "resolveTitle": "Résoudre le litige",
+      "resolutionLabel": "Résultat",
+      "resolutions": {
+        "resolved_buyer": "Rembourser l'acheteur",
+        "resolved_seller": "Libérer au vendeur",
+        "split": "Partage"
+      },
+      "buyerAmountLabel": "Montant reversé à l'acheteur",
+      "noteLabel": "Note de décision",
+      "resolveSubmit": "Résoudre le litige",
+      "resolving": "Résolution…"
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "alreadyOpen": "Ce paiement a déjà un litige ouvert.",
+      "notEligible": "Ce paiement n'est pas éligible à un litige.",
+      "paymentNotFound": "Le paiement référencé est introuvable.",
+      "forbidden": "Vous n'êtes pas autorisé à effectuer cette action.",
+      "invalidAmount": "Le montant est invalide.",
+      "invalidInput": "Veuillez vérifier votre saisie.",
+      "closed": "Ce litige est clos pour cette action.",
+      "notFound": "Ce litige est introuvable.",
+      "riskBlocked": "La politique de risque a bloqué cette action.",
+      "resolutionFailed": "La résolution n'a pas pu être comptabilisée. Vérifiez les soldes disponibles et réessayez."
+    }
+  }
+}

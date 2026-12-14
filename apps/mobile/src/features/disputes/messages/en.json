@@ -1,0 +1,113 @@
+{
+  "disputes": {
+    "common": {
+      "loading": "Loading…",
+      "retry": "Retry"
+    },
+    "list": {
+      "pageTitle": "Disputes & buyer protection",
+      "title": "Your disputes",
+      "description": "Open a claim on a completed payment, share evidence with the other party, and follow the timeline until an administrator decides.",
+      "empty": "No disputes yet.",
+      "unavailable": "Disputes could not be loaded."
+    },
+    "protection": {
+      "title": "Buyer protection",
+      "body": "Eligible completed payments are covered for 180 days after payment. While a dispute is open or under review, the disputed funds stay frozen in escrow (checkout) or flagged on the payment until the dispute is resolved, withdrawn, or decided. You keep the right to a full refund of the disputed amount when the administrator decides in your favour."
+    },
+    "open": {
+      "title": "Open a dispute",
+      "paymentLabel": "Completed payment",
+      "paymentPlaceholder": "Choose a payment",
+      "paymentsUnavailable": "Completed payments could not be loaded.",
+      "amountLabel": "Disputed amount",
+      "reasonLabel": "Reason",
+      "detailsLabel": "Details (optional)",
+      "detailsPlaceholder": "What went wrong?",
+      "submit": "Open dispute",
+      "submitting": "Opening…",
+      "createdTitle": "Dispute opened",
+      "viewDispute": "View the dispute timeline"
+    },
+    "reasons": {
+      "product_not_received": "Item not received",
+      "not_as_described": "Not as described",
+      "fraud": "Unauthorized or fraud",
+      "duplicate": "Duplicate charge",
+      "credit_not_processed": "Credit not processed",
+      "other": "Other"
+    },
+    "status": {
+      "open": "Open",
+      "under_review": "Under review",
+      "resolved": "Resolved",
+      "withdrawn": "Withdrawn"
+    },
+    "detail": {
+      "title": "Dispute timeline",
+      "back": "Back to disputes",
+      "unavailable": "This dispute could not be loaded.",
+      "unavailableTitle": "Dispute unavailable",
+      "timelineTitle": "Timeline",
+      "timelineEmpty": "No activity yet.",
+      "timelineUnavailable": "Timeline could not be loaded.",
+      "evidenceLink": "View evidence",
+      "reason": "Reason",
+      "dueAt": "Response due",
+      "resolutionNote": "Decision note",
+      "freezeNote": "Disputed funds remain frozen while this dispute is open or under review.",
+      "escalate": "Escalate for review",
+      "updated": "Updated",
+      "evidenceSent": "Evidence added to the timeline.",
+      "messageSent": "Message added to the timeline.",
+      "escalatedNotice": "The dispute is now under review. Evidence submissions are closed.",
+      "evidenceTitle": "Add evidence",
+      "evidenceBodyLabel": "Evidence description",
+      "evidenceUrlLabel": "Evidence link (photo or file URL, optional)",
+      "evidenceSubmit": "Submit evidence",
+      "messageTitle": "Message the other party",
+      "messageLabel": "Message",
+      "messageSubmit": "Send message",
+      "closedNote": "Evidence and messages are closed for this dispute.",
+      "actors": {
+        "buyer": "Buyer",
+        "seller": "Seller",
+        "admin": "Administrator",
+        "party": "Party"
+      }
+    },
+    "admin": {
+      "title": "Dispute review queue",
+      "description": "Administrators only. Review the timeline, then refund the buyer, release the funds to the seller, or split the disputed amount.",
+      "queueTitle": "Disputes",
+      "empty": "No disputes in the queue.",
+      "unavailable": "Disputes could not be loaded.",
+      "selectHint": "Select a dispute to review its timeline.",
+      "openedBy": "Opened by",
+      "resolveTitle": "Resolve dispute",
+      "resolutionLabel": "Outcome",
+      "resolutions": {
+        "resolved_buyer": "Refund buyer",
+        "resolved_seller": "Release to seller",
+        "split": "Split"
+      },
+      "buyerAmountLabel": "Amount back to buyer",
+      "noteLabel": "Decision note",
+      "resolveSubmit": "Resolve dispute",
+      "resolving": "Resolving…"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "alreadyOpen": "This payment already has an open dispute.",
+      "notEligible": "This payment is not eligible for a dispute.",
+      "paymentNotFound": "The referenced payment was not found.",
+      "forbidden": "You are not allowed to do this.",
+      "invalidAmount": "The amount is invalid.",
+      "invalidInput": "Please check your input.",
+      "closed": "This dispute is closed for that action.",
+      "notFound": "This dispute was not found.",
+      "riskBlocked": "Risk policy blocked this action.",
+      "resolutionFailed": "The resolution could not be posted. Check available balances and try again."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { Suspense } from "react";
-import { TrustpayShellPlaceholder } from "@/features/trustpay-shell/placeholder-screen";
+import { DisputeDetailPage } from "@/features/disputes/page";
 
 async function DisputeDetailContent({
   params,
@@ -8,10 +8,10 @@ async function DisputeDetailContent({
   params: Promise<{ id: string }>;
 }): Promise<React.JSX.Element> {
   const { id } = await params;
-  return <TrustpayShellPlaceholder route="disputeDetail" detail={id} />;
+  return <DisputeDetailPage disputeId={id} />;
 }
 
-export default function DisputeDetailPage({
+export default function DisputeDetailRoute({
   params,
 }: {
   params: Promise<{ id: string }>;
