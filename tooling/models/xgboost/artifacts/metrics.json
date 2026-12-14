@@ -17,13 +17,7 @@
     "gamma": 0.0018915276021587045
   },
   "seeds": 5,
-  "best_iterations": [
-    48,
-    57,
-    65,
-    48,
-    51
-  ],
+  "best_iterations": [48, 57, 65, 48, 51],
   "train_seconds": 33.94,
   "calibration": {
     "brier_raw": 0.0013450463808972754,

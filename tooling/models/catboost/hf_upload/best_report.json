@@ -13,11 +13,7 @@
     "learning_rate": 0.08,
     "scale_pos_weight": 1.0
   },
-  "features": [
-    "core",
-    "engineered",
-    "scenario"
-  ],
+  "features": ["core", "engineered", "scenario"],
   "n_features": 34,
   "ts": "2026-12-14T08:32:51",
   "val": {

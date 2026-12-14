@@ -7,29 +7,29 @@ thresholds; the model itself is binary (`is_fraud`).
 
 ## Measured results (temporal test split, Aug-Oct 2026, 138,841 rows)
 
-| Metric | 5-seed average | Refit on train+val |
-|---|---|---|
-| PR-AUC (average precision) | 0.9248 | **0.9263** |
-| ROC-AUC | 0.9872 | - |
-| Recall at 99% precision | 0.775 | - |
-| Precision at 90% recall | 0.841 | - |
-| Fraud rows caught (review/block) | 1,182 | 1,181 |
-| Legitimate rows flagged | 102 | 99 |
-| Event-level fraud recall | 0.855 | - |
+| Metric                           | 5-seed average | Refit on train+val |
+| -------------------------------- | -------------- | ------------------ |
+| PR-AUC (average precision)       | 0.9248         | **0.9263**         |
+| ROC-AUC                          | 0.9872         | -                  |
+| Recall at 99% precision          | 0.775          | -                  |
+| Precision at 90% recall          | 0.841          | -                  |
+| Fraud rows caught (review/block) | 1,182          | 1,181              |
+| Legitimate rows flagged          | 102            | 99                 |
+| Event-level fraud recall         | 0.855          | -                  |
 
 Validation PR-AUC of the winning config: 0.9368 (200-trial Optuna search, TPE, seed 42).
 
 ## Files
 
-| Path | What |
-|---|---|
-| `features.py` | Feature preparation (leaky columns excluded) |
-| `train_lightgbm.py` | Train, calibrate, two thresholds, evaluate |
-| `tune_lightgbm.py` | Optuna hyperparameter search |
-| `params/best_params.json` | Winning hyperparameters |
-| `artifacts/model.txt` | Trained LightGBM booster |
-| `artifacts/metrics.json` | Full validation/test metrics |
-| `artifacts/feature_importance.csv` | Gain/split importance |
+| Path                               | What                                         |
+| ---------------------------------- | -------------------------------------------- |
+| `features.py`                      | Feature preparation (leaky columns excluded) |
+| `train_lightgbm.py`                | Train, calibrate, two thresholds, evaluate   |
+| `tune_lightgbm.py`                 | Optuna hyperparameter search                 |
+| `params/best_params.json`          | Winning hyperparameters                      |
+| `artifacts/model.txt`              | Trained LightGBM booster                     |
+| `artifacts/metrics.json`           | Full validation/test metrics                 |
+| `artifacts/feature_importance.csv` | Gain/split importance                        |
 
 ## Data
 

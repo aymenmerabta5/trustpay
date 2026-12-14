@@ -1,10 +1,6 @@
 {
   "run_id": "cat_eval_full",
-  "command": [
-    "python",
-    "-u",
-    "eval_catboost.py"
-  ],
+  "command": ["python", "-u", "eval_catboost.py"],
   "script": "eval_catboost.py",
   "budget_seconds": null,
   "stop_grace_period": 600,

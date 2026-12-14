@@ -13,11 +13,11 @@ repair (velocity window unit, negative device ages); both are fixed and document
 
 Final output hashes (two consecutive builds produced identical bytes):
 
-| File | SHA-256 |
-|---|---|
+| File                          | SHA-256                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
 | `qr_payments_algeria.parquet` | `4c7b3b4c79a7092716fafb498b38cf64048bf8738a2be39378066565597acd2d` |
-| `hard_cases.parquet` | `3baa8f483b945ef85c7dd22b5cc368a90084a7f9735a82944573b1ce1838df8b` |
-| `dataset_stats.json` | `82d5d1f3396cda329d520aa0c38352726053f8c5450409a1981186dc36fd32ea` |
+| `hard_cases.parquet`          | `3baa8f483b945ef85c7dd22b5cc368a90084a7f9735a82944573b1ce1838df8b` |
+| `dataset_stats.json`          | `82d5d1f3396cda329d520aa0c38352726053f8c5450409a1981186dc36fd32ea` |
 
 All "before" numbers were re-measured independently from the shipped pre-fix parquet (they
 reproduce the reviewers' figures); all "after" numbers were measured by an independent verifier
@@ -60,7 +60,7 @@ constant per device to within 0.001 day (the 3-decimal rounding of the stored ag
 decreases over time.
 
 **Negative-age defect found in the first repair and fixed here:** moving a night-scenario
-timestamp backward could leave the device registration *after* the event, producing
+timestamp backward could leave the device registration _after_ the event, producing
 `device_age_days < 0`. In the intermediate build this affected **105 rows / 62 devices, all fraud,
 all `device_is_new`, min −0.8335** (a perfect fraud marker). Fix (`:546-553`): if the moved
 timestamp would precede registration, new attack devices are re-dated relative to the final
@@ -83,10 +83,10 @@ merchants, 0 multi-account merchants.
 
 **Before:**
 
-| hard_case | rows | device_is_new | device age max | amounts |
-|---|---|---|---|---|
-| `fraud_small_burst_new_device` | 2,474 | 1,394 (56.3%) | 2,705.4 days | 301.70–2,998.00 |
-| `legit_small_burst_new_device` | 2,045 | 2,045 (100%) | 2.0 days | 151.00–3,997.29 |
+| hard_case                      | rows  | device_is_new | device age max | amounts         |
+| ------------------------------ | ----- | ------------- | -------------- | --------------- |
+| `fraud_small_burst_new_device` | 2,474 | 1,394 (56.3%) | 2,705.4 days   | 301.70–2,998.00 |
+| `legit_small_burst_new_device` | 2,045 | 2,045 (100%)  | 2.0 days       | 151.00–3,997.29 |
 
 The fraud label was assigned from the scenario name regardless of the 55% device swap.
 
@@ -95,10 +95,10 @@ The fraud label was assigned from the scenario name regardless of the 55% device
 7 days, and the label follows `is_fraud`. Both classes use 5–9 small payments on genuinely new
 devices; 240 legitimate burst payers were generated (`LEGIT_BURST_PAYERS`, `:387`).
 
-| hard_case | rows | unique devices | unique payers | device_is_new | device age max | amounts | burst sizes |
-|---|---|---|---|---|---|---|---|
-| `fraud_small_burst_new_device` | 1,651 | 236 | 235 | 100% | 2.034 days | 148.29–3,976.96 | 5–9 |
-| `legit_small_burst_new_device` | 1,699 | 240 | 239 | 100% | 2.045 days | 148.86–3,982.06 | 5–9 |
+| hard_case                      | rows  | unique devices | unique payers | device_is_new | device age max | amounts         | burst sizes |
+| ------------------------------ | ----- | -------------- | ------------- | ------------- | -------------- | --------------- | ----------- |
+| `fraud_small_burst_new_device` | 1,651 | 236            | 235           | 100%          | 2.034 days     | 148.29–3,976.96 | 5–9         |
+| `legit_small_burst_new_device` | 1,699 | 240            | 239           | 100%          | 2.045 days     | 148.86–3,982.06 | 5–9         |
 
 Condition check on the shipped table: 100% of hard rows satisfy the stated conditions. (The
 amount range is checked before the final mean calibration; it is re-verified afterwards and all
@@ -128,11 +128,11 @@ closed `[t − window, t]` windows of the wrong width. The earlier "~42-day wind
 
 **Before (pre-fix shipped table, unit-safe recomputation):**
 
-| Column | Match at true 1h | Match at 1000h |
-|---|---|---|
-| `payer_txn_count_1h` / `payer_amount_sum_1h` | 36.82% | 98.58% |
-| `device_txn_count_1h` | 41.48% | 98.72% |
-| `merchant_txn_count_1h` | 10.25% | 96.50% |
+| Column                                       | Match at true 1h | Match at 1000h |
+| -------------------------------------------- | ---------------- | -------------- |
+| `payer_txn_count_1h` / `payer_amount_sum_1h` | 36.82%           | 98.58%         |
+| `device_txn_count_1h`                        | 41.48%           | 98.72%         |
+| `merchant_txn_count_1h`                      | 10.25%           | 96.50%         |
 
 (The 1000-hour residual is the pre-cap computation: the stored windows saw rows that the cap
 later dropped.)
@@ -144,12 +144,12 @@ numpy converts units correctly (`:724`, `:733-734`). The cap runs first (`cap_to
 
 **After (final shipped table, independent two-pointer recomputation):**
 
-| Column | Match at true 1h | Match at 1000h |
-|---|---|---|
-| `payer_txn_count_1h` | **100.0000%** (max 10 = 10) | 37.221% (1000h max 16) |
-| `payer_amount_sum_1h` | **100.0000%** (max diff 0.00) | 37.221% (max diff 592,723.68 DZD) |
-| `device_txn_count_1h` | **100.0000%** (max 9 = 9) | 41.8265% (1000h max 12) |
-| `merchant_txn_count_1h` | **100.0000%** (max 10 = 10) | 10.381% (1000h max 18) |
+| Column                  | Match at true 1h              | Match at 1000h                    |
+| ----------------------- | ----------------------------- | --------------------------------- |
+| `payer_txn_count_1h`    | **100.0000%** (max 10 = 10)   | 37.221% (1000h max 16)            |
+| `payer_amount_sum_1h`   | **100.0000%** (max diff 0.00) | 37.221% (max diff 592,723.68 DZD) |
+| `device_txn_count_1h`   | **100.0000%** (max 9 = 9)     | 41.8265% (1000h max 12)           |
+| `merchant_txn_count_1h` | **100.0000%** (max 10 = 10)   | 10.381% (1000h max 18)            |
 
 The 1000-hour recomputation deliberately does **not** match, which proves the check distinguishes
 the two windows (the old verifier could not).
@@ -257,12 +257,12 @@ exist so a model cannot rely on it alone.
 
 ## 5. Calibration before/after
 
-| Channel | Official 2025 avg | Before mean (rel.) | After mean (rel.) | Official share | Before share | After share |
-|---|---|---|---|---|---|---|
-| TPE | 8,870.89 | 8,852.23 (−0.21%) | 8,870.89 (0.00%) | 6.55% | 6.50% | 6.50% |
-| Internet | 5,348.44 | 5,436.32 (+1.64%) | 5,348.44 (0.00%) | 17.60% | 17.76% | 17.78% |
-| Mobile | 825.79 | 836.44 (+1.29%) | 825.79 (0.00%) | 45.02% | 45.03% | 45.01% |
-| P2P | 13,623.31 | 13,606.09 (−0.13%) | 13,623.31 (0.00%) | 30.83% | 30.71% | 30.71% |
+| Channel  | Official 2025 avg | Before mean (rel.) | After mean (rel.) | Official share | Before share | After share |
+| -------- | ----------------- | ------------------ | ----------------- | -------------- | ------------ | ----------- |
+| TPE      | 8,870.89          | 8,852.23 (−0.21%)  | 8,870.89 (0.00%)  | 6.55%          | 6.50%        | 6.50%       |
+| Internet | 5,348.44          | 5,436.32 (+1.64%)  | 5,348.44 (0.00%)  | 17.60%         | 17.76%       | 17.78%      |
+| Mobile   | 825.79            | 836.44 (+1.29%)    | 825.79 (0.00%)    | 45.02%         | 45.03%       | 45.01%      |
+| P2P      | 13,623.31         | 13,606.09 (−0.13%) | 13,623.31 (0.00%) | 30.83%         | 30.71%       | 30.71%      |
 
 ## 6. Reproduce
 

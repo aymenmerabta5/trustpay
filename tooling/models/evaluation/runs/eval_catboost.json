@@ -7,13 +7,7 @@
       "test": 138841
     }
   },
-  "seeds": [
-    42,
-    7,
-    13,
-    21,
-    2024
-  ],
+  "seeds": [42, 7, 13, 21, 2024],
   "config": {
     "iterations": 3000,
     "learning_rate": 0.08,

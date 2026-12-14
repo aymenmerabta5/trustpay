@@ -7,25 +7,25 @@ thresholds; the model itself is binary (`is_fraud`).
 
 ## Measured results (temporal test split, Aug-Oct 2026, 138,841 rows)
 
-| Metric | 5-seed average | Refit on train+val |
-|---|---|---|
-| PR-AUC (average precision) | **0.9278** | **0.9311** |
-| ROC-AUC | 0.9883 | 0.9885 |
-| Recall at 99% precision | 0.781 | - |
-| Precision at 90% recall | 0.899 | - |
-| Fraud rows caught (review/block) | 1,199 | - |
-| Legitimate rows flagged | 135 | - |
-| Event-level fraud recall | 0.880 | - |
+| Metric                           | 5-seed average | Refit on train+val |
+| -------------------------------- | -------------- | ------------------ |
+| PR-AUC (average precision)       | **0.9278**     | **0.9311**         |
+| ROC-AUC                          | 0.9883         | 0.9885             |
+| Recall at 99% precision          | 0.781          | -                  |
+| Precision at 90% recall          | 0.899          | -                  |
+| Fraud rows caught (review/block) | 1,199          | -                  |
+| Legitimate rows flagged          | 135            | -                  |
+| Event-level fraud recall         | 0.880          | -                  |
 
 Validation PR-AUC of the winning config: 0.9359 (5-seed average); best single trial
 0.9380 (250 Optuna trials across two searches, TPE, seed 42).
 
 ### Comparison with the LightGBM detector
 
-| Test PR-AUC | XGBoost | LightGBM |
-|---|---|---|
-| 5-seed average | 0.9278 | 0.9248 |
-| Refit on train+val | 0.9311 | 0.9263 |
+| Test PR-AUC                | XGBoost       | LightGBM      |
+| -------------------------- | ------------- | ------------- |
+| 5-seed average             | 0.9278        | 0.9248        |
+| Refit on train+val         | 0.9311        | 0.9263        |
 | Flagged precision / recall | 0.899 / 0.904 | 0.921 / 0.891 |
 
 XGBoost is slightly ahead on ranking quality (and catches more fraud at the cost of
@@ -36,16 +36,16 @@ tuning is what closed that gap (0.8993 -> 0.9278).
 
 ## Files
 
-| Path | What |
-|---|---|
-| `features.py` | Feature preparation (leaky columns excluded) |
-| `train_xgboost.py` | Train, calibrate, two thresholds, evaluate |
-| `tune_xgboost.py` | Optuna hyperparameter search |
-| `params/best_params.json` | Winning hyperparameters |
-| `artifacts/model.json` | Trained XGBoost booster |
-| `artifacts/metrics.json` | Full validation/test metrics |
-| `artifacts/feature_importance.csv` | Gain/split importance |
-| `artifacts/trials_search1.csv` | Optuna trial history (150 trials) |
+| Path                               | What                                         |
+| ---------------------------------- | -------------------------------------------- |
+| `features.py`                      | Feature preparation (leaky columns excluded) |
+| `train_xgboost.py`                 | Train, calibrate, two thresholds, evaluate   |
+| `tune_xgboost.py`                  | Optuna hyperparameter search                 |
+| `params/best_params.json`          | Winning hyperparameters                      |
+| `artifacts/model.json`             | Trained XGBoost booster                      |
+| `artifacts/metrics.json`           | Full validation/test metrics                 |
+| `artifacts/feature_importance.csv` | Gain/split importance                        |
+| `artifacts/trials_search1.csv`     | Optuna trial history (150 trials)            |
 
 ## Data
 

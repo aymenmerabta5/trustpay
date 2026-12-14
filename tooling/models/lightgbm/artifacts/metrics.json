@@ -18,13 +18,7 @@
     "max_depth": 7
   },
   "seeds": 5,
-  "best_iterations": [
-    122,
-    134,
-    138,
-    143,
-    131
-  ],
+  "best_iterations": [122, 134, 138, 143, 131],
   "train_seconds": 46.47,
   "calibration": {
     "brier_raw": 0.001885047882397477,

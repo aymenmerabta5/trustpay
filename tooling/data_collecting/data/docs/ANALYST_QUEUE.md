@@ -19,35 +19,35 @@ analyst decision. The queue is application state created by C1; it is not part o
 
 One row per flagged transaction (a transaction can be re-queued later under a new `queue_id`).
 
-| Column | Type | Null | Description |
-|---|---|---|---|
-| `queue_id` | text / UUID | no | Primary key (ULID/UUID). |
-| `txn_id` | text | no | FK to `qr_payments_algeria.txn_id` in benchmark mode, or the app's payment id in production. |
-| `environment` | enum | no | `production`, `sandbox`, `benchmark`. Benchmark rows are synthetic-dataset rows. |
-| `flagged_at` | timestamptz | no | When the item entered the queue. |
-| `flagged_by` | enum | no | `model`, `rule`, `analyst`, `import`. |
-| `model_name` | text | yes | e.g. `qr-fraud-nn`; null for rule/manual flags. |
-| `model_version` | text | yes | Immutable version string of the scoring artefact. |
-| `score` | double | yes | Model score in [0, 1] at flag time (snapshot). |
-| `decision` | enum | no | Three-class decision at flag time: `approve`, `review`, `block` (from two thresholds). |
-| `threshold_review` | double | yes | Review threshold in force at flag time. |
-| `threshold_block` | double | yes | Block threshold in force at flag time. |
-| `reason_codes` | text[] | no | One or more codes from §4 (machine-generated at flag time). |
-| `priority` | smallint | no | 1 (highest) … 5, or an SLA tier. |
-| `status` | enum | no | `pending`, `in_review`, `decided`, `escalated`, `expired`. |
-| `assigned_analyst_id` | text | yes | Current owner (claim). |
-| `assigned_at` | timestamptz | yes | When the item was claimed. |
-| `sla_due_at` | timestamptz | yes | Deadline derived from priority. |
-| `disposition` | enum | yes | `confirmed_fraud`, `legitimate`, `escalated` (only when decided/escalated). |
-| `disposition_source` | enum | yes | `analyst`, `simulated`, `imported_external`. |
-| `analyst_id` | text | yes | The human who set the current disposition (null for simulated). |
-| `disposition_reason_codes` | text[] | yes | Analyst-selected codes explaining the disposition. |
-| `decided_at` | timestamptz | yes | When the current disposition was set. |
-| `final_label` | smallint | yes | `1` only with `confirmed_fraud`, `0` only with `legitimate`, `NULL` for `escalated`/open. Separate from `is_fraud`. |
-| `notes` | text | yes | Free-text analyst note (no secrets or card data). |
-| `evidence_refs` | jsonb | yes | Links to case evidence (device history, IPs, merchant record) — references, not raw PII. |
-| `superseded_by_queue_id` | text | yes | Set when a later queue entry replaces this one. |
-| `updated_at` | timestamptz | no | Last state change. |
+| Column                     | Type        | Null | Description                                                                                                         |
+| -------------------------- | ----------- | ---- | ------------------------------------------------------------------------------------------------------------------- |
+| `queue_id`                 | text / UUID | no   | Primary key (ULID/UUID).                                                                                            |
+| `txn_id`                   | text        | no   | FK to `qr_payments_algeria.txn_id` in benchmark mode, or the app's payment id in production.                        |
+| `environment`              | enum        | no   | `production`, `sandbox`, `benchmark`. Benchmark rows are synthetic-dataset rows.                                    |
+| `flagged_at`               | timestamptz | no   | When the item entered the queue.                                                                                    |
+| `flagged_by`               | enum        | no   | `model`, `rule`, `analyst`, `import`.                                                                               |
+| `model_name`               | text        | yes  | e.g. `qr-fraud-nn`; null for rule/manual flags.                                                                     |
+| `model_version`            | text        | yes  | Immutable version string of the scoring artefact.                                                                   |
+| `score`                    | double      | yes  | Model score in [0, 1] at flag time (snapshot).                                                                      |
+| `decision`                 | enum        | no   | Three-class decision at flag time: `approve`, `review`, `block` (from two thresholds).                              |
+| `threshold_review`         | double      | yes  | Review threshold in force at flag time.                                                                             |
+| `threshold_block`          | double      | yes  | Block threshold in force at flag time.                                                                              |
+| `reason_codes`             | text[]      | no   | One or more codes from §4 (machine-generated at flag time).                                                         |
+| `priority`                 | smallint    | no   | 1 (highest) … 5, or an SLA tier.                                                                                    |
+| `status`                   | enum        | no   | `pending`, `in_review`, `decided`, `escalated`, `expired`.                                                          |
+| `assigned_analyst_id`      | text        | yes  | Current owner (claim).                                                                                              |
+| `assigned_at`              | timestamptz | yes  | When the item was claimed.                                                                                          |
+| `sla_due_at`               | timestamptz | yes  | Deadline derived from priority.                                                                                     |
+| `disposition`              | enum        | yes  | `confirmed_fraud`, `legitimate`, `escalated` (only when decided/escalated).                                         |
+| `disposition_source`       | enum        | yes  | `analyst`, `simulated`, `imported_external`.                                                                        |
+| `analyst_id`               | text        | yes  | The human who set the current disposition (null for simulated).                                                     |
+| `disposition_reason_codes` | text[]      | yes  | Analyst-selected codes explaining the disposition.                                                                  |
+| `decided_at`               | timestamptz | yes  | When the current disposition was set.                                                                               |
+| `final_label`              | smallint    | yes  | `1` only with `confirmed_fraud`, `0` only with `legitimate`, `NULL` for `escalated`/open. Separate from `is_fraud`. |
+| `notes`                    | text        | yes  | Free-text analyst note (no secrets or card data).                                                                   |
+| `evidence_refs`            | jsonb       | yes  | Links to case evidence (device history, IPs, merchant record) — references, not raw PII.                            |
+| `superseded_by_queue_id`   | text        | yes  | Set when a later queue entry replaces this one.                                                                     |
+| `updated_at`               | timestamptz | no   | Last state change.                                                                                                  |
 
 Constraints: unique open entry per `txn_id` (partial unique index where `status in ('pending','in_review','escalated')`);
 `final_label` consistency check with `disposition`; `disposition_source = 'analyst'` requires `analyst_id` and
@@ -59,25 +59,25 @@ Constraints: unique open entry per `txn_id` (partial unique index where `status 
 
 Every action on a queue item is a new row; rows are never updated or deleted.
 
-| Column | Type | Null | Description |
-|---|---|---|---|
-| `decision_id` | text / UUID | no | Primary key. |
-| `queue_id` | text | no | FK to `analyst_queue`. |
-| `txn_id` | text | no | Denormalised for audit. |
-| `actor_type` | enum | no | `analyst`, `supervisor`, `system`, `simulator`. |
-| `actor_id` | text | no | Analyst id, service name or simulator id. |
-| `action` | enum | no | `claim`, `assign`, `release`, `request_info`, `set_disposition`, `escalate`, `reopen`, `override`, `expire`, `import`. |
-| `from_status` | enum | yes | Status before the action. |
-| `to_status` | enum | yes | Status after the action. |
-| `disposition_before` | enum | yes | Previous disposition. |
-| `disposition_after` | enum | yes | New disposition. |
-| `reason_codes` | text[] | yes | Codes attached to this action. |
-| `score_snapshot` | double | yes | Score the actor saw at decision time. |
-| `notes` | text | yes | Short rationale. |
-| `occurred_at` | timestamptz | no | Server time, not client time. |
-| `request_id` | text | yes | Idempotency key. |
-| `prev_hash` | text | yes | Optional tamper-evidence chain. |
-| `entry_hash` | text | yes | Optional hash of this entry. |
+| Column               | Type        | Null | Description                                                                                                            |
+| -------------------- | ----------- | ---- | ---------------------------------------------------------------------------------------------------------------------- |
+| `decision_id`        | text / UUID | no   | Primary key.                                                                                                           |
+| `queue_id`           | text        | no   | FK to `analyst_queue`.                                                                                                 |
+| `txn_id`             | text        | no   | Denormalised for audit.                                                                                                |
+| `actor_type`         | enum        | no   | `analyst`, `supervisor`, `system`, `simulator`.                                                                        |
+| `actor_id`           | text        | no   | Analyst id, service name or simulator id.                                                                              |
+| `action`             | enum        | no   | `claim`, `assign`, `release`, `request_info`, `set_disposition`, `escalate`, `reopen`, `override`, `expire`, `import`. |
+| `from_status`        | enum        | yes  | Status before the action.                                                                                              |
+| `to_status`          | enum        | yes  | Status after the action.                                                                                               |
+| `disposition_before` | enum        | yes  | Previous disposition.                                                                                                  |
+| `disposition_after`  | enum        | yes  | New disposition.                                                                                                       |
+| `reason_codes`       | text[]      | yes  | Codes attached to this action.                                                                                         |
+| `score_snapshot`     | double      | yes  | Score the actor saw at decision time.                                                                                  |
+| `notes`              | text        | yes  | Short rationale.                                                                                                       |
+| `occurred_at`        | timestamptz | no   | Server time, not client time.                                                                                          |
+| `request_id`         | text        | yes  | Idempotency key.                                                                                                       |
+| `prev_hash`          | text        | yes  | Optional tamper-evidence chain.                                                                                        |
+| `entry_hash`         | text        | yes  | Optional hash of this entry.                                                                                           |
 
 The current queue state must be reconstructible by replaying `analyst_decisions`; the `analyst_queue` row is a
 materialised view of that log.
@@ -86,11 +86,11 @@ materialised view of that log.
 
 ## 3. Disposition values
 
-| Value | Meaning | `final_label` |
-|---|---|---|
-| `confirmed_fraud` | Analyst confirmed fraud after review. | 1 |
-| `legitimate` | Analyst judged the payment legitimate. | 0 |
-| `escalated` | Needs a supervisor, a second analyst or an external report; not final. | NULL |
+| Value             | Meaning                                                                | `final_label` |
+| ----------------- | ---------------------------------------------------------------------- | ------------- |
+| `confirmed_fraud` | Analyst confirmed fraud after review.                                  | 1             |
+| `legitimate`      | Analyst judged the payment legitimate.                                 | 0             |
+| `escalated`       | Needs a supervisor, a second analyst or an external report; not final. | NULL          |
 
 `disposition_source = 'simulated'` means the disposition was generated by a script, rule, LLM or simulator. Such
 rows are useful for UI demos and pipeline tests, but they must be filtered out of every "confirmed" metric and
@@ -100,20 +100,20 @@ clearly labelled in the UI (e.g. "SIMULATED DISPOSITION").
 
 ## 4. Reason-code taxonomy (initial set)
 
-| Code | Meaning |
-|---|---|
-| `RC_NEW_DEVICE` | Device younger than 7 days (`device_is_new`). |
-| `RC_VELOCITY_1H` | High payer/device/merchant count in the last hour. |
-| `RC_AMOUNT_ANOMALY` | Amount far from the channel/merchant baseline. |
-| `RC_FAILED_PINS` | Repeated failed PINs in the last hour. |
-| `RC_IP_MISMATCH` | IP wilaya differs from the payer's home wilaya. |
-| `RC_GEO_MISMATCH` | IP wilaya differs from the merchant wilaya. |
-| `RC_SIM_SWAP_PATTERN` | Failed PINs plus a new device/SIM pattern. |
+| Code                  | Meaning                                                           |
+| --------------------- | ----------------------------------------------------------------- |
+| `RC_NEW_DEVICE`       | Device younger than 7 days (`device_is_new`).                     |
+| `RC_VELOCITY_1H`      | High payer/device/merchant count in the last hour.                |
+| `RC_AMOUNT_ANOMALY`   | Amount far from the channel/merchant baseline.                    |
+| `RC_FAILED_PINS`      | Repeated failed PINs in the last hour.                            |
+| `RC_IP_MISMATCH`      | IP wilaya differs from the payer's home wilaya.                   |
+| `RC_GEO_MISMATCH`     | IP wilaya differs from the merchant wilaya.                       |
+| `RC_SIM_SWAP_PATTERN` | Failed PINs plus a new device/SIM pattern.                        |
 | `RC_PHISHING_CHANNEL` | Internet-channel payment with a suspicious amount/device pattern. |
-| `RC_MERCHANT_RISK` | Merchant-level risk signal. |
-| `RC_MODEL_HIGH_SCORE` | Model score above the review/block threshold. |
-| `RC_MANUAL_REFERRAL` | Flagged by a human, not a model. |
-| `RC_EXTERNAL_REPORT` | Reported by a partner, customer or authority. |
+| `RC_MERCHANT_RISK`    | Merchant-level risk signal.                                       |
+| `RC_MODEL_HIGH_SCORE` | Model score above the review/block threshold.                     |
+| `RC_MANUAL_REFERRAL`  | Flagged by a human, not a model.                                  |
+| `RC_EXTERNAL_REPORT`  | Reported by a partner, customer or authority.                     |
 
 Codes must be versioned in the app; add new codes rather than redefining old ones.
 
