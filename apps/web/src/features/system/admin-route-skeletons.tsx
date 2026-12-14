@@ -40,6 +40,31 @@ export function AdminRouteSkeleton(): React.JSX.Element {
   );
 }
 
+/** The `/admin` link hub while its navigation entries render. */
+export function AdminHubRouteSkeleton(): React.JSX.Element {
+  return (
+    <RouteSkeletonFrame className="min-h-[calc(100dvh-4rem)] bg-background text-foreground">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <div className="flex flex-col items-start gap-3">
+          <Skeleton className="h-8 w-28 max-w-full sm:h-9" />
+          <Skeleton className="h-4 w-full max-w-[65ch]" />
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {Array.from({ length: 7 }).map((_, index) => (
+            <li key={index} className="rounded-lg border border-border p-4">
+              <Skeleton className="h-4 w-32 max-w-full" />
+              <Skeleton className="mt-2 h-3.5 w-full max-w-xs" />
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-border pt-4">
+          <Skeleton className="h-3 w-full max-w-md" />
+        </div>
+      </div>
+    </RouteSkeletonFrame>
+  );
+}
+
 /** The agent conversation shell while the session and transcript load. */
 export function AgentRouteSkeleton(): React.JSX.Element {
   return (

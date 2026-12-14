@@ -1,1 +1,1 @@
-export { LoadingScreen as default } from "@/features/system/loading";
+export { DashboardRouteSkeleton as default } from "@/features/system/dashboard-route-skeleton";
