@@ -14,7 +14,8 @@
     "./ledger": "./src/ledger/index.ts",
     "./developer": "./src/developer/index.ts",
     "./wallet": "./src/wallet/index.ts",
-    "./profiles": "./src/profiles/index.ts"
+    "./profiles": "./src/profiles/index.ts",
+    "./risk": "./src/risk/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
