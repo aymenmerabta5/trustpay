@@ -23,6 +23,8 @@ export type HarnessRouteDecision =
   | { readonly ok: false; readonly status: 404 | 405 };
 
 const FACADE_PREFIX = "/api/agent";
+/** Public protocol prefixes of the browser facade (both map to /eve/v1 upstream). */
+const FACADE_PROTOCOL_PREFIXES = ["/harness/v1", "/eve/v1"] as const;
 const SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/;
 const CONTROLS = ["cancel", "compact", "clear", "reset"] as const;
 
@@ -56,13 +58,17 @@ function decisionForMethod(
 
 export function classifyHarnessFacadeRequest(request: Request): HarnessRouteDecision {
   const url = new URL(request.url);
-  if (!url.pathname.startsWith(FACADE_PREFIX + "/")) return { ok: false, status: 404 };
-  const publicPath = url.pathname.slice(FACADE_PREFIX.length);
+  const protocolPrefix = FACADE_PROTOCOL_PREFIXES.find(
+    (prefix) =>
+      url.pathname === FACADE_PREFIX + prefix ||
+      url.pathname.startsWith(FACADE_PREFIX + prefix + "/"),
+  );
+  if (!protocolPrefix) return { ok: false, status: 404 };
+  const publicPath = url.pathname.slice(FACADE_PREFIX.length + protocolPrefix.length);
   const segments = publicPath.split("/").filter(Boolean);
-  if (segments[0] !== "harness" || segments[1] !== "v1") return { ok: false, status: 404 };
-  const upstreamPath = "/eve/v1" + publicPath.slice("/harness/v1".length);
+  const upstreamPath = "/eve/v1" + publicPath;
 
-  if (segments.length === 3 && segments[2] === "info") {
+  if (segments.length === 1 && segments[0] === "info") {
     if (upstreamPath !== "/eve/v1/info") return { ok: false, status: 404 };
     if (url.search.length > 0) return { ok: false, status: 404 };
     return decisionForMethod(request.method, "GET", {
@@ -72,7 +78,7 @@ export function classifyHarnessFacadeRequest(request: Request): HarnessRouteDeci
       upstreamPath,
     });
   }
-  if (segments.length === 3 && segments[2] === "session") {
+  if (segments.length === 1 && segments[0] === "session") {
     if (upstreamPath !== "/eve/v1/session") return { ok: false, status: 404 };
     if (url.search.length > 0) return { ok: false, status: 404 };
     return decisionForMethod(request.method, "POST", {
@@ -82,12 +88,12 @@ export function classifyHarnessFacadeRequest(request: Request): HarnessRouteDeci
       upstreamPath,
     });
   }
-  if (segments.length < 4 || segments[2] !== "session") return { ok: false, status: 404 };
-  const sessionId = segments[3] ?? "";
+  if (segments.length < 2 || segments[0] !== "session") return { ok: false, status: 404 };
+  const sessionId = segments[1] ?? "";
   if (!SESSION_ID_PATTERN.test(sessionId) || sessionId.includes("%")) {
     return { ok: false, status: 404 };
   }
-  if (segments.length === 4) {
+  if (segments.length === 2) {
     if (upstreamPath !== "/eve/v1/session/" + sessionId) return { ok: false, status: 404 };
     if (url.search.length > 0) return { ok: false, status: 404 };
     return decisionForMethod(request.method, "POST", {
@@ -97,8 +103,8 @@ export function classifyHarnessFacadeRequest(request: Request): HarnessRouteDeci
       upstreamPath,
     });
   }
-  if (segments.length !== 5) return { ok: false, status: 404 };
-  const operation = segments[4] ?? "";
+  if (segments.length !== 3) return { ok: false, status: 404 };
+  const operation = segments[2] ?? "";
   if (upstreamPath !== "/eve/v1/session/" + sessionId + "/" + operation) {
     return { ok: false, status: 404 };
   }
