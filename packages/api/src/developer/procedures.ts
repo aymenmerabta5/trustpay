@@ -31,6 +31,7 @@ export function createStatementsProcedures<TContext extends DeveloperTransportCo
     listStatements: implementer.listStatements.handler(actions.listStatements),
     getStatement: implementer.getStatement.handler(actions.getStatement),
     exportStatement: implementer.exportStatement.handler(actions.exportStatement),
+    getReceipt: implementer.getReceipt.handler(actions.getReceipt),
   };
 }
 

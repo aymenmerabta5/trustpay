@@ -26,6 +26,8 @@ import {
   getStatementOutputSchema,
   exportStatementInputSchema,
   exportStatementOutputSchema,
+  getReceiptInputSchema,
+  getReceiptOutputSchema,
 } from "./schemas";
 
 const developerContractErrors = {
@@ -107,4 +109,10 @@ export const statementsContract = {
     .errors(developerContractErrors)
     .input(exportStatementInputSchema)
     .output(exportStatementOutputSchema),
+  // Additive (A11): receipt data by payment (ledger transaction) id.
+  getReceipt: oc
+    .route({ method: "GET", path: "/payments/statements/receipts/{paymentId}" })
+    .errors(developerContractErrors)
+    .input(getReceiptInputSchema)
+    .output(getReceiptOutputSchema),
 };
