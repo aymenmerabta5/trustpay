@@ -1,30 +1,17 @@
 import type * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Link } from "expo-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import { cn } from "@/lib/utils";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AuthFrame } from "./auth-frame";
+import { TrustDeviceField } from "./trust-device-field";
 import { NativeFormField as AuthTextField } from "@/components/form-fields/native-field";
+import { firstError } from "../form-errors";
 import type { TwoFactorFormState } from "../types";
-
-function firstError(errors: readonly unknown[]): string | null {
-  for (const error of errors) {
-    if (typeof error === "string" && error) return error;
-    if (
-      error &&
-      typeof error === "object" &&
-      "message" in error &&
-      typeof error.message === "string"
-    )
-      return error.message;
-  }
-  return null;
-}
 
 export function TwoFactorForm({
   state,
@@ -128,40 +115,7 @@ export function TwoFactorForm({
                 )
               }
             </form.Field>
-            {setupMode ? null : (
-              <form.Field name="trustDevice">
-                {(field) => (
-                  <Pressable
-                    accessibilityRole="checkbox"
-                    accessibilityLabel={t("twoFactor.trustDeviceLabel")}
-                    accessibilityHint={t("twoFactor.trustDeviceDescription")}
-                    accessibilityState={{ checked: field.state.value, disabled: pending }}
-                    className="min-h-11 flex-row items-start gap-3 py-1"
-                    disabled={pending}
-                    onPress={() => field.handleChange(!field.state.value)}
-                  >
-                    <View
-                      className={cn(
-                        "mt-0.5 size-5 items-center justify-center rounded border",
-                        field.state.value
-                          ? "border-primary bg-primary"
-                          : "border-input bg-background",
-                      )}
-                    >
-                      {field.state.value ? (
-                        <Text className="text-xs font-bold text-primary-foreground">✓</Text>
-                      ) : null}
-                    </View>
-                    <View className="flex-1 gap-0.5">
-                      <Text className="text-sm font-medium">{t("twoFactor.trustDeviceLabel")}</Text>
-                      <Text className="text-xs text-muted-foreground">
-                        {t("twoFactor.trustDeviceDescription")}
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </form.Field>
-            )}
+            {setupMode ? null : <TrustDeviceField form={form} pending={pending} />}
             <Button disabled={pending} isLoading={pending} onPress={() => void form.handleSubmit()}>
               <Text>{pending ? t("twoFactor.verifying") : t("twoFactor.submit")}</Text>
             </Button>

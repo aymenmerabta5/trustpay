@@ -12,17 +12,18 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Text } from "@/components/ui/text";
-import { useDeveloperT } from "../use-developer-translations";
+import type { useDeveloperT } from "../use-developer-translations";
 import type { RevealedSecret } from "../use-developer-workspace";
 
 export function SecretDialog({
   secret,
   onDismiss,
+  t,
 }: {
   secret: RevealedSecret | null;
   onDismiss(): void;
+  t: ReturnType<typeof useDeveloperT>;
 }): React.JSX.Element {
-  const t = useDeveloperT();
   const [copied, setCopied] = useState(false);
   const close = () => {
     setCopied(false);

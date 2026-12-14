@@ -1,25 +1,24 @@
 import * as React from "react";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n";
 import { adminErrorKey, ADMIN_USERS_PAGE_SIZE } from "../model";
-import { useAdminUsers } from "../queries";
-import { useAdminCreateForm, useAdminFilters } from "../use-admin-forms";
-import { useAdminOperations } from "../use-admin-operations";
+import type { UsersWorkspaceModel } from "../use-users-workspace";
 import { EmptyState, InlineError, LoadError, LoadingBlock } from "./admin-ui";
 import { AdminCreateCard } from "./create-card";
 import { AdminUserRow } from "./user-row";
+import { UsersFiltersCard } from "./users-filters-card";
 
-export function AdminUsersSection({ isAdmin }: { isAdmin: boolean }): React.JSX.Element {
+export function UsersSection({
+  createOpen,
+  setCreateOpen,
+  filters,
+  users,
+  operations,
+  create,
+}: UsersWorkspaceModel): React.JSX.Element {
   const t = useTranslations("adminUsers");
-  const [createOpen, setCreateOpen] = React.useState(false);
-  const filters = useAdminFilters();
-  const users = useAdminUsers(filters.filters, isAdmin);
-  const operations = useAdminOperations();
-  const create = useAdminCreateForm(operations, () => setCreateOpen(false));
   const total = users.data?.total;
   const totalPages = Math.max(1, Math.ceil((total ?? 0) / ADMIN_USERS_PAGE_SIZE));
   const items = users.data?.users ?? [];
@@ -64,54 +63,7 @@ export function AdminUsersSection({ isAdmin }: { isAdmin: boolean }): React.JSX.
         />
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("filters.label")}</CardTitle>
-        </CardHeader>
-        <CardContent className="gap-3">
-          <filters.form.Field
-            name="search"
-            validators={{
-              onChange: ({ value }) =>
-                value.trim().length > 120 ? t("validation.searchTooLong") : undefined,
-            }}
-          >
-            {(field) => (
-              <View className="gap-1.5">
-                <Input
-                  value={field.state.value}
-                  onChangeText={field.handleChange}
-                  onBlur={field.handleBlur}
-                  placeholder={t("filters.placeholder")}
-                  accessibilityLabel={t("filters.label")}
-                  autoCapitalize="none"
-                  autoComplete="off"
-                  returnKeyType="search"
-                  onSubmitEditing={filters.apply}
-                />
-                {field.state.meta.errors.length > 0 ? (
-                  <Text accessibilityRole="alert" className="text-xs text-destructive">
-                    {t("validation.searchTooLong")}
-                  </Text>
-                ) : null}
-              </View>
-            )}
-          </filters.form.Field>
-          <View className="flex-row flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" onPress={filters.apply}>
-              {t("filters.search")}
-            </Button>
-            {filters.search ? (
-              <Button size="sm" variant="ghost" onPress={filters.clear}>
-                {t("filters.clear")}
-              </Button>
-            ) : null}
-            <Text accessibilityLiveRegion="polite" className="text-xs text-muted-foreground">
-              {users.isFetching && !users.isPending ? t("filters.updating") : ""}
-            </Text>
-          </View>
-        </CardContent>
-      </Card>
+      <UsersFiltersCard filters={filters} searching={users.isFetching && !users.isPending} />
 
       {users.error ? (
         <LoadError

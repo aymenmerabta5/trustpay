@@ -3,19 +3,21 @@
 import type * as React from "react";
 import { Share, Text, View } from "react-native";
 import { Button } from "@/components/ui/button";
-import { useCopy } from "@/hooks/use-copy";
 
 /** Link preview with native copy/share affordances for money requests. */
-export function ShareLink({
+export function ShareLinkView({
   link,
   t,
   compact,
+  copied,
+  onCopy,
 }: {
   link: string;
   t: (key: string) => string;
   compact?: boolean;
+  copied: boolean;
+  onCopy(): void;
 }): React.JSX.Element {
-  const { copy, copied } = useCopy();
   return (
     <View className="gap-2">
       <Text
@@ -27,14 +29,7 @@ export function ShareLink({
         {link}
       </Text>
       <View className="flex-row flex-wrap gap-2">
-        <Button
-          size="sm"
-          variant="outline"
-          accessibilityLabel={t("request.copy")}
-          onPress={() => {
-            void copy(link);
-          }}
-        >
+        <Button size="sm" variant="outline" accessibilityLabel={t("request.copy")} onPress={onCopy}>
           {copied ? t("request.copied") : t("request.copy")}
         </Button>
         <Button

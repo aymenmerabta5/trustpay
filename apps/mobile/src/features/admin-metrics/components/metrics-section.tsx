@@ -6,22 +6,15 @@ import {
   EmptyState,
   LoadingBlock,
   LoadError,
-  OptionChips,
   SectionHeading,
 } from "@/features/admin-users/components/admin-ui";
-import { useAdminNativeT } from "@/features/admin-users/use-admin-native-t";
-import { usePlatformI18n } from "@/lib/i18n";
+import { OptionChips } from "@/features/admin-users/components/option-chips";
+import type { AdminNativeTranslate } from "@/features/admin-users/messages";
 import { ADMIN_RANGES, formatOverviewAmount, type AdminRange } from "../model";
-import { useAdminMetrics } from "../use-admin-metrics";
-import {
-  CurrencyBookPanel,
-  DisputePipelinePanel,
-  OperationsFeed,
-  RiskMixPanel,
-  SystemWalletsPanel,
-  TopRulesPanel,
-  TrendPanel,
-} from "./metrics-panels";
+import type { useAdminMetrics } from "../use-admin-metrics";
+import { DisputePipelinePanel, RiskMixPanel, TopRulesPanel } from "./metrics-panels";
+import { CurrencyBookPanel, SystemWalletsPanel, TrendPanel } from "./metrics-money-panels";
+import { OperationsFeed } from "./metrics-feed-panels";
 
 function Kpi({ label, value }: { label: string; value: string }): React.JSX.Element {
   return (
@@ -32,10 +25,15 @@ function Kpi({ label, value }: { label: string; value: string }): React.JSX.Elem
   );
 }
 
-export function MetricsSection(): React.JSX.Element {
-  const t = useAdminNativeT();
-  const { locale } = usePlatformI18n();
-  const model = useAdminMetrics();
+export function MetricsSection({
+  t,
+  locale,
+  model,
+}: {
+  t: AdminNativeTranslate;
+  locale: string;
+  model: ReturnType<typeof useAdminMetrics>;
+}): React.JSX.Element {
   const data = model.data;
   const currency = data?.currency ?? model.currency;
   const numbers = new Intl.NumberFormat(locale);

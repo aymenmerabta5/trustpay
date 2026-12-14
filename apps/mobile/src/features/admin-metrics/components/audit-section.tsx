@@ -9,15 +9,19 @@ import {
   LoadError,
   SectionHeading,
 } from "@/features/admin-users/components/admin-ui";
-import { useAdminNativeT } from "@/features/admin-users/use-admin-native-t";
-import { usePlatformI18n } from "@/lib/i18n";
+import type { AdminNativeTranslate } from "@/features/admin-users/messages";
 import { formatOverviewAmount, formatOverviewTime, prettyAction, shortId } from "../model";
-import { useAuditLogsQuery } from "../queries";
+import type { useAuditLogsQuery } from "../queries";
 
-export function AuditSection(): React.JSX.Element {
-  const t = useAdminNativeT();
-  const { locale } = usePlatformI18n();
-  const query = useAuditLogsQuery();
+export function AuditSection({
+  t,
+  locale,
+  query,
+}: {
+  t: AdminNativeTranslate;
+  locale: string;
+  query: ReturnType<typeof useAuditLogsQuery>;
+}): React.JSX.Element {
   const items = query.data?.items ?? [];
 
   return (

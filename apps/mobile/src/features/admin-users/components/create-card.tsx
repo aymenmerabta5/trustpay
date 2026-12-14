@@ -8,7 +8,8 @@ import { useTranslations } from "@/lib/i18n";
 import { canCreateAdminUser, type AdminRole } from "../model";
 import type { useAdminCreateForm } from "../use-admin-forms";
 import type { AdminOperations } from "../use-admin-operations";
-import { FormField, OptionChips } from "./admin-ui";
+import { FormField } from "./admin-ui";
+import { OptionChips } from "./option-chips";
 
 function fieldError(errors: readonly unknown[]): string | null {
   for (const error of errors) if (typeof error === "string" && error) return error;

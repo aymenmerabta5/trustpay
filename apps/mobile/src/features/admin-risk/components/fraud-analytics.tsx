@@ -3,9 +3,8 @@ import { View } from "react-native";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { LoadingBlock } from "@/features/admin-users/components/admin-ui";
-import { useAdminNativeT } from "@/features/admin-users/use-admin-native-t";
-import { usePlatformI18n } from "@/lib/i18n";
-import { useFraudAnalyticsQuery } from "../queries";
+import type { AdminNativeTranslate } from "@/features/admin-users/messages";
+import type { useFraudAnalyticsQuery } from "../queries";
 
 function formatDay(date: string, locale: string): string {
   const parsed = new Date(`${date}T12:00:00.000Z`);
@@ -13,11 +12,16 @@ function formatDay(date: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(parsed);
 }
 
-export function FraudAnalytics(): React.JSX.Element {
-  const t = useAdminNativeT();
-  const { locale } = usePlatformI18n();
-  const query = useFraudAnalyticsQuery(30);
-  const data = query.data;
+export function FraudAnalytics({
+  t,
+  locale,
+  analytics,
+}: {
+  t: AdminNativeTranslate;
+  locale: string;
+  analytics: ReturnType<typeof useFraudAnalyticsQuery>;
+}): React.JSX.Element {
+  const data = analytics.data;
   const totals = data?.totals;
   const stats = [
     { key: "evaluations", value: totals?.total ?? 0 },
@@ -33,9 +37,9 @@ export function FraudAnalytics(): React.JSX.Element {
         <CardDescription>{t("fraud.analytics.description")}</CardDescription>
       </CardHeader>
       <CardContent className="gap-3">
-        {query.isPending ? (
+        {analytics.isPending ? (
           <LoadingBlock label={t("common.loading")} />
-        ) : query.error ? (
+        ) : analytics.error ? (
           <Text accessibilityRole="alert" className="text-sm text-destructive">
             {t("fraud.errorTitle")}
           </Text>

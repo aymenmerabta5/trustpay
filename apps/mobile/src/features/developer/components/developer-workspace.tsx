@@ -75,7 +75,7 @@ export function DeveloperWorkspace(model: DeveloperWorkspaceModel): React.JSX.El
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-      <SecretDialog secret={model.revealed} onDismiss={model.dismissRevealed} />
+      <SecretDialog secret={model.revealed} onDismiss={model.dismissRevealed} t={model.t} />
     </>
   );
 }

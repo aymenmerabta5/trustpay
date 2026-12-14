@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import { FormField, OptionChips } from "@/features/admin-users/components/admin-ui";
+import { FormField } from "@/features/admin-users/components/admin-ui";
+import { OptionChips } from "@/features/admin-users/components/option-chips";
 import { conditionFieldKey, decisionKey, RISK_DECISIONS, ruleTypeOf } from "../model";
 import type { RiskRulesModel } from "../use-risk-rules";
 
@@ -33,17 +34,17 @@ export function RuleEditor({ model }: { model: RiskRulesModel }): React.JSX.Elem
         </CardDescription>
       </CardHeader>
       <CardContent className="gap-4">
-        {model.errorText ? (
+        {model.error.save ? (
           <Alert accessibilityRole="alert" variant="destructive">
             <AlertTitle>{t("rules.saveErrorTitle")}</AlertTitle>
-            <AlertDescription>{model.errorText}</AlertDescription>
+            <AlertDescription>{model.error.save}</AlertDescription>
           </Alert>
         ) : null}
         <OptionChips
           label={t("rules.action")}
           options={actionOptions}
           value={values.action}
-          disabled={model.saving}
+          disabled={model.pending.saving}
           onChange={model.setAction}
         />
         <FormField label={t("rules.score")}>
@@ -51,7 +52,7 @@ export function RuleEditor({ model }: { model: RiskRulesModel }): React.JSX.Elem
             value={values.scoreContribution}
             onChangeText={model.setScore}
             keyboardType="number-pad"
-            editable={!model.saving}
+            editable={!model.pending.saving}
           />
         </FormField>
         <FormField label={t("rules.priority")}>
@@ -59,14 +60,14 @@ export function RuleEditor({ model }: { model: RiskRulesModel }): React.JSX.Elem
             value={values.priority}
             onChangeText={model.setPriority}
             keyboardType="number-pad"
-            editable={!model.saving}
+            editable={!model.pending.saving}
           />
         </FormField>
         <OptionChips
           label={t("rules.enabled")}
           options={enabledOptions}
           value={values.enabled ? "on" : "off"}
-          disabled={model.saving}
+          disabled={model.pending.saving}
           onChange={(next) => model.setEnabled(next === "on")}
         />
         {model.fieldKeys.length > 0 ? (
@@ -76,7 +77,7 @@ export function RuleEditor({ model }: { model: RiskRulesModel }): React.JSX.Elem
                 value={values.fields[fieldKey] ?? ""}
                 onChangeText={(value) => model.setConditionField(fieldKey, value)}
                 keyboardType="number-pad"
-                editable={!model.saving}
+                editable={!model.pending.saving}
               />
             </FormField>
           ))
@@ -90,13 +91,13 @@ export function RuleEditor({ model }: { model: RiskRulesModel }): React.JSX.Elem
         ) : null}
         <View className="flex-row flex-wrap gap-2">
           <Button
-            disabled={model.saving}
-            isLoading={model.saving}
+            disabled={model.pending.saving}
+            isLoading={model.pending.saving}
             onPress={() => void model.save()}
           >
             {t("rules.save")}
           </Button>
-          <Button variant="outline" disabled={model.saving} onPress={model.close}>
+          <Button variant="outline" disabled={model.pending.saving} onPress={model.close}>
             {t("rules.close")}
           </Button>
         </View>

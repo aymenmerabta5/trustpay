@@ -72,3 +72,19 @@ export function newIdempotencyKey(): string {
   if (cryptoObject?.randomUUID) return cryptoObject.randomUUID();
   return `wallet-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
+
+export const WALLET_ERROR_KEYS: Readonly<Record<string, string>> = {
+  WALLET_INSUFFICIENT_FUNDS: "errors.insufficientFunds",
+  WALLET_BANK_ACCOUNT_REQUIRED: "errors.bankAccountRequired",
+  WALLET_BANK_ACCOUNT_NOT_FOUND: "errors.bankAccountNotFound",
+  WALLET_BANK_CURRENCY_MISMATCH: "errors.bankCurrencyMismatch",
+  WALLET_RISK_BLOCKED: "errors.riskBlocked",
+  WALLET_RISK_CHALLENGE_REQUIRED: "errors.riskBlocked",
+  WALLET_RISK_HOLD: "errors.riskBlocked",
+  WALLET_UNAUTHENTICATED: "errors.unauthorized",
+  WALLET_IDEMPOTENCY_CONFLICT: "errors.conflict",
+};
+
+export function walletErrorKey(code: string): string | undefined {
+  return WALLET_ERROR_KEYS[code];
+}

@@ -14,7 +14,7 @@ import type {
   RequestFormValues,
 } from "../models";
 import { CurrencyChips } from "./currency-chips";
-import { ShareLink } from "./share-link";
+import { ShareLink } from "../share-link";
 
 const CURRENCY_OPTIONS = SUPPORTED_CURRENCIES.map((currency) => ({
   value: currency,

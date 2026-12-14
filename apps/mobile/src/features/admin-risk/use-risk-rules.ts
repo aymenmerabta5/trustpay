@@ -110,13 +110,17 @@ export function useRiskRules() {
     close,
     toggleRule,
     save,
-    pendingRuleId: update.isPending ? (update.variables?.ruleId ?? null) : null,
-    saving,
-    errorText: riskErrorMessage(update.error, t("rules.saveErrorTitle")),
-    toggleErrorText:
-      !selected && update.error
-        ? riskErrorMessage(update.error, t("rules.toggleErrorTitle"))
-        : null,
+    pending: {
+      ruleId: update.isPending ? (update.variables?.ruleId ?? null) : null,
+      saving,
+    },
+    error: {
+      save: riskErrorMessage(update.error, t("rules.saveErrorTitle")),
+      toggle:
+        !selected && update.error
+          ? riskErrorMessage(update.error, t("rules.toggleErrorTitle"))
+          : null,
+    },
   };
 }
 

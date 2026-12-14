@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import { compactIdentityId } from "../access";
 import type { WorkspaceTeams } from "../use-workspace-teams";
 import { useTranslations } from "@/lib/i18n";
+import { TeamMembersSection } from "./team-members-section";
 
 export function TeamsCard({
   model,
@@ -16,7 +16,7 @@ export function TeamsCard({
   loading: boolean;
 }): React.JSX.Element {
   const t = useTranslations("workspace");
-  const { form, memberForm } = model;
+  const { form } = model;
   return (
     <Card>
       <CardHeader>
@@ -91,64 +91,7 @@ export function TeamsCard({
         !model.access.canActivateTeam ? (
           <Text className="text-sm text-muted-foreground">{t("teamMembershipRequired")}</Text>
         ) : null}
-        <View className="gap-3 border-t border-border pt-4">
-          {model.access.canWriteTeams && model.teamId ? (
-            !model.membersReady ? (
-              <ActivityIndicator accessibilityLabel={t("selectMember")} />
-            ) : model.access.availableTeamMembers.length > 0 ? (
-              <>
-                <memberForm.Field name="userId">
-                  {(field) => (
-                    <View className="gap-2">
-                      <Text>{t("selectMember")}</Text>
-                      {model.access.availableTeamMembers.map((member) => (
-                        <Button
-                          key={member.userId}
-                          variant={field.state.value === member.userId ? "default" : "outline"}
-                          disabled={model.pending}
-                          onPress={() => field.handleChange(member.userId)}
-                        >
-                          <Text>
-                            {member.userId === model.currentUser?.id
-                              ? model.currentUser?.name || compactIdentityId(member.userId)
-                              : compactIdentityId(member.userId)}
-                          </Text>
-                        </Button>
-                      ))}
-                    </View>
-                  )}
-                </memberForm.Field>
-                <Button disabled={model.pending} onPress={() => void memberForm.handleSubmit()}>
-                  <Text>{t("addMember")}</Text>
-                </Button>
-              </>
-            ) : (
-              <Text className="text-sm text-muted-foreground">{t("noEligibleMembers")}</Text>
-            )
-          ) : null}
-          {model.teamMembers.map((member) => (
-            <View
-              key={member.userId}
-              className="flex-row items-center justify-between gap-3 rounded-xl border border-border p-3"
-            >
-              <Text>
-                {member.userId === model.currentUser?.id
-                  ? model.currentUser?.name || compactIdentityId(member.userId)
-                  : compactIdentityId(member.userId)}
-              </Text>
-              {model.access.canWriteTeams ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={model.pending || !model.membersReady}
-                  onPress={() => model.removeMember(member.userId)}
-                >
-                  <Text>{t("remove")}</Text>
-                </Button>
-              ) : null}
-            </View>
-          ))}
-        </View>
+        <TeamMembersSection model={model} />
       </CardContent>
     </Card>
   );

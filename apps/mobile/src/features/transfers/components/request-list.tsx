@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { requestShareUrl } from "../links";
 import { formatDateTime, formatMinor, type PaymentRequestItem } from "../models";
 import type { RequestActionsView, RequestFlowView, RequestListsView } from "../models";
-import { ShareLink } from "./share-link";
+import { ShareLink } from "../share-link";
 import { StatusBadge } from "./status-badge";
 
 function RequestCard({

@@ -21,6 +21,7 @@ type LeafKeys<Value, Prefix extends string = ""> = Value extends string
 
 export type AdminNativeKey = LeafKeys<AdminNativeMessages>;
 export type AdminNativeValues = Readonly<Record<string, string | number>>;
+export type AdminNativeTranslate = (key: AdminNativeKey, values?: AdminNativeValues) => string;
 
 const catalogs: Readonly<Record<Locale, unknown>> = {
   en: enMessages,

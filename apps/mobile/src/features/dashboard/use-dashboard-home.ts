@@ -43,45 +43,48 @@ export function useDashboardHome() {
   return {
     t,
     locale,
-    user: identity.user,
-    identityPending: identity.isPending,
-    identityError: identity.error,
-    role,
-    roleLabel: isAdmin ? dashboardT("identity.roleAdmin") : dashboardT("identity.roleUser"),
-    isAdmin,
-    range,
-    setRange: (nextRange: DashboardRange) => {
-      setSelectedChunkKey(null);
-      setRangeState(nextRange);
+    identity: {
+      user: identity.user,
+      pending: identity.isPending,
+      error: identity.error,
+      role,
+      roleLabel: isAdmin ? dashboardT("identity.roleAdmin") : dashboardT("identity.roleUser"),
+      isAdmin,
     },
-    summary: summary.data,
-    summaryPending: summary.isPending,
-    summaryError: Boolean(summary.error),
-    activity: activity.data,
-    activityPending: activity.isPending,
-    activityError: Boolean(activity.error),
-    activityCurrency: activity.data?.currency ?? primaryCurrency ?? "USD",
-    chunks,
-    selectedChunk,
-    selectChunk: (key: string) => setSelectedChunkKey((current) => (current === key ? null : key)),
-    entries,
-    historyPending: history.isPending,
-    historyError: Boolean(history.error),
+    activity: {
+      data: activity.data,
+      pending: activity.isPending,
+      error: Boolean(activity.error),
+      currency: activity.data?.currency ?? primaryCurrency ?? "USD",
+      range,
+      chunks,
+      selectedChunk,
+      setRange: (nextRange: DashboardRange) => {
+        setSelectedChunkKey(null);
+        setRangeState(nextRange);
+      },
+      selectChunk: (key: string) =>
+        setSelectedChunkKey((current) => (current === key ? null : key)),
+    },
+    summary: { data: summary.data, pending: summary.isPending, error: Boolean(summary.error) },
+    history: { entries, pending: history.isPending, error: Boolean(history.error) },
     refreshing,
     refresh: () => {
       void Promise.all([summary.refetch(), activity.refetch(), history.refetch()]);
     },
-    openSend: () => router.push("/send"),
-    openRequest: () => router.push("/request"),
-    openWallet: () => router.push("/wallet"),
-    openTransactions: () => router.push("/transactions"),
-    openDisputes: () => router.push("/disputes"),
-    openSettings: () => router.push("/settings"),
-    openAdmin: () => router.push("/admin"),
-    openNotifications: () => router.push("/notifications"),
-    openJobs: () => router.push("/jobs"),
-    openAgent: () => router.push("/agent"),
-    openTransaction: (transactionId: string) => router.push(`/transactions/${transactionId}`),
+    navigation: {
+      openSend: () => router.push("/send"),
+      openRequest: () => router.push("/request"),
+      openWallet: () => router.push("/wallet"),
+      openTransactions: () => router.push("/transactions"),
+      openDisputes: () => router.push("/disputes"),
+      openSettings: () => router.push("/settings"),
+      openAdmin: () => router.push("/admin"),
+      openNotifications: () => router.push("/notifications"),
+      openJobs: () => router.push("/jobs"),
+      openAgent: () => router.push("/agent"),
+      openTransaction: (transactionId: string) => router.push(`/transactions/${transactionId}`),
+    },
   };
 }
 

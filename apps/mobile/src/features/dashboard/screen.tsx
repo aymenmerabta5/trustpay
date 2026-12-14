@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -20,9 +20,10 @@ export function DashboardScreen(): React.JSX.Element {
   const model = useDashboardHome();
   const dashboardT = useTranslations("dashboard");
   const errorsT = useTranslations("errors");
+  const { identity, activity, summary, history, navigation } = model;
 
-  if (model.identityPending && !model.user) return <DashboardSkeleton />;
-  if (!model.user) return <SignedOutState error={Boolean(model.identityError)} />;
+  if (identity.pending && !identity.user) return <DashboardSkeleton />;
+  if (!identity.user) return <SignedOutState error={Boolean(identity.error)} />;
 
   return (
     <ScrollView
@@ -37,7 +38,7 @@ export function DashboardScreen(): React.JSX.Element {
           <SignOutButton />
         </View>
 
-        {model.identityError ? (
+        {identity.error ? (
           <Alert variant="destructive" accessibilityRole="alert">
             <AlertTitle>{errorsT("genericTitle")}</AlertTitle>
             <AlertDescription>{errorsT("genericDescription")}</AlertDescription>
@@ -45,76 +46,76 @@ export function DashboardScreen(): React.JSX.Element {
         ) : null}
 
         <DashboardHero
-          name={model.user.name}
-          email={model.user.email}
-          roleLabel={model.roleLabel}
-          pending={model.identityPending}
+          name={identity.user.name}
+          email={identity.user.email}
+          roleLabel={identity.roleLabel}
+          pending={identity.pending}
           t={model.t}
-          onSend={model.openSend}
-          onRequest={model.openRequest}
-          onWallet={model.openWallet}
+          onSend={navigation.openSend}
+          onRequest={navigation.openRequest}
+          onWallet={navigation.openWallet}
         />
 
         <BalancesSection
-          summary={model.summary}
-          pending={model.summaryPending}
-          error={model.summaryError}
+          summary={summary.data}
+          pending={summary.pending}
+          error={summary.error}
           locale={model.locale}
           t={model.t}
-          onManage={model.openWallet}
+          onManage={navigation.openWallet}
           onRetry={model.refresh}
         />
 
         <ActivityCard
-          activity={model.activity}
-          pending={model.activityPending}
-          error={model.activityError}
-          currency={model.activityCurrency}
-          range={model.range}
-          chunks={model.chunks}
-          selectedChunk={model.selectedChunk}
+          activity={activity.data}
+          pending={activity.pending}
+          error={activity.error}
+          currency={activity.currency}
+          range={activity.range}
+          chunks={activity.chunks}
+          selectedChunk={activity.selectedChunk}
           locale={model.locale}
           t={model.t}
-          onRangeChange={model.setRange}
-          onSelectChunk={model.selectChunk}
+          onRangeChange={activity.setRange}
+          onSelectChunk={activity.selectChunk}
           onRetry={model.refresh}
         />
 
         <RecentActivityCard
-          entries={model.entries}
-          pending={model.historyPending}
-          error={model.historyError}
+          entries={history.entries}
+          pending={history.pending}
+          error={history.error}
           locale={model.locale}
           t={model.t}
-          onOpen={model.openTransaction}
-          onViewAll={model.openTransactions}
+          onOpen={navigation.openTransaction}
+          onViewAll={navigation.openTransactions}
         />
 
         <QuickActionsCard
           t={model.t}
-          onSend={model.openSend}
-          onRequest={model.openRequest}
-          onWallet={model.openWallet}
-          onTransactions={model.openTransactions}
-          onDisputes={model.openDisputes}
-          onSettings={model.openSettings}
+          onSend={navigation.openSend}
+          onRequest={navigation.openRequest}
+          onWallet={navigation.openWallet}
+          onTransactions={navigation.openTransactions}
+          onDisputes={navigation.openDisputes}
+          onSettings={navigation.openSettings}
         />
 
         <OperationsCard
-          isAdmin={model.isAdmin}
+          isAdmin={identity.isAdmin}
           t={model.t}
-          onOpenAdmin={model.openAdmin}
-          onOpenDisputes={model.openDisputes}
-          onOpenSettings={model.openSettings}
+          onOpenAdmin={navigation.openAdmin}
+          onOpenDisputes={navigation.openDisputes}
+          onOpenSettings={navigation.openSettings}
         />
 
-        <SetupGuideCard isAdmin={model.isAdmin} onOpenAdmin={model.openAdmin} />
+        <SetupGuideCard isAdmin={identity.isAdmin} onOpenAdmin={navigation.openAdmin} />
 
         <MoreToolsCard
           t={model.t}
-          onNotifications={model.openNotifications}
-          onJobs={model.openJobs}
-          onAgent={model.openAgent}
+          onNotifications={navigation.openNotifications}
+          onJobs={navigation.openJobs}
+          onAgent={navigation.openAgent}
         />
       </View>
     </ScrollView>

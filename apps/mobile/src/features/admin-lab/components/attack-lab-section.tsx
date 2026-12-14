@@ -4,12 +4,15 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/features/admin-users/components/admin-ui";
 import { riskFeedEvents } from "../model";
-import { useAttackLab } from "../use-attack-lab";
+import type { AttackLabModel } from "../use-attack-lab";
 import { ScenarioList } from "./scenario-list";
-import { ComparisonPanel, RecentRuns, RiskFeed, StepTimeline, VerdictPanel } from "./run-panels";
+import { ComparisonPanel } from "./comparison-panel";
+import { RecentRuns } from "./recent-runs";
+import { RiskFeed } from "./risk-feed";
+import { StepTimeline } from "./step-timeline";
+import { VerdictPanel } from "./verdict-panel";
 
-export function AttackLabSection(): React.JSX.Element {
-  const model = useAttackLab();
+export function AttackLabSection({ model }: { model: AttackLabModel }): React.JSX.Element {
   const { t, locale, data, state, actions } = model;
   return (
     <View className="gap-4">

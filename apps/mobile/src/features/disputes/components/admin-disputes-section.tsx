@@ -3,14 +3,19 @@
 import type * as React from "react";
 import { Text, View } from "react-native";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useAdminDisputes } from "../use-admin-disputes";
+import type { useAdminDisputes } from "../use-admin-disputes";
 import { AdminQueue } from "./admin-queue";
 import { AdminResolveForm } from "./admin-resolve-form";
 import { DisputeSummary } from "./dispute-summary";
 import { DisputeTimeline } from "./dispute-timeline";
 
-export function AdminDisputesSection({ t }: { t: (key: string) => string }): React.JSX.Element {
-  const admin = useAdminDisputes();
+export function AdminDisputesSection({
+  t,
+  model: admin,
+}: {
+  t: (key: string) => string;
+  model: ReturnType<typeof useAdminDisputes>;
+}): React.JSX.Element {
   const selected = admin.selected.item;
 
   return (

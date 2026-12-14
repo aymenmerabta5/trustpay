@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { usePlatformI18n } from "@/lib/i18n";
 import { addBankAccount, createTopup, createWithdrawal, removeBankAccount } from "./mutations";
-import { newIdempotencyKey, parseWalletAmountMinor } from "./model";
+import { newIdempotencyKey, parseWalletAmountMinor, walletErrorKey } from "./model";
 import {
   useBankAccounts,
   useHistory,
@@ -35,18 +35,6 @@ type WalletAction =
     }
   | { kind: "addBank"; label: string; accountNumberMasked: string; currency: string }
   | { kind: "removeBank"; bankAccountId: string };
-
-const ERROR_KEYS: Record<string, string> = {
-  WALLET_INSUFFICIENT_FUNDS: "errors.insufficientFunds",
-  WALLET_BANK_ACCOUNT_REQUIRED: "errors.bankAccountRequired",
-  WALLET_BANK_ACCOUNT_NOT_FOUND: "errors.bankAccountNotFound",
-  WALLET_BANK_CURRENCY_MISMATCH: "errors.bankCurrencyMismatch",
-  WALLET_RISK_BLOCKED: "errors.riskBlocked",
-  WALLET_RISK_CHALLENGE_REQUIRED: "errors.riskBlocked",
-  WALLET_RISK_HOLD: "errors.riskBlocked",
-  WALLET_UNAUTHENTICATED: "errors.unauthorized",
-  WALLET_IDEMPOTENCY_CONFLICT: "errors.conflict",
-};
 
 export function useWalletWorkspace() {
   const t = useWalletTranslations();
@@ -96,7 +84,7 @@ export function useWalletWorkspace() {
         }
       },
       onError: (error) => {
-        const key = ERROR_KEYS[walletErrorCode(error)];
+        const key = walletErrorKey(walletErrorCode(error));
         setFormError(key ? t(key) : t("errors.generic"));
       },
     },

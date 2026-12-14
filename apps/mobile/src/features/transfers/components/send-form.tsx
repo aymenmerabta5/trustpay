@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { SUPPORTED_CURRENCIES } from "../models";
 import type { SendFlow, SendFormValues } from "../models";
 import { CurrencyChips, type CurrencyOption } from "./currency-chips";
-import { DetailRow } from "./detail-row";
+import { SendReview } from "./send-review";
 
 const CURRENCY_OPTIONS: CurrencyOption[] = SUPPORTED_CURRENCIES.map((currency) => ({
   value: currency,
@@ -60,42 +60,7 @@ export function SendForm({
   t: (key: string) => string;
 }): React.JSX.Element {
   if (flow.step === "review") {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("send.title")}</CardTitle>
-        </CardHeader>
-        <CardContent className="gap-3">
-          <DetailRow label={t("send.recipientLabel")} value={form.recipientIdentifier} />
-          <DetailRow label={t("send.amountLabel")} value={form.formattedAmount ?? "—"} />
-          <DetailRow label={t("send.currencyLabel")} value={form.currency} />
-          {form.isCrossCurrency ? (
-            <DetailRow label={t("send.recipientCurrencyLabel")} value={form.recipientCurrency} />
-          ) : null}
-          {form.isCrossCurrency ? (
-            <Text className="text-sm text-muted-foreground">{t("send.fxFeeNote")}</Text>
-          ) : null}
-          <View className="flex-row gap-2">
-            <Button
-              variant="outline"
-              className="flex-1"
-              disabled={flow.pending}
-              onPress={flow.back}
-            >
-              {t("send.back")}
-            </Button>
-            <Button
-              className="flex-1"
-              disabled={flow.pending}
-              isLoading={flow.pending}
-              onPress={flow.submit}
-            >
-              {flow.pending ? t("send.sending") : t("send.confirmSend")}
-            </Button>
-          </View>
-        </CardContent>
-      </Card>
-    );
+    return <SendReview form={form} flow={flow} t={t} />;
   }
   return (
     <Card>

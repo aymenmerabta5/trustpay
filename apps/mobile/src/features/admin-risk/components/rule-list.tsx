@@ -22,8 +22,8 @@ export function RuleList({
     | "retry"
     | "selectRule"
     | "toggleRule"
-    | "pendingRuleId"
-    | "toggleErrorText"
+    | "pending"
+    | "error"
   >;
 }): React.JSX.Element {
   const { t } = model;
@@ -41,10 +41,10 @@ export function RuleList({
             onRetry={model.retry}
           />
         ) : null}
-        {model.toggleErrorText ? (
+        {model.error.toggle ? (
           <Alert accessibilityRole="alert" variant="destructive">
             <AlertTitle>{t("rules.toggleErrorTitle")}</AlertTitle>
-            <AlertDescription>{model.toggleErrorText}</AlertDescription>
+            <AlertDescription>{model.error.toggle}</AlertDescription>
           </Alert>
         ) : null}
         {model.isLoading ? <LoadingBlock label={t("common.loading")} /> : null}
@@ -52,7 +52,7 @@ export function RuleList({
           <EmptyState title={t("rules.empty")} />
         ) : null}
         {model.items.map((rule) => {
-          const busy = model.pendingRuleId === rule.id;
+          const busy = model.pending.ruleId === rule.id;
           const selected = rule.id === model.selected?.id;
           return (
             <View key={rule.id} className="gap-2 rounded-lg border border-border p-3">

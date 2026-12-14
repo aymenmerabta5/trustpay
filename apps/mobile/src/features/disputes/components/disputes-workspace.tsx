@@ -5,7 +5,7 @@ import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { useDisputesPage } from "../use-disputes";
-import { AdminDisputesSection } from "./admin-disputes-section";
+import { AdminDisputesWorkspace } from "../admin-disputes-workspace";
 import { DisputeList } from "./dispute-list";
 import { OpenDisputeForm } from "./open-dispute-form";
 
@@ -72,7 +72,7 @@ export function DisputesWorkspace({
 
         <DisputeList list={ws.list} t={t} />
 
-        {isAdmin ? <AdminDisputesSection t={t} /> : null}
+        {isAdmin ? <AdminDisputesWorkspace t={t} /> : null}
       </View>
     </ScrollView>
   );

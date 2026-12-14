@@ -6,12 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import {
-  EmptyState,
-  FormField,
-  LoadingBlock,
-  OptionChips,
-} from "@/features/admin-users/components/admin-ui";
+import { EmptyState, FormField, LoadingBlock } from "@/features/admin-users/components/admin-ui";
+import { OptionChips } from "@/features/admin-users/components/option-chips";
 import { blacklistEntryKey, blacklistKindKey } from "../model";
 import type { BlacklistModel } from "../use-blacklist";
 import type { BlacklistKind } from "../types";

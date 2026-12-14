@@ -4,13 +4,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import {
   EmptyState,
-  FormField,
   LoadingBlock,
-  OptionChips,
   SectionHeading,
 } from "@/features/admin-users/components/admin-ui";
 import {
@@ -21,10 +18,15 @@ import {
   resolutionKey,
   statusKey,
 } from "../model";
-import { useAdminDisputes } from "../use-admin-disputes";
+import type { useAdminDisputes } from "../use-admin-disputes";
+import { AdminQueueCard } from "./admin-queue-card";
+import { AdminResolveCard } from "./admin-resolve-card";
 
-export function AdminDisputesSection(): React.JSX.Element {
-  const model = useAdminDisputes();
+export function AdminDisputesSection({
+  model,
+}: {
+  model: ReturnType<typeof useAdminDisputes>;
+}): React.JSX.Element {
   const { t, locale, queue, selected, form, flow } = model;
   const item = selected.item;
   return (
@@ -38,50 +40,7 @@ export function AdminDisputesSection(): React.JSX.Element {
         </Alert>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("admin.queueTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent className="gap-3">
-          {queue.error ? (
-            <View className="items-start gap-2">
-              <Text accessibilityRole="alert" className="text-sm text-destructive">
-                {queue.error}
-              </Text>
-              <Button size="sm" variant="outline" onPress={queue.retry}>
-                {t("common.retry")}
-              </Button>
-            </View>
-          ) : queue.loading && queue.items.length === 0 ? (
-            <LoadingBlock label={t("common.loading")} />
-          ) : queue.items.length === 0 ? (
-            <EmptyState title={t("admin.empty")} />
-          ) : (
-            queue.items.map((dispute) => {
-              const isSelected = dispute.id === queue.selectedId;
-              return (
-                <Button
-                  key={dispute.id}
-                  variant={isSelected ? "secondary" : "outline"}
-                  accessibilityState={{ selected: isSelected }}
-                  className="h-auto min-h-11 justify-start py-2"
-                  onPress={() => queue.select(dispute.id)}
-                >
-                  <View className="flex-1 flex-row flex-wrap items-center gap-2">
-                    <Text className="font-medium">
-                      {formatDisputeAmount(dispute.amountMinor, dispute.currency, locale)}
-                    </Text>
-                    <Badge variant="outline">{t(statusKey(dispute.status))}</Badge>
-                    <Text className="text-sm text-muted-foreground">
-                      {t(reasonKey(dispute.reasonCode))}
-                    </Text>
-                  </View>
-                </Button>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
+      <AdminQueueCard queue={queue} locale={locale} t={t} />
 
       {!item ? (
         selected.loading ? (
@@ -151,52 +110,7 @@ export function AdminDisputesSection(): React.JSX.Element {
             </CardContent>
           </Card>
 
-          {selected.canResolve ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t("admin.resolveTitle")}</CardTitle>
-              </CardHeader>
-              <CardContent className="gap-3">
-                <OptionChips
-                  label={t("admin.resolutionLabel")}
-                  options={form.resolutionOptions}
-                  value={form.resolution}
-                  disabled={flow.pending}
-                  onChange={form.setResolution}
-                />
-                {form.resolution === "split" ? (
-                  <FormField label={t("admin.buyerAmountLabel")}>
-                    <Input
-                      value={form.buyerAmount}
-                      onChangeText={form.setBuyerAmount}
-                      keyboardType="decimal-pad"
-                      editable={!flow.pending}
-                    />
-                  </FormField>
-                ) : null}
-                <FormField label={t("admin.noteLabel")}>
-                  <Input
-                    value={form.note}
-                    onChangeText={form.setNote}
-                    multiline
-                    numberOfLines={3}
-                    maxLength={4000}
-                    editable={!flow.pending}
-                    className="h-24 py-2"
-                    textAlignVertical="top"
-                  />
-                </FormField>
-                <Button
-                  className="self-start"
-                  disabled={flow.pending}
-                  isLoading={flow.pending}
-                  onPress={flow.resolveSelected}
-                >
-                  {flow.pending ? t("admin.resolving") : t("admin.resolveSubmit")}
-                </Button>
-              </CardContent>
-            </Card>
-          ) : null}
+          {selected.canResolve ? <AdminResolveCard form={form} flow={flow} /> : null}
         </>
       )}
     </View>

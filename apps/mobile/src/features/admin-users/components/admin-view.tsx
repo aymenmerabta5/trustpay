@@ -10,29 +10,32 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n";
-import { AdminDisputesSection } from "@/features/admin-disputes/components/admin-disputes-section";
-import { AttackLabSection } from "@/features/admin-lab/components/attack-lab-section";
-import { AuditSection } from "@/features/admin-metrics/components/audit-section";
-import { MetricsSection } from "@/features/admin-metrics/components/metrics-section";
-import { FraudSection } from "@/features/admin-risk/components/fraud-section";
-import { RulesSection } from "@/features/admin-risk/components/rules-section";
-import { useAdminRefresh, type useAdminIdentity } from "../queries";
-import { AdminUsersSection } from "./users-section";
+import { AdminDisputesWorkspace } from "@/features/admin-disputes/admin-disputes-workspace";
+import { AttackLabWorkspace } from "@/features/admin-lab/attack-lab-workspace";
+import { AuditWorkspace } from "@/features/admin-metrics/audit-workspace";
+import { MetricsWorkspace } from "@/features/admin-metrics/metrics-workspace";
+import { FraudWorkspace } from "@/features/admin-risk/fraud-workspace";
+import { RulesWorkspace } from "@/features/admin-risk/rules-workspace";
+import type { useAdminIdentity } from "../queries";
+import { UsersWorkspace } from "../users-workspace";
 
 const ADMIN_SECTIONS = ["users", "fraud", "rules", "disputes", "lab", "metrics", "audit"] as const;
 type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
 export function AdminView({
   identity,
+  refreshing,
+  refresh,
 }: {
   identity: ReturnType<typeof useAdminIdentity>;
+  refreshing: boolean;
+  refresh: () => Promise<void>;
 }): React.JSX.Element {
   const t = useTranslations("adminUsers");
   const common = useTranslations("common");
   const header = useTranslations("header");
   const trustpay = useTranslations("trustpay");
   const [section, setSection] = React.useState<AdminSection>("users");
-  const { refreshing, refresh } = useAdminRefresh();
 
   if (identity.sessionPending || (identity.hasSession && identity.applicationPending)) {
     return (
@@ -96,25 +99,25 @@ export function AdminView({
               </TabsList>
             </ScrollView>
             <TabsContent value="users">
-              <AdminUsersSection isAdmin={identity.isAdmin} />
+              <UsersWorkspace isAdmin={identity.isAdmin} />
             </TabsContent>
             <TabsContent value="fraud">
-              <FraudSection />
+              <FraudWorkspace />
             </TabsContent>
             <TabsContent value="rules">
-              <RulesSection />
+              <RulesWorkspace />
             </TabsContent>
             <TabsContent value="disputes">
-              <AdminDisputesSection />
+              <AdminDisputesWorkspace />
             </TabsContent>
             <TabsContent value="lab">
-              <AttackLabSection />
+              <AttackLabWorkspace />
             </TabsContent>
             <TabsContent value="metrics">
-              <MetricsSection />
+              <MetricsWorkspace />
             </TabsContent>
             <TabsContent value="audit">
-              <AuditSection />
+              <AuditWorkspace />
             </TabsContent>
           </Tabs>
           <Text className="border-t border-border pt-4 text-xs leading-5 text-muted-foreground">
