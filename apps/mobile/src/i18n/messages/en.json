@@ -551,10 +551,10 @@
     }
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Wallet balance",
     "welcome": "Welcome, {name}.",
     "role": "Role: {role}",
-    "description": "Project structure, account tools, and commands for checking your workspace.",
+    "description": "Your simulated available balances.",
     "authenticatedTitle": "Welcome back, {name}",
     "authenticatedDescription": "Manage your account, billing, and modules.",
     "unauthenticatedTitle": "Your workspace, ready when you are",
@@ -656,7 +656,11 @@
       "quickActionsTitle": "Quick actions",
       "billingTitle": "Billing",
       "settingsTitle": "Settings"
-    }
+    },
+    "openWallet": "Open wallet",
+    "unavailable": "Balance unavailable right now.",
+    "empty": "No wallets yet.",
+    "held": "Held:"
   },
   "recovery": {
     "forgotPassword": {
@@ -1007,11 +1011,7 @@
       "shortDescription": "The page does not exist.",
       "backHome": "Back to home"
     },
-    "unauthorized": {
-      "title": "Unauthorized",
-      "description": "Please sign in to access this resource.",
-      "signIn": "Sign in"
-    },
+    "unauthorized": "You need to sign in to continue.",
     "forbidden": {
       "title": "Forbidden",
       "description": "You do not have permission to access this resource.",
@@ -1025,7 +1025,16 @@
       "description": "This service is temporarily unavailable. Please try again later.",
       "accessLabel": "Maintenance access token",
       "accessAction": "Continue securely"
-    }
+    },
+    "invalidAmount": "Enter a valid amount greater than zero.",
+    "invalidBankAccount": "Enter a label and a masked account number of at least 4 characters.",
+    "insufficientFunds": "Insufficient available balance for this withdrawal.",
+    "bankAccountRequired": "Add a test bank account for this currency first.",
+    "bankAccountNotFound": "That test bank account was not found.",
+    "bankCurrencyMismatch": "The bank account currency does not match the wallet currency.",
+    "riskBlocked": "This operation was stopped by risk policy.",
+    "conflict": "This request conflicts with an earlier one. Please review and try again.",
+    "generic": "The operation could not be completed. Please try again."
   },
   "metadata": {
     "siteTitle": "GhostInit App",
@@ -1416,5 +1425,606 @@
       "footerTagline": "TrustPay — simulated payments, no real money.",
       "footerDisclaimer": "Simulated — no real money. TrustPay holds no real funds and uses no real banks, cards, KYC, or payment providers."
     }
+  },
+  "appShell": {
+    "deepLink": {
+      "payTitle": "Opening checkout",
+      "payOpening": "Opening checkout…",
+      "requestTitle": "Opening payment request",
+      "requestOpening": "Opening request…",
+      "tokenLabel": "Link code",
+      "invalidTitle": "Link unavailable",
+      "invalidDescription": "This link is missing its payment code or the code isn't valid. Ask for a new link.",
+      "continueToDashboard": "Go to dashboard",
+      "shellNote": "This link opened the TrustPay shell. The full screen is wired by its owning slice."
+    }
+  },
+  "biometric": {
+    "title": "Unlock TrustPay",
+    "description": "Confirm it's you to open your TrustPay wallet.",
+    "unavailableDescription": "Biometric unlock isn't available on this device yet. You can continue with your signed-in session.",
+    "continue": "Continue",
+    "unlock": "Unlock",
+    "fallbackNote": "Simulated — no real money."
+  },
+  "checkout": {
+    "pay": {
+      "title": "Pay with TrustPay",
+      "description": "Review this simulated payment and pay it from your TrustPay wallet. No real money moves.",
+      "merchant": "Merchant",
+      "amount": "Amount",
+      "amountLabel": "Amount",
+      "guestEmailLabel": "Email for your invoice (optional)",
+      "guestEmailHint": "New to TrustPay? Use your email — after paying you can create an account to see your invoice and history.",
+      "pay": "Pay now",
+      "paying": "Paying…",
+      "paidTitle": "Payment complete",
+      "paidDescription": "This checkout is paid. Thank you.",
+      "invoiceReady": "Invoice",
+      "expiredTitle": "This link has expired",
+      "closedTitle": "This link is closed",
+      "notFound": "This payment link was not found.",
+      "unavailable": "This payment link could not be loaded."
+    },
+    "receipt": {
+      "amount": "Amount",
+      "fee": "Merchant fee",
+      "net": "Merchant receives",
+      "reference": "Reference"
+    },
+    "scan": {
+      "title": "Scan or paste a payment link",
+      "description": "Point your camera at a merchant QR code in a full build, or paste the payment link here to open the same checkout.",
+      "cameraTodoTitle": "Camera coming soon",
+      "cameraTodoDescription": "Live QR scanning is not available in this build yet. Paste the link or type the payment code below.",
+      "manualTitle": "Paste payment link",
+      "manualDescription": "Paste a TrustPay pay link (or its code) and continue.",
+      "placeholder": "https://…/pay/<code> or <code>",
+      "open": "Open payment",
+      "paste": "Paste from clipboard",
+      "invalid": "That does not look like a TrustPay payment link. Check the code and try again."
+    },
+    "challenge": {
+      "title": "Verification required",
+      "description": "For your protection, this payment needs an extra verification step before it can complete.",
+      "continue": "Complete verification",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalidAmount": "Enter a valid amount greater than zero.",
+      "insufficientFunds": "Insufficient available balance.",
+      "riskBlocked": "This payment was blocked by risk policy.",
+      "paymentHeld": "This payment is held for review and the funds are frozen.",
+      "alreadyPaid": "This checkout was already paid.",
+      "sessionExpired": "This checkout has expired.",
+      "linkClosed": "This payment link is closed or was already used.",
+      "selfPayment": "You cannot pay your own checkout.",
+      "accountRequired": "Sign in or create a TrustPay account to pay from your wallet."
+    }
+  },
+  "disputes": {
+    "common": {
+      "loading": "Loading…",
+      "retry": "Retry"
+    },
+    "list": {
+      "pageTitle": "Disputes & buyer protection",
+      "title": "Your disputes",
+      "description": "Open a claim on a completed payment, share evidence with the other party, and follow the timeline until an administrator decides.",
+      "empty": "No disputes yet.",
+      "unavailable": "Disputes could not be loaded."
+    },
+    "protection": {
+      "title": "Buyer protection",
+      "body": "Eligible completed payments are covered for 180 days after payment. While a dispute is open or under review, the disputed funds stay frozen in escrow (checkout) or flagged on the payment until the dispute is resolved, withdrawn, or decided. You keep the right to a full refund of the disputed amount when the administrator decides in your favour."
+    },
+    "open": {
+      "title": "Open a dispute",
+      "paymentLabel": "Completed payment",
+      "paymentPlaceholder": "Choose a payment",
+      "paymentsUnavailable": "Completed payments could not be loaded.",
+      "amountLabel": "Disputed amount",
+      "reasonLabel": "Reason",
+      "detailsLabel": "Details (optional)",
+      "detailsPlaceholder": "What went wrong?",
+      "submit": "Open dispute",
+      "submitting": "Opening…",
+      "createdTitle": "Dispute opened",
+      "viewDispute": "View the dispute timeline"
+    },
+    "reasons": {
+      "product_not_received": "Item not received",
+      "not_as_described": "Not as described",
+      "fraud": "Unauthorized or fraud",
+      "duplicate": "Duplicate charge",
+      "credit_not_processed": "Credit not processed",
+      "other": "Other"
+    },
+    "status": {
+      "open": "Open",
+      "under_review": "Under review",
+      "resolved": "Resolved",
+      "withdrawn": "Withdrawn"
+    },
+    "detail": {
+      "title": "Dispute timeline",
+      "back": "Back to disputes",
+      "unavailable": "This dispute could not be loaded.",
+      "unavailableTitle": "Dispute unavailable",
+      "timelineTitle": "Timeline",
+      "timelineEmpty": "No activity yet.",
+      "timelineUnavailable": "Timeline could not be loaded.",
+      "evidenceLink": "View evidence",
+      "reason": "Reason",
+      "dueAt": "Response due",
+      "resolutionNote": "Decision note",
+      "freezeNote": "Disputed funds remain frozen while this dispute is open or under review.",
+      "escalate": "Escalate for review",
+      "updated": "Updated",
+      "evidenceSent": "Evidence added to the timeline.",
+      "messageSent": "Message added to the timeline.",
+      "escalatedNotice": "The dispute is now under review. Evidence submissions are closed.",
+      "evidenceTitle": "Add evidence",
+      "evidenceBodyLabel": "Evidence description",
+      "evidenceUrlLabel": "Evidence link (photo or file URL, optional)",
+      "evidenceSubmit": "Submit evidence",
+      "messageTitle": "Message the other party",
+      "messageLabel": "Message",
+      "messageSubmit": "Send message",
+      "closedNote": "Evidence and messages are closed for this dispute.",
+      "actors": {
+        "buyer": "Buyer",
+        "seller": "Seller",
+        "admin": "Administrator",
+        "party": "Party"
+      }
+    },
+    "admin": {
+      "title": "Dispute review queue",
+      "description": "Administrators only. Review the timeline, then refund the buyer, release the funds to the seller, or split the disputed amount.",
+      "queueTitle": "Disputes",
+      "empty": "No disputes in the queue.",
+      "unavailable": "Disputes could not be loaded.",
+      "selectHint": "Select a dispute to review its timeline.",
+      "openedBy": "Opened by",
+      "resolveTitle": "Resolve dispute",
+      "resolutionLabel": "Outcome",
+      "resolutions": {
+        "resolved_buyer": "Refund buyer",
+        "resolved_seller": "Release to seller",
+        "split": "Split"
+      },
+      "buyerAmountLabel": "Amount back to buyer",
+      "noteLabel": "Decision note",
+      "resolveSubmit": "Resolve dispute",
+      "resolving": "Resolving…"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "alreadyOpen": "This payment already has an open dispute.",
+      "notEligible": "This payment is not eligible for a dispute.",
+      "paymentNotFound": "The referenced payment was not found.",
+      "forbidden": "You are not allowed to do this.",
+      "invalidAmount": "The amount is invalid.",
+      "invalidInput": "Please check your input.",
+      "closed": "This dispute is closed for that action.",
+      "notFound": "This dispute was not found.",
+      "riskBlocked": "Risk policy blocked this action.",
+      "resolutionFailed": "The resolution could not be posted. Check available balances and try again."
+    }
+  },
+  "lifecycle": {
+    "page": {
+      "title": "Recurring payments & refunds",
+      "description": "Scheduled payments to merchants and the refunds you requested or need to review. All amounts are simulated."
+    },
+    "recurring": {
+      "title": "Your recurring payments",
+      "empty": "No recurring payments yet.",
+      "createTitle": "New recurring payment",
+      "merchantLabel": "Merchant ID",
+      "merchantPlaceholder": "Merchant identifier",
+      "amountLabel": "Amount",
+      "currencyLabel": "Currency",
+      "intervalLabel": "Every",
+      "create": "Create recurring payment",
+      "creating": "Creating…",
+      "pause": "Pause",
+      "resume": "Resume",
+      "cancel": "Cancel",
+      "nextRun": "Next run",
+      "lastRun": "Last run",
+      "history": "Run history",
+      "runReason": "Reason",
+      "unavailable": "Recurring payments could not be loaded.",
+      "intervals": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "year": "Year"
+      }
+    },
+    "refunds": {
+      "title": "Refunds",
+      "empty": "No refunds yet.",
+      "requestAction": "Request a refund",
+      "dialogTitle": "Request a refund",
+      "dialogDescription": "Ask for money back on this completed payment. The other party reviews your request; the original fee is returned pro-rata when the refund covers only part of the payment.",
+      "amountLabel": "Refund amount",
+      "reasonLabel": "Reason (optional)",
+      "submit": "Send refund request",
+      "submitting": "Sending…",
+      "cancel": "Cancel",
+      "approve": "Approve refund",
+      "reject": "Reject",
+      "unavailable": "Refunds could not be loaded."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalidAmount": "Enter a valid amount greater than zero.",
+      "exceedsCaptured": "Refunds cannot exceed the captured amount of the original payment.",
+      "disputed": "An open dispute blocks refunds on this payment.",
+      "forbidden": "You are not allowed to perform this action.",
+      "notEligible": "This payment cannot be refunded.",
+      "riskBlocked": "This action was blocked by risk policy.",
+      "insufficientFunds": "Insufficient available balance.",
+      "merchantNotFound": "Merchant was not found.",
+      "invalidState": "This action is not available in the current state."
+    },
+    "status": {
+      "requested": "Refund requested",
+      "approved": "Refund approved",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "active": "Active",
+      "paused": "Paused",
+      "cancelled": "Cancelled",
+      "ended": "Ended",
+      "failed": "Failed",
+      "pending": "Pending"
+    }
+  },
+  "merchantMobile": {
+    "title": "Merchant",
+    "description": "Your sales and payouts at a glance. Simulated — no real money. Manage products and invoices on the web.",
+    "unavailable": "Merchant unavailable",
+    "unavailableDescription": "Your merchant data could not be loaded. Please try again.",
+    "retry": "Retry",
+    "notMerchantTitle": "Not a merchant yet",
+    "notMerchantDescription": "Create a merchant profile on the web to sell products, issue invoices and receive payouts.",
+    "profile": {
+      "slug": "Slug",
+      "currency": "Currency",
+      "fee": "Fee"
+    },
+    "products": {
+      "title": "Products",
+      "description": "Sellable items and their payment links.",
+      "empty": "No products yet.",
+      "linkLabel": "Payment link"
+    },
+    "sales": {
+      "title": "Sales",
+      "description": "Invoices settled net of fees.",
+      "empty": "No sales yet.",
+      "gross": "Gross",
+      "fee": "Fee"
+    },
+    "payouts": {
+      "title": "Payouts",
+      "description": "Withdrawals from your merchant wallet to your simulated bank.",
+      "empty": "No payouts yet."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "profiles": {
+    "identityTitle": "TrustPay identity",
+    "identityDescription": "Your public @username is how other people find and pay you. Your display name and avatar appear on receipts.",
+    "usernameLabel": "@username",
+    "usernamePlaceholder": "alice",
+    "usernameHint": "3–32 characters: lowercase letters, digits and underscores. Reserved names cannot be claimed.",
+    "displayNameLabel": "Display name",
+    "phoneLabel": "Phone",
+    "localeLabel": "Locale",
+    "avatarLabel": "Avatar image",
+    "avatarHint": "Upload an image to use as your avatar.",
+    "avatarSet": "An avatar is set.",
+    "save": "Save identity",
+    "saving": "Saving…",
+    "clearAvatar": "Remove avatar",
+    "saved": "Identity saved",
+    "kycTitle": "Identity verification (KYC)",
+    "kycDescription": "Simulated verification: upload an ID document and an administrator reviews it. Verified accounts get higher limits.",
+    "kycStatusLabel": "Verification status",
+    "kycNotSubmitted": "Not submitted",
+    "kycPending": "Pending review",
+    "kycVerified": "Verified",
+    "kycRejected": "Rejected — submit a new document",
+    "documentTypeLabel": "Document type",
+    "docTypePassport": "Passport",
+    "docTypeIdCard": "ID card",
+    "docTypeDriversLicense": "Driver's license",
+    "docTypeSelfie": "Selfie",
+    "docTypeProofOfAddress": "Proof of address",
+    "documentFileLabel": "Document file (image or PDF)",
+    "documentSubmit": "Submit document",
+    "documentSubmitting": "Submitting…",
+    "documentSubmitted": "Document submitted for review",
+    "documentsTitle": "Your documents",
+    "documentsEmpty": "No documents submitted yet.",
+    "docPending": "Pending",
+    "docApproved": "Approved",
+    "docRejected": "Rejected",
+    "securityTitle": "Security center",
+    "securityDescription": "Two-factor status and your active sessions/devices. Manage sessions in the security settings below.",
+    "twoFactorEnabled": "Two-factor authentication is on",
+    "twoFactorDisabled": "Two-factor authentication is off",
+    "sessionsActive": "{count} active session(s)",
+    "currentDevice": "This device",
+    "noSessions": "No active sessions reported.",
+    "contactsTitle": "Contacts & beneficiaries",
+    "contactsDescription": "People you pay often. Blocked contacts cannot be paid until unblocked.",
+    "recentsTitle": "Recent recipients",
+    "identifierLabel": "Username, email or phone",
+    "identifierPlaceholder": "@alice, alice@example.test or +2126…",
+    "contactLabelLabel": "Label (optional)",
+    "trustedLabel": "Trusted contact",
+    "addContact": "Add contact",
+    "addingContact": "Adding…",
+    "contactsEmpty": "No contacts yet. Add someone by @username, email or phone.",
+    "trusted": "Trusted",
+    "blocked": "Blocked",
+    "block": "Block",
+    "unblock": "Unblock",
+    "remove": "Remove",
+    "makeTrusted": "Mark trusted",
+    "makeUntrusted": "Remove trust",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "errorTitle": "Something went wrong",
+    "usernameTaken": "That username is already taken.",
+    "usernameReserved": "That username is reserved.",
+    "usernameInvalid": "That username is invalid.",
+    "contactExists": "That contact already exists.",
+    "contactNotFound": "We could not find that contact.",
+    "contactSelf": "You cannot add yourself as a contact.",
+    "contactBlocked": "That contact is blocked — unblock it first.",
+    "kycAlreadyVerified": "Your identity is already verified.",
+    "kycInvalidTransition": "This document can no longer be changed.",
+    "invalidDocument": "Documents must be images or PDFs.",
+    "storageInvalid": "That file could not be verified for your account.",
+    "genericError": "This could not be saved. Please retry."
+  },
+  "risk": {
+    "challenge": {
+      "title": "Confirm it's you",
+      "description": "This payment needs step-up verification before it can continue.",
+      "amount": "Amount",
+      "reason": "Reason",
+      "score": "Risk score",
+      "expiresAt": "Code expires at {time}",
+      "codeLabel": "6-digit code",
+      "codePlaceholder": "123456",
+      "codeRequired": "Enter the 6-digit code",
+      "verify": "Verify and continue",
+      "success": "Verified. Your payment will continue.",
+      "alreadyVerified": "This challenge was already completed.",
+      "consumed": "This challenge has already been used.",
+      "expired": "This code has expired. Start the payment again.",
+      "locked": "Too many wrong attempts. Start the payment again.",
+      "invalidCode": "That code is incorrect. Try again.",
+      "loadError": "Could not load this verification challenge.",
+      "loading": "Loading verification…",
+      "retry": "Retry"
+    }
+  },
+  "transfers": {
+    "send": {
+      "title": "Send money",
+      "description": "Send simulated money to another TrustPay account by username, email, or phone.",
+      "recipientLabel": "Recipient (@username, email, or phone)",
+      "recipientPlaceholder": "@username",
+      "amountLabel": "Amount",
+      "currencyLabel": "Currency",
+      "recipientCurrencyLabel": "Recipient currency (optional)",
+      "noteLabel": "Note (optional)",
+      "escrowLabel": "Hold funds until the recipient confirms receipt",
+      "continue": "Review",
+      "back": "Back",
+      "confirmSend": "Send now",
+      "sending": "Sending…",
+      "pending": "Pending",
+      "fxFeeNote": "A simulated FX fee may apply for cross-currency sends."
+    },
+    "receipt": {
+      "title": "Payment receipt",
+      "status": "Status",
+      "recipient": "Recipient",
+      "amount": "Amount",
+      "fee": "Fee",
+      "net": "Net received",
+      "reference": "Reference",
+      "heldNote": "Funds are held. They are released when the recipient confirms receipt.",
+      "sendAnother": "Send another payment"
+    },
+    "challenge": {
+      "title": "Verification required",
+      "description": "For your protection, this payment needs an extra verification step before it can complete.",
+      "continue": "Complete verification",
+      "cancel": "Cancel"
+    },
+    "history": {
+      "title": "Your transfers",
+      "empty": "No transfers yet.",
+      "sent": "Sent",
+      "received": "Received",
+      "cancel": "Cancel",
+      "confirmReceipt": "Confirm receipt",
+      "unavailable": "Transfers could not be loaded."
+    },
+    "request": {
+      "title": "Request money",
+      "description": "Ask another TrustPay account for simulated money. Share the link so anyone designated can pay it.",
+      "payerLabel": "Payer (@username, email, or phone, optional)",
+      "amountLabel": "Amount",
+      "currencyLabel": "Currency",
+      "noteLabel": "Note (optional)",
+      "expiryLabel": "Expires in (days)",
+      "create": "Create request",
+      "creating": "Creating…",
+      "linkLabel": "Shareable link",
+      "outgoing": "Requests you made",
+      "incoming": "Requests for you",
+      "empty": "No money requests yet.",
+      "pay": "Pay",
+      "decline": "Decline",
+      "cancel": "Cancel",
+      "unavailable": "Money requests could not be loaded."
+    },
+    "requestPay": {
+      "title": "Money request",
+      "description": "Review and pay this simulated money request.",
+      "requestedBy": "Requested by",
+      "amount": "Amount",
+      "note": "Note",
+      "expires": "Expires",
+      "pay": "Pay now",
+      "paying": "Paying…",
+      "decline": "Decline",
+      "paidTitle": "Request paid",
+      "paidDescription": "This request has been paid. Thank you.",
+      "expiredTitle": "Request expired",
+      "expiredDescription": "This request is no longer payable.",
+      "closedTitle": "Request closed",
+      "closedDescription": "This request can no longer be paid.",
+      "notFound": "This money request was not found.",
+      "unavailable": "This money request could not be loaded."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "selfTransfer": "You cannot send money to yourself.",
+      "recipientNotFound": "Recipient was not found.",
+      "recipientBlocked": "This recipient cannot receive payments.",
+      "insufficientFunds": "Insufficient available balance.",
+      "riskBlocked": "This payment was blocked by risk policy.",
+      "challengeRequired": "Verification is required before this payment can complete.",
+      "paymentHeld": "This payment is held for review and the funds are frozen.",
+      "alreadyPaid": "This request was already paid.",
+      "requestExpired": "This request has expired.",
+      "invalidAmount": "Enter a valid amount greater than zero."
+    },
+    "status": {
+      "pending": "Pending",
+      "completed": "Completed",
+      "failed": "Failed",
+      "held": "Held",
+      "cancelled": "Cancelled",
+      "paid": "Paid",
+      "declined": "Declined",
+      "expired": "Expired"
+    }
+  },
+  "wallet": {
+    "title": "Wallet",
+    "description": "Your simulated balances, test bank accounts and money movements. Simulated — no real money.",
+    "balances": "Balances",
+    "available": "Available",
+    "balance": "Balance",
+    "held": "Held",
+    "topup": "Top up",
+    "withdraw": "Withdraw",
+    "unavailable": "Wallet unavailable",
+    "unavailableDescription": "Your balances could not be loaded. Please try again.",
+    "retry": "Retry",
+    "noWallets": "No wallets yet",
+    "noWalletsDescription": "A simulated wallet will appear here once your account is set up.",
+    "recentActivity": "Recent activity",
+    "recentActivityDescription": "Your latest simulated transactions.",
+    "noActivity": "No activity yet",
+    "noActivityDescription": "Top up your wallet to see your first transaction here."
+  },
+  "topup": {
+    "title": "Top up wallet",
+    "description": "Move simulated money from your test bank account into your wallet.",
+    "submit": "Top up"
+  },
+  "withdraw": {
+    "title": "Withdraw to bank",
+    "description": "Move simulated money from your wallet back to your test bank account.",
+    "submit": "Withdraw"
+  },
+  "money": {
+    "amountLabel": "Amount",
+    "amountPlaceholder": "500.00",
+    "currencyLabel": "Currency",
+    "bankAccountLabel": "Test bank account",
+    "defaultBank": "Default bank account",
+    "noBankAccount": "Add a test bank account for this currency first.",
+    "cancel": "Cancel",
+    "errorTitle": "Something went wrong"
+  },
+  "bank": {
+    "title": "Test bank accounts",
+    "description": "Simulated instruments used for top-ups and withdrawals.",
+    "add": "Add test bank",
+    "addTitle": "Add test bank account",
+    "addDescription": "Add a simulated IBAN or card instrument. Nothing real is stored.",
+    "labelLabel": "Label",
+    "accountNumberLabel": "IBAN / card number (masked display)",
+    "accountNumberPlaceholder": "DE89 •••• 4821",
+    "default": "Default",
+    "remove": "Remove",
+    "empty": "No test bank accounts",
+    "emptyDescription": "Add a simulated bank account to top up your wallet."
+  },
+  "holds": {
+    "title": "Holds",
+    "description": "Funds reserved on your wallets and currently unavailable to spend.",
+    "expires": "expires",
+    "empty": "No active holds",
+    "emptyDescription": "Held funds will appear here while they are reserved."
+  },
+  "transactions": {
+    "title": "Transactions",
+    "description": "Your simulated payment history. Select a transaction for its receipt.",
+    "filters": "Filters",
+    "kindLabel": "Type",
+    "currencyLabel": "Currency",
+    "fromLabel": "From",
+    "toLabel": "To",
+    "allKinds": "All types",
+    "allCurrencies": "All currencies",
+    "empty": "No transactions match",
+    "emptyDescription": "Try different filters, or top up your wallet to create one.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "unavailable": "Transactions unavailable"
+  },
+  "detail": {
+    "back": "Back to transactions",
+    "completed": "Completed",
+    "yourAmount": "Your amount",
+    "currency": "Currency",
+    "reference": "Reference",
+    "entries": "Ledger entries",
+    "entryKind": "Kind",
+    "entryWallet": "Wallet",
+    "entryAmount": "Amount",
+    "balanceAfter": "Balance after",
+    "yours": "Yours",
+    "unavailable": "Transaction unavailable",
+    "unavailableDescription": "This transaction could not be loaded. It may belong to another account."
+  },
+  "kinds": {
+    "topup": "Top-up",
+    "withdrawal": "Withdrawal",
+    "transfer": "Transfer",
+    "checkout": "Checkout payment",
+    "refund": "Refund",
+    "escrow_capture": "Escrow release",
+    "payout": "Payout"
   }
 }

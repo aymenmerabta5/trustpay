@@ -1,11 +1,11 @@
-import arMessages from "./i18n/ar.json";
-import enMessages from "./i18n/en.json";
-import frMessages from "./i18n/fr.json";
+import arMessages from "./messages/ar.json";
+import enMessages from "./messages/en.json";
+import frMessages from "./messages/fr.json";
 
 /**
- * Feature-local `risk` fragment catalogs (Wave 1 convention: mobile ships
- * per-feature i18n/{en,fr,ar}.json and must not edit the shared catalogs;
- * the Wave 3 integrator merges them into the global files).
+ * Feature-local `risk` fragment catalogs (mobile convention: per-feature
+ * messages/{en,fr,ar}.json; Wave 3 integrator folded them into the global
+ * catalogs via apps/mobile/scripts/merge-messages.ts --write).
  */
 export type RiskLocale = "en" | "fr" | "ar";
 

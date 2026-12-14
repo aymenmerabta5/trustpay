@@ -551,10 +551,10 @@
     }
   },
   "dashboard": {
-    "title": "لوحة التحكم",
+    "title": "رصيد المحفظة",
     "welcome": "مرحباً، {name}.",
     "role": "الدور: {role}",
-    "description": "بنية المشروع وأدوات الحساب وأوامر التحقق من مساحة العمل.",
+    "description": "أرصدتكم المتاحة المحاكاة.",
     "authenticatedTitle": "مرحباً بعودتك، {name}",
     "authenticatedDescription": "أدر حسابك والفوترة والوحدات.",
     "unauthenticatedTitle": "مساحة عملك جاهزة عندما تكون جاهزاً",
@@ -656,7 +656,11 @@
       "quickActionsTitle": "إجراءات سريعة",
       "billingTitle": "الفوترة",
       "settingsTitle": "الإعدادات"
-    }
+    },
+    "openWallet": "فتح المحفظة",
+    "unavailable": "الرصيد غير متاح حالياً.",
+    "empty": "لا محافظ بعد.",
+    "held": "المحجوز:"
   },
   "recovery": {
     "forgotPassword": {
@@ -1007,11 +1011,7 @@
       "shortDescription": "هذه الصفحة غير موجودة.",
       "backHome": "العودة إلى الرئيسية"
     },
-    "unauthorized": {
-      "title": "غير مصرح",
-      "description": "يرجى تسجيل الدخول للوصول إلى هذا المورد.",
-      "signIn": "تسجيل الدخول"
-    },
+    "unauthorized": "تحتاجون إلى تسجيل الدخول للمتابعة.",
     "forbidden": {
       "title": "الوصول محظور",
       "description": "ليست لديك صلاحية للوصول إلى هذا المورد.",
@@ -1025,7 +1025,16 @@
       "description": "الخدمة غير متاحة مؤقتًا. يُرجى المحاولة لاحقًا.",
       "accessLabel": "رمز دخول الصيانة",
       "accessAction": "المتابعة بأمان"
-    }
+    },
+    "invalidAmount": "أدخلوا مبلغاً صالحاً أكبر من الصفر.",
+    "invalidBankAccount": "أدخلوا تسمية ورقم حساب مخفياً من 4 أحرف على الأقل.",
+    "insufficientFunds": "الرصيد المتاح غير كافٍ لهذا السحب.",
+    "bankAccountRequired": "أضيفوا أولاً حساباً بنكياً تجريبياً لهذه العملة.",
+    "bankAccountNotFound": "لم يُعثر على ذلك الحساب البنكي التجريبي.",
+    "bankCurrencyMismatch": "عملة الحساب البنكي لا تطابق عملة المحفظة.",
+    "riskBlocked": "أوقفت سياسة المخاطر هذه العملية.",
+    "conflict": "يتعارض هذا الطلب مع طلب سابق. يرجى المراجعة والمحاولة مرة أخرى.",
+    "generic": "تعذّر إتمام العملية. يرجى المحاولة مرة أخرى."
   },
   "metadata": {
     "siteTitle": "تطبيق GhostInit",
@@ -1416,5 +1425,606 @@
       "footerTagline": "TrustPay — مدفوعات محاكاة، بدون أموال حقيقية.",
       "footerDisclaimer": "محاكاة — لا توجد أموال حقيقية. لا يحتفظ TrustPay بأي أموال حقيقية ولا يستخدم أي بنوك أو بطاقات أو تحقق من الهوية (KYC) أو مزوّدي دفع حقيقيين."
     }
+  },
+  "appShell": {
+    "deepLink": {
+      "payTitle": "جارٍ فتح الدفع",
+      "payOpening": "جارٍ فتح الدفع…",
+      "requestTitle": "جارٍ فتح طلب الدفع",
+      "requestOpening": "جارٍ فتح الطلب…",
+      "tokenLabel": "رمز الرابط",
+      "invalidTitle": "الرابط غير متاح",
+      "invalidDescription": "ينقص هذا الرابط رمز الدفع أو أن الرمز غير صالح. اطلب رابطاً جديداً.",
+      "continueToDashboard": "الانتقال إلى لوحة التحكم",
+      "shellNote": "فتح هذا الرابط هيكل TrustPay. الشاشة الكاملة يربطها المكوّن المسؤول عنها."
+    }
+  },
+  "biometric": {
+    "title": "فتح TrustPay",
+    "description": "أكّد هويتك لفتح محفظة TrustPay الخاصة بك.",
+    "unavailableDescription": "فتح القفل بالبصمة غير متاح بعد على هذا الجهاز. يمكنك المتابعة بجلسة تسجيل الدخول الحالية.",
+    "continue": "متابعة",
+    "unlock": "فتح القفل",
+    "fallbackNote": "محاكاة — لا توجد أموال حقيقية."
+  },
+  "checkout": {
+    "pay": {
+      "title": "الدفع عبر TrustPay",
+      "description": "راجع هذه الدفعة المحاكاة وادفعها من محفظة TrustPay الخاصة بك. لا تتحرك أموال حقيقية.",
+      "merchant": "التاجر",
+      "amount": "المبلغ",
+      "amountLabel": "المبلغ",
+      "guestEmailLabel": "البريد الإلكتروني لفاتورتك (اختياري)",
+      "guestEmailHint": "جديد على TrustPay؟ استخدم بريدك الإلكتروني — بعد الدفع يمكنك إنشاء حساب لعرض فاتورتك وسجلك.",
+      "pay": "ادفع الآن",
+      "paying": "جارٍ الدفع…",
+      "paidTitle": "اكتمل الدفع",
+      "paidDescription": "تم دفع هذه العملية. شكرًا لك.",
+      "invoiceReady": "الفاتورة",
+      "expiredTitle": "انتهى هذا الرابط",
+      "closedTitle": "هذا الرابط مغلق",
+      "notFound": "رابط الدفع هذا غير موجود.",
+      "unavailable": "تعذر تحميل رابط الدفع هذا."
+    },
+    "receipt": {
+      "amount": "المبلغ",
+      "fee": "رسوم التاجر",
+      "net": "يستلمه التاجر",
+      "reference": "المرجع"
+    },
+    "scan": {
+      "title": "امسح أو الصق رابط دفع",
+      "description": "في إصدار كامل، وجّه كاميرتك نحو رمز QR الخاص بالتاجر، أو الصق رابط الدفع هنا لفتح نفس عملية الدفع.",
+      "cameraTodoTitle": "الكاميرا قريبًا",
+      "cameraTodoDescription": "مسح QR المباشر غير متاح بعد في هذا الإصدار. الصق الرابط أو اكتب رمز الدفع أدناه.",
+      "manualTitle": "لصق رابط دفع",
+      "manualDescription": "الصق رابط دفع TrustPay (أو رمزه) وتابع.",
+      "placeholder": "https://…/pay/<code> أو <code>",
+      "open": "فتح الدفعة",
+      "paste": "لصق من الحافظة",
+      "invalid": "هذا لا يبدو رابط دفع TrustPay. تحقق من الرمز وحاول مرة أخرى."
+    },
+    "challenge": {
+      "title": "يلزم التحقق",
+      "description": "لحمايتك، تحتاج هذه الدفعة إلى خطوة تحقق إضافية قبل اكتمالها.",
+      "continue": "إكمال التحقق",
+      "cancel": "إلغاء"
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "invalidAmount": "أدخل مبلغًا صالحًا أكبر من صفر.",
+      "insufficientFunds": "الرصيد المتاح غير كافٍ.",
+      "riskBlocked": "تم حظر هذه الدفعة بموجب سياسة المخاطر.",
+      "paymentHeld": "هذه الدفعة قيد المراجعة والأموال مجمدة.",
+      "alreadyPaid": "تم دفع هذه العملية بالفعل.",
+      "sessionExpired": "انتهت صلاحية هذه العملية.",
+      "linkClosed": "رابط الدفع هذا مغلق أو تم استخدامه بالفعل.",
+      "selfPayment": "لا يمكنك دفع عملية الدفع الخاصة بك.",
+      "accountRequired": "سجّل الدخول أو أنشئ حساب TrustPay للدفع من محفظتك."
+    }
+  },
+  "disputes": {
+    "common": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة"
+    },
+    "list": {
+      "pageTitle": "النزاعات وحماية المشتري",
+      "title": "نزاعاتك",
+      "description": "افتح نزاعًا على دفعة مكتملة، وشارك الأدلة مع الطرف الآخر، وتابع الخط الزمني حتى يقرر مسؤول.",
+      "empty": "لا توجد نزاعات بعد.",
+      "unavailable": "تعذر تحميل النزاعات."
+    },
+    "protection": {
+      "title": "حماية المشتري",
+      "body": "تغطي المدفوعات المكتملة المؤهلة لمدة 180 يومًا بعد الدفع. ما دام النزاع مفتوحًا أو قيد المراجعة، تبقى الأموال المتنازع عليها مجمدة في الضمان (للطلبات) أو موسومة على الدفعة حتى يُحل النزاع أو يُسحب أو يُبت فيه. تحتفظ بحقك في استرداد المبلغ المتنازع عليه كاملًا إذا قرر المسؤول لصالحك."
+    },
+    "open": {
+      "title": "فتح نزاع",
+      "paymentLabel": "دفعة مكتملة",
+      "paymentPlaceholder": "اختر دفعة",
+      "paymentsUnavailable": "تعذر تحميل المدفوعات المكتملة.",
+      "amountLabel": "المبلغ المتنازع عليه",
+      "reasonLabel": "السبب",
+      "detailsLabel": "التفاصيل (اختياري)",
+      "detailsPlaceholder": "ما الذي حدث؟",
+      "submit": "فتح النزاع",
+      "submitting": "جارٍ الفتح…",
+      "createdTitle": "تم فتح النزاع",
+      "viewDispute": "عرض الخط الزمني للنزاع"
+    },
+    "reasons": {
+      "product_not_received": "لم يصل المنتج",
+      "not_as_described": "غير مطابق للوصف",
+      "fraud": "غير مصرّح أو احتيال",
+      "duplicate": "خصم مكرر",
+      "credit_not_processed": "لم يُعالج الرصيد",
+      "other": "أخرى"
+    },
+    "status": {
+      "open": "مفتوح",
+      "under_review": "قيد المراجعة",
+      "resolved": "تم الحل",
+      "withdrawn": "تم السحب"
+    },
+    "detail": {
+      "title": "الخط الزمني للنزاع",
+      "back": "العودة إلى النزاعات",
+      "unavailable": "تعذر تحميل هذا النزاع.",
+      "unavailableTitle": "النزاع غير متاح",
+      "timelineTitle": "الخط الزمني",
+      "timelineEmpty": "لا نشاط بعد.",
+      "timelineUnavailable": "تعذر تحميل الخط الزمني.",
+      "evidenceLink": "عرض الدليل",
+      "reason": "السبب",
+      "dueAt": "الرد مستحق قبل",
+      "resolutionNote": "ملاحظة القرار",
+      "freezeNote": "تبقى الأموال المتنازع عليها مجمدة ما دام هذا النزاع مفتوحًا أو قيد المراجعة.",
+      "escalate": "تصعيد للمراجعة",
+      "updated": "تم التحديث",
+      "evidenceSent": "تمت إضافة الدليل إلى الخط الزمني.",
+      "messageSent": "تمت إضافة الرسالة إلى الخط الزمني.",
+      "escalatedNotice": "أصبح النزاع الآن قيد المراجعة. لم تعد الأدلة مقبولة.",
+      "evidenceTitle": "إضافة دليل",
+      "evidenceBodyLabel": "وصف الدليل",
+      "evidenceUrlLabel": "رابط الدليل (صورة أو ملف، اختياري)",
+      "evidenceSubmit": "إرسال الدليل",
+      "messageTitle": "مراسلة الطرف الآخر",
+      "messageLabel": "رسالة",
+      "messageSubmit": "إرسال الرسالة",
+      "closedNote": "الأدلة والرسائل مغلقة لهذا النزاع.",
+      "actors": {
+        "buyer": "المشتري",
+        "seller": "البائع",
+        "admin": "المسؤول",
+        "party": "طرف"
+      }
+    },
+    "admin": {
+      "title": "قائمة مراجعة النزاعات",
+      "description": "للمسؤولين فقط. راجع الخط الزمني، ثم استرد للمشتري أو حرّر الأموال للبائع أو قسّم المبلغ المتنازع عليه.",
+      "queueTitle": "النزاعات",
+      "empty": "لا توجد نزاعات في القائمة.",
+      "unavailable": "تعذر تحميل النزاعات.",
+      "selectHint": "اختر نزاعًا لمراجعة خطه الزمني.",
+      "openedBy": "فتحه",
+      "resolveTitle": "حل النزاع",
+      "resolutionLabel": "النتيجة",
+      "resolutions": {
+        "resolved_buyer": "استرداد للمشتري",
+        "resolved_seller": "تحرير للبائع",
+        "split": "تقسيم"
+      },
+      "buyerAmountLabel": "المبلغ الراجع للمشتري",
+      "noteLabel": "ملاحظة القرار",
+      "resolveSubmit": "حل النزاع",
+      "resolving": "جارٍ الحل…"
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يرجى إعادة المحاولة.",
+      "alreadyOpen": "لهذه الدفعة نزاع مفتوح بالفعل.",
+      "notEligible": "هذه الدفعة غير مؤهلة لنزاع.",
+      "paymentNotFound": "الدفعة المشار إليها غير موجودة.",
+      "forbidden": "غير مسموح لك بهذا الإجراء.",
+      "invalidAmount": "المبلغ غير صالح.",
+      "invalidInput": "يرجى التحقق من إدخالك.",
+      "closed": "هذا النزاع مغلق أمام هذا الإجراء.",
+      "notFound": "هذا النزاع غير موجود.",
+      "riskBlocked": "حظرت سياسة المخاطر هذا الإجراء.",
+      "resolutionFailed": "تعذر ترحيل الحل. تحقق من الأرصدة المتاحة وحاول مجددًا."
+    }
+  },
+  "lifecycle": {
+    "page": {
+      "title": "المدفوعات المتكررة والمبالغ المستردة",
+      "description": "مدفوعات مجدولة للتجار والمبالغ المستردة التي طلبتها أو تحتاج إلى مراجعتها. جميع المبالغ محاكاة."
+    },
+    "recurring": {
+      "title": "مدفوعاتك المتكررة",
+      "empty": "لا توجد مدفوعات متكررة بعد.",
+      "createTitle": "دفعة متكررة جديدة",
+      "merchantLabel": "معرّف التاجر",
+      "merchantPlaceholder": "معرّف التاجر",
+      "amountLabel": "المبلغ",
+      "currencyLabel": "العملة",
+      "intervalLabel": "كل",
+      "create": "إنشاء دفعة متكررة",
+      "creating": "جارٍ الإنشاء…",
+      "pause": "إيقاف مؤقت",
+      "resume": "استئناف",
+      "cancel": "إلغاء",
+      "nextRun": "التشغيل التالي",
+      "lastRun": "آخر تشغيل",
+      "history": "سجل التشغيل",
+      "runReason": "السبب",
+      "unavailable": "تعذر تحميل المدفوعات المتكررة.",
+      "intervals": {
+        "day": "يوم",
+        "week": "أسبوع",
+        "month": "شهر",
+        "year": "سنة"
+      }
+    },
+    "refunds": {
+      "title": "المبالغ المستردة",
+      "empty": "لا توجد مبالغ مستردة بعد.",
+      "requestAction": "طلب استرداد",
+      "dialogTitle": "طلب استرداد",
+      "dialogDescription": "اطلب استرداد هذه الدفعة المكتملة. يراجع الطرف الآخر طلبك؛ وتُعاد الرسوم الأصلية تناسبياً عندما يغطي الاسترداد جزءاً فقط من الدفعة.",
+      "amountLabel": "مبلغ الاسترداد",
+      "reasonLabel": "السبب (اختياري)",
+      "submit": "إرسال طلب الاسترداد",
+      "submitting": "جارٍ الإرسال…",
+      "cancel": "إلغاء",
+      "approve": "الموافقة على الاسترداد",
+      "reject": "رفض",
+      "unavailable": "تعذر تحميل المبالغ المستردة."
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "invalidAmount": "أدخل مبلغاً صالحاً أكبر من صفر.",
+      "exceedsCaptured": "لا يمكن أن تتجاوز المبالغ المستردة المبلغ الملتقط من الدفعة الأصلية.",
+      "disputed": "يمنع نزاع مفتوح الاسترداد على هذه الدفعة.",
+      "forbidden": "غير مسموح لك بتنفيذ هذا الإجراء.",
+      "notEligible": "لا يمكن استرداد هذه الدفعة.",
+      "riskBlocked": "حظرت سياسة المخاطر هذا الإجراء.",
+      "insufficientFunds": "الرصيد المتاح غير كافٍ.",
+      "merchantNotFound": "لم يتم العثور على التاجر.",
+      "invalidState": "هذا الإجراء غير متاح في الحالة الحالية."
+    },
+    "status": {
+      "requested": "تم طلب الاسترداد",
+      "approved": "تمت الموافقة على الاسترداد",
+      "completed": "اكتمل",
+      "rejected": "رُفض",
+      "active": "نشط",
+      "paused": "موقوف مؤقتاً",
+      "cancelled": "ملغى",
+      "ended": "منتهٍ",
+      "failed": "فشل",
+      "pending": "قيد الانتظار"
+    }
+  },
+  "merchantMobile": {
+    "title": "التاجر",
+    "description": "مبيعاتك وتحويلاتك في لمحة. محاكاة — لا أموال حقيقية. أدر المنتجات والفواتير على الويب.",
+    "unavailable": "مساحة التاجر غير متاحة",
+    "unavailableDescription": "تعذّر تحميل بيانات التاجر الخاصة بك. يُرجى المحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "notMerchantTitle": "لست تاجراً بعد",
+    "notMerchantDescription": "أنشئ ملف تاجر على الويب لبيع المنتجات وإصدار الفواتير وتلقي التحويلات.",
+    "profile": {
+      "slug": "المعرّف المختصر",
+      "currency": "العملة",
+      "fee": "الرسم"
+    },
+    "products": {
+      "title": "المنتجات",
+      "description": "منتجات قابلة للبيع وروابط دفعها.",
+      "empty": "لا توجد منتجات بعد.",
+      "linkLabel": "رابط الدفع"
+    },
+    "sales": {
+      "title": "المبيعات",
+      "description": "فواتير سُوّيت صافية من الرسوم.",
+      "empty": "لا توجد مبيعات بعد.",
+      "gross": "الإجمالي",
+      "fee": "الرسم"
+    },
+    "payouts": {
+      "title": "التحويلات",
+      "description": "سحوبات من محفظة التاجر إلى بنكك المحاكى.",
+      "empty": "لا توجد تحويلات بعد."
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
+    }
+  },
+  "profiles": {
+    "identityTitle": "هوية TrustPay",
+    "identityDescription": "اسم المستخدم العام ‎@username‎ هو الطريقة التي يجدك بها الآخرون ويدفعون لك. ويظهر اسم العرض والصورة الرمزية على الإيصالات.",
+    "usernameLabel": "اسم المستخدم ‎@‎",
+    "usernamePlaceholder": "alice",
+    "usernameHint": "من 3 إلى 32 حرفًا: أحرف صغيرة وأرقام وشرطات سفلية. لا يمكن حجز الأسماء المحفوظة.",
+    "displayNameLabel": "اسم العرض",
+    "phoneLabel": "الهاتف",
+    "localeLabel": "اللغة",
+    "avatarLabel": "صورة الملف الشخصي",
+    "avatarHint": "قم بتحميل صورة لاستخدامها كصورة رمزية.",
+    "avatarSet": "تم تعيين صورة رمزية.",
+    "save": "حفظ الهوية",
+    "saving": "جارٍ الحفظ…",
+    "clearAvatar": "إزالة الصورة الرمزية",
+    "saved": "تم حفظ الهوية",
+    "kycTitle": "التحقق من الهوية (KYC)",
+    "kycDescription": "تحقق محاكى: قم بتحميل مستند هوية وسيقوم مسؤول بمراجعته. تحصل الحسابات الموثقة على حدود أعلى.",
+    "kycStatusLabel": "حالة التحقق",
+    "kycNotSubmitted": "غير مقدم",
+    "kycPending": "قيد المراجعة",
+    "kycVerified": "موثق",
+    "kycRejected": "مرفوض — قم بتقديم مستند جديد",
+    "documentTypeLabel": "نوع المستند",
+    "docTypePassport": "جواز سفر",
+    "docTypeIdCard": "بطاقة هوية",
+    "docTypeDriversLicense": "رخصة قيادة",
+    "docTypeSelfie": "صورة شخصية",
+    "docTypeProofOfAddress": "إثبات عنوان",
+    "documentFileLabel": "ملف المستند (صورة أو PDF)",
+    "documentSubmit": "تقديم المستند",
+    "documentSubmitting": "جارٍ التقديم…",
+    "documentSubmitted": "تم تقديم المستند للمراجعة",
+    "documentsTitle": "مستنداتك",
+    "documentsEmpty": "لم يتم تقديم أي مستندات بعد.",
+    "docPending": "قيد الانتظار",
+    "docApproved": "تمت الموافقة",
+    "docRejected": "مرفوض",
+    "securityTitle": "مركز الأمان",
+    "securityDescription": "حالة التحقق بخطوتين وجلساتك/أجهزتك النشطة. أدر الجلسات من إعدادات الأمان أدناه.",
+    "twoFactorEnabled": "المصادقة بخطوتين مفعّلة",
+    "twoFactorDisabled": "المصادقة بخطوتين معطّلة",
+    "sessionsActive": "{count} جلسة نشطة",
+    "currentDevice": "هذا الجهاز",
+    "noSessions": "لا توجد جلسات نشطة مبلغ عنها.",
+    "contactsTitle": "جهات الاتصال والمستفيدون",
+    "contactsDescription": "الأشخاص الذين تدفع لهم كثيرًا. لا يمكن الدفع لجهات الاتصال المحظورة حتى إلغاء الحظر.",
+    "recentsTitle": "المستلمون الأخيرون",
+    "identifierLabel": "اسم المستخدم أو البريد الإلكتروني أو الهاتف",
+    "identifierPlaceholder": "‎@alice‎ أو alice@example.test أو ‎+2126…‎",
+    "contactLabelLabel": "التسمية (اختياري)",
+    "trustedLabel": "جهة اتصال موثوقة",
+    "addContact": "إضافة جهة اتصال",
+    "addingContact": "جارٍ الإضافة…",
+    "contactsEmpty": "لا توجد جهات اتصال بعد. أضف شخصًا عبر ‎@username‎ أو البريد الإلكتروني أو الهاتف.",
+    "trusted": "موثوق",
+    "blocked": "محظور",
+    "block": "حظر",
+    "unblock": "إلغاء الحظر",
+    "remove": "إزالة",
+    "makeTrusted": "تعيين كموثوق",
+    "makeUntrusted": "إزالة الثقة",
+    "loading": "جارٍ التحميل…",
+    "retry": "إعادة المحاولة",
+    "errorTitle": "حدث خطأ ما",
+    "usernameTaken": "اسم المستخدم هذا مستخدم بالفعل.",
+    "usernameReserved": "اسم المستخدم هذا محفوظ.",
+    "usernameInvalid": "اسم المستخدم هذا غير صالح.",
+    "contactExists": "جهة الاتصال هذه موجودة بالفعل.",
+    "contactNotFound": "تعذر العثور على جهة الاتصال هذه.",
+    "contactSelf": "لا يمكنك إضافة نفسك كجهة اتصال.",
+    "contactBlocked": "جهة الاتصال هذه محظورة — قم بإلغاء الحظر أولاً.",
+    "kycAlreadyVerified": "هويتك موثقة بالفعل.",
+    "kycInvalidTransition": "لا يمكن تغيير هذا المستند بعد الآن.",
+    "invalidDocument": "يجب أن تكون المستندات صورًا أو ملفات PDF.",
+    "storageInvalid": "تعذر التحقق من هذا الملف لحسابك.",
+    "genericError": "تعذر الحفظ. يرجى إعادة المحاولة."
+  },
+  "risk": {
+    "challenge": {
+      "title": "أكّد هويتك",
+      "description": "تحتاج هذه المدفوعة إلى تحقق إضافي قبل المتابعة.",
+      "amount": "المبلغ",
+      "reason": "السبب",
+      "score": "نقاط المخاطر",
+      "expiresAt": "ينتهي الرمز في {time}",
+      "codeLabel": "رمز من 6 أرقام",
+      "codePlaceholder": "123456",
+      "codeRequired": "أدخل الرمز المكوّن من 6 أرقام",
+      "verify": "تحقق والمتابعة",
+      "success": "تم التحقق. ستكمل مدفوعتك.",
+      "alreadyVerified": "اكتمل هذا التحدي من قبل.",
+      "consumed": "استُخدم هذا التحدي من قبل.",
+      "expired": "انتهى هذا الرمز. ابدأ المدفوعة من جديد.",
+      "locked": "محاولات خاطئة كثيرة جدًا. ابدأ المدفوعة من جديد.",
+      "invalidCode": "الرمز غير صحيح. حاول مجددًا.",
+      "loadError": "تعذّر تحميل تحدي التحقق هذا.",
+      "loading": "جارٍ تحميل التحقق…",
+      "retry": "إعادة المحاولة"
+    }
+  },
+  "transfers": {
+    "send": {
+      "title": "إرسال الأموال",
+      "description": "أرسل أموالاً محاكاة إلى حساب TrustPay آخر باستخدام اسم المستخدم أو البريد أو الهاتف.",
+      "recipientLabel": "المستلم (@اسم_المستخدم أو البريد أو الهاتف)",
+      "recipientPlaceholder": "@username",
+      "amountLabel": "المبلغ",
+      "currencyLabel": "العملة",
+      "recipientCurrencyLabel": "عملة المستلم (اختياري)",
+      "noteLabel": "ملاحظة (اختياري)",
+      "escrowLabel": "احتجاز الأموال حتى يؤكد المستلم الاستلام",
+      "continue": "مراجعة",
+      "back": "رجوع",
+      "confirmSend": "إرسال الآن",
+      "sending": "جارٍ الإرسال…",
+      "pending": "قيد الانتظار",
+      "fxFeeNote": "قد تُطبَّق رسوم تحويل محاكاة على التحويلات متعددة العملات."
+    },
+    "receipt": {
+      "title": "إيصال الدفع",
+      "status": "الحالة",
+      "recipient": "المستلم",
+      "amount": "المبلغ",
+      "fee": "الرسوم",
+      "net": "المبلغ المستلم صافياً",
+      "reference": "المرجع",
+      "heldNote": "الأموال محتجزة. سيتم تحريرها عند تأكيد المستلم للاستلام.",
+      "sendAnother": "إرسال دفعة أخرى"
+    },
+    "challenge": {
+      "title": "التحقق مطلوب",
+      "description": "لحمايتك، تتطلب هذه الدفعة خطوة تحقق إضافية قبل إتمامها.",
+      "continue": "إكمال التحقق",
+      "cancel": "إلغاء"
+    },
+    "history": {
+      "title": "تحويلاتك",
+      "empty": "لا توجد تحويلات بعد.",
+      "sent": "مُرسلة",
+      "received": "مستلمة",
+      "cancel": "إلغاء",
+      "confirmReceipt": "تأكيد الاستلام",
+      "unavailable": "تعذّر تحميل التحويلات."
+    },
+    "request": {
+      "title": "طلب الأموال",
+      "description": "اطلب أموالاً محاكاة من حساب TrustPay آخر. شارك الرابط ليتمكن الدافع المحدد من الدفع.",
+      "payerLabel": "الدافع (@اسم_المستخدم أو البريد أو الهاتف، اختياري)",
+      "amountLabel": "المبلغ",
+      "currencyLabel": "العملة",
+      "noteLabel": "ملاحظة (اختياري)",
+      "expiryLabel": "ينتهي خلال (أيام)",
+      "create": "إنشاء الطلب",
+      "creating": "جارٍ الإنشاء…",
+      "linkLabel": "رابط المشاركة",
+      "outgoing": "طلباتك المُرسلة",
+      "incoming": "طلبات موجهة إليك",
+      "empty": "لا توجد طلبات أموال بعد.",
+      "pay": "دفع",
+      "decline": "رفض",
+      "cancel": "إلغاء",
+      "unavailable": "تعذّر تحميل طلبات الأموال."
+    },
+    "requestPay": {
+      "title": "طلب أموال",
+      "description": "راجع وادفع طلب الأموال المحاكاة هذا.",
+      "requestedBy": "طُلب من قبل",
+      "amount": "المبلغ",
+      "note": "ملاحظة",
+      "expires": "تاريخ الانتهاء",
+      "pay": "ادفع الآن",
+      "paying": "جارٍ الدفع…",
+      "decline": "رفض",
+      "paidTitle": "تم دفع الطلب",
+      "paidDescription": "تم دفع هذا الطلب. شكراً لك.",
+      "expiredTitle": "انتهى الطلب",
+      "expiredDescription": "لم يعد بالإمكان دفع هذا الطلب.",
+      "closedTitle": "أُغلق الطلب",
+      "closedDescription": "لم يعد بالإمكان دفع هذا الطلب.",
+      "notFound": "لم يتم العثور على طلب الأموال هذا.",
+      "unavailable": "تعذّر تحميل طلب الأموال هذا."
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "selfTransfer": "لا يمكنك إرسال الأموال إلى نفسك.",
+      "recipientNotFound": "المستلم غير موجود.",
+      "recipientBlocked": "لا يمكن لهذا المستلم تلقي المدفوعات.",
+      "insufficientFunds": "الرصيد المتاح غير كافٍ.",
+      "riskBlocked": "تم حظر هذه الدفعة بواسطة سياسة المخاطر.",
+      "challengeRequired": "يلزم التحقق قبل إتمام هذه الدفعة.",
+      "paymentHeld": "هذه الدفعة قيد المراجعة والأموال مجمدة.",
+      "alreadyPaid": "تم دفع هذا الطلب مسبقاً.",
+      "requestExpired": "انتهى هذا الطلب.",
+      "invalidAmount": "أدخل مبلغاً صالحاً أكبر من صفر."
+    },
+    "status": {
+      "pending": "قيد الانتظار",
+      "completed": "مكتمل",
+      "failed": "فشل",
+      "held": "محتجز",
+      "cancelled": "ملغى",
+      "paid": "مدفوع",
+      "declined": "مرفوض",
+      "expired": "منتهٍ"
+    }
+  },
+  "wallet": {
+    "title": "المحفظة",
+    "description": "أرصدتكم المحاكاة وحساباتكم البنكية التجريبية وحركات أموالكم. محاكاة — لا أموال حقيقية.",
+    "balances": "الأرصدة",
+    "available": "المتاح",
+    "balance": "الرصيد",
+    "held": "المحجوز",
+    "topup": "شحن",
+    "withdraw": "سحب",
+    "unavailable": "المحفظة غير متاحة",
+    "unavailableDescription": "تعذّر تحميل أرصدتكم. يرجى المحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "noWallets": "لا محافظ بعد",
+    "noWalletsDescription": "ستظهر محفظة محاكاة هنا بعد إعداد حسابكم.",
+    "recentActivity": "النشاط الأخير",
+    "recentActivityDescription": "أحدث معاملاتكم المحاكاة.",
+    "noActivity": "لا نشاط بعد",
+    "noActivityDescription": "اشحنوا محفظتكم لرؤية أول معاملة هنا."
+  },
+  "topup": {
+    "title": "شحن المحفظة",
+    "description": "انقلوا أموالاً محاكاة من حسابكم البنكي التجريبي إلى محفظتكم.",
+    "submit": "شحن"
+  },
+  "withdraw": {
+    "title": "السحب إلى البنك",
+    "description": "انقلوا أموالاً محاكاة من محفظتكم إلى حسابكم البنكي التجريبي.",
+    "submit": "سحب"
+  },
+  "money": {
+    "amountLabel": "المبلغ",
+    "amountPlaceholder": "500.00",
+    "currencyLabel": "العملة",
+    "bankAccountLabel": "الحساب البنكي التجريبي",
+    "defaultBank": "الحساب البنكي الافتراضي",
+    "noBankAccount": "أضيفوا أولاً حساباً بنكياً تجريبياً لهذه العملة.",
+    "cancel": "إلغاء",
+    "errorTitle": "حدث خطأ ما"
+  },
+  "bank": {
+    "title": "الحسابات البنكية التجريبية",
+    "description": "أدوات محاكاة تُستخدم للشحن والسحب.",
+    "add": "إضافة حساب تجريبي",
+    "addTitle": "إضافة حساب بنكي تجريبي",
+    "addDescription": "أضيفوا رقم IBAN أو بطاقة محاكاة. لا يُخزَّن أي شيء حقيقي.",
+    "labelLabel": "التسمية",
+    "accountNumberLabel": "رقم IBAN / البطاقة (عرض مخفي)",
+    "accountNumberPlaceholder": "DE89 •••• 4821",
+    "default": "افتراضي",
+    "remove": "إزالة",
+    "empty": "لا حسابات بنكية تجريبية",
+    "emptyDescription": "أضيفوا حساباً بنكياً محاكاة لشحن محفظتكم."
+  },
+  "holds": {
+    "title": "الحجوزات",
+    "description": "أموال محجوزة على محافظكم وغير متاحة للإنفاق حالياً.",
+    "expires": "ينتهي في",
+    "empty": "لا حجوزات نشطة",
+    "emptyDescription": "ستظهر الأموال المحجوزة هنا أثناء حجزها."
+  },
+  "transactions": {
+    "title": "المعاملات",
+    "description": "سجل مدفوعاتكم المحاكاة. اختاروا معاملة لعرض إيصالها.",
+    "filters": "عوامل التصفية",
+    "kindLabel": "النوع",
+    "currencyLabel": "العملة",
+    "fromLabel": "من",
+    "toLabel": "إلى",
+    "allKinds": "كل الأنواع",
+    "allCurrencies": "كل العملات",
+    "empty": "لا معاملات مطابقة",
+    "emptyDescription": "جرّبوا عوامل تصفية أخرى، أو اشحنوا محفظتكم لإنشاء معاملة.",
+    "loadMore": "تحميل المزيد",
+    "loadingMore": "جارٍ التحميل…",
+    "unavailable": "المعاملات غير متاحة"
+  },
+  "detail": {
+    "back": "عودة إلى المعاملات",
+    "completed": "مكتملة",
+    "yourAmount": "مبلغكم",
+    "currency": "العملة",
+    "reference": "المرجع",
+    "entries": "قيود دفتر الأستاذ",
+    "entryKind": "النوع",
+    "entryWallet": "المحفظة",
+    "entryAmount": "المبلغ",
+    "balanceAfter": "الرصيد بعد",
+    "yours": "لكم",
+    "unavailable": "المعاملة غير متاحة",
+    "unavailableDescription": "تعذّر تحميل هذه المعاملة. قد تنتمي إلى حساب آخر."
+  },
+  "kinds": {
+    "topup": "شحن",
+    "withdrawal": "سحب",
+    "transfer": "تحويل",
+    "checkout": "دفع",
+    "refund": "استرداد",
+    "escrow_capture": "تحرير الضمان",
+    "payout": "دفع للمستفيد"
   }
 }

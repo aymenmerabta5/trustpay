@@ -551,10 +551,10 @@
     }
   },
   "dashboard": {
-    "title": "Tableau de bord",
+    "title": "Solde du portefeuille",
     "welcome": "Bienvenue, {name}.",
     "role": "Rôle : {role}",
-    "description": "Structure du projet, outils du compte et commandes de vérification de votre espace de travail.",
+    "description": "Vos soldes disponibles simulés.",
     "authenticatedTitle": "Bon retour, {name}",
     "authenticatedDescription": "Gérez votre compte, la facturation et les modules.",
     "unauthenticatedTitle": "Votre espace de travail vous attend",
@@ -656,7 +656,11 @@
       "quickActionsTitle": "Actions rapides",
       "billingTitle": "Facturation",
       "settingsTitle": "Paramètres"
-    }
+    },
+    "openWallet": "Ouvrir le portefeuille",
+    "unavailable": "Solde indisponible pour le moment.",
+    "empty": "Aucun portefeuille pour le moment.",
+    "held": "Bloqué :"
   },
   "recovery": {
     "forgotPassword": {
@@ -1007,11 +1011,7 @@
       "shortDescription": "Cette page n'existe pas.",
       "backHome": "Retour à l'accueil"
     },
-    "unauthorized": {
-      "title": "Non authentifié",
-      "description": "Connectez-vous pour accéder à cette ressource.",
-      "signIn": "Se connecter"
-    },
+    "unauthorized": "Vous devez vous connecter pour continuer.",
     "forbidden": {
       "title": "Accès interdit",
       "description": "Vous n'êtes pas autorisé à accéder à cette ressource.",
@@ -1025,7 +1025,16 @@
       "description": "Ce service est temporairement indisponible. Veuillez réessayer plus tard.",
       "accessLabel": "Jeton d’accès de maintenance",
       "accessAction": "Continuer en toute sécurité"
-    }
+    },
+    "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+    "invalidBankAccount": "Saisissez un libellé et un numéro de compte masqué d'au moins 4 caractères.",
+    "insufficientFunds": "Solde disponible insuffisant pour ce retrait.",
+    "bankAccountRequired": "Ajoutez d'abord un compte bancaire de test pour cette devise.",
+    "bankAccountNotFound": "Ce compte bancaire de test est introuvable.",
+    "bankCurrencyMismatch": "La devise du compte bancaire ne correspond pas à celle du portefeuille.",
+    "riskBlocked": "Cette opération a été bloquée par la politique de risque.",
+    "conflict": "Cette demande entre en conflit avec une précédente. Veuillez vérifier et réessayer.",
+    "generic": "L'opération n'a pas pu être terminée. Veuillez réessayer."
   },
   "metadata": {
     "siteTitle": "Application GhostInit",
@@ -1416,5 +1425,606 @@
       "footerTagline": "TrustPay — paiements simulés, aucun argent réel.",
       "footerDisclaimer": "Simulé — aucun argent réel. TrustPay ne détient aucun fonds réel et n'utilise ni banques, ni cartes, ni vérification d'identité (KYC), ni prestataires de paiement réels."
     }
+  },
+  "appShell": {
+    "deepLink": {
+      "payTitle": "Ouverture du paiement",
+      "payOpening": "Ouverture du paiement…",
+      "requestTitle": "Ouverture de la demande de paiement",
+      "requestOpening": "Ouverture de la demande…",
+      "tokenLabel": "Code du lien",
+      "invalidTitle": "Lien indisponible",
+      "invalidDescription": "Il manque le code de paiement à ce lien ou le code n'est pas valide. Demandez un nouveau lien.",
+      "continueToDashboard": "Aller au tableau de bord",
+      "shellNote": "Ce lien a ouvert le shell TrustPay. L'écran complet est branché par son module propriétaire."
+    }
+  },
+  "biometric": {
+    "title": "Déverrouiller TrustPay",
+    "description": "Confirmez votre identité pour ouvrir votre portefeuille TrustPay.",
+    "unavailableDescription": "Le déverrouillage biométrique n'est pas encore disponible sur cet appareil. Vous pouvez continuer avec votre session connectée.",
+    "continue": "Continuer",
+    "unlock": "Déverrouiller",
+    "fallbackNote": "Simulé — aucun argent réel."
+  },
+  "checkout": {
+    "pay": {
+      "title": "Payer avec TrustPay",
+      "description": "Vérifiez ce paiement simulé et payez-le depuis votre portefeuille TrustPay. Aucun argent réel ne circule.",
+      "merchant": "Marchand",
+      "amount": "Montant",
+      "amountLabel": "Montant",
+      "guestEmailLabel": "E-mail pour votre facture (optionnel)",
+      "guestEmailHint": "Nouveau sur TrustPay ? Utilisez votre e-mail — après le paiement, vous pourrez créer un compte pour voir votre facture et votre historique.",
+      "pay": "Payer maintenant",
+      "paying": "Paiement…",
+      "paidTitle": "Paiement terminé",
+      "paidDescription": "Ce paiement est réglé. Merci.",
+      "invoiceReady": "Facture",
+      "expiredTitle": "Ce lien a expiré",
+      "closedTitle": "Ce lien est fermé",
+      "notFound": "Ce lien de paiement est introuvable.",
+      "unavailable": "Impossible de charger ce lien de paiement."
+    },
+    "receipt": {
+      "amount": "Montant",
+      "fee": "Frais marchand",
+      "net": "Reçu par le marchand",
+      "reference": "Référence"
+    },
+    "scan": {
+      "title": "Scannez ou collez un lien de paiement",
+      "description": "Dans une version complète, pointez votre caméra vers le QR code d'un marchand, ou collez le lien de paiement ici pour ouvrir le même paiement.",
+      "cameraTodoTitle": "Caméra bientôt disponible",
+      "cameraTodoDescription": "Le scan QR en direct n'est pas encore disponible dans cette version. Collez le lien ou saisissez le code de paiement ci-dessous.",
+      "manualTitle": "Coller un lien de paiement",
+      "manualDescription": "Collez un lien de paiement TrustPay (ou son code) et continuez.",
+      "placeholder": "https://…/pay/<code> ou <code>",
+      "open": "Ouvrir le paiement",
+      "paste": "Coller depuis le presse-papiers",
+      "invalid": "Cela ne ressemble pas à un lien de paiement TrustPay. Vérifiez le code et réessayez."
+    },
+    "challenge": {
+      "title": "Vérification requise",
+      "description": "Pour votre protection, ce paiement nécessite une vérification supplémentaire avant de pouvoir aboutir.",
+      "continue": "Terminer la vérification",
+      "cancel": "Annuler"
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+      "insufficientFunds": "Solde disponible insuffisant.",
+      "riskBlocked": "Ce paiement a été bloqué par la politique de risque.",
+      "paymentHeld": "Ce paiement est en cours de vérification et les fonds sont gelés.",
+      "alreadyPaid": "Ce paiement a déjà été réglé.",
+      "sessionExpired": "Ce paiement a expiré.",
+      "linkClosed": "Ce lien de paiement est fermé ou a déjà été utilisé.",
+      "selfPayment": "Vous ne pouvez pas payer votre propre paiement.",
+      "accountRequired": "Connectez-vous ou créez un compte TrustPay pour payer depuis votre portefeuille."
+    }
+  },
+  "disputes": {
+    "common": {
+      "loading": "Chargement…",
+      "retry": "Réessayer"
+    },
+    "list": {
+      "pageTitle": "Litiges et protection de l'acheteur",
+      "title": "Vos litiges",
+      "description": "Ouvrez un litige sur un paiement terminé, partagez vos preuves avec l'autre partie et suivez la chronologie jusqu'à la décision d'un administrateur.",
+      "empty": "Aucun litige pour le moment.",
+      "unavailable": "Impossible de charger les litiges."
+    },
+    "protection": {
+      "title": "Protection de l'acheteur",
+      "body": "Les paiements terminés éligibles sont couverts pendant 180 jours après le paiement. Tant qu'un litige est ouvert ou en cours d'examen, les fonds contestés restent bloqués en séquestre (commande) ou signalés sur le paiement jusqu'à la résolution, au retrait ou à la décision. Vous conservez le droit au remboursement intégral du montant contesté si l'administrateur tranche en votre faveur."
+    },
+    "open": {
+      "title": "Ouvrir un litige",
+      "paymentLabel": "Paiement terminé",
+      "paymentPlaceholder": "Choisissez un paiement",
+      "paymentsUnavailable": "Impossible de charger les paiements terminés.",
+      "amountLabel": "Montant contesté",
+      "reasonLabel": "Motif",
+      "detailsLabel": "Détails (facultatif)",
+      "detailsPlaceholder": "Que s'est-il passé ?",
+      "submit": "Ouvrir le litige",
+      "submitting": "Ouverture…",
+      "createdTitle": "Litige ouvert",
+      "viewDispute": "Voir la chronologie du litige"
+    },
+    "reasons": {
+      "product_not_received": "Article non reçu",
+      "not_as_described": "Non conforme à la description",
+      "fraud": "Non autorisé ou fraude",
+      "duplicate": "Double facturation",
+      "credit_not_processed": "Crédit non traité",
+      "other": "Autre"
+    },
+    "status": {
+      "open": "Ouvert",
+      "under_review": "En cours d'examen",
+      "resolved": "Résolu",
+      "withdrawn": "Retiré"
+    },
+    "detail": {
+      "title": "Chronologie du litige",
+      "back": "Retour aux litiges",
+      "unavailable": "Impossible de charger ce litige.",
+      "unavailableTitle": "Litige indisponible",
+      "timelineTitle": "Chronologie",
+      "timelineEmpty": "Aucune activité pour le moment.",
+      "timelineUnavailable": "Impossible de charger la chronologie.",
+      "evidenceLink": "Voir la preuve",
+      "reason": "Motif",
+      "dueAt": "Réponse attendue avant le",
+      "resolutionNote": "Note de décision",
+      "freezeNote": "Les fonds contestés restent bloqués tant que ce litige est ouvert ou en cours d'examen.",
+      "escalate": "Escalader pour examen",
+      "updated": "Mis à jour",
+      "evidenceSent": "Preuve ajoutée à la chronologie.",
+      "messageSent": "Message ajouté à la chronologie.",
+      "escalatedNotice": "Le litige est maintenant en cours d'examen. Les preuves ne sont plus acceptées.",
+      "evidenceTitle": "Ajouter une preuve",
+      "evidenceBodyLabel": "Description de la preuve",
+      "evidenceUrlLabel": "Lien de preuve (photo ou fichier, facultatif)",
+      "evidenceSubmit": "Envoyer la preuve",
+      "messageTitle": "Écrire à l'autre partie",
+      "messageLabel": "Message",
+      "messageSubmit": "Envoyer le message",
+      "closedNote": "Les preuves et messages sont clos pour ce litige.",
+      "actors": {
+        "buyer": "Acheteur",
+        "seller": "Vendeur",
+        "admin": "Administrateur",
+        "party": "Partie"
+      }
+    },
+    "admin": {
+      "title": "File d'examen des litiges",
+      "description": "Administrateurs uniquement. Consultez la chronologie, puis remboursez l'acheteur, libérez les fonds au vendeur ou partagez le montant contesté.",
+      "queueTitle": "Litiges",
+      "empty": "Aucun litige dans la file.",
+      "unavailable": "Impossible de charger les litiges.",
+      "selectHint": "Sélectionnez un litige pour voir sa chronologie.",
+      "openedBy": "Ouvert par",
+      "resolveTitle": "Résoudre le litige",
+      "resolutionLabel": "Résultat",
+      "resolutions": {
+        "resolved_buyer": "Rembourser l'acheteur",
+        "resolved_seller": "Libérer au vendeur",
+        "split": "Partage"
+      },
+      "buyerAmountLabel": "Montant reversé à l'acheteur",
+      "noteLabel": "Note de décision",
+      "resolveSubmit": "Résoudre le litige",
+      "resolving": "Résolution…"
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "alreadyOpen": "Ce paiement a déjà un litige ouvert.",
+      "notEligible": "Ce paiement n'est pas éligible à un litige.",
+      "paymentNotFound": "Le paiement référencé est introuvable.",
+      "forbidden": "Vous n'êtes pas autorisé à effectuer cette action.",
+      "invalidAmount": "Le montant est invalide.",
+      "invalidInput": "Veuillez vérifier votre saisie.",
+      "closed": "Ce litige est clos pour cette action.",
+      "notFound": "Ce litige est introuvable.",
+      "riskBlocked": "La politique de risque a bloqué cette action.",
+      "resolutionFailed": "La résolution n'a pas pu être comptabilisée. Vérifiez les soldes disponibles et réessayez."
+    }
+  },
+  "lifecycle": {
+    "page": {
+      "title": "Paiements récurrents et remboursements",
+      "description": "Paiements programmés vers les marchands et remboursements demandés ou à examiner. Tous les montants sont simulés."
+    },
+    "recurring": {
+      "title": "Vos paiements récurrents",
+      "empty": "Aucun paiement récurrent pour le moment.",
+      "createTitle": "Nouveau paiement récurrent",
+      "merchantLabel": "Identifiant du marchand",
+      "merchantPlaceholder": "Identifiant du marchand",
+      "amountLabel": "Montant",
+      "currencyLabel": "Devise",
+      "intervalLabel": "Tous les",
+      "create": "Créer un paiement récurrent",
+      "creating": "Création…",
+      "pause": "Suspendre",
+      "resume": "Reprendre",
+      "cancel": "Annuler",
+      "nextRun": "Prochaine exécution",
+      "lastRun": "Dernière exécution",
+      "history": "Historique d'exécution",
+      "runReason": "Motif",
+      "unavailable": "Impossible de charger les paiements récurrents.",
+      "intervals": {
+        "day": "Jour",
+        "week": "Semaine",
+        "month": "Mois",
+        "year": "Année"
+      }
+    },
+    "refunds": {
+      "title": "Remboursements",
+      "empty": "Aucun remboursement pour le moment.",
+      "requestAction": "Demander un remboursement",
+      "dialogTitle": "Demander un remboursement",
+      "dialogDescription": "Demandez le remboursement de ce paiement terminé. L'autre partie examine votre demande ; les frais d'origine sont restitués au prorata lorsque le remboursement ne couvre qu'une partie du paiement.",
+      "amountLabel": "Montant du remboursement",
+      "reasonLabel": "Motif (facultatif)",
+      "submit": "Envoyer la demande",
+      "submitting": "Envoi…",
+      "cancel": "Annuler",
+      "approve": "Approuver le remboursement",
+      "reject": "Rejeter",
+      "unavailable": "Impossible de charger les remboursements."
+    },
+    "errors": {
+      "generic": "Une erreur est survenue. Veuillez réessayer.",
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
+      "exceedsCaptured": "Les remboursements ne peuvent pas dépasser le montant capturé du paiement d'origine.",
+      "disputed": "Un litige ouvert bloque les remboursements sur ce paiement.",
+      "forbidden": "Vous n'êtes pas autorisé à effectuer cette action.",
+      "notEligible": "Ce paiement ne peut pas être remboursé.",
+      "riskBlocked": "Cette action a été bloquée par la politique de risque.",
+      "insufficientFunds": "Solde disponible insuffisant.",
+      "merchantNotFound": "Marchand introuvable.",
+      "invalidState": "Cette action n'est pas disponible dans l'état actuel."
+    },
+    "status": {
+      "requested": "Remboursement demandé",
+      "approved": "Remboursement approuvé",
+      "completed": "Terminé",
+      "rejected": "Rejeté",
+      "active": "Actif",
+      "paused": "Suspendu",
+      "cancelled": "Annulé",
+      "ended": "Terminé",
+      "failed": "Échoué",
+      "pending": "En attente"
+    }
+  },
+  "merchantMobile": {
+    "title": "Marchand",
+    "description": "Vos ventes et versements en un coup d'œil. Simulation — aucun argent réel. Gérez produits et factures sur le web.",
+    "unavailable": "Espace marchand indisponible",
+    "unavailableDescription": "Vos données marchand n'ont pas pu être chargées. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "notMerchantTitle": "Pas encore marchand",
+    "notMerchantDescription": "Créez un profil marchand sur le web pour vendre des produits, émettre des factures et recevoir des versements.",
+    "profile": {
+      "slug": "Slug",
+      "currency": "Devise",
+      "fee": "Frais"
+    },
+    "products": {
+      "title": "Produits",
+      "description": "Articles vendables et leurs liens de paiement.",
+      "empty": "Aucun produit pour l'instant.",
+      "linkLabel": "Lien de paiement"
+    },
+    "sales": {
+      "title": "Ventes",
+      "description": "Factures réglées nettes des frais.",
+      "empty": "Aucune vente pour l'instant.",
+      "gross": "Brut",
+      "fee": "Frais"
+    },
+    "payouts": {
+      "title": "Versements",
+      "description": "Retraits de votre portefeuille marchand vers votre banque simulée.",
+      "empty": "Aucun versement pour l'instant."
+    },
+    "errors": {
+      "generic": "Quelque chose s'est mal passé. Veuillez réessayer."
+    }
+  },
+  "profiles": {
+    "identityTitle": "Identité TrustPay",
+    "identityDescription": "Votre @username public permet aux autres de vous trouver et de vous payer. Votre nom d'affichage et votre avatar apparaissent sur les reçus.",
+    "usernameLabel": "@username",
+    "usernamePlaceholder": "alice",
+    "usernameHint": "3 à 32 caractères : lettres minuscules, chiffres et traits de soulignement. Les noms réservés ne peuvent pas être pris.",
+    "displayNameLabel": "Nom d'affichage",
+    "phoneLabel": "Téléphone",
+    "localeLabel": "Langue",
+    "avatarLabel": "Image d'avatar",
+    "avatarHint": "Téléversez une image pour définir votre avatar.",
+    "avatarSet": "Un avatar est défini.",
+    "save": "Enregistrer l'identité",
+    "saving": "Enregistrement…",
+    "clearAvatar": "Supprimer l'avatar",
+    "saved": "Identité enregistrée",
+    "kycTitle": "Vérification d'identité (KYC)",
+    "kycDescription": "Vérification simulée : téléversez un justificatif d'identité et un administrateur l'examine. Les comptes vérifiés ont des limites plus élevées.",
+    "kycStatusLabel": "Statut de vérification",
+    "kycNotSubmitted": "Non soumis",
+    "kycPending": "En attente d'examen",
+    "kycVerified": "Vérifié",
+    "kycRejected": "Rejeté — soumettez un nouveau document",
+    "documentTypeLabel": "Type de document",
+    "docTypePassport": "Passeport",
+    "docTypeIdCard": "Carte d'identité",
+    "docTypeDriversLicense": "Permis de conduire",
+    "docTypeSelfie": "Selfie",
+    "docTypeProofOfAddress": "Justificatif de domicile",
+    "documentFileLabel": "Fichier du document (image ou PDF)",
+    "documentSubmit": "Soumettre le document",
+    "documentSubmitting": "Envoi…",
+    "documentSubmitted": "Document soumis pour examen",
+    "documentsTitle": "Vos documents",
+    "documentsEmpty": "Aucun document soumis pour le moment.",
+    "docPending": "En attente",
+    "docApproved": "Approuvé",
+    "docRejected": "Rejeté",
+    "securityTitle": "Centre de sécurité",
+    "securityDescription": "Statut de la double authentification et vos sessions/appareils actifs. Gérez les sessions dans les paramètres de sécurité ci-dessous.",
+    "twoFactorEnabled": "L'authentification à deux facteurs est activée",
+    "twoFactorDisabled": "L'authentification à deux facteurs est désactivée",
+    "sessionsActive": "{count} session(s) active(s)",
+    "currentDevice": "Cet appareil",
+    "noSessions": "Aucune session active signalée.",
+    "contactsTitle": "Contacts et bénéficiaires",
+    "contactsDescription": "Les personnes que vous payez souvent. Les contacts bloqués ne peuvent pas être payés avant déblocage.",
+    "recentsTitle": "Destinataires récents",
+    "identifierLabel": "Nom d'utilisateur, e-mail ou téléphone",
+    "identifierPlaceholder": "@alice, alice@example.test ou +2126…",
+    "contactLabelLabel": "Libellé (optionnel)",
+    "trustedLabel": "Contact de confiance",
+    "addContact": "Ajouter un contact",
+    "addingContact": "Ajout…",
+    "contactsEmpty": "Aucun contact pour le moment. Ajoutez quelqu'un par @username, e-mail ou téléphone.",
+    "trusted": "De confiance",
+    "blocked": "Bloqué",
+    "block": "Bloquer",
+    "unblock": "Débloquer",
+    "remove": "Supprimer",
+    "makeTrusted": "Marquer de confiance",
+    "makeUntrusted": "Retirer la confiance",
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "errorTitle": "Un problème est survenu",
+    "usernameTaken": "Ce nom d'utilisateur est déjà pris.",
+    "usernameReserved": "Ce nom d'utilisateur est réservé.",
+    "usernameInvalid": "Ce nom d'utilisateur est invalide.",
+    "contactExists": "Ce contact existe déjà.",
+    "contactNotFound": "Nous n'avons pas trouvé ce contact.",
+    "contactSelf": "Vous ne pouvez pas vous ajouter comme contact.",
+    "contactBlocked": "Ce contact est bloqué — débloquez-le d'abord.",
+    "kycAlreadyVerified": "Votre identité est déjà vérifiée.",
+    "kycInvalidTransition": "Ce document ne peut plus être modifié.",
+    "invalidDocument": "Les documents doivent être des images ou des PDF.",
+    "storageInvalid": "Ce fichier n'a pas pu être vérifié pour votre compte.",
+    "genericError": "Impossible d'enregistrer. Veuillez réessayer."
+  },
+  "risk": {
+    "challenge": {
+      "title": "Confirmez votre identité",
+      "description": "Ce paiement nécessite une vérification supplémentaire avant de continuer.",
+      "amount": "Montant",
+      "reason": "Motif",
+      "score": "Score de risque",
+      "expiresAt": "Le code expire à {time}",
+      "codeLabel": "Code à 6 chiffres",
+      "codePlaceholder": "123456",
+      "codeRequired": "Saisissez le code à 6 chiffres",
+      "verify": "Vérifier et continuer",
+      "success": "Vérification réussie. Votre paiement va continuer.",
+      "alreadyVerified": "Cette vérification a déjà été effectuée.",
+      "consumed": "Cette vérification a déjà été utilisée.",
+      "expired": "Ce code a expiré. Recommencez le paiement.",
+      "locked": "Trop de tentatives incorrectes. Recommencez le paiement.",
+      "invalidCode": "Ce code est incorrect. Réessayez.",
+      "loadError": "Impossible de charger cette vérification.",
+      "loading": "Chargement de la vérification…",
+      "retry": "Réessayer"
+    }
+  },
+  "transfers": {
+    "send": {
+      "title": "Envoyer de l'argent",
+      "description": "Envoyez de l'argent simulé à un autre compte TrustPay par nom d'utilisateur, e-mail ou téléphone.",
+      "recipientLabel": "Destinataire (@utilisateur, e-mail ou téléphone)",
+      "recipientPlaceholder": "@utilisateur",
+      "amountLabel": "Montant",
+      "currencyLabel": "Devise",
+      "recipientCurrencyLabel": "Devise du destinataire (optionnel)",
+      "noteLabel": "Note (optionnel)",
+      "escrowLabel": "Bloquer les fonds jusqu'à confirmation du destinataire",
+      "continue": "Vérifier",
+      "back": "Retour",
+      "confirmSend": "Envoyer",
+      "sending": "Envoi…",
+      "pending": "En attente",
+      "fxFeeNote": "Des frais de change simulés peuvent s'appliquer aux envois multi-devises."
+    },
+    "receipt": {
+      "title": "Reçu de paiement",
+      "status": "Statut",
+      "recipient": "Destinataire",
+      "amount": "Montant",
+      "fee": "Frais",
+      "net": "Net reçu",
+      "reference": "Référence",
+      "heldNote": "Les fonds sont bloqués. Ils seront libérés lorsque le destinataire confirmera la réception.",
+      "sendAnother": "Envoyer un autre paiement"
+    },
+    "challenge": {
+      "title": "Vérification requise",
+      "description": "Pour votre protection, ce paiement nécessite une vérification supplémentaire avant de pouvoir aboutir.",
+      "continue": "Effectuer la vérification",
+      "cancel": "Annuler"
+    },
+    "history": {
+      "title": "Vos transferts",
+      "empty": "Aucun transfert pour le moment.",
+      "sent": "Envoyé",
+      "received": "Reçu",
+      "cancel": "Annuler",
+      "confirmReceipt": "Confirmer la réception",
+      "unavailable": "Impossible de charger les transferts."
+    },
+    "request": {
+      "title": "Demander de l'argent",
+      "description": "Demandez de l'argent simulé à un autre compte TrustPay. Partagez le lien pour que le payeur désigné puisse payer.",
+      "payerLabel": "Payeur (@utilisateur, e-mail ou téléphone, optionnel)",
+      "amountLabel": "Montant",
+      "currencyLabel": "Devise",
+      "noteLabel": "Note (optionnel)",
+      "expiryLabel": "Expire dans (jours)",
+      "create": "Créer la demande",
+      "creating": "Création…",
+      "linkLabel": "Lien à partager",
+      "outgoing": "Vos demandes",
+      "incoming": "Demandes pour vous",
+      "empty": "Aucune demande d'argent pour le moment.",
+      "pay": "Payer",
+      "decline": "Refuser",
+      "cancel": "Annuler",
+      "unavailable": "Impossible de charger les demandes d'argent."
+    },
+    "requestPay": {
+      "title": "Demande d'argent",
+      "description": "Vérifiez et payez cette demande d'argent simulée.",
+      "requestedBy": "Demandé par",
+      "amount": "Montant",
+      "note": "Note",
+      "expires": "Expiration",
+      "pay": "Payer maintenant",
+      "paying": "Paiement…",
+      "decline": "Refuser",
+      "paidTitle": "Demande payée",
+      "paidDescription": "Cette demande a été payée. Merci.",
+      "expiredTitle": "Demande expirée",
+      "expiredDescription": "Cette demande ne peut plus être payée.",
+      "closedTitle": "Demande fermée",
+      "closedDescription": "Cette demande ne peut plus être payée.",
+      "notFound": "Cette demande d'argent est introuvable.",
+      "unavailable": "Impossible de charger cette demande d'argent."
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "selfTransfer": "Vous ne pouvez pas vous envoyer de l'argent à vous-même.",
+      "recipientNotFound": "Destinataire introuvable.",
+      "recipientBlocked": "Ce destinataire ne peut pas recevoir de paiements.",
+      "insufficientFunds": "Solde disponible insuffisant.",
+      "riskBlocked": "Ce paiement a été bloqué par la politique de risque.",
+      "challengeRequired": "Une vérification est requise avant la fin de ce paiement.",
+      "paymentHeld": "Ce paiement est en cours d'examen et les fonds sont bloqués.",
+      "alreadyPaid": "Cette demande a déjà été payée.",
+      "requestExpired": "Cette demande a expiré.",
+      "invalidAmount": "Saisissez un montant valide supérieur à zéro."
+    },
+    "status": {
+      "pending": "En attente",
+      "completed": "Terminé",
+      "failed": "Échoué",
+      "held": "Bloqué",
+      "cancelled": "Annulé",
+      "paid": "Payé",
+      "declined": "Refusé",
+      "expired": "Expiré"
+    }
+  },
+  "wallet": {
+    "title": "Portefeuille",
+    "description": "Vos soldes simulés, comptes bancaires de test et mouvements d'argent. Simulation — aucun argent réel.",
+    "balances": "Soldes",
+    "available": "Disponible",
+    "balance": "Solde",
+    "held": "Bloqué",
+    "topup": "Recharger",
+    "withdraw": "Retirer",
+    "unavailable": "Portefeuille indisponible",
+    "unavailableDescription": "Vos soldes n'ont pas pu être chargés. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "noWallets": "Aucun portefeuille",
+    "noWalletsDescription": "Un portefeuille simulé apparaîtra ici une fois votre compte configuré.",
+    "recentActivity": "Activité récente",
+    "recentActivityDescription": "Vos dernières transactions simulées.",
+    "noActivity": "Aucune activité",
+    "noActivityDescription": "Rechargez votre portefeuille pour voir votre première transaction ici."
+  },
+  "topup": {
+    "title": "Recharger le portefeuille",
+    "description": "Transférez de l'argent simulé de votre compte bancaire de test vers votre portefeuille.",
+    "submit": "Recharger"
+  },
+  "withdraw": {
+    "title": "Retirer vers la banque",
+    "description": "Transférez de l'argent simulé de votre portefeuille vers votre compte bancaire de test.",
+    "submit": "Retirer"
+  },
+  "money": {
+    "amountLabel": "Montant",
+    "amountPlaceholder": "500,00",
+    "currencyLabel": "Devise",
+    "bankAccountLabel": "Compte bancaire de test",
+    "defaultBank": "Compte bancaire par défaut",
+    "noBankAccount": "Ajoutez d'abord un compte bancaire de test pour cette devise.",
+    "cancel": "Annuler",
+    "errorTitle": "Une erreur est survenue"
+  },
+  "bank": {
+    "title": "Comptes bancaires de test",
+    "description": "Instruments simulés utilisés pour les recharges et les retraits.",
+    "add": "Ajouter un compte de test",
+    "addTitle": "Ajouter un compte bancaire de test",
+    "addDescription": "Ajoutez un IBAN ou un instrument de carte simulé. Rien de réel n'est conservé.",
+    "labelLabel": "Libellé",
+    "accountNumberLabel": "IBAN / numéro de carte (affichage masqué)",
+    "accountNumberPlaceholder": "DE89 •••• 4821",
+    "default": "Par défaut",
+    "remove": "Supprimer",
+    "empty": "Aucun compte bancaire de test",
+    "emptyDescription": "Ajoutez un compte bancaire simulé pour recharger votre portefeuille."
+  },
+  "holds": {
+    "title": "Blocages",
+    "description": "Fonds réservés sur vos portefeuilles et indisponibles pour le moment.",
+    "expires": "expire le",
+    "empty": "Aucun blocage actif",
+    "emptyDescription": "Les fonds bloqués apparaîtront ici pendant leur réservation."
+  },
+  "transactions": {
+    "title": "Transactions",
+    "description": "Votre historique de paiements simulés. Sélectionnez une transaction pour son reçu.",
+    "filters": "Filtres",
+    "kindLabel": "Type",
+    "currencyLabel": "Devise",
+    "fromLabel": "Du",
+    "toLabel": "Au",
+    "allKinds": "Tous les types",
+    "allCurrencies": "Toutes les devises",
+    "empty": "Aucune transaction ne correspond",
+    "emptyDescription": "Essayez d'autres filtres, ou rechargez votre portefeuille pour en créer une.",
+    "loadMore": "Charger plus",
+    "loadingMore": "Chargement…",
+    "unavailable": "Transactions indisponibles"
+  },
+  "detail": {
+    "back": "Retour aux transactions",
+    "completed": "Terminée",
+    "yourAmount": "Votre montant",
+    "currency": "Devise",
+    "reference": "Référence",
+    "entries": "Écritures comptables",
+    "entryKind": "Type",
+    "entryWallet": "Portefeuille",
+    "entryAmount": "Montant",
+    "balanceAfter": "Solde après",
+    "yours": "Le vôtre",
+    "unavailable": "Transaction indisponible",
+    "unavailableDescription": "Cette transaction n'a pas pu être chargée. Elle appartient peut-être à un autre compte."
+  },
+  "kinds": {
+    "topup": "Recharge",
+    "withdrawal": "Retrait",
+    "transfer": "Transfert",
+    "checkout": "Paiement",
+    "refund": "Remboursement",
+    "escrow_capture": "Libération de séquestre",
+    "payout": "Versement"
   }
 }
