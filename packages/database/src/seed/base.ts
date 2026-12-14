@@ -71,12 +71,23 @@ export async function hashSeedPassword(password: string): Promise<string> {
     const { promisify } = await import("node:util");
     const scryptAsync = promisify(scrypt) as (
       password: string,
-      salt: Buffer,
+      salt: string,
       keylen: number,
+      options: { N: number; r: number; p: number; maxmem: number },
     ) => Promise<Buffer>;
-    const salt = randomBytes(16);
-    const derived = await scryptAsync(password, salt, 64);
-    return `${derived.toString("hex")}:${salt.toString("hex")}`;
+    // Mirror @better-auth/utils password.node exactly: hex-string salt,
+    // NFKC-normalized password, scrypt N=16384 r=16 p=1 dkLen=64,
+    // stored as `saltHex:derivedKeyHex`. Verified vs verifyPassword.
+    const N = 16384;
+    const r = 16;
+    const salt = randomBytes(16).toString("hex");
+    const derived = await scryptAsync(password.normalize("NFKC"), salt, 64, {
+      N,
+      r,
+      p: 1,
+      maxmem: 128 * N * r * 2,
+    });
+    return `${salt}:${derived.toString("hex")}`;
   }
 }
 
