@@ -1,0 +1,10 @@
+{
+  "biometric": {
+    "title": "Unlock TrustPay",
+    "description": "Confirm it's you to open your TrustPay wallet.",
+    "unavailableDescription": "Biometric unlock isn't available on this device yet. You can continue with your signed-in session.",
+    "continue": "Continue",
+    "unlock": "Unlock",
+    "fallbackNote": "Simulated — no real money."
+  }
+}

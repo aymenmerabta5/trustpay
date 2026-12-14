@@ -1,0 +1,10 @@
+{
+  "biometric": {
+    "title": "Déverrouiller TrustPay",
+    "description": "Confirmez votre identité pour ouvrir votre portefeuille TrustPay.",
+    "unavailableDescription": "Le déverrouillage biométrique n'est pas encore disponible sur cet appareil. Vous pouvez continuer avec votre session connectée.",
+    "continue": "Continuer",
+    "unlock": "Déverrouiller",
+    "fallbackNote": "Simulé — aucun argent réel."
+  }
+}

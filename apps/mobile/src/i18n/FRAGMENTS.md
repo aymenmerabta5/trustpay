@@ -31,6 +31,20 @@ deep-merged at request time by `apps/web/src/i18n/merge-feature-messages.ts`):
   base catalog first, fragments deep-merged on top in alphabetical feature
   order, fragment wins on conflict.
 
+## Wave 1 update (A12-W1)
+
+- Slice fragments now ship at `src/features/<feature>/messages/{en,fr,ar}.json`
+  (the Wave 1 brief's folder name; this supersedes the `i18n/` wording above).
+- Runtime merge landed for the shell-owned namespaces: `src/lib/i18n-model.ts`
+  statically deep-merges the `appShell` and `biometric` fragments onto the base
+  catalogs (alphabetical order, fragment wins). Other slices' fragments are
+  folded into the base catalogs by the integrator — no slice edits the base
+  catalogs directly.
+- Validate without booting (tolerates features with no `messages/` folder):
+  `bun apps/mobile/scripts/merge-messages.ts` — checks JSON validity, per-feature
+  en/fr/ar key parity, and merged cross-locale parity. Add `--write` to fold all
+  fragments into `src/i18n/messages/{en,fr,ar}.json` at integration checkpoints.
+
 ## Planned TrustPay tabs (not added in Wave 0)
 
 `app/_layout.tsx` delegates to `src/components/providers.tsx`, which renders
