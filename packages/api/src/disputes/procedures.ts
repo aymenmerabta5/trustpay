@@ -13,6 +13,7 @@ export function createDisputesProcedures<TContext extends DisputesTransportConte
     submitEvidence: implementer.submitEvidence.handler(actions.submitEvidence),
     addDisputeMessage: implementer.addDisputeMessage.handler(actions.addDisputeMessage),
     escalateDispute: implementer.escalateDispute.handler(actions.escalateDispute),
+    withdrawDispute: implementer.withdrawDispute.handler(actions.withdrawDispute),
     resolveDispute: implementer.resolveDispute.handler(actions.resolveDispute),
     listDisputeEvents: implementer.listDisputeEvents.handler(actions.listDisputeEvents),
   };

@@ -114,6 +114,11 @@ export const escalateDisputeInputSchema = z.object({
   reason: z.string().trim().max(2000).optional(),
 });
 export const escalateDisputeOutputSchema = disputeDtoSchema;
+export const withdrawDisputeInputSchema = z.object({
+  disputeId: idInputSchema,
+  reason: z.string().trim().max(2000).optional(),
+});
+export const withdrawDisputeOutputSchema = disputeDtoSchema;
 export const resolveDisputeInputSchema = z.object({
   disputeId: idInputSchema,
   resolution: z.enum(["resolved_buyer", "resolved_seller", "split"]),

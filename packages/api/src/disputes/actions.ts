@@ -183,6 +183,16 @@ export function createDisputesActions<TContext extends DisputesTransportContext>
         const result = await service.escalateDispute(actor, input.disputeId, input.reason);
         return toDisputeDto(result);
       }),
+    withdrawDispute: async ({
+      context,
+      input,
+    }: Call<TContext, { disputeId: string; reason?: string }>) =>
+      await invokeDispute(async () => {
+        const actor = requireActor(context);
+        const service = createDisputesServiceForRequest();
+        const result = await service.withdrawDispute(actor, input.disputeId, input.reason);
+        return toDisputeDto(result);
+      }),
     resolveDispute: async ({
       context,
       input,

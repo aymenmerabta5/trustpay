@@ -12,6 +12,8 @@ import {
   addDisputeMessageOutputSchema,
   escalateDisputeInputSchema,
   escalateDisputeOutputSchema,
+  withdrawDisputeInputSchema,
+  withdrawDisputeOutputSchema,
   resolveDisputeInputSchema,
   resolveDisputeOutputSchema,
   listDisputeEventsInputSchema,
@@ -59,6 +61,11 @@ export const disputesContract = {
     .errors(disputesContractErrors)
     .input(escalateDisputeInputSchema)
     .output(escalateDisputeOutputSchema),
+  withdrawDispute: oc
+    .route({ method: "POST", path: "/payments/disputes/{disputeId}/withdraw" })
+    .errors(disputesContractErrors)
+    .input(withdrawDisputeInputSchema)
+    .output(withdrawDisputeOutputSchema),
   resolveDispute: oc
     .route({ method: "POST", path: "/payments/disputes/{disputeId}/resolve" })
     .errors(disputesContractErrors)
