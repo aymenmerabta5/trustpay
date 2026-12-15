@@ -27,7 +27,8 @@
       "net": "Net reçu",
       "reference": "Référence",
       "heldNote": "Les fonds sont bloqués. Ils seront libérés lorsque le destinataire confirmera la réception.",
-      "sendAnother": "Envoyer un autre paiement"
+      "sendAnother": "Envoyer un autre paiement",
+      "reportProblem": "Signaler un problème"
     },
     "challenge": {
       "title": "Vérification requise",

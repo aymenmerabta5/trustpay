@@ -1,4 +1,5 @@
 import { formatAmountMinor } from "@repo/kernel";
+import { reasonCodeToSafetyMessage } from "@repo/services/risk-safety";
 import type { RiskLocale, RiskMessageKey } from "./messages";
 import type { ChallengeStatus, RiskChallenge } from "./types";
 
@@ -43,4 +44,22 @@ export function challengeExpiryTime(
   const date = new Date(challenge.expiresAt);
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(date);
+}
+
+const REASON_CODE_TOKEN = /RC_[A-Z0-9_]+/i;
+
+/**
+ * Customer-facing explanation for a raw server reason. The reason may carry a
+ * detector code inside free text, so the first RC_* token is extracted
+ * case-insensitively and resolved through the shared safety catalog. Raw text
+ * without a code falls back to the catalog's cautious unknown-code message.
+ * Pure and deterministic: no React, locale detection or network access.
+ */
+export function customerSafetyMessage(
+  reason: string,
+  locale: RiskLocale,
+): { title: string; body: string } {
+  const token = typeof reason === "string" ? REASON_CODE_TOKEN.exec(reason) : null;
+  const message = reasonCodeToSafetyMessage(token ? token[0].toUpperCase() : "RC_UNKNOWN", locale);
+  return { title: message.title, body: message.body };
 }

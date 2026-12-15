@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { dispositionMessageKey, formatEventTime, queueActionMessageKey } from "../model";
 import type { RiskTranslate } from "../translations";
 import type { AnalystDecision } from "../types";
@@ -25,7 +26,21 @@ export function ReviewDecisionLog({
         {translate("queue.decisionLogTitle")}
       </span>
       {decisionsLoading ? (
-        <p className="text-sm text-muted-foreground">{translate("common.loading")}</p>
+        <div className="flex flex-col gap-2" aria-busy="true">
+          <span role="status" className="sr-only">
+            {translate("common.loading")}
+          </span>
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="flex flex-col gap-1 border-b border-border py-2">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-5 w-24 rounded-full" />
+                <Skeleton className="h-3 w-40" />
+                <Skeleton className="ms-auto h-3 w-20" />
+              </div>
+              <Skeleton className="h-3 w-52" />
+            </div>
+          ))}
+        </div>
       ) : decisions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{translate("queue.decisionLogEmpty")}</p>
       ) : (

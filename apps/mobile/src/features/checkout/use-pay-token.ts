@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter, type Href } from "expo-router";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { usePlatformI18n } from "@/lib/i18n";
 import { useCheckoutRisk } from "./use-checkout-risk";
+import { useCheckoutNav } from "./use-checkout-nav";
 import { createCheckoutSession, payCheckoutSession } from "./mutations";
 import {
   CHECKOUT_ERROR_KEYS,
@@ -30,7 +30,7 @@ interface CreatedSession {
 export function usePayToken(rawToken: string) {
   const t = useCheckoutT();
   const { locale } = usePlatformI18n();
-  const router = useRouter();
+  const nav = useCheckoutNav();
   const token = parseCheckoutToken(rawToken) ?? "";
   const hasToken = token.length > 0;
   const invalidateLink = useInvalidatePaymentLink(token);
@@ -195,15 +195,7 @@ export function usePayToken(rawToken: string) {
       demoCode: risk.demoCode,
       challenge: risk.challenge,
     },
-    nav: {
-      openInvoice: (invoiceId: string) => {
-        router.push(`/invoices/${invoiceId}` as Href);
-      },
-      goBack: () => {
-        if (router.canGoBack()) router.back();
-        else router.replace("/pay" as Href);
-      },
-    },
+    nav,
   };
 }
 

@@ -1532,7 +1532,8 @@
       "amount": "المبلغ",
       "fee": "رسوم التاجر",
       "net": "يستلمه التاجر",
-      "reference": "المرجع"
+      "reference": "المرجع",
+      "reportProblem": "الإبلاغ عن مشكلة"
     },
     "scan": {
       "title": "امسح أو الصق رابط دفع",
@@ -2113,7 +2114,8 @@
       "net": "المبلغ المستلم صافياً",
       "reference": "المرجع",
       "heldNote": "الأموال محتجزة. سيتم تحريرها عند تأكيد المستلم للاستلام.",
-      "sendAnother": "إرسال دفعة أخرى"
+      "sendAnother": "إرسال دفعة أخرى",
+      "reportProblem": "الإبلاغ عن مشكلة"
     },
     "challenge": {
       "title": "التحقق مطلوب",
@@ -2605,6 +2607,127 @@
       "systemActor": "النظام",
       "emptyTitle": "سجل التدقيق فارغ",
       "emptyDescription": "ستظهر الإجراءات الإدارية هنا فور حدوثها."
+    },
+    "analystQueue": {
+      "title": "مساحة محلل احتيال QR",
+      "description": "راجع مدفوعات QR التي رصدها نموذج الاحتيال. الإشارة مرشّح وليست احتيالًا مؤكدًا.",
+      "metricsTitle": "مؤشرات الاحتيال",
+      "metricsDescription": "إشارات النموذج منفصلة عما أكّده الإنسان فعليًا.",
+      "metricsErrorTitle": "تعذّر تحميل مؤشرات الاحتيال",
+      "metricsEmpty": "لا مؤشرات احتيال بعد.",
+      "assessments": "التقييمات",
+      "flagged": "مرصودة",
+      "confirmedFraud": "احتيال مؤكد (بشري)",
+      "falseAlarms": "إنذارات خاطئة",
+      "escalated": "مُصعّدة",
+      "simulatedLabel": "قرارات محاكاة",
+      "simulatedHint": "مستبعدة من المؤشرات البشرية",
+      "pendingReview": "بانتظار المراجعة",
+      "precision": "الدقة عند المراجعة",
+      "queueTitle": "قائمة المحللين",
+      "queueDescription": "مدفوعات QR المرصودة بانتظار الفرز.",
+      "filterAll": "الكل",
+      "empty": "لا مدفوعات مرصودة تطابق هذا المرشح.",
+      "errorTitle": "تعذّر تحميل قائمة المحللين",
+      "selectHint": "اختر مدفوعة مرصودة لمراجعتها.",
+      "caseTitle": "مراجعة الحالة",
+      "score": "نقاط النموذج",
+      "priority": "الأولوية",
+      "amount": "المبلغ",
+      "payer": "الدافع",
+      "merchant": "التاجر",
+      "device": "الجهاز",
+      "ipAddress": "عنوان IP",
+      "thresholds": "العتبات (مراجعة / حظر)",
+      "environment": "البيئة",
+      "flaggedAt": "تم الرصد",
+      "slaDue": "استحقاق SLA",
+      "assignedTo": "مسند إلى",
+      "unassigned": "غير مسند",
+      "dispositionLabel": "القرار",
+      "outcome": "النتيجة",
+      "explanations": "التفسيرات",
+      "reasonCodes": "أكواد الأسباب",
+      "reasonCodesInput": "أكواد الأسباب (اختياري)",
+      "reasonCodesPlaceholder": "مفصولة بفواصل، مثل RC_NEW_DEVICE",
+      "notesLabel": "ملاحظة المحلل",
+      "notesPlaceholder": "ماذا تحققت منه؟ لا تلصق أرقام البطاقات أو الرموز السرية أو الرموز.",
+      "claim": "استلام",
+      "release": "تحرير",
+      "reopen": "إعادة الفتح",
+      "escalate": "تصعيد",
+      "recordDisposition": "تسجيل القرار",
+      "actionErrorTitle": "فشل إجراء القائمة",
+      "decisionLogTitle": "سجل القرارات",
+      "decisionLogErrorTitle": "تعذّر تحميل سجل القرارات",
+      "decisionLogEmpty": "لا إجراءات مسجلة لهذا العنصر بعد.",
+      "actor": "المنفّذ",
+      "before": "قبل",
+      "after": "بعد",
+      "simulatedShort": "محاكاة",
+      "status": {
+        "pending": "معلّق",
+        "in_review": "قيد المراجعة",
+        "decided": "مقرّر",
+        "escalated": "مصعّد",
+        "expired": "منتهي"
+      },
+      "decision": {
+        "approve": "موافقة",
+        "review": "مراجعة",
+        "block": "حظر"
+      },
+      "disposition": {
+        "confirmed_fraud": "احتيال مؤكد",
+        "legitimate": "مشروع",
+        "escalated": "مصعّد"
+      },
+      "action": {
+        "claim": "تم الاستلام",
+        "assign": "تم الإسناد",
+        "release": "تم التحرير",
+        "set_disposition": "تم تسجيل القرار",
+        "escalate": "تم التصعيد",
+        "reopen": "أعيد الفتح",
+        "override": "تم التجاوز",
+        "expire": "انتهى",
+        "rescore": "أعيد تقييمه بالنموذج",
+        "import": "رصده النموذج"
+      },
+      "costTitle": "التكلفة المتوقعة لكل إجراء (دج)",
+      "costAction": "الإجراء الموصى به",
+      "costAmountBand": "فئة المبلغ",
+      "costExpectedLoss": "الخسارة المتوقعة",
+      "costExpectedFraudLoss": "خسارة الاحتيال المتوقعة",
+      "costChosen": "تكلفة الإجراء المختار",
+      "costActions": {
+        "approve": "الموافقة",
+        "review": "مراجعة يدوية",
+        "challenge": "تحدٍّ إضافي (رمز لمرة واحدة / بصمة)",
+        "hold": "تعليق التسوية",
+        "block": "الحظر"
+      },
+      "costBands": {
+        "micro": "صغير جدًا (أقل من 1,000 دج)",
+        "low": "منخفض (1,000 – 10,000 دج)",
+        "medium": "متوسط (10,000 – 50,000 دج)",
+        "high": "مرتفع (50,000 – 200,000 دج)",
+        "very_high": "مرتفع جدًا (≥ 200,000 دج)",
+        "unknown": "غير معروف"
+      },
+      "costItems": {
+        "approve": "الموافقة",
+        "review": "المراجعة",
+        "challenge": "التحدي",
+        "hold": "التعليق",
+        "block": "الحظر"
+      },
+      "outcomeLabel": {
+        "confirmed": "أكّد إنسان الاحتيال",
+        "legitimate": "مشروع حسب إنسان",
+        "open": "مفتوح / غير نهائي",
+        "simulated": "قرار محاكاة (ليس قرارًا بشريًا)"
+      }
     }
   },
   "dashboardHome": {

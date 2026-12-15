@@ -90,6 +90,8 @@ export function qrPaymentFormSchema(translate: RiskTranslate) {
     payerTxnCount1h: wholeNumberField(translate),
     deviceTxnCount1h: wholeNumberField(translate),
     merchantTxnCount1h: wholeNumberField(translate),
+    qrPayload: z.string().trim().max(1024),
+    qrSource: z.enum(["camera", "gallery", "url"]),
   });
 }
 export type QrPaymentFormValues = z.infer<ReturnType<typeof qrPaymentFormSchema>>;

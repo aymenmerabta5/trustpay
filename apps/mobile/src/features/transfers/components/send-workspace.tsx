@@ -42,7 +42,12 @@ export function SendWorkspace({
         ) : null}
 
         {flow.step === "done" && flow.result ? (
-          <TransferReceipt transfer={flow.result} t={t} onSendAnother={flow.sendAnother} />
+          <TransferReceipt
+            transfer={flow.result}
+            t={t}
+            onSendAnother={flow.sendAnother}
+            onReportProblem={flow.reportProblem}
+          />
         ) : (
           <SendForm form={form} flow={flow} t={t} />
         )}

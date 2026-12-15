@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
+import { customerSafetyMessage } from "../model";
 import type { RiskChallengeViewProps } from "../use-risk-challenge";
 
 const ERROR_STATUS_KEYS = new Set(["challenge.expired", "challenge.locked", "challenge.consumed"]);
 
 export function ChallengeView({
   translate,
+  locale,
   challenge,
   isLoading,
   loadFailed,
@@ -28,6 +30,7 @@ export function ChallengeView({
   expiryLabel,
 }: RiskChallengeViewProps): React.JSX.Element {
   const showForm = challenge?.status === "pending" && !statusMessageKey;
+  const safety = challenge ? customerSafetyMessage(challenge.reason ?? "", locale) : null;
   return (
     <ScrollView className="flex-1 bg-background">
       <View className="gap-4 p-5">
@@ -59,14 +62,12 @@ export function ChallengeView({
                     {translate("challenge.amount")}: {amountLabel}
                   </Text>
                 ) : null}
-                {challenge.reason ? (
-                  <Text className="text-base">
-                    {translate("challenge.reason")}: {challenge.reason}
-                  </Text>
+                {safety ? (
+                  <>
+                    <Text className="text-base font-medium">{safety.title}</Text>
+                    <Text className="text-sm text-muted-foreground">{safety.body}</Text>
+                  </>
                 ) : null}
-                <Text className="text-base">
-                  {translate("challenge.score")}: {challenge.score}
-                </Text>
                 {expiryLabel ? <Text className="text-base">{expiryLabel}</Text> : null}
               </CardContent>
             </Card>

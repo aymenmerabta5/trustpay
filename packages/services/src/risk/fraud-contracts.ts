@@ -2,6 +2,7 @@ import "server-only";
 
 import type { FraudDecisionValue, FraudReasonCode } from "./fraud/policy";
 import type { FraudAction, FraudAmountBand, FraudCostDecision } from "./fraud/cost-policy";
+import type { QrVerificationSummary } from "./qr/qr-pre-scoring";
 
 export type { FraudDecisionValue, FraudReasonCode };
 
@@ -59,6 +60,12 @@ export interface ScoreQrPaymentInput {
   eventTime?: string;
   timezoneOffsetMinutes?: number;
   velocity?: FraudVelocitySignals;
+  /** Raw EMVCo merchant-presented QR payload, validated before scoring. */
+  qrPayload?: string;
+  /** Where the payload came from; gallery/url scans are warned or rejected. */
+  qrSource?: "camera" | "gallery" | "url";
+  /** Merchant name printed next to the code; a mismatch is a warning. */
+  expectedMerchantName?: string;
 }
 
 export interface FraudScoreResult {
@@ -77,6 +84,8 @@ export interface FraudScoreResult {
   explanations: string[];
   modelName: string;
   modelVersion: string;
+  /** QR integrity/merchant verification when a payload was supplied. */
+  qrVerification: QrVerificationSummary | null;
 }
 
 export interface AnalystQueueItem {

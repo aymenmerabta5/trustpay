@@ -71,7 +71,8 @@
       "amount": "Montant",
       "fee": "Frais marchand",
       "net": "Reçu par le marchand",
-      "reference": "Référence"
+      "reference": "Référence",
+      "reportProblem": "Signaler un problème"
     },
     "scan": {
       "title": "Scannez ou collez un lien de paiement",

@@ -1532,7 +1532,8 @@
       "amount": "Montant",
       "fee": "Frais marchand",
       "net": "Reçu par le marchand",
-      "reference": "Référence"
+      "reference": "Référence",
+      "reportProblem": "Signaler un problème"
     },
     "scan": {
       "title": "Scannez ou collez un lien de paiement",
@@ -2113,7 +2114,8 @@
       "net": "Net reçu",
       "reference": "Référence",
       "heldNote": "Les fonds sont bloqués. Ils seront libérés lorsque le destinataire confirmera la réception.",
-      "sendAnother": "Envoyer un autre paiement"
+      "sendAnother": "Envoyer un autre paiement",
+      "reportProblem": "Signaler un problème"
     },
     "challenge": {
       "title": "Vérification requise",
@@ -2605,6 +2607,127 @@
       "systemActor": "Système",
       "emptyTitle": "Le journal d'audit est vide",
       "emptyDescription": "Les actions administratives apparaîtront ici au fur et à mesure."
+    },
+    "analystQueue": {
+      "title": "Espace analyste fraude QR",
+      "description": "Examinez les paiements QR signalés par le modèle de fraude. Un signalement est un candidat, pas une fraude confirmée.",
+      "metricsTitle": "Métriques de fraude",
+      "metricsDescription": "Signalements du modèle séparés de ce qu'un humain a réellement confirmé.",
+      "metricsErrorTitle": "Impossible de charger les métriques de fraude",
+      "metricsEmpty": "Aucune métrique de fraude pour le moment.",
+      "assessments": "Évaluations",
+      "flagged": "Signalées",
+      "confirmedFraud": "Fraude confirmée (humain)",
+      "falseAlarms": "Fausses alertes",
+      "escalated": "Escaladées",
+      "simulatedLabel": "Décisions simulées",
+      "simulatedHint": "Exclues des métriques humaines",
+      "pendingReview": "En attente de revue",
+      "precision": "Précision en revue",
+      "queueTitle": "File d'analystes",
+      "queueDescription": "Paiements QR signalés en attente de triage.",
+      "filterAll": "Tous",
+      "empty": "Aucun paiement signalé ne correspond à ce filtre.",
+      "errorTitle": "Impossible de charger la file d'analystes",
+      "selectHint": "Sélectionnez un paiement signalé pour l'examiner.",
+      "caseTitle": "Examen du cas",
+      "score": "Score du modèle",
+      "priority": "Priorité",
+      "amount": "Montant",
+      "payer": "Payeur",
+      "merchant": "Marchand",
+      "device": "Appareil",
+      "ipAddress": "Adresse IP",
+      "thresholds": "Seuils (revue / blocage)",
+      "environment": "Environnement",
+      "flaggedAt": "Signalé",
+      "slaDue": "Échéance SLA",
+      "assignedTo": "Assigné à",
+      "unassigned": "Non assigné",
+      "dispositionLabel": "Décision",
+      "outcome": "Résultat",
+      "explanations": "Explications",
+      "reasonCodes": "Codes de motif",
+      "reasonCodesInput": "Codes de motif (optionnel)",
+      "reasonCodesPlaceholder": "Séparés par des virgules, ex. RC_NEW_DEVICE",
+      "notesLabel": "Note d'analyste",
+      "notesPlaceholder": "Qu'avez-vous vérifié ? Ne collez jamais de numéros de carte, codes PIN ou jetons.",
+      "claim": "Prendre",
+      "release": "Libérer",
+      "reopen": "Rouvrir",
+      "escalate": "Escalader",
+      "recordDisposition": "Enregistrer la décision",
+      "actionErrorTitle": "L'action sur la file a échoué",
+      "decisionLogTitle": "Journal des décisions",
+      "decisionLogErrorTitle": "Impossible de charger le journal des décisions",
+      "decisionLogEmpty": "Aucune action enregistrée pour cet élément.",
+      "actor": "Acteur",
+      "before": "Avant",
+      "after": "Après",
+      "simulatedShort": "SIM",
+      "status": {
+        "pending": "En attente",
+        "in_review": "En revue",
+        "decided": "Décidé",
+        "escalated": "Escaladé",
+        "expired": "Expiré"
+      },
+      "decision": {
+        "approve": "Approuver",
+        "review": "Revue",
+        "block": "Bloquer"
+      },
+      "disposition": {
+        "confirmed_fraud": "Fraude confirmée",
+        "legitimate": "Légitime",
+        "escalated": "Escaladée"
+      },
+      "action": {
+        "claim": "Prise en charge",
+        "assign": "Assigné",
+        "release": "Libéré",
+        "set_disposition": "Décision enregistrée",
+        "escalate": "Escaladé",
+        "reopen": "Rouvert",
+        "override": "Remplacé",
+        "expire": "Expiré",
+        "rescore": "Réévalué par le modèle",
+        "import": "Signalé par le modèle"
+      },
+      "costTitle": "Coût attendu par action (DZD)",
+      "costAction": "Action recommandée",
+      "costAmountBand": "Tranche de montant",
+      "costExpectedLoss": "Perte attendue",
+      "costExpectedFraudLoss": "Perte de fraude attendue",
+      "costChosen": "Coût de l'action choisie",
+      "costActions": {
+        "approve": "Approuver",
+        "review": "Revue manuelle",
+        "challenge": "Défi d'authentification (OTP / biométrie)",
+        "hold": "Mise en attente du règlement",
+        "block": "Bloquer"
+      },
+      "costBands": {
+        "micro": "Micro (< 1 000 DZD)",
+        "low": "Faible (1 000 – 10 000 DZD)",
+        "medium": "Moyen (10 000 – 50 000 DZD)",
+        "high": "Élevé (50 000 – 200 000 DZD)",
+        "very_high": "Très élevé (≥ 200 000 DZD)",
+        "unknown": "Inconnu"
+      },
+      "costItems": {
+        "approve": "Approuver",
+        "review": "Revue",
+        "challenge": "Défi",
+        "hold": "Attente",
+        "block": "Blocage"
+      },
+      "outcomeLabel": {
+        "confirmed": "Fraude confirmée par un humain",
+        "legitimate": "Légitime selon un humain",
+        "open": "Ouvert / non final",
+        "simulated": "Décision simulée (pas une décision humaine)"
+      }
     }
   },
   "dashboardHome": {

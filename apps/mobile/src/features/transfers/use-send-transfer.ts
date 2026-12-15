@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "expo-router";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { cancelTransfer, confirmTransfer, sendTransfer } from "./mutations";
@@ -32,6 +33,7 @@ type SendAction =
 
 export function useSendTransfer() {
   const t = useTransfersT();
+  const router = useRouter();
   const invalidateTransfers = useInvalidateTransfers();
   const history = useTransferHistory();
   const [step, setStep] = useState<"details" | "review" | "done">("details");
@@ -179,6 +181,9 @@ export function useSendTransfer() {
         form.setFieldValue("recipientIdentifier", "");
         form.setFieldValue("amount", "");
         form.setFieldValue("note", "");
+      },
+      reportProblem: () => {
+        router.push("/disputes");
       },
     },
     history: {

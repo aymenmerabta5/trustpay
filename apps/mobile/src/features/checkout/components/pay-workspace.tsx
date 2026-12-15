@@ -78,6 +78,11 @@ export function PayWorkspace(ws: ReturnType<typeof usePayToken>): React.JSX.Elem
                 {t("pay.viewInvoice")}
               </Button>
             ) : null}
+            {result.status === "completed" || result.status === "held" ? (
+              <Button variant="outline" onPress={ws.nav.reportProblem}>
+                {t("receipt.reportProblem")}
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
       ) : ws.query.loading && !ws.link ? (

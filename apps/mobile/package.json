@@ -26,6 +26,7 @@
     "@repo/api": "workspace:*",
     "@repo/config": "workspace:*",
     "@repo/kernel": "workspace:*",
+    "@repo/services": "workspace:*",
     "@repo/ui": "workspace:*",
     "@tanstack/query-async-storage-persister": "5.108.4",
     "@tanstack/query-persist-client-core": "5.108.4",

@@ -26,6 +26,7 @@
       "@repo/observability": ["../../packages/observability/src/index.ts"],
       "@repo/realtime": ["../../packages/realtime/src/index.ts"],
       "@repo/realtime/*": ["../../packages/realtime/src/*"],
+      "@repo/services/risk-safety": ["../../packages/services/src/risk/safety/messages.ts"],
       "@repo/services": ["../../packages/services/src/index.ts"],
       "@repo/services/*": ["../../packages/services/src/*"],
       "@repo/storage": ["../../packages/storage/src/index.ts"],

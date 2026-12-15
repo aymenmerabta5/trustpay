@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { customerSafetyMessage } from "../model";
 import type { RiskChallengeViewProps } from "../use-risk-challenge";
 
 const ERROR_STATUS_KEYS = new Set(["challenge.expired", "challenge.locked", "challenge.consumed"]);
@@ -32,6 +33,7 @@ export function RiskStepUpCard({
 }): React.JSX.Element {
   const {
     translate,
+    locale,
     challenge,
     isLoading,
     loadFailed,
@@ -48,6 +50,7 @@ export function RiskStepUpCard({
     expiryLabel,
   } = model;
   const showForm = challenge?.status === "pending" && !statusMessageKey && !verified;
+  const safety = challenge ? customerSafetyMessage(challenge.reason ?? "", locale) : null;
 
   return (
     <Card>
@@ -75,16 +78,12 @@ export function RiskStepUpCard({
                 <Text className="font-semibold">{amountLabel}</Text>
               </View>
             ) : null}
-            {challenge.reason ? (
-              <View className="flex-row justify-between gap-2">
-                <Text className="text-muted-foreground">{translate("challenge.reason")}</Text>
-                <Text className="flex-1 text-end">{challenge.reason}</Text>
+            {safety ? (
+              <View className="gap-1">
+                <Text className="font-medium">{safety.title}</Text>
+                <Text className="text-sm text-muted-foreground">{safety.body}</Text>
               </View>
             ) : null}
-            <View className="flex-row justify-between gap-2">
-              <Text className="text-muted-foreground">{translate("challenge.score")}</Text>
-              <Text>{challenge.score}</Text>
-            </View>
             {expiryLabel ? (
               <Text className="text-xs text-muted-foreground">{expiryLabel}</Text>
             ) : null}

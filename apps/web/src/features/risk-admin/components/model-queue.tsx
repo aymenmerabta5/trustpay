@@ -3,6 +3,7 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { AnalystQueueFilters } from "../queries";
 import type { RiskTranslate } from "../translations";
 import type { AnalystQueueItem } from "../types";
@@ -55,9 +56,22 @@ export function ModelQueue({
           </Alert>
         ) : null}
         {isLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {translate("common.loading")}
-          </p>
+          <div aria-busy="true">
+            <span role="status" className="sr-only">
+              {translate("common.loading")}
+            </span>
+            <ul className="flex flex-col divide-y divide-border">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <li key={index} className="flex flex-wrap items-center gap-2 px-2 py-3">
+                  <Skeleton className="h-5 w-14 rounded-full" />
+                  <Skeleton className="h-5 w-20 rounded-full" />
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="ms-auto h-3 w-16" />
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : items.length === 0 && !loadErrorText ? (
           <p className="text-sm text-muted-foreground">{translate("queue.empty")}</p>
         ) : (

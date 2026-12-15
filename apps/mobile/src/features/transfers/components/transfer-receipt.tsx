@@ -12,11 +12,14 @@ export function TransferReceipt({
   transfer,
   t,
   onSendAnother,
+  onReportProblem,
 }: {
   transfer: TransferItem;
   t: (key: string) => string;
   onSendAnother(): void;
+  onReportProblem(): void;
 }): React.JSX.Element {
+  const canReportProblem = transfer.status === "completed" || transfer.status === "held";
   return (
     <Card>
       <CardHeader className="gap-2">
@@ -52,6 +55,11 @@ export function TransferReceipt({
         ) : null}
         {transfer.note ? (
           <Text className="text-sm text-muted-foreground">{transfer.note}</Text>
+        ) : null}
+        {canReportProblem ? (
+          <Button variant="outline" onPress={onReportProblem}>
+            {t("receipt.reportProblem")}
+          </Button>
         ) : null}
         <Button onPress={onSendAnother}>{t("receipt.sendAnother")}</Button>
       </CardContent>

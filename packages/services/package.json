@@ -16,6 +16,7 @@
     "./wallet": "./src/wallet/index.ts",
     "./profiles": "./src/profiles/index.ts",
     "./risk": "./src/risk/index.ts",
+    "./risk-safety": "./src/risk/safety/messages.ts",
     "./transfers": "./src/transfers/index.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./disputes": "./src/disputes/index.ts",

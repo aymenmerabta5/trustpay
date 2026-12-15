@@ -22,6 +22,8 @@ const PRESETS: Record<ScorerPreset, QrPaymentFormValues> = {
     payerTxnCount1h: "1",
     deviceTxnCount1h: "1",
     merchantTxnCount1h: "3",
+    qrPayload: "",
+    qrSource: "camera",
   },
   hardCase: {
     channel: "mobile",
@@ -35,6 +37,8 @@ const PRESETS: Record<ScorerPreset, QrPaymentFormValues> = {
     payerTxnCount1h: "8",
     deviceTxnCount1h: "8",
     merchantTxnCount1h: "6",
+    qrPayload: "",
+    qrSource: "camera",
   },
   simSwap: {
     channel: "mobile",
@@ -48,6 +52,8 @@ const PRESETS: Record<ScorerPreset, QrPaymentFormValues> = {
     payerTxnCount1h: "3",
     deviceTxnCount1h: "3",
     merchantTxnCount1h: "2",
+    qrPayload: "",
+    qrSource: "camera",
   },
   newMerchantBurst: {
     channel: "internet",
@@ -61,6 +67,8 @@ const PRESETS: Record<ScorerPreset, QrPaymentFormValues> = {
     payerTxnCount1h: "2",
     deviceTxnCount1h: "2",
     merchantTxnCount1h: "25",
+    qrPayload: "",
+    qrSource: "camera",
   },
 };
 
@@ -75,6 +83,7 @@ export function useFraudScorer() {
     defaultValues: PRESETS.ordinary,
     validators: { onSubmit: qrPaymentFormSchema(translate) },
     onSubmit: async ({ value }) => {
+      const qrPayload = value.qrPayload.trim();
       await mutation.run({
         amountDzd: Number(value.amountDzd),
         channel: value.channel,
@@ -87,6 +96,7 @@ export function useFraudScorer() {
         payerTxnCount1h: Number(value.payerTxnCount1h),
         deviceTxnCount1h: Number(value.deviceTxnCount1h),
         merchantTxnCount1h: Number(value.merchantTxnCount1h),
+        ...(qrPayload ? { qrPayload, qrSource: value.qrSource } : {}),
       });
     },
   });

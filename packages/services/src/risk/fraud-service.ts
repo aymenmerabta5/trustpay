@@ -8,6 +8,7 @@ import {
   db as defaultDb,
   fraudAssessments,
   hashDecisionEntry,
+  merchants,
   riskRules,
   transfers,
   users,
@@ -24,6 +25,17 @@ import {
   type FraudDetectionResult,
 } from "./fraud/model";
 import type { FraudAction } from "./fraud/cost-policy";
+import type { FraudPreScoringContext } from "./fraud/policy";
+import {
+  parseEmvCoPayload,
+  validateQrPayload,
+  type MerchantRegistryEntry,
+} from "./qr/qr-integrity";
+import {
+  qrPreScoringContext,
+  qrVerificationSummary,
+  type QrVerificationSummary,
+} from "./qr/qr-pre-scoring";
 import type {
   AnalystDecisionRecord,
   AnalystDisposition,
@@ -53,6 +65,7 @@ const OPEN_STATUSES = ["pending", "in_review", "escalated"] as const;
 const DISPOSITIONS: readonly string[] = ["confirmed_fraud", "legitimate", "escalated"];
 const STATUSES: readonly string[] = ["pending", "in_review", "decided", "escalated", "expired"];
 const ENVIRONMENTS: readonly string[] = ["production", "sandbox", "benchmark"];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Queue urgency for the cost-sensitive action: block first, review last. */
 function queueUrgency(action: FraudAction): { priority: number; slaHours: number } {
@@ -240,6 +253,57 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       const target = entry.kind === "email" ? entry.value.toLowerCase() : entry.value;
       return candidates.some((candidate) => candidate !== null && candidate === target);
     });
+  }
+
+  /**
+   * Merchant registry for QR verification. The EMVCo merchant reference is
+   * resolved deterministically: an id match wins for uuid-shaped references,
+   * and the slug is only consulted when no id matched (a slug can look like a
+   * uuid, so an OR with LIMIT 1 could shadow a suspended merchant). Only an
+   * active merchant is "verified", a suspended one is rejected, and every
+   * other status is unknown. There is no trusted-merchant list yet, so an
+   * active merchant is the current trust signal.
+   */
+  async function merchantRegistryEntries(
+    merchantReference: string | null,
+  ): Promise<MerchantRegistryEntry[]> {
+    const reference = merchantReference?.trim();
+    if (!reference) return [];
+    const columns = {
+      name: merchants.businessName,
+      status: merchants.status,
+      createdAt: merchants.createdAt,
+    };
+    let row: { name: string; status: string; createdAt: Date } | undefined;
+    if (UUID_PATTERN.test(reference)) {
+      [row] = await database
+        .select(columns)
+        .from(merchants)
+        .where(eq(merchants.id, reference))
+        .limit(1);
+    }
+    if (!row) {
+      [row] = await database
+        .select(columns)
+        .from(merchants)
+        .where(eq(merchants.slug, reference))
+        .limit(1);
+    }
+    if (!row) return [];
+    return [
+      {
+        merchantId: reference,
+        displayName: row.name,
+        status:
+          row.status === "active"
+            ? "verified"
+            : row.status === "suspended"
+              ? "suspended"
+              : "unknown",
+        trusted: row.status === "active",
+        firstSeenAt: row.createdAt,
+      },
+    ];
   }
 
   async function appendDecision(
@@ -507,6 +571,42 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       email: userRow?.email ?? null,
     });
 
+    // QR payload integrity runs before the model: a hard reject is a block,
+    // warnings are explained but never raise the decision on their own.
+    let preScoring: FraudPreScoringContext | undefined;
+    let qrVerification: QrVerificationSummary | null = null;
+    if (
+      input.qrPayload === undefined &&
+      (input.qrSource !== undefined || input.expectedMerchantName !== undefined)
+    ) {
+      throw new RiskError(
+        "RISK_INVALID_INPUT",
+        "qrSource and expectedMerchantName require qrPayload",
+      );
+    }
+    if (input.qrPayload !== undefined) {
+      const payload = input.qrPayload.trim();
+      if (!payload) throw new RiskError("RISK_INVALID_INPUT", "qrPayload must not be empty");
+      if (payload.length > 1024) {
+        throw new RiskError("RISK_INVALID_INPUT", "qrPayload is too long");
+      }
+      const parsed = parseEmvCoPayload(payload);
+      const registry = await merchantRegistryEntries(parsed.merchantId);
+      const validation = validateQrPayload({
+        payload,
+        expectedAmountDzd: amountDzd,
+        expectedMerchantName: input.expectedMerchantName,
+        registry,
+        source: input.qrSource ?? "camera",
+      });
+      preScoring = qrPreScoringContext(validation);
+      const entry =
+        parsed.merchantId === null
+          ? undefined
+          : registry.find((candidate) => candidate.merchantId === parsed.merchantId);
+      qrVerification = qrVerificationSummary(validation, entry?.trusted ?? false);
+    }
+
     const detection: FraudDetectionResult = detectQrFraud(
       {
         amountDzd,
@@ -526,7 +626,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         deviceTxnCount1h,
         merchantTxnCount1h,
       },
-      { blacklisted },
+      { blacklisted, ...(preScoring ? { preScoring } : {}) },
       // The cost matrix is denominated in DZD; other currencies keep the
       // probability-only thresholds instead of pretending their amount is DZD.
       { costMatrix: currency === "DZD" ? undefined : null },
@@ -722,6 +822,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       explanations: detection.explanations,
       modelName: detection.modelName,
       modelVersion: detection.modelVersion,
+      qrVerification,
     };
   }
 

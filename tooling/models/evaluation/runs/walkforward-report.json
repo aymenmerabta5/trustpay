@@ -1,0 +1,3002 @@
+{
+  "meta": {
+    "script": "tooling/models/evaluation/walkforward_eval.py",
+    "generated_at": "2026-12-14T23:48:14",
+    "data": "C:\\MyWork\\trustpay\\tooling\\models\\evaluation\\data\\processed\\qr_payments_algeria.parquet",
+    "rows": 400000,
+    "fraud": 3685,
+    "n_folds": 4,
+    "fold_scheme": "Calendar-month blocks over 10 months (Jan-Oct 2026). Fold k (1..4): train = all rows before the val month, val = months[5+k], test = months[6+k] (val Jun-Sep, test Jul-Oct). Expanding window; a fold's test block is never read before its metrics and only becomes past data for later folds. The dataset 'split' column is ignored.",
+    "model_config": {
+      "iterations": 600,
+      "depth": 6,
+      "learning_rate": 0.08,
+      "od_type": "Iter",
+      "od_wait": 80,
+      "random_seed": 42,
+      "thread_count": 4,
+      "allow_writing_files": false,
+      "verbose": 0
+    },
+    "capacity": 0.005,
+    "bootstrap": "1000 resamples, seed 42. PR-AUC: per fold, resample calendar days of the test block with replacement (day-cluster bootstrap), recompute AP, average the 4 fold APs, percentile 2.5/97.5 CI. Event recall: per fold, resample fraud events (not rows) with replacement, pool caught/total events across folds.",
+    "prevalence": "P_SIM = pooled out-of-fold test fraud rate; w_pos = P_REAL/P_SIM, w_neg = (1-P_REAL)/(1-P_SIM); p_real = p*w_pos / (p*w_pos + (1-p)*w_neg) at the review threshold.",
+    "feature_policy": {
+      "never_features": [
+        "txn_id",
+        "source",
+        "is_simulated",
+        "label_source",
+        "fraud_scenario",
+        "hard_case",
+        "split",
+        "merchant_name",
+        "merchant_sector_label",
+        "merchant_id",
+        "payer_id",
+        "device_id",
+        "event_ts",
+        "is_fraud",
+        "month_idx"
+      ],
+      "fold_fitted_statistics": [
+        "amount_channel_z (channel mean/std of amount_log, train window)",
+        "payer_id_freq",
+        "device_id_freq",
+        "merchant_id_freq"
+      ],
+      "note": "No statistic from build_features is reused; month_idx is dropped as a raw-time proxy. Identifiers are used only to build train-window frequency maps."
+    },
+    "python": {
+      "pandas": "3.1.2",
+      "numpy": "2.5.5"
+    },
+    "caveats": [
+      "Simulated data: rows, labels and scenarios are not observed payments.",
+      "The no-scenario variant is the honest production expectation; the with-scenario number is a ceiling that assumes device-newness and 1h velocity signals exist at inference time.",
+      "The no-scenario ablation also drops payer_amt_ratio, velocity_max and night_new_device because they are pure functions of the scenario columns (eval_catboost.py keeps them in its engineered group, so its 0.799 is not directly comparable).",
+      "Events are grouped within each test block with train_catboost.event_ids (scenario+payer+device, gap <= 2h); a burst crossing a month boundary would be split.",
+      "Segment PR-AUC pools scores from four different fold models, so it is a diagnostic ranking view, not a calibrated probability comparison.",
+      "Bootstrap PR-AUC resamples calendar days (clusters), event recall resamples fraud events; percentile CIs are approximate.",
+      "Thresholds are tuned on each fold's val month only and applied unchanged to its test month; the review band can be narrow, as documented in docs/trustpay/FRAUD-DETECTION.md.",
+      "Prevalence reweighting uses the pooled out-of-fold test fraud rate as P_SIM; production prevalence is an assumption, not a measurement."
+    ]
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "train": {
+        "month": null,
+        "rows": 180991,
+        "fraud": 1596,
+        "fraud_rate": 0.008818,
+        "start": "2026-01-01 00:05:44",
+        "end": "2026-05-31 23:55:11"
+      },
+      "val": {
+        "month": "2026-06",
+        "rows": 38958,
+        "fraud": 321,
+        "fraud_rate": 0.00824,
+        "start": "2026-06-01 00:02:08",
+        "end": "2026-06-30 23:57:04"
+      },
+      "test": {
+        "month": "2026-07",
+        "rows": 41210,
+        "fraud": 441,
+        "fraud_rate": 0.010701,
+        "start": "2026-07-01 00:02:21",
+        "end": "2026-07-31 23:53:50"
+      },
+      "variants": {
+        "with_scenario": {
+          "variant": "with_scenario",
+          "features": {
+            "n_features": 36,
+            "cat_features": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os"
+            ],
+            "groups": [
+              "calendar",
+              "categorical",
+              "core_numeric",
+              "engineered",
+              "fold_stats",
+              "scenario",
+              "scenario_derived"
+            ],
+            "columns": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os",
+              "amount_dzd",
+              "ip_mismatch",
+              "geo_mismatch",
+              "device_age_days",
+              "hour_of_day",
+              "is_night",
+              "failed_pins_1h",
+              "dow",
+              "day_of_month",
+              "is_weekend",
+              "hour_sin",
+              "hour_cos",
+              "amount_log",
+              "is_round_100",
+              "is_round_1000",
+              "small_amount",
+              "pins_gt0",
+              "amount_channel_z",
+              "payer_id_freq",
+              "device_id_freq",
+              "merchant_id_freq",
+              "device_is_new",
+              "payer_txn_count_1h",
+              "payer_amount_sum_1h",
+              "device_txn_count_1h",
+              "merchant_txn_count_1h",
+              "payer_amt_ratio",
+              "velocity_max",
+              "night_new_device"
+            ]
+          },
+          "config": {
+            "iterations": 600,
+            "depth": 6,
+            "learning_rate": 0.08,
+            "od_type": "Iter",
+            "od_wait": 80,
+            "random_seed": 42,
+            "thread_count": 4,
+            "allow_writing_files": false,
+            "verbose": 0
+          },
+          "best_iteration": 173,
+          "best_score": {
+            "learn.Logloss": 0.003847,
+            "validation.Logloss": 0.007378
+          },
+          "fit_seconds": 141.2,
+          "val": {
+            "rows": 38958,
+            "fraud": 321,
+            "ap": 0.92047,
+            "roc_auc": 0.99227,
+            "thresholds": {
+              "review": {
+                "thr": 0.05530660086717708,
+                "val_f2": 0.88272,
+                "val_precision": 0.85119,
+                "val_recall": 0.89097
+              },
+              "block": {
+                "thr": 0.18640226079999608,
+                "val_precision": 0.95139,
+                "val_recall": 0.85358
+              }
+            }
+          },
+          "test": {
+            "rows": 41210,
+            "fraud": 441,
+            "fraud_rate": 0.010701,
+            "ap": 0.92676,
+            "roc_auc": 0.98124,
+            "review": {
+              "thr": 0.055307,
+              "precision": 0.85652,
+              "recall": 0.89342,
+              "f1": 0.87458,
+              "fraud_caught": 394,
+              "legit_flagged": 66,
+              "fraud_missed": 47,
+              "legit_approved": 40703,
+              "event_recall": 0.90698,
+              "n_events": 129
+            },
+            "block": {
+              "thr": 0.186402,
+              "precision": 0.94335,
+              "recall": 0.86848,
+              "f1": 0.90437,
+              "fraud_caught": 383,
+              "legit_flagged": 23,
+              "fraud_missed": 58,
+              "legit_approved": 40746,
+              "event_recall": 0.86822
+            },
+            "capacity": {
+              "capacity": 0.005,
+              "k": 206,
+              "precision": 0.99515,
+              "recall": 0.46485,
+              "event_recall": 0.51163,
+              "n_events": 129
+            },
+            "amount_weighted": {
+              "fraud_dzd_total": 3157403.59,
+              "fraud_dzd_caught_review": 2798904.98,
+              "fraud_dzd_missed_review": 358498.61,
+              "fraud_dzd_caught_fraction_review": 0.88646,
+              "fraud_dzd_caught_block": 2733852.09,
+              "legit_dzd_flagged_review": 812019.64,
+              "legit_dzd_blocked_block": 261730.98
+            }
+          },
+          "fold": 1
+        },
+        "no_scenario": {
+          "variant": "no_scenario",
+          "features": {
+            "n_features": 28,
+            "cat_features": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os"
+            ],
+            "groups": ["calendar", "categorical", "core_numeric", "engineered", "fold_stats"],
+            "columns": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os",
+              "amount_dzd",
+              "ip_mismatch",
+              "geo_mismatch",
+              "device_age_days",
+              "hour_of_day",
+              "is_night",
+              "failed_pins_1h",
+              "dow",
+              "day_of_month",
+              "is_weekend",
+              "hour_sin",
+              "hour_cos",
+              "amount_log",
+              "is_round_100",
+              "is_round_1000",
+              "small_amount",
+              "pins_gt0",
+              "amount_channel_z",
+              "payer_id_freq",
+              "device_id_freq",
+              "merchant_id_freq"
+            ]
+          },
+          "config": {
+            "iterations": 600,
+            "depth": 6,
+            "learning_rate": 0.08,
+            "od_type": "Iter",
+            "od_wait": 80,
+            "random_seed": 42,
+            "thread_count": 4,
+            "allow_writing_files": false,
+            "verbose": 0
+          },
+          "best_iteration": 39,
+          "best_score": {
+            "learn.Logloss": 0.008069,
+            "validation.Logloss": 0.021661
+          },
+          "fit_seconds": 50.5,
+          "val": {
+            "rows": 38958,
+            "fraud": 321,
+            "ap": 0.60337,
+            "roc_auc": 0.96405,
+            "thresholds": {
+              "review": {
+                "thr": 0.07132017750832588,
+                "val_f2": 0.68391,
+                "val_precision": 0.52193,
+                "val_recall": 0.74143
+              },
+              "block": {
+                "thr": 0.7763183126367871,
+                "val_precision": 0.95652,
+                "val_recall": 0.13707
+              }
+            }
+          },
+          "test": {
+            "rows": 41210,
+            "fraud": 441,
+            "fraud_rate": 0.010701,
+            "ap": 0.59754,
+            "roc_auc": 0.90756,
+            "review": {
+              "thr": 0.07132,
+              "precision": 0.53547,
+              "recall": 0.71882,
+              "f1": 0.61375,
+              "fraud_caught": 317,
+              "legit_flagged": 275,
+              "fraud_missed": 124,
+              "legit_approved": 40494,
+              "event_recall": 0.67442,
+              "n_events": 129
+            },
+            "block": {
+              "thr": 0.776318,
+              "precision": 0.98058,
+              "recall": 0.22902,
+              "f1": 0.37132,
+              "fraud_caught": 101,
+              "legit_flagged": 2,
+              "fraud_missed": 340,
+              "legit_approved": 40767,
+              "event_recall": 0.34884
+            },
+            "capacity": {
+              "capacity": 0.005,
+              "k": 206,
+              "precision": 0.71845,
+              "recall": 0.3356,
+              "event_recall": 0.44186,
+              "n_events": 129
+            },
+            "amount_weighted": {
+              "fraud_dzd_total": 3157403.59,
+              "fraud_dzd_caught_review": 2252690.49,
+              "fraud_dzd_missed_review": 904713.1,
+              "fraud_dzd_caught_fraction_review": 0.71346,
+              "fraud_dzd_caught_block": 1535749.85,
+              "legit_dzd_flagged_review": 1166397.36,
+              "legit_dzd_blocked_block": 58736.97
+            }
+          },
+          "fold": 1
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "train": {
+        "month": null,
+        "rows": 219949,
+        "fraud": 1917,
+        "fraud_rate": 0.008716,
+        "start": "2026-01-01 00:05:44",
+        "end": "2026-06-30 23:57:04"
+      },
+      "val": {
+        "month": "2026-07",
+        "rows": 41210,
+        "fraud": 441,
+        "fraud_rate": 0.010701,
+        "start": "2026-07-01 00:02:21",
+        "end": "2026-07-31 23:53:50"
+      },
+      "test": {
+        "month": "2026-08",
+        "rows": 44462,
+        "fraud": 382,
+        "fraud_rate": 0.008592,
+        "start": "2026-08-01 00:00:44",
+        "end": "2026-08-31 23:53:23"
+      },
+      "variants": {
+        "with_scenario": {
+          "variant": "with_scenario",
+          "features": {
+            "n_features": 36,
+            "cat_features": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os"
+            ],
+            "groups": [
+              "calendar",
+              "categorical",
+              "core_numeric",
+              "engineered",
+              "fold_stats",
+              "scenario",
+              "scenario_derived"
+            ],
+            "columns": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os",
+              "amount_dzd",
+              "ip_mismatch",
+              "geo_mismatch",
+              "device_age_days",
+              "hour_of_day",
+              "is_night",
+              "failed_pins_1h",
+              "dow",
+              "day_of_month",
+              "is_weekend",
+              "hour_sin",
+              "hour_cos",
+              "amount_log",
+              "is_round_100",
+              "is_round_1000",
+              "small_amount",
+              "pins_gt0",
+              "amount_channel_z",
+              "payer_id_freq",
+              "device_id_freq",
+              "merchant_id_freq",
+              "device_is_new",
+              "payer_txn_count_1h",
+              "payer_amount_sum_1h",
+              "device_txn_count_1h",
+              "merchant_txn_count_1h",
+              "payer_amt_ratio",
+              "velocity_max",
+              "night_new_device"
+            ]
+          },
+          "config": {
+            "iterations": 600,
+            "depth": 6,
+            "learning_rate": 0.08,
+            "od_type": "Iter",
+            "od_wait": 80,
+            "random_seed": 42,
+            "thread_count": 4,
+            "allow_writing_files": false,
+            "verbose": 0
+          },
+          "best_iteration": 44,
+          "best_score": {
+            "learn.Logloss": 0.0047,
+            "validation.Logloss": 0.009587
+          },
+          "fit_seconds": 75.2,
+          "val": {
+            "rows": 41210,
+            "fraud": 441,
+            "ap": 0.92337,
+            "roc_auc": 0.97869,
+            "thresholds": {
+              "review": {
+                "thr": 0.07608262636779885,
+                "val_f2": 0.88909,
+                "val_precision": 0.85529,
+                "val_recall": 0.89796
+              },
+              "block": {
+                "thr": 0.24228261673570628,
+                "val_precision": 0.95202,
+                "val_recall": 0.85488
+              }
+            }
+          },
+          "test": {
+            "rows": 44462,
+            "fraud": 382,
+            "fraud_rate": 0.008592,
+            "ap": 0.919,
+            "roc_auc": 0.98162,
+            "review": {
+              "thr": 0.076083,
+              "precision": 0.84198,
+              "recall": 0.89267,
+              "f1": 0.86658,
+              "fraud_caught": 341,
+              "legit_flagged": 64,
+              "fraud_missed": 41,
+              "legit_approved": 44016,
+              "event_recall": 0.86667,
+              "n_events": 120
+            },
+            "block": {
+              "thr": 0.242283,
+              "precision": 0.96142,
+              "recall": 0.84817,
+              "f1": 0.90125,
+              "fraud_caught": 324,
+              "legit_flagged": 13,
+              "fraud_missed": 58,
+              "legit_approved": 44067,
+              "event_recall": 0.84167
+            },
+            "capacity": {
+              "capacity": 0.005,
+              "k": 222,
+              "precision": 1.0,
+              "recall": 0.58115,
+              "event_recall": 0.63333,
+              "n_events": 120
+            },
+            "amount_weighted": {
+              "fraud_dzd_total": 4493721.04,
+              "fraud_dzd_caught_review": 3949730.65,
+              "fraud_dzd_missed_review": 543990.39,
+              "fraud_dzd_caught_fraction_review": 0.87894,
+              "fraud_dzd_caught_block": 3750575.87,
+              "legit_dzd_flagged_review": 398929.13,
+              "legit_dzd_blocked_block": 23663.82
+            }
+          },
+          "fold": 2
+        },
+        "no_scenario": {
+          "variant": "no_scenario",
+          "features": {
+            "n_features": 28,
+            "cat_features": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os"
+            ],
+            "groups": ["calendar", "categorical", "core_numeric", "engineered", "fold_stats"],
+            "columns": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os",
+              "amount_dzd",
+              "ip_mismatch",
+              "geo_mismatch",
+              "device_age_days",
+              "hour_of_day",
+              "is_night",
+              "failed_pins_1h",
+              "dow",
+              "day_of_month",
+              "is_weekend",
+              "hour_sin",
+              "hour_cos",
+              "amount_log",
+              "is_round_100",
+              "is_round_1000",
+              "small_amount",
+              "pins_gt0",
+              "amount_channel_z",
+              "payer_id_freq",
+              "device_id_freq",
+              "merchant_id_freq"
+            ]
+          },
+          "config": {
+            "iterations": 600,
+            "depth": 6,
+            "learning_rate": 0.08,
+            "od_type": "Iter",
+            "od_wait": 80,
+            "random_seed": 42,
+            "thread_count": 4,
+            "allow_writing_files": false,
+            "verbose": 0
+          },
+          "best_iteration": 20,
+          "best_score": {
+            "learn.Logloss": 0.009086,
+            "validation.Logloss": 0.028971
+          },
+          "fit_seconds": 49.4,
+          "val": {
+            "rows": 41210,
+            "fraud": 441,
+            "ap": 0.58702,
+            "roc_auc": 0.90369,
+            "thresholds": {
+              "review": {
+                "thr": 0.06667640311575096,
+                "val_f2": 0.66737,
+                "val_precision": 0.52852,
+                "val_recall": 0.71429
+              },
+              "block": {
+                "thr": 0.6580284840833889,
+                "val_precision": 0.952,
+                "val_recall": 0.26984
+              }
+            }
+          },
+          "test": {
+            "rows": 44462,
+            "fraud": 382,
+            "fraud_rate": 0.008592,
+            "ap": 0.56618,
+            "roc_auc": 0.91388,
+            "review": {
+              "thr": 0.066676,
+              "precision": 0.50685,
+              "recall": 0.67801,
+              "f1": 0.58007,
+              "fraud_caught": 259,
+              "legit_flagged": 252,
+              "fraud_missed": 123,
+              "legit_approved": 43828,
+              "event_recall": 0.64167,
+              "n_events": 120
+            },
+            "block": {
+              "thr": 0.658028,
+              "precision": 0.90909,
+              "recall": 0.2356,
+              "f1": 0.37422,
+              "fraud_caught": 90,
+              "legit_flagged": 9,
+              "fraud_missed": 292,
+              "legit_approved": 44071,
+              "event_recall": 0.375
+            },
+            "capacity": {
+              "capacity": 0.005,
+              "k": 222,
+              "precision": 0.67568,
+              "recall": 0.39267,
+              "event_recall": 0.525,
+              "n_events": 120
+            },
+            "amount_weighted": {
+              "fraud_dzd_total": 4493721.04,
+              "fraud_dzd_caught_review": 2683033.13,
+              "fraud_dzd_missed_review": 1810687.91,
+              "fraud_dzd_caught_fraction_review": 0.59706,
+              "fraud_dzd_caught_block": 1924539.99,
+              "legit_dzd_flagged_review": 860024.59,
+              "legit_dzd_blocked_block": 19686.73
+            }
+          },
+          "fold": 2
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "train": {
+        "month": null,
+        "rows": 261159,
+        "fraud": 2358,
+        "fraud_rate": 0.009029,
+        "start": "2026-01-01 00:05:44",
+        "end": "2026-07-31 23:53:50"
+      },
+      "val": {
+        "month": "2026-08",
+        "rows": 44462,
+        "fraud": 382,
+        "fraud_rate": 0.008592,
+        "start": "2026-08-01 00:00:44",
+        "end": "2026-08-31 23:53:23"
+      },
+      "test": {
+        "month": "2026-09",
+        "rows": 47655,
+        "fraud": 457,
+        "fraud_rate": 0.00959,
+        "start": "2026-09-01 00:04:51",
+        "end": "2026-09-30 23:59:23"
+      },
+      "variants": {
+        "with_scenario": {
+          "variant": "with_scenario",
+          "features": {
+            "n_features": 36,
+            "cat_features": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os"
+            ],
+            "groups": [
+              "calendar",
+              "categorical",
+              "core_numeric",
+              "engineered",
+              "fold_stats",
+              "scenario",
+              "scenario_derived"
+            ],
+            "columns": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os",
+              "amount_dzd",
+              "ip_mismatch",
+              "geo_mismatch",
+              "device_age_days",
+              "hour_of_day",
+              "is_night",
+              "failed_pins_1h",
+              "dow",
+              "day_of_month",
+              "is_weekend",
+              "hour_sin",
+              "hour_cos",
+              "amount_log",
+              "is_round_100",
+              "is_round_1000",
+              "small_amount",
+              "pins_gt0",
+              "amount_channel_z",
+              "payer_id_freq",
+              "device_id_freq",
+              "merchant_id_freq",
+              "device_is_new",
+              "payer_txn_count_1h",
+              "payer_amount_sum_1h",
+              "device_txn_count_1h",
+              "merchant_txn_count_1h",
+              "payer_amt_ratio",
+              "velocity_max",
+              "night_new_device"
+            ]
+          },
+          "config": {
+            "iterations": 600,
+            "depth": 6,
+            "learning_rate": 0.08,
+            "od_type": "Iter",
+            "od_wait": 80,
+            "random_seed": 42,
+            "thread_count": 4,
+            "allow_writing_files": false,
+            "verbose": 0
+          },
+          "best_iteration": 119,
+          "best_score": {
+            "learn.Logloss": 0.004523,
+            "validation.Logloss": 0.007609
+          },
+          "fit_seconds": 111.4,
+          "val": {
+            "rows": 44462,
+            "fraud": 382,
+            "ap": 0.92456,
+            "roc_auc": 0.98482,
+            "thresholds": {
+              "review": {
+                "thr": 0.057438857253963214,
+                "val_f2": 0.89221,
+                "val_precision": 0.84185,
+                "val_recall": 0.90576
+              },
+              "block": {
+                "thr": 0.2124635423498692,
+                "val_precision": 0.95044,
+                "val_recall": 0.8534
+              }
+            }
+          },
+          "test": {
+            "rows": 47655,
+            "fraud": 457,
+            "fraud_rate": 0.00959,
+            "ap": 0.92703,
+            "roc_auc": 0.98401,
+            "review": {
+              "thr": 0.057439,
+              "precision": 0.90287,
+              "recall": 0.89497,
+              "f1": 0.8989,
+              "fraud_caught": 409,
+              "legit_flagged": 44,
+              "fraud_missed": 48,
+              "legit_approved": 47154,
+              "event_recall": 0.88971,
+              "n_events": 136
+            },
+            "block": {
+              "thr": 0.212464,
+              "precision": 0.98015,
+              "recall": 0.86433,
+              "f1": 0.9186,
+              "fraud_caught": 395,
+              "legit_flagged": 8,
+              "fraud_missed": 62,
+              "legit_approved": 47190,
+              "event_recall": 0.86029
+            },
+            "capacity": {
+              "capacity": 0.005,
+              "k": 238,
+              "precision": 1.0,
+              "recall": 0.52079,
+              "event_recall": 0.54412,
+              "n_events": 136
+            },
+            "amount_weighted": {
+              "fraud_dzd_total": 4163877.88,
+              "fraud_dzd_caught_review": 3749768.31,
+              "fraud_dzd_missed_review": 414109.57,
+              "fraud_dzd_caught_fraction_review": 0.90055,
+              "fraud_dzd_caught_block": 3671991.18,
+              "legit_dzd_flagged_review": 672239.12,
+              "legit_dzd_blocked_block": 95886.14
+            }
+          },
+          "fold": 3
+        },
+        "no_scenario": {
+          "variant": "no_scenario",
+          "features": {
+            "n_features": 28,
+            "cat_features": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os"
+            ],
+            "groups": ["calendar", "categorical", "core_numeric", "engineered", "fold_stats"],
+            "columns": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os",
+              "amount_dzd",
+              "ip_mismatch",
+              "geo_mismatch",
+              "device_age_days",
+              "hour_of_day",
+              "is_night",
+              "failed_pins_1h",
+              "dow",
+              "day_of_month",
+              "is_weekend",
+              "hour_sin",
+              "hour_cos",
+              "amount_log",
+              "is_round_100",
+              "is_round_1000",
+              "small_amount",
+              "pins_gt0",
+              "amount_channel_z",
+              "payer_id_freq",
+              "device_id_freq",
+              "merchant_id_freq"
+            ]
+          },
+          "config": {
+            "iterations": 600,
+            "depth": 6,
+            "learning_rate": 0.08,
+            "od_type": "Iter",
+            "od_wait": 80,
+            "random_seed": 42,
+            "thread_count": 4,
+            "allow_writing_files": false,
+            "verbose": 0
+          },
+          "best_iteration": 33,
+          "best_score": {
+            "learn.Logloss": 0.009664,
+            "validation.Logloss": 0.024299
+          },
+          "fit_seconds": 73.1,
+          "val": {
+            "rows": 44462,
+            "fraud": 382,
+            "ap": 0.57267,
+            "roc_auc": 0.90634,
+            "thresholds": {
+              "review": {
+                "thr": 0.052401380202097975,
+                "val_f2": 0.66245,
+                "val_precision": 0.5181,
+                "val_recall": 0.71204
+              },
+              "block": {
+                "thr": 0.8039808652487862,
+                "val_precision": 0.95946,
+                "val_recall": 0.18586
+              }
+            }
+          },
+          "test": {
+            "rows": 47655,
+            "fraud": 457,
+            "fraud_rate": 0.00959,
+            "ap": 0.6391,
+            "roc_auc": 0.9183,
+            "review": {
+              "thr": 0.052401,
+              "precision": 0.58582,
+              "recall": 0.68709,
+              "f1": 0.63243,
+              "fraud_caught": 314,
+              "legit_flagged": 222,
+              "fraud_missed": 143,
+              "legit_approved": 46976,
+              "event_recall": 0.66912,
+              "n_events": 136
+            },
+            "block": {
+              "thr": 0.803981,
+              "precision": 1.0,
+              "recall": 0.12691,
+              "f1": 0.22524,
+              "fraud_caught": 58,
+              "legit_flagged": 0,
+              "fraud_missed": 399,
+              "legit_approved": 47198,
+              "event_recall": 0.21324
+            },
+            "capacity": {
+              "capacity": 0.005,
+              "k": 238,
+              "precision": 0.78992,
+              "recall": 0.41138,
+              "event_recall": 0.51471,
+              "n_events": 136
+            },
+            "amount_weighted": {
+              "fraud_dzd_total": 4163877.88,
+              "fraud_dzd_caught_review": 3040775.89,
+              "fraud_dzd_missed_review": 1123101.99,
+              "fraud_dzd_caught_fraction_review": 0.73027,
+              "fraud_dzd_caught_block": 1195662.83,
+              "legit_dzd_flagged_review": 1563793.76,
+              "legit_dzd_blocked_block": 0.0
+            }
+          },
+          "fold": 3
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "train": {
+        "month": null,
+        "rows": 305621,
+        "fraud": 2740,
+        "fraud_rate": 0.008965,
+        "start": "2026-01-01 00:05:44",
+        "end": "2026-08-31 23:53:23"
+      },
+      "val": {
+        "month": "2026-09",
+        "rows": 47655,
+        "fraud": 457,
+        "fraud_rate": 0.00959,
+        "start": "2026-09-01 00:04:51",
+        "end": "2026-09-30 23:59:23"
+      },
+      "test": {
+        "month": "2026-10",
+        "rows": 46724,
+        "fraud": 488,
+        "fraud_rate": 0.010444,
+        "start": "2026-10-01 00:01:50",
+        "end": "2026-10-31 23:59:59"
+      },
+      "variants": {
+        "with_scenario": {
+          "variant": "with_scenario",
+          "features": {
+            "n_features": 36,
+            "cat_features": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os"
+            ],
+            "groups": [
+              "calendar",
+              "categorical",
+              "core_numeric",
+              "engineered",
+              "fold_stats",
+              "scenario",
+              "scenario_derived"
+            ],
+            "columns": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os",
+              "amount_dzd",
+              "ip_mismatch",
+              "geo_mismatch",
+              "device_age_days",
+              "hour_of_day",
+              "is_night",
+              "failed_pins_1h",
+              "dow",
+              "day_of_month",
+              "is_weekend",
+              "hour_sin",
+              "hour_cos",
+              "amount_log",
+              "is_round_100",
+              "is_round_1000",
+              "small_amount",
+              "pins_gt0",
+              "amount_channel_z",
+              "payer_id_freq",
+              "device_id_freq",
+              "merchant_id_freq",
+              "device_is_new",
+              "payer_txn_count_1h",
+              "payer_amount_sum_1h",
+              "device_txn_count_1h",
+              "merchant_txn_count_1h",
+              "payer_amt_ratio",
+              "velocity_max",
+              "night_new_device"
+            ]
+          },
+          "config": {
+            "iterations": 600,
+            "depth": 6,
+            "learning_rate": 0.08,
+            "od_type": "Iter",
+            "od_wait": 80,
+            "random_seed": 42,
+            "thread_count": 4,
+            "allow_writing_files": false,
+            "verbose": 0
+          },
+          "best_iteration": 59,
+          "best_score": {
+            "learn.Logloss": 0.004897,
+            "validation.Logloss": 0.008225
+          },
+          "fit_seconds": 124.0,
+          "val": {
+            "rows": 47655,
+            "fraud": 457,
+            "ap": 0.92673,
+            "roc_auc": 0.98374,
+            "thresholds": {
+              "review": {
+                "thr": 0.05711697377477081,
+                "val_f2": 0.90551,
+                "val_precision": 0.90393,
+                "val_recall": 0.90591
+              },
+              "block": {
+                "thr": 0.1020618799633015,
+                "val_precision": 0.95047,
+                "val_recall": 0.88184
+              }
+            }
+          },
+          "test": {
+            "rows": 46724,
+            "fraud": 488,
+            "fraud_rate": 0.010444,
+            "ap": 0.9185,
+            "roc_auc": 0.98653,
+            "review": {
+              "thr": 0.057117,
+              "precision": 0.81733,
+              "recall": 0.88934,
+              "f1": 0.85182,
+              "fraud_caught": 434,
+              "legit_flagged": 97,
+              "fraud_missed": 54,
+              "legit_approved": 46139,
+              "event_recall": 0.88742,
+              "n_events": 151
+            },
+            "block": {
+              "thr": 0.102062,
+              "precision": 0.88703,
+              "recall": 0.86885,
+              "f1": 0.87785,
+              "fraud_caught": 424,
+              "legit_flagged": 54,
+              "fraud_missed": 64,
+              "legit_approved": 46182,
+              "event_recall": 0.87417
+            },
+            "capacity": {
+              "capacity": 0.005,
+              "k": 233,
+              "precision": 1.0,
+              "recall": 0.47746,
+              "event_recall": 0.49669,
+              "n_events": 151
+            },
+            "amount_weighted": {
+              "fraud_dzd_total": 4026287.67,
+              "fraud_dzd_caught_review": 3634217.49,
+              "fraud_dzd_missed_review": 392070.18,
+              "fraud_dzd_caught_fraction_review": 0.90262,
+              "fraud_dzd_caught_block": 3575509.01,
+              "legit_dzd_flagged_review": 1301771.91,
+              "legit_dzd_blocked_block": 766674.41
+            }
+          },
+          "fold": 4
+        },
+        "no_scenario": {
+          "variant": "no_scenario",
+          "features": {
+            "n_features": 28,
+            "cat_features": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os"
+            ],
+            "groups": ["calendar", "categorical", "core_numeric", "engineered", "fold_stats"],
+            "columns": [
+              "channel",
+              "merchant_sector_naa",
+              "merchant_wilaya",
+              "scf_revenue_account",
+              "payer_home_wilaya",
+              "ip_wilaya",
+              "device_os",
+              "amount_dzd",
+              "ip_mismatch",
+              "geo_mismatch",
+              "device_age_days",
+              "hour_of_day",
+              "is_night",
+              "failed_pins_1h",
+              "dow",
+              "day_of_month",
+              "is_weekend",
+              "hour_sin",
+              "hour_cos",
+              "amount_log",
+              "is_round_100",
+              "is_round_1000",
+              "small_amount",
+              "pins_gt0",
+              "amount_channel_z",
+              "payer_id_freq",
+              "device_id_freq",
+              "merchant_id_freq"
+            ]
+          },
+          "config": {
+            "iterations": 600,
+            "depth": 6,
+            "learning_rate": 0.08,
+            "od_type": "Iter",
+            "od_wait": 80,
+            "random_seed": 42,
+            "thread_count": 4,
+            "allow_writing_files": false,
+            "verbose": 0
+          },
+          "best_iteration": 21,
+          "best_score": {
+            "learn.Logloss": 0.010831,
+            "validation.Logloss": 0.027377
+          },
+          "fit_seconds": 52.4,
+          "val": {
+            "rows": 47655,
+            "fraud": 457,
+            "ap": 0.60491,
+            "roc_auc": 0.90453,
+            "thresholds": {
+              "review": {
+                "thr": 0.039115423565095855,
+                "val_f2": 0.65099,
+                "val_precision": 0.44966,
+                "val_recall": 0.73304
+              },
+              "block": {
+                "thr": 0.408763087275338,
+                "val_precision": 0.95161,
+                "val_recall": 0.25821
+              }
+            }
+          },
+          "test": {
+            "rows": 46724,
+            "fraud": 488,
+            "fraud_rate": 0.010444,
+            "ap": 0.50575,
+            "roc_auc": 0.92316,
+            "review": {
+              "thr": 0.039115,
+              "precision": 0.43202,
+              "recall": 0.69672,
+              "f1": 0.53333,
+              "fraud_caught": 340,
+              "legit_flagged": 447,
+              "fraud_missed": 148,
+              "legit_approved": 45789,
+              "event_recall": 0.72185,
+              "n_events": 151
+            },
+            "block": {
+              "thr": 0.408763,
+              "precision": 0.72353,
+              "recall": 0.25205,
+              "f1": 0.37386,
+              "fraud_caught": 123,
+              "legit_flagged": 47,
+              "fraud_missed": 365,
+              "legit_approved": 46189,
+              "event_recall": 0.35762
+            },
+            "capacity": {
+              "capacity": 0.005,
+              "k": 233,
+              "precision": 0.63519,
+              "recall": 0.30328,
+              "event_recall": 0.40397,
+              "n_events": 151
+            },
+            "amount_weighted": {
+              "fraud_dzd_total": 4026287.67,
+              "fraud_dzd_caught_review": 2948299.67,
+              "fraud_dzd_missed_review": 1077988.0,
+              "fraud_dzd_caught_fraction_review": 0.73226,
+              "fraud_dzd_caught_block": 1252281.56,
+              "legit_dzd_flagged_review": 3663019.25,
+              "legit_dzd_blocked_block": 134834.53
+            }
+          },
+          "fold": 4
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "with_scenario": {
+      "pr_auc": {
+        "mean": 0.92282,
+        "std": 0.00471,
+        "min": 0.9185,
+        "max": 0.92703,
+        "per_fold": [0.92676, 0.919, 0.92703, 0.9185]
+      },
+      "roc_auc": {
+        "mean": 0.98335,
+        "std": 0.00245,
+        "min": 0.98124,
+        "max": 0.98653,
+        "per_fold": [0.98124, 0.98162, 0.98401, 0.98653]
+      },
+      "review_recall": {
+        "mean": 0.8926,
+        "std": 0.00237,
+        "min": 0.88934,
+        "max": 0.89497,
+        "per_fold": [0.89342, 0.89267, 0.89497, 0.88934]
+      },
+      "review_precision": {
+        "mean": 0.85467,
+        "std": 0.03597,
+        "min": 0.81733,
+        "max": 0.90287,
+        "per_fold": [0.85652, 0.84198, 0.90287, 0.81733]
+      },
+      "event_recall_review": {
+        "mean": 0.8877,
+        "std": 0.01651,
+        "min": 0.86667,
+        "max": 0.90698,
+        "per_fold": [0.90698, 0.86667, 0.88971, 0.88742]
+      },
+      "event_recall_block": {
+        "mean": 0.86109,
+        "std": 0.01414,
+        "min": 0.84167,
+        "max": 0.87417,
+        "per_fold": [0.86822, 0.84167, 0.86029, 0.87417]
+      },
+      "capacity_precision": {
+        "mean": 0.99879,
+        "std": 0.00243,
+        "min": 0.99515,
+        "max": 1.0,
+        "per_fold": [0.99515, 1.0, 1.0, 1.0]
+      },
+      "capacity_recall": {
+        "mean": 0.51106,
+        "std": 0.05251,
+        "min": 0.46485,
+        "max": 0.58115,
+        "per_fold": [0.46485, 0.58115, 0.52079, 0.47746]
+      },
+      "capacity_event_recall": {
+        "mean": 0.54644,
+        "std": 0.06122,
+        "min": 0.49669,
+        "max": 0.63333,
+        "per_fold": [0.51163, 0.63333, 0.54412, 0.49669]
+      },
+      "amount_weighted": {
+        "fraud_dzd_total": 15841290.18,
+        "fraud_dzd_caught_review": 14132621.43,
+        "fraud_dzd_missed_review": 1708668.75,
+        "fraud_dzd_caught_fraction_review": 0.89214,
+        "fraud_dzd_caught_block": 13731928.15,
+        "legit_dzd_flagged_review": 3184959.8,
+        "legit_dzd_blocked_block": 1147955.35
+      }
+    },
+    "no_scenario": {
+      "pr_auc": {
+        "mean": 0.57714,
+        "std": 0.05619,
+        "min": 0.50575,
+        "max": 0.6391,
+        "per_fold": [0.59754, 0.56618, 0.6391, 0.50575]
+      },
+      "roc_auc": {
+        "mean": 0.91572,
+        "std": 0.00663,
+        "min": 0.90756,
+        "max": 0.92316,
+        "per_fold": [0.90756, 0.91388, 0.9183, 0.92316]
+      },
+      "review_recall": {
+        "mean": 0.69516,
+        "std": 0.01753,
+        "min": 0.67801,
+        "max": 0.71882,
+        "per_fold": [0.71882, 0.67801, 0.68709, 0.69672]
+      },
+      "review_precision": {
+        "mean": 0.51504,
+        "std": 0.06426,
+        "min": 0.43202,
+        "max": 0.58582,
+        "per_fold": [0.53547, 0.50685, 0.58582, 0.43202]
+      },
+      "event_recall_review": {
+        "mean": 0.67676,
+        "std": 0.03331,
+        "min": 0.64167,
+        "max": 0.72185,
+        "per_fold": [0.67442, 0.64167, 0.66912, 0.72185]
+      },
+      "event_recall_block": {
+        "mean": 0.32367,
+        "std": 0.07442,
+        "min": 0.21324,
+        "max": 0.375,
+        "per_fold": [0.34884, 0.375, 0.21324, 0.35762]
+      },
+      "capacity_precision": {
+        "mean": 0.70481,
+        "std": 0.06614,
+        "min": 0.63519,
+        "max": 0.78992,
+        "per_fold": [0.71845, 0.67568, 0.78992, 0.63519]
+      },
+      "capacity_recall": {
+        "mean": 0.36073,
+        "std": 0.05006,
+        "min": 0.30328,
+        "max": 0.41138,
+        "per_fold": [0.3356, 0.39267, 0.41138, 0.30328]
+      },
+      "capacity_event_recall": {
+        "mean": 0.47138,
+        "std": 0.05822,
+        "min": 0.40397,
+        "max": 0.525,
+        "per_fold": [0.44186, 0.525, 0.51471, 0.40397]
+      },
+      "amount_weighted": {
+        "fraud_dzd_total": 15841290.18,
+        "fraud_dzd_caught_review": 10924799.18,
+        "fraud_dzd_missed_review": 4916491.0,
+        "fraud_dzd_caught_fraction_review": 0.68964,
+        "fraud_dzd_caught_block": 5908234.23,
+        "legit_dzd_flagged_review": 7253234.96,
+        "legit_dzd_blocked_block": 213258.23
+      }
+    }
+  },
+  "bootstrap": {
+    "with_scenario": {
+      "resamples": 1000,
+      "seed": 42,
+      "pr_auc": {
+        "ci95": [0.90967, 0.93364],
+        "bootstrap_mean": 0.92239,
+        "point": 0.92282
+      },
+      "event_recall_review": {
+        "ci95": [0.86003, 0.91604],
+        "bootstrap_mean": 0.88763,
+        "point": 0.8877
+      }
+    },
+    "no_scenario": {
+      "resamples": 1000,
+      "seed": 42,
+      "pr_auc": {
+        "ci95": [0.52171, 0.62535],
+        "bootstrap_mean": 0.57726,
+        "point": 0.57714
+      },
+      "event_recall_review": {
+        "ci95": [0.63806, 0.71642],
+        "bootstrap_mean": 0.67929,
+        "point": 0.67676
+      }
+    }
+  },
+  "prevalence": {
+    "with_scenario": {
+      "p_sim_observed": 0.009819,
+      "precision_observed": 0.85343,
+      "fraud_caught": 1578,
+      "legit_flagged": 271,
+      "assumed": [
+        {
+          "assumed_prevalence": 0.001,
+          "precision_reweighted": 0.37018
+        },
+        {
+          "assumed_prevalence": 0.003,
+          "precision_reweighted": 0.63857
+        },
+        {
+          "assumed_prevalence": 0.01,
+          "precision_reweighted": 0.85572
+        }
+      ]
+    },
+    "no_scenario": {
+      "p_sim_observed": 0.009819,
+      "precision_observed": 0.50701,
+      "fraud_caught": 1230,
+      "legit_flagged": 1196,
+      "assumed": [
+        {
+          "assumed_prevalence": 0.001,
+          "precision_reweighted": 0.09405
+        },
+        {
+          "assumed_prevalence": 0.003,
+          "precision_reweighted": 0.23784
+        },
+        {
+          "assumed_prevalence": 0.01,
+          "precision_reweighted": 0.51161
+        }
+      ]
+    }
+  },
+  "segments": {
+    "with_scenario": {
+      "amount_band": [
+        {
+          "value": "1k-10k",
+          "rows": 81118,
+          "fraud": 1131,
+          "ap": 0.945,
+          "recall_review": 0.92131,
+          "status": "ok"
+        },
+        {
+          "value": "10k-50k",
+          "rows": 28460,
+          "fraud": 295,
+          "ap": 0.8932,
+          "recall_review": 0.85085,
+          "status": "ok"
+        },
+        {
+          "value": "<1k",
+          "rows": 68099,
+          "fraud": 291,
+          "ap": 0.86413,
+          "recall_review": 0.82131,
+          "status": "ok"
+        },
+        {
+          "value": "50k-200k",
+          "rows": 2322,
+          "fraud": 46,
+          "ap": 0.91988,
+          "recall_review": 0.8913,
+          "status": "ok"
+        },
+        {
+          "value": ">=200k",
+          "rows": 52,
+          "fraud": 5,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        }
+      ],
+      "device": [
+        {
+          "value": "new_device",
+          "rows": 2176,
+          "fraud": 1144,
+          "ap": 0.98774,
+          "recall_review": 0.97465,
+          "status": "ok"
+        },
+        {
+          "value": "returning_device",
+          "rows": 177875,
+          "fraud": 624,
+          "ap": 0.78752,
+          "recall_review": 0.74199,
+          "status": "ok"
+        }
+      ],
+      "wilaya": [
+        {
+          "value": "Alger",
+          "rows": 18085,
+          "fraud": 124,
+          "ap": 0.87857,
+          "recall_review": 0.87097,
+          "status": "ok"
+        },
+        {
+          "value": "Constantine",
+          "rows": 7234,
+          "fraud": 109,
+          "ap": 0.92839,
+          "recall_review": 0.88073,
+          "status": "ok"
+        },
+        {
+          "value": "Tizi Ouzou",
+          "rows": 7452,
+          "fraud": 90,
+          "ap": 0.92748,
+          "recall_review": 0.87778,
+          "status": "ok"
+        },
+        {
+          "value": "Mila",
+          "rows": 4098,
+          "fraud": 78,
+          "ap": 0.93691,
+          "recall_review": 0.92308,
+          "status": "ok"
+        },
+        {
+          "value": "Chlef",
+          "rows": 3955,
+          "fraud": 68,
+          "ap": 0.94503,
+          "recall_review": 0.89706,
+          "status": "ok"
+        },
+        {
+          "value": "Tlemcen",
+          "rows": 6161,
+          "fraud": 61,
+          "ap": 0.92498,
+          "recall_review": 0.90164,
+          "status": "ok"
+        },
+        {
+          "value": "Ain Temouchent",
+          "rows": 2380,
+          "fraud": 59,
+          "ap": 0.94369,
+          "recall_review": 0.91525,
+          "status": "ok"
+        },
+        {
+          "value": "Ouargla",
+          "rows": 3509,
+          "fraud": 55,
+          "ap": 0.99009,
+          "recall_review": 0.98182,
+          "status": "ok"
+        },
+        {
+          "value": "Blida",
+          "rows": 5615,
+          "fraud": 53,
+          "ap": 0.90971,
+          "recall_review": 0.84906,
+          "status": "ok"
+        },
+        {
+          "value": "S\u00e9tif",
+          "rows": 6226,
+          "fraud": 53,
+          "ap": 0.89921,
+          "recall_review": 0.88679,
+          "status": "ok"
+        },
+        {
+          "value": "Msila",
+          "rows": 4499,
+          "fraud": 52,
+          "ap": 0.93146,
+          "recall_review": 0.92308,
+          "status": "ok"
+        },
+        {
+          "value": "Batna",
+          "rows": 5267,
+          "fraud": 51,
+          "ap": 0.91452,
+          "recall_review": 0.86275,
+          "status": "ok"
+        },
+        {
+          "value": "Oran",
+          "rows": 6668,
+          "fraud": 49,
+          "ap": 0.95788,
+          "recall_review": 0.91837,
+          "status": "ok"
+        },
+        {
+          "value": "Biskra",
+          "rows": 2778,
+          "fraud": 47,
+          "ap": 0.9601,
+          "recall_review": 0.95745,
+          "status": "ok"
+        },
+        {
+          "value": "Djelfa",
+          "rows": 3423,
+          "fraud": 47,
+          "ap": 0.91657,
+          "recall_review": 0.89362,
+          "status": "ok"
+        },
+        {
+          "value": "Mostaganem",
+          "rows": 3711,
+          "fraud": 43,
+          "ap": 0.89205,
+          "recall_review": 0.83721,
+          "status": "ok"
+        },
+        {
+          "value": "Oum El Bouaghi",
+          "rows": 3910,
+          "fraud": 42,
+          "ap": 0.87937,
+          "recall_review": 0.83333,
+          "status": "ok"
+        },
+        {
+          "value": "Skikda",
+          "rows": 4251,
+          "fraud": 40,
+          "ap": 0.91069,
+          "recall_review": 0.875,
+          "status": "ok"
+        },
+        {
+          "value": "Mascara",
+          "rows": 4168,
+          "fraud": 38,
+          "ap": 0.96624,
+          "recall_review": 0.94737,
+          "status": "ok"
+        },
+        {
+          "value": "Bejaia",
+          "rows": 5761,
+          "fraud": 37,
+          "ap": 0.84045,
+          "recall_review": 0.81081,
+          "status": "ok"
+        },
+        {
+          "value": "T\u00e9bessa",
+          "rows": 2978,
+          "fraud": 35,
+          "ap": 0.9422,
+          "recall_review": 0.88571,
+          "status": "ok"
+        },
+        {
+          "value": "Ain Defla",
+          "rows": 2684,
+          "fraud": 34,
+          "ap": 0.90842,
+          "recall_review": 0.88235,
+          "status": "ok"
+        },
+        {
+          "value": "Annaba",
+          "rows": 2803,
+          "fraud": 34,
+          "ap": 0.97047,
+          "recall_review": 0.94118,
+          "status": "ok"
+        },
+        {
+          "value": "Bouira",
+          "rows": 3513,
+          "fraud": 33,
+          "ap": 0.98042,
+          "recall_review": 0.9697,
+          "status": "ok"
+        },
+        {
+          "value": "Jijel",
+          "rows": 3386,
+          "fraud": 32,
+          "ap": 0.95938,
+          "recall_review": 0.90625,
+          "status": "ok"
+        },
+        {
+          "value": "Sidi Bel Abbes",
+          "rows": 3650,
+          "fraud": 32,
+          "ap": 0.94924,
+          "recall_review": 0.9375,
+          "status": "ok"
+        },
+        {
+          "value": "Boumerdes",
+          "rows": 4189,
+          "fraud": 29,
+          "ap": 0.90397,
+          "recall_review": 0.89655,
+          "status": "ok"
+        },
+        {
+          "value": "Laghouat",
+          "rows": 1929,
+          "fraud": 28,
+          "ap": 0.95775,
+          "recall_review": 0.89286,
+          "status": "ok"
+        },
+        {
+          "value": "Tiaret",
+          "rows": 3697,
+          "fraud": 28,
+          "ap": 0.90762,
+          "recall_review": 0.89286,
+          "status": "ok"
+        },
+        {
+          "value": "Adrar",
+          "rows": 1454,
+          "fraud": 27,
+          "ap": 0.8923,
+          "recall_review": 0.81481,
+          "status": "ok"
+        },
+        {
+          "value": "El Oued",
+          "rows": 3589,
+          "fraud": 25,
+          "ap": 0.8868,
+          "recall_review": 0.8,
+          "status": "ok"
+        },
+        {
+          "value": "Relizane",
+          "rows": 3449,
+          "fraud": 24,
+          "ap": 0.91255,
+          "recall_review": 0.875,
+          "status": "ok"
+        },
+        {
+          "value": "Bordj Bou Arreridj",
+          "rows": 3167,
+          "fraud": 23,
+          "ap": 0.94273,
+          "recall_review": 0.86957,
+          "status": "ok"
+        },
+        {
+          "value": "El Tarf",
+          "rows": 2061,
+          "fraud": 20,
+          "ap": 0.92153,
+          "recall_review": 0.9,
+          "status": "ok"
+        },
+        {
+          "value": "Souk Ahras",
+          "rows": 2204,
+          "fraud": 18,
+          "ap": 0.9342,
+          "recall_review": 0.88889,
+          "status": "insufficient"
+        },
+        {
+          "value": "Tissemsilt",
+          "rows": 1269,
+          "fraud": 18,
+          "ap": 0.97261,
+          "recall_review": 0.94444,
+          "status": "insufficient"
+        },
+        {
+          "value": "Guelma",
+          "rows": 2931,
+          "fraud": 17,
+          "ap": 0.93082,
+          "recall_review": 0.94118,
+          "status": "insufficient"
+        },
+        {
+          "value": "M\u00e9d\u00e9a",
+          "rows": 3704,
+          "fraud": 17,
+          "ap": 0.88766,
+          "recall_review": 0.82353,
+          "status": "insufficient"
+        },
+        {
+          "value": "Tipaza",
+          "rows": 3093,
+          "fraud": 16,
+          "ap": 0.92757,
+          "recall_review": 0.9375,
+          "status": "insufficient"
+        },
+        {
+          "value": "Naama",
+          "rows": 1169,
+          "fraud": 14,
+          "ap": 0.8727,
+          "recall_review": 0.85714,
+          "status": "insufficient"
+        },
+        {
+          "value": "Bechar",
+          "rows": 1336,
+          "fraud": 13,
+          "ap": 0.98383,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Ouled Djellal",
+          "rows": 514,
+          "fraud": 11,
+          "ap": 0.99242,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Ghardaia",
+          "rows": 1977,
+          "fraud": 10,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Khenchela",
+          "rows": 1561,
+          "fraud": 9,
+          "ap": 0.93889,
+          "recall_review": 0.88889,
+          "status": "insufficient"
+        },
+        {
+          "value": "Saida",
+          "rows": 1648,
+          "fraud": 8,
+          "ap": 0.78726,
+          "recall_review": 0.75,
+          "status": "insufficient"
+        },
+        {
+          "value": "Bordj Badji Mokhtar",
+          "rows": 133,
+          "fraud": 4,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Illizi",
+          "rows": 273,
+          "fraud": 4,
+          "ap": 0.80556,
+          "recall_review": 0.75,
+          "status": "insufficient"
+        },
+        {
+          "value": "Touggourt",
+          "rows": 1351,
+          "fraud": 3,
+          "ap": 0.4359,
+          "recall_review": 0.33333,
+          "status": "insufficient"
+        },
+        {
+          "value": "El Meniaa",
+          "rows": 445,
+          "fraud": 2,
+          "ap": 0.83333,
+          "recall_review": 0.5,
+          "status": "insufficient"
+        },
+        {
+          "value": "El Megaier",
+          "rows": 973,
+          "fraud": 1,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "In Salah",
+          "rows": 227,
+          "fraud": 1,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Timimoun",
+          "rows": 323,
+          "fraud": 1,
+          "ap": 0.00833,
+          "recall_review": 0.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Tindouf",
+          "rows": 504,
+          "fraud": 1,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Beni Abbes",
+          "rows": 103,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        },
+        {
+          "value": "Djanet",
+          "rows": 99,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        },
+        {
+          "value": "El Bayadh",
+          "rows": 960,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        },
+        {
+          "value": "In Guezzam",
+          "rows": 212,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        },
+        {
+          "value": "Tamanrasset",
+          "rows": 1342,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        }
+      ],
+      "merchant_sector": [
+        {
+          "value": "G",
+          "rows": 87351,
+          "fraud": 871,
+          "ap": 0.92779,
+          "recall_review": 0.89323,
+          "status": "ok"
+        },
+        {
+          "value": "H",
+          "rows": 26617,
+          "fraud": 232,
+          "ap": 0.91214,
+          "recall_review": 0.88362,
+          "status": "ok"
+        },
+        {
+          "value": "F",
+          "rows": 15407,
+          "fraud": 168,
+          "ap": 0.91927,
+          "recall_review": 0.89286,
+          "status": "ok"
+        },
+        {
+          "value": "C",
+          "rows": 16510,
+          "fraud": 158,
+          "ap": 0.92379,
+          "recall_review": 0.91139,
+          "status": "ok"
+        },
+        {
+          "value": "I",
+          "rows": 9475,
+          "fraud": 92,
+          "ap": 0.91284,
+          "recall_review": 0.88043,
+          "status": "ok"
+        },
+        {
+          "value": "N",
+          "rows": 6329,
+          "fraud": 65,
+          "ap": 0.90911,
+          "recall_review": 0.89231,
+          "status": "ok"
+        },
+        {
+          "value": "J",
+          "rows": 5280,
+          "fraud": 64,
+          "ap": 0.94925,
+          "recall_review": 0.90625,
+          "status": "ok"
+        },
+        {
+          "value": "S",
+          "rows": 4047,
+          "fraud": 46,
+          "ap": 0.91088,
+          "recall_review": 0.86957,
+          "status": "ok"
+        },
+        {
+          "value": "A",
+          "rows": 4277,
+          "fraud": 30,
+          "ap": 0.88526,
+          "recall_review": 0.83333,
+          "status": "ok"
+        },
+        {
+          "value": "M",
+          "rows": 3319,
+          "fraud": 22,
+          "ap": 0.85874,
+          "recall_review": 0.86364,
+          "status": "ok"
+        },
+        {
+          "value": "Q",
+          "rows": 1439,
+          "fraud": 20,
+          "ap": 0.99762,
+          "recall_review": 1.0,
+          "status": "ok"
+        }
+      ],
+      "channel": [
+        {
+          "value": "internet",
+          "rows": 32312,
+          "fraud": 671,
+          "ap": 0.92012,
+          "recall_review": 0.89866,
+          "status": "ok"
+        },
+        {
+          "value": "mobile",
+          "rows": 80928,
+          "fraud": 563,
+          "ap": 0.92795,
+          "recall_review": 0.89165,
+          "status": "ok"
+        },
+        {
+          "value": "p2p",
+          "rows": 55072,
+          "fraud": 476,
+          "ap": 0.92268,
+          "recall_review": 0.88655,
+          "status": "ok"
+        },
+        {
+          "value": "tpe",
+          "rows": 11739,
+          "fraud": 58,
+          "ap": 0.9199,
+          "recall_review": 0.87931,
+          "status": "ok"
+        }
+      ]
+    },
+    "no_scenario": {
+      "amount_band": [
+        {
+          "value": "1k-10k",
+          "rows": 81118,
+          "fraud": 1131,
+          "ap": 0.55981,
+          "recall_review": 0.7374,
+          "status": "ok"
+        },
+        {
+          "value": "10k-50k",
+          "rows": 28460,
+          "fraud": 295,
+          "ap": 0.62659,
+          "recall_review": 0.56949,
+          "status": "ok"
+        },
+        {
+          "value": "<1k",
+          "rows": 68099,
+          "fraud": 291,
+          "ap": 0.4315,
+          "recall_review": 0.65292,
+          "status": "ok"
+        },
+        {
+          "value": "50k-200k",
+          "rows": 2322,
+          "fraud": 46,
+          "ap": 0.74863,
+          "recall_review": 0.71739,
+          "status": "ok"
+        },
+        {
+          "value": ">=200k",
+          "rows": 52,
+          "fraud": 5,
+          "ap": 0.96667,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        }
+      ],
+      "device": [
+        {
+          "value": "new_device",
+          "rows": 2176,
+          "fraud": 1144,
+          "ap": 0.76701,
+          "recall_review": 1.0,
+          "status": "ok"
+        },
+        {
+          "value": "returning_device",
+          "rows": 177875,
+          "fraud": 624,
+          "ap": 0.12433,
+          "recall_review": 0.13782,
+          "status": "ok"
+        }
+      ],
+      "wilaya": [
+        {
+          "value": "Alger",
+          "rows": 18085,
+          "fraud": 124,
+          "ap": 0.47432,
+          "recall_review": 0.59677,
+          "status": "ok"
+        },
+        {
+          "value": "Constantine",
+          "rows": 7234,
+          "fraud": 109,
+          "ap": 0.57917,
+          "recall_review": 0.6422,
+          "status": "ok"
+        },
+        {
+          "value": "Tizi Ouzou",
+          "rows": 7452,
+          "fraud": 90,
+          "ap": 0.6224,
+          "recall_review": 0.68889,
+          "status": "ok"
+        },
+        {
+          "value": "Mila",
+          "rows": 4098,
+          "fraud": 78,
+          "ap": 0.63167,
+          "recall_review": 0.73077,
+          "status": "ok"
+        },
+        {
+          "value": "Chlef",
+          "rows": 3955,
+          "fraud": 68,
+          "ap": 0.67142,
+          "recall_review": 0.63235,
+          "status": "ok"
+        },
+        {
+          "value": "Tlemcen",
+          "rows": 6161,
+          "fraud": 61,
+          "ap": 0.50132,
+          "recall_review": 0.67213,
+          "status": "ok"
+        },
+        {
+          "value": "Ain Temouchent",
+          "rows": 2380,
+          "fraud": 59,
+          "ap": 0.66914,
+          "recall_review": 0.66102,
+          "status": "ok"
+        },
+        {
+          "value": "Ouargla",
+          "rows": 3509,
+          "fraud": 55,
+          "ap": 0.91344,
+          "recall_review": 0.92727,
+          "status": "ok"
+        },
+        {
+          "value": "Blida",
+          "rows": 5615,
+          "fraud": 53,
+          "ap": 0.58989,
+          "recall_review": 0.84906,
+          "status": "ok"
+        },
+        {
+          "value": "S\u00e9tif",
+          "rows": 6226,
+          "fraud": 53,
+          "ap": 0.48177,
+          "recall_review": 0.66038,
+          "status": "ok"
+        },
+        {
+          "value": "Msila",
+          "rows": 4499,
+          "fraud": 52,
+          "ap": 0.63562,
+          "recall_review": 0.69231,
+          "status": "ok"
+        },
+        {
+          "value": "Batna",
+          "rows": 5267,
+          "fraud": 51,
+          "ap": 0.51515,
+          "recall_review": 0.64706,
+          "status": "ok"
+        },
+        {
+          "value": "Oran",
+          "rows": 6668,
+          "fraud": 49,
+          "ap": 0.84979,
+          "recall_review": 0.93878,
+          "status": "ok"
+        },
+        {
+          "value": "Biskra",
+          "rows": 2778,
+          "fraud": 47,
+          "ap": 0.61403,
+          "recall_review": 0.76596,
+          "status": "ok"
+        },
+        {
+          "value": "Djelfa",
+          "rows": 3423,
+          "fraud": 47,
+          "ap": 0.51963,
+          "recall_review": 0.57447,
+          "status": "ok"
+        },
+        {
+          "value": "Mostaganem",
+          "rows": 3711,
+          "fraud": 43,
+          "ap": 0.48142,
+          "recall_review": 0.51163,
+          "status": "ok"
+        },
+        {
+          "value": "Oum El Bouaghi",
+          "rows": 3910,
+          "fraud": 42,
+          "ap": 0.32397,
+          "recall_review": 0.42857,
+          "status": "ok"
+        },
+        {
+          "value": "Skikda",
+          "rows": 4251,
+          "fraud": 40,
+          "ap": 0.5041,
+          "recall_review": 0.65,
+          "status": "ok"
+        },
+        {
+          "value": "Mascara",
+          "rows": 4168,
+          "fraud": 38,
+          "ap": 0.6593,
+          "recall_review": 0.81579,
+          "status": "ok"
+        },
+        {
+          "value": "Bejaia",
+          "rows": 5761,
+          "fraud": 37,
+          "ap": 0.40655,
+          "recall_review": 0.48649,
+          "status": "ok"
+        },
+        {
+          "value": "T\u00e9bessa",
+          "rows": 2978,
+          "fraud": 35,
+          "ap": 0.61464,
+          "recall_review": 0.62857,
+          "status": "ok"
+        },
+        {
+          "value": "Ain Defla",
+          "rows": 2684,
+          "fraud": 34,
+          "ap": 0.46661,
+          "recall_review": 0.47059,
+          "status": "ok"
+        },
+        {
+          "value": "Annaba",
+          "rows": 2803,
+          "fraud": 34,
+          "ap": 0.62889,
+          "recall_review": 0.97059,
+          "status": "ok"
+        },
+        {
+          "value": "Bouira",
+          "rows": 3513,
+          "fraud": 33,
+          "ap": 0.78848,
+          "recall_review": 0.93939,
+          "status": "ok"
+        },
+        {
+          "value": "Jijel",
+          "rows": 3386,
+          "fraud": 32,
+          "ap": 0.72019,
+          "recall_review": 0.84375,
+          "status": "ok"
+        },
+        {
+          "value": "Sidi Bel Abbes",
+          "rows": 3650,
+          "fraud": 32,
+          "ap": 0.65553,
+          "recall_review": 0.6875,
+          "status": "ok"
+        },
+        {
+          "value": "Boumerdes",
+          "rows": 4189,
+          "fraud": 29,
+          "ap": 0.56015,
+          "recall_review": 0.62069,
+          "status": "ok"
+        },
+        {
+          "value": "Laghouat",
+          "rows": 1929,
+          "fraud": 28,
+          "ap": 0.82779,
+          "recall_review": 0.85714,
+          "status": "ok"
+        },
+        {
+          "value": "Tiaret",
+          "rows": 3697,
+          "fraud": 28,
+          "ap": 0.49156,
+          "recall_review": 0.57143,
+          "status": "ok"
+        },
+        {
+          "value": "Adrar",
+          "rows": 1454,
+          "fraud": 27,
+          "ap": 0.56057,
+          "recall_review": 0.62963,
+          "status": "ok"
+        },
+        {
+          "value": "El Oued",
+          "rows": 3589,
+          "fraud": 25,
+          "ap": 0.47464,
+          "recall_review": 0.76,
+          "status": "ok"
+        },
+        {
+          "value": "Relizane",
+          "rows": 3449,
+          "fraud": 24,
+          "ap": 0.70796,
+          "recall_review": 0.91667,
+          "status": "ok"
+        },
+        {
+          "value": "Bordj Bou Arreridj",
+          "rows": 3167,
+          "fraud": 23,
+          "ap": 0.419,
+          "recall_review": 0.73913,
+          "status": "ok"
+        },
+        {
+          "value": "El Tarf",
+          "rows": 2061,
+          "fraud": 20,
+          "ap": 0.55021,
+          "recall_review": 0.65,
+          "status": "ok"
+        },
+        {
+          "value": "Souk Ahras",
+          "rows": 2204,
+          "fraud": 18,
+          "ap": 0.48357,
+          "recall_review": 0.77778,
+          "status": "insufficient"
+        },
+        {
+          "value": "Tissemsilt",
+          "rows": 1269,
+          "fraud": 18,
+          "ap": 0.86934,
+          "recall_review": 0.94444,
+          "status": "insufficient"
+        },
+        {
+          "value": "Guelma",
+          "rows": 2931,
+          "fraud": 17,
+          "ap": 0.57955,
+          "recall_review": 0.58824,
+          "status": "insufficient"
+        },
+        {
+          "value": "M\u00e9d\u00e9a",
+          "rows": 3704,
+          "fraud": 17,
+          "ap": 0.54138,
+          "recall_review": 0.58824,
+          "status": "insufficient"
+        },
+        {
+          "value": "Tipaza",
+          "rows": 3093,
+          "fraud": 16,
+          "ap": 0.42914,
+          "recall_review": 0.6875,
+          "status": "insufficient"
+        },
+        {
+          "value": "Naama",
+          "rows": 1169,
+          "fraud": 14,
+          "ap": 0.73812,
+          "recall_review": 0.85714,
+          "status": "insufficient"
+        },
+        {
+          "value": "Bechar",
+          "rows": 1336,
+          "fraud": 13,
+          "ap": 0.87878,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Ouled Djellal",
+          "rows": 514,
+          "fraud": 11,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Ghardaia",
+          "rows": 1977,
+          "fraud": 10,
+          "ap": 0.98333,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Khenchela",
+          "rows": 1561,
+          "fraud": 9,
+          "ap": 0.64858,
+          "recall_review": 0.55556,
+          "status": "insufficient"
+        },
+        {
+          "value": "Saida",
+          "rows": 1648,
+          "fraud": 8,
+          "ap": 0.21945,
+          "recall_review": 0.25,
+          "status": "insufficient"
+        },
+        {
+          "value": "Bordj Badji Mokhtar",
+          "rows": 133,
+          "fraud": 4,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Illizi",
+          "rows": 273,
+          "fraud": 4,
+          "ap": 0.02203,
+          "recall_review": 0.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Touggourt",
+          "rows": 1351,
+          "fraud": 3,
+          "ap": 0.36731,
+          "recall_review": 0.33333,
+          "status": "insufficient"
+        },
+        {
+          "value": "El Meniaa",
+          "rows": 445,
+          "fraud": 2,
+          "ap": 0.57143,
+          "recall_review": 0.5,
+          "status": "insufficient"
+        },
+        {
+          "value": "El Megaier",
+          "rows": 973,
+          "fraud": 1,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "In Salah",
+          "rows": 227,
+          "fraud": 1,
+          "ap": 1.0,
+          "recall_review": 1.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Timimoun",
+          "rows": 323,
+          "fraud": 1,
+          "ap": 0.00474,
+          "recall_review": 0.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Tindouf",
+          "rows": 504,
+          "fraud": 1,
+          "ap": 0.04,
+          "recall_review": 0.0,
+          "status": "insufficient"
+        },
+        {
+          "value": "Beni Abbes",
+          "rows": 103,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        },
+        {
+          "value": "Djanet",
+          "rows": 99,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        },
+        {
+          "value": "El Bayadh",
+          "rows": 960,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        },
+        {
+          "value": "In Guezzam",
+          "rows": 212,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        },
+        {
+          "value": "Tamanrasset",
+          "rows": 1342,
+          "fraud": 0,
+          "ap": null,
+          "recall_review": null,
+          "status": "insufficient"
+        }
+      ],
+      "merchant_sector": [
+        {
+          "value": "G",
+          "rows": 87351,
+          "fraud": 871,
+          "ap": 0.61018,
+          "recall_review": 0.7302,
+          "status": "ok"
+        },
+        {
+          "value": "H",
+          "rows": 26617,
+          "fraud": 232,
+          "ap": 0.53082,
+          "recall_review": 0.62931,
+          "status": "ok"
+        },
+        {
+          "value": "F",
+          "rows": 15407,
+          "fraud": 168,
+          "ap": 0.52943,
+          "recall_review": 0.60119,
+          "status": "ok"
+        },
+        {
+          "value": "C",
+          "rows": 16510,
+          "fraud": 158,
+          "ap": 0.6024,
+          "recall_review": 0.70253,
+          "status": "ok"
+        },
+        {
+          "value": "I",
+          "rows": 9475,
+          "fraud": 92,
+          "ap": 0.43157,
+          "recall_review": 0.66304,
+          "status": "ok"
+        },
+        {
+          "value": "N",
+          "rows": 6329,
+          "fraud": 65,
+          "ap": 0.57053,
+          "recall_review": 0.63077,
+          "status": "ok"
+        },
+        {
+          "value": "J",
+          "rows": 5280,
+          "fraud": 64,
+          "ap": 0.63818,
+          "recall_review": 0.875,
+          "status": "ok"
+        },
+        {
+          "value": "S",
+          "rows": 4047,
+          "fraud": 46,
+          "ap": 0.44363,
+          "recall_review": 0.65217,
+          "status": "ok"
+        },
+        {
+          "value": "A",
+          "rows": 4277,
+          "fraud": 30,
+          "ap": 0.54387,
+          "recall_review": 0.6,
+          "status": "ok"
+        },
+        {
+          "value": "M",
+          "rows": 3319,
+          "fraud": 22,
+          "ap": 0.31784,
+          "recall_review": 0.45455,
+          "status": "ok"
+        },
+        {
+          "value": "Q",
+          "rows": 1439,
+          "fraud": 20,
+          "ap": 0.82178,
+          "recall_review": 1.0,
+          "status": "ok"
+        }
+      ],
+      "channel": [
+        {
+          "value": "internet",
+          "rows": 32312,
+          "fraud": 671,
+          "ap": 0.61557,
+          "recall_review": 0.69001,
+          "status": "ok"
+        },
+        {
+          "value": "mobile",
+          "rows": 80928,
+          "fraud": 563,
+          "ap": 0.51892,
+          "recall_review": 0.67851,
+          "status": "ok"
+        },
+        {
+          "value": "p2p",
+          "rows": 55072,
+          "fraud": 476,
+          "ap": 0.56805,
+          "recall_review": 0.72059,
+          "status": "ok"
+        },
+        {
+          "value": "tpe",
+          "rows": 11739,
+          "fraud": 58,
+          "ap": 0.47332,
+          "recall_review": 0.72414,
+          "status": "ok"
+        }
+      ]
+    }
+  },
+  "worst_groups": {
+    "with_scenario": [
+      {
+        "segment": "device",
+        "value": "returning_device",
+        "rows": 177875,
+        "fraud": 624,
+        "ap": 0.78752,
+        "recall_review": 0.74199,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "El Oued",
+        "rows": 3589,
+        "fraud": 25,
+        "ap": 0.8868,
+        "recall_review": 0.8,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Bejaia",
+        "rows": 5761,
+        "fraud": 37,
+        "ap": 0.84045,
+        "recall_review": 0.81081,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Adrar",
+        "rows": 1454,
+        "fraud": 27,
+        "ap": 0.8923,
+        "recall_review": 0.81481,
+        "status": "ok"
+      },
+      {
+        "segment": "amount_band",
+        "value": "<1k",
+        "rows": 68099,
+        "fraud": 291,
+        "ap": 0.86413,
+        "recall_review": 0.82131,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Oum El Bouaghi",
+        "rows": 3910,
+        "fraud": 42,
+        "ap": 0.87937,
+        "recall_review": 0.83333,
+        "status": "ok"
+      },
+      {
+        "segment": "merchant_sector",
+        "value": "A",
+        "rows": 4277,
+        "fraud": 30,
+        "ap": 0.88526,
+        "recall_review": 0.83333,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Mostaganem",
+        "rows": 3711,
+        "fraud": 43,
+        "ap": 0.89205,
+        "recall_review": 0.83721,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Blida",
+        "rows": 5615,
+        "fraud": 53,
+        "ap": 0.90971,
+        "recall_review": 0.84906,
+        "status": "ok"
+      },
+      {
+        "segment": "amount_band",
+        "value": "10k-50k",
+        "rows": 28460,
+        "fraud": 295,
+        "ap": 0.8932,
+        "recall_review": 0.85085,
+        "status": "ok"
+      }
+    ],
+    "no_scenario": [
+      {
+        "segment": "device",
+        "value": "returning_device",
+        "rows": 177875,
+        "fraud": 624,
+        "ap": 0.12433,
+        "recall_review": 0.13782,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Oum El Bouaghi",
+        "rows": 3910,
+        "fraud": 42,
+        "ap": 0.32397,
+        "recall_review": 0.42857,
+        "status": "ok"
+      },
+      {
+        "segment": "merchant_sector",
+        "value": "M",
+        "rows": 3319,
+        "fraud": 22,
+        "ap": 0.31784,
+        "recall_review": 0.45455,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Ain Defla",
+        "rows": 2684,
+        "fraud": 34,
+        "ap": 0.46661,
+        "recall_review": 0.47059,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Bejaia",
+        "rows": 5761,
+        "fraud": 37,
+        "ap": 0.40655,
+        "recall_review": 0.48649,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Mostaganem",
+        "rows": 3711,
+        "fraud": 43,
+        "ap": 0.48142,
+        "recall_review": 0.51163,
+        "status": "ok"
+      },
+      {
+        "segment": "amount_band",
+        "value": "10k-50k",
+        "rows": 28460,
+        "fraud": 295,
+        "ap": 0.62659,
+        "recall_review": 0.56949,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Tiaret",
+        "rows": 3697,
+        "fraud": 28,
+        "ap": 0.49156,
+        "recall_review": 0.57143,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Djelfa",
+        "rows": 3423,
+        "fraud": 47,
+        "ap": 0.51963,
+        "recall_review": 0.57447,
+        "status": "ok"
+      },
+      {
+        "segment": "wilaya",
+        "value": "Alger",
+        "rows": 18085,
+        "fraud": 124,
+        "ap": 0.47432,
+        "recall_review": 0.59677,
+        "status": "ok"
+      }
+    ]
+  },
+  "runtime_seconds": 854.9
+}

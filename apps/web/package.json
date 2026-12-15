@@ -13,7 +13,11 @@
     "format:check": "oxfmt --check .",
     "test": "bun test tests",
     "test:unit": "bun test tests",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:web": "playwright test --project=web",
+    "e2e:mobile": "playwright test --project=mobile",
+    "e2e:demo": "PLAYWRIGHT_DEMO=1 playwright test --project=demo --headed",
+    "e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

@@ -292,6 +292,13 @@ queue keeps every block for post-hoc review.
 - The model is a decision aid. A review flag is a candidate, and only a human
   disposition confirms fraud.
 
+## End-to-end tests
+
+The Playwright suite in `apps/web/e2e` drives the C1 console on both clients
+(Next web and the Expo web client) against a seeded database, with an opt-in
+headed demo. See [`FRAUD-E2E.md`](./FRAUD-E2E.md) for the coverage matrix,
+prerequisites and commands.
+
 ## Reproduce
 
 ```bash

@@ -207,6 +207,17 @@ export function costActionMessageKey(value: string | null): RiskMessageKey {
   }
 }
 
+/**
+ * next-intl locale (e.g. "fr", "ar-DZ") -> customer safety copy locale.
+ * Unknown locales fall back to English, matching the safety message resolver.
+ */
+export function safetyLocaleOf(locale: string): "en" | "fr" | "ar" {
+  const base = locale.trim().toLowerCase().split("-")[0];
+  if (base === "fr") return "fr";
+  if (base === "ar") return "ar";
+  return "en";
+}
+
 export function amountBandMessageKey(value: string | null): RiskMessageKey {
   switch (value) {
     case "micro":

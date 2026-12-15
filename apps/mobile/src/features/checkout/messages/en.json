@@ -71,7 +71,8 @@
       "amount": "Amount",
       "fee": "Merchant fee",
       "net": "Merchant receives",
-      "reference": "Reference"
+      "reference": "Reference",
+      "reportProblem": "Report a problem"
     },
     "scan": {
       "title": "Scan or paste a payment link",

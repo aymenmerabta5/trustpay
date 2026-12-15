@@ -3,6 +3,7 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FraudMetricsSkeleton } from "./fraud-loading";
 import type { FraudMetricsViewProps } from "../use-fraud-metrics";
 
 function Tile({
@@ -52,9 +53,7 @@ export function FraudMetricsView({
             </AlertDescription>
           </Alert>
         ) : isLoading || !metrics ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {translate("common.loading")}
-          </p>
+          <FraudMetricsSkeleton translate={translate} />
         ) : (
           <>
             <section className="flex flex-col gap-2">

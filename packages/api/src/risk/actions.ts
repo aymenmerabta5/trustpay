@@ -535,6 +535,9 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
         failedPins1h?: number;
         eventTime?: string;
         timezoneOffsetMinutes?: number;
+        qrPayload?: string;
+        qrSource?: "camera" | "gallery" | "url";
+        expectedMerchantName?: string;
         velocity?: {
           payerTxnCount1h?: number;
           payerAmountSum1h?: number;
@@ -575,6 +578,7 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
           explanations: result.explanations,
           modelName: result.modelName,
           modelVersion: result.modelVersion,
+          qrVerification: result.qrVerification,
         };
       }),
 

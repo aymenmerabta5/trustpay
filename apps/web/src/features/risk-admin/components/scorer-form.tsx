@@ -7,6 +7,7 @@ import type { FraudScorerViewProps } from "../use-fraud-scorer";
 
 const CHANNELS = ["tpe", "internet", "mobile", "p2p"] as const;
 const DEVICE_OS = ["android", "ios", "feature_phone"] as const;
+const QR_SOURCES = ["camera", "gallery", "url"] as const;
 
 export interface ScorerFormProps {
   translate: RiskTranslate;
@@ -22,6 +23,10 @@ export function ScorerForm({ translate, form }: ScorerFormProps): React.JSX.Elem
   const deviceOptions = DEVICE_OS.map((value) => ({
     value,
     label: translate(`scorer.deviceOsValues.${value}`),
+  }));
+  const qrSourceOptions = QR_SOURCES.map((value) => ({
+    value,
+    label: translate(`scorer.qrSourceValues.${value}`),
   }));
   return (
     <form.AppForm>
@@ -75,6 +80,14 @@ export function ScorerForm({ translate, form }: ScorerFormProps): React.JSX.Elem
             <form.AppField name="merchantTxnCount1h">
               {(field) => (
                 <field.TextField label={translate("scorer.merchantTxnCount")} inputMode="numeric" />
+              )}
+            </form.AppField>
+            <form.AppField name="qrPayload">
+              {(field) => <field.TextField label={translate("scorer.qrPayload")} />}
+            </form.AppField>
+            <form.AppField name="qrSource">
+              {(field) => (
+                <field.SelectField label={translate("scorer.qrSource")} options={qrSourceOptions} />
               )}
             </form.AppField>
           </div>

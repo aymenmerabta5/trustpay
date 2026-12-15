@@ -73,3 +73,6 @@ __pycache__/
 *.pyc
 /tooling/models/catboost/runs/best_model.json
 /tooling/models/catboost/runs/best_model_export.py
+
+# Playwright authenticated storage state
+/apps/web/e2e/.auth/

@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { decisionMessageKey, eventAmount, formatEventTime, formatRiskAmount } from "../model";
 import type { RiskTranslate } from "../translations";
 import type { RiskEvent } from "../types";
@@ -60,9 +61,22 @@ export function FraudQueue({
           </Alert>
         ) : null}
         {isLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {translate("common.loading")}
-          </p>
+          <div aria-busy="true">
+            <span role="status" className="sr-only">
+              {translate("common.loading")}
+            </span>
+            <ul className="flex flex-col divide-y divide-border">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <li key={index} className="flex flex-wrap items-center gap-3 px-2 py-3">
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="ms-auto h-3 w-16" />
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : items.length === 0 && !loadErrorText ? (
           <p className="text-sm text-muted-foreground">{translate("fraud.empty")}</p>
         ) : (

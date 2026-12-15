@@ -324,6 +324,8 @@ export interface ScorePaymentInput {
   deviceTxnCount1h: number;
   merchantTxnCount1h: number;
   subjectId?: string;
+  qrPayload?: string;
+  qrSource?: "camera" | "gallery" | "url";
 }
 
 export function useScorePaymentMutation() {
@@ -341,6 +343,8 @@ export function useScorePaymentMutation() {
         deviceAgeDays: input.deviceAgeDays,
         failedPins1h: input.failedPins1h,
         subjectId: input.subjectId,
+        qrPayload: input.qrPayload,
+        qrSource: input.qrSource,
         velocity: {
           payerTxnCount1h: input.payerTxnCount1h,
           deviceTxnCount1h: input.deviceTxnCount1h,

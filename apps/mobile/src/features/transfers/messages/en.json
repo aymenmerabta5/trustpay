@@ -27,7 +27,8 @@
       "net": "Net received",
       "reference": "Reference",
       "heldNote": "Funds are held. They are released when the recipient confirms receipt.",
-      "sendAnother": "Send another payment"
+      "sendAnother": "Send another payment",
+      "reportProblem": "Report a problem"
     },
     "challenge": {
       "title": "Verification required",

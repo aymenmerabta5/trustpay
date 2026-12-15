@@ -55,7 +55,20 @@ export function FraudInsights({
           </div>
         </div>
         {pending ? (
-          <Skeleton className="h-64 w-full" aria-busy="true" />
+          <div className="flex flex-col gap-4" aria-busy="true">
+            <span role="status" className="sr-only">
+              {t("common.loading")}
+            </span>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="rounded-lg border border-border bg-muted/30 p-3">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="mt-2 h-6 w-20" />
+                </div>
+              ))}
+            </dl>
+            <Skeleton className="h-44 w-full" />
+          </div>
         ) : errorText ? (
           <p className="py-8 text-center text-sm text-muted-foreground">{errorText}</p>
         ) : (

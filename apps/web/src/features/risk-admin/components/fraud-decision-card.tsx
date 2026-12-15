@@ -2,14 +2,13 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  amountBandMessageKey,
-  costActionMessageKey,
-  costItemMessageKey,
-  formatRiskAmount,
-} from "../model";
+import { amountBandMessageKey, costActionMessageKey, formatRiskAmount } from "../model";
 import type { RiskTranslate } from "../translations";
 import type { FraudScorerViewProps } from "../use-fraud-scorer";
+import { CustomerSafetyList } from "./customer-safety-list";
+import { FraudCostBreakdown } from "./fraud-cost-breakdown";
+import { FraudDecisionSkeleton } from "./fraud-loading";
+import { QrVerificationPanel } from "./qr-verification-panel";
 
 export interface FraudDecisionCardProps {
   translate: RiskTranslate;
@@ -32,8 +31,6 @@ function actionVariant(action: string): "destructive" | "secondary" | "outline" 
   return "default";
 }
 
-const COST_ITEMS = ["approve", "review", "challenge", "hold", "block"] as const;
-
 /** Explained approve / review / block result with the cost-sensitive action. */
 export function FraudDecisionCard({
   translate,
@@ -45,6 +42,13 @@ export function FraudDecisionCard({
   const loss = result?.expectedLoss ?? null;
   const dzd = (dzdValue: number) =>
     formatRiskAmount({ amountMinor: Math.round(dzdValue * 100), currency: "DZD" }, locale);
+  const qr = result?.qrVerification ?? null;
+  const safetyParams: Record<string, string | number> = {};
+  const qrMerchant = qr?.merchantName?.trim();
+  if (qrMerchant) safetyParams.merchant = qrMerchant;
+  if (qr?.boundAmountDzd !== null && qr?.boundAmountDzd !== undefined) {
+    safetyParams.amount = dzd(qr.boundAmountDzd);
+  }
   return (
     <Card>
       <CardHeader>
@@ -62,9 +66,11 @@ export function FraudDecisionCard({
           </p>
         ) : null}
         {!result ? (
-          <p className="text-sm text-muted-foreground">
-            {pending ? translate("common.loading") : translate("scorer.empty")}
-          </p>
+          pending ? (
+            <FraudDecisionSkeleton translate={translate} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{translate("scorer.empty")}</p>
+          )
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -98,27 +104,14 @@ export function FraudDecisionCard({
                 </>
               ) : null}
             </dl>
+            <QrVerificationPanel qr={qr} translate={translate} locale={locale} />
             {loss ? (
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {translate("cost.title")}
-                </span>
-                <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
-                  {COST_ITEMS.map((item) => (
-                    <li
-                      key={item}
-                      className={
-                        item === result.action
-                          ? "flex items-center justify-between gap-3 bg-muted/60 px-2.5 py-1.5 text-sm font-medium"
-                          : "flex items-center justify-between gap-3 px-2.5 py-1.5 text-sm"
-                      }
-                    >
-                      <span>{translate(costItemMessageKey(item))}</span>
-                      <span className="tabular-nums">{dzd(loss.costs[item])}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <FraudCostBreakdown
+                loss={loss}
+                action={result.action}
+                translate={translate}
+                locale={locale}
+              />
             ) : null}
             <div className="flex flex-col gap-2">
               <span className="text-xs font-medium text-muted-foreground">
@@ -139,6 +132,12 @@ export function FraudDecisionCard({
                 ))}
               </ul>
             </div>
+            <CustomerSafetyList
+              reasonCodes={result.reasonCodes}
+              locale={locale}
+              translate={translate}
+              params={safetyParams}
+            />
             <p className="text-xs text-muted-foreground">{translate("scorer.candidateNote")}</p>
           </>
         )}

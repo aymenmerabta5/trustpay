@@ -337,6 +337,9 @@ export const scoreQrPaymentInputSchema = z
     failedPins1h: z.number().int().min(0).max(100).optional(),
     eventTime: z.iso.datetime({ offset: true }).optional(),
     timezoneOffsetMinutes: z.number().int().min(-720).max(840).optional(),
+    qrPayload: z.string().trim().min(1).max(1024).optional(),
+    qrSource: z.enum(["camera", "gallery", "url"]).optional(),
+    expectedMerchantName: z.string().trim().min(1).max(120).optional(),
     velocity: z
       .object({
         payerTxnCount1h: z.number().int().min(0).optional(),
@@ -348,7 +351,13 @@ export const scoreQrPaymentInputSchema = z
   })
   .refine((value) => value.amountDzd !== undefined || value.amountMinor !== undefined, {
     message: "amountDzd or amountMinor is required",
-  });
+  })
+  .refine(
+    (value) =>
+      value.qrPayload !== undefined ||
+      (value.qrSource === undefined && value.expectedMerchantName === undefined),
+    { message: "qrSource and expectedMerchantName require qrPayload" },
+  );
 
 export const scoreQrPaymentOutputSchema = z.object({
   assessmentId: z.string(),
@@ -365,6 +374,16 @@ export const scoreQrPaymentOutputSchema = z.object({
   explanations: z.array(z.string()),
   modelName: z.string(),
   modelVersion: z.string(),
+  qrVerification: z
+    .object({
+      merchantName: z.string().nullable(),
+      merchantTrusted: z.boolean(),
+      isDynamic: z.boolean(),
+      hardRejects: z.array(z.string()),
+      warnings: z.array(z.string()),
+      boundAmountDzd: z.number().nullable(),
+    })
+    .nullable(),
 });
 
 export const analystQueueItemDtoSchema = z.object({
