@@ -64,6 +64,13 @@
       "when": 1797344647353,
       "tag": "0008_freezing_white_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797361937797,
+      "tag": "0009_fearless_molecule_man",
+      "breakpoints": true
     }
   ]
 }
