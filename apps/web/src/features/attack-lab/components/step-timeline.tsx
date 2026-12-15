@@ -5,7 +5,15 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
-import { decisionOf, formatLabDate, type LabDecision, type LabRunEvent } from "../model";
+import {
+  decisionOf,
+  eventDefenseCodes,
+  eventLayerIds,
+  formatLabDate,
+  isKnownDefenseLayer,
+  type LabDecision,
+  type LabRunEvent,
+} from "../model";
 
 const DECISION_VARIANT: Record<LabDecision, "default" | "secondary" | "destructive" | "outline"> = {
   allowed: "default",
@@ -43,6 +51,8 @@ export function StepTimeline({
             {steps.map((event, index) => {
               const decision = decisionOf(event);
               const isLatest = pending && index === steps.length - 1;
+              const layers = eventLayerIds(event);
+              const codes = eventDefenseCodes(event);
               return (
                 <li
                   key={event.id}
@@ -62,7 +72,17 @@ export function StepTimeline({
                       {t(`decisions.${decision}` as never)}
                     </Badge>
                   ) : null}
+                  {layers.map((layer) => (
+                    <Badge key={layer} variant={decision === "allowed" ? "outline" : "secondary"}>
+                      {isKnownDefenseLayer(layer) ? t(`layers.${layer}` as never) : layer}
+                    </Badge>
+                  ))}
                   <span className="min-w-0 flex-1 text-foreground">{event.message}</span>
+                  {codes.length > 0 ? (
+                    <span className="font-mono text-xs text-muted-foreground" dir="ltr">
+                      {codes.join(", ")}
+                    </span>
+                  ) : null}
                   <time className="text-xs text-muted-foreground" dateTime={event.createdAt}>
                     {formatLabDate(event.createdAt, locale)}
                   </time>

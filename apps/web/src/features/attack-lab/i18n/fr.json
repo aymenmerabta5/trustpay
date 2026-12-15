@@ -8,6 +8,7 @@
     "runningScenario": "Attaque en cours…",
     "runAttack": "Lancer l'attaque",
     "compareButton": "Comparer défense off vs on",
+    "runQrLibrary": "Lancer la bibliothèque QR adversariale",
     "retry": "Réessayer",
     "loadError": "Laboratoire indisponible",
     "loadErrorDescription": "Les scénarios, les défenses et les exécutions n'ont pas pu être chargés. Réessayez.",
@@ -35,6 +36,50 @@
     "stepsCounts": "{allowed} autorisées · {challenged} contestées · {held} retenues · {blocked} bloquées",
     "noRunTitle": "Aucune exécution sélectionnée",
     "noRunDescription": "Lancez une attaque pour voir son verdict ici.",
+    "caughtByLayers": "Intercepté par les couches",
+    "layersTitle": "Couches de défense",
+    "layersDescription": "Toutes les couches pouvant arrêter une étape de cette exécution. Les couches interceptantes ont arrêté une étape ; les couches d'alerte n'ont émis qu'un avertissement ; les couches inactives ne se sont pas déclenchées.",
+    "layersEngaged": "{engaged}/{total} actives",
+    "layersNotRecorded": "Cette exécution précède l'attribution par couche ; aucun relevé n'est disponible.",
+    "layersUnattributed": "{count} étape(s) arrêtée(s) n'ont pas pu être attribuées à une couche.",
+    "layerIdle": "inactive",
+    "layerCaught": "intercepté ×{count}",
+    "layerWarned": "alerte ×{count}",
+    "layerGroups": {
+      "qr": "Validateur QR",
+      "risk": "Règles de risque",
+      "detector": "Détecteur de fraude",
+      "workflow": "Parcours de paiement",
+      "other": "Autre"
+    },
+    "layers": {
+      "qr_integrity": "Intégrité QR",
+      "qr_payload_shape": "Forme du payload QR",
+      "qr_merchant_registry": "Registre marchand",
+      "qr_amount_binding": "Liaison du montant",
+      "qr_name_comparison": "Comparaison du nom marchand",
+      "qr_source_warning": "Alertes de source QR",
+      "qr_merchant_reputation": "Réputation marchand (QR)",
+      "risk_blacklist": "Liste noire",
+      "risk_velocity": "Vélocité",
+      "risk_structuring": "Structuration",
+      "risk_amount": "Anomalie de montant",
+      "risk_recipient": "Risque bénéficiaire",
+      "risk_refund": "Vélocité des remboursements",
+      "risk_device": "Appareil / SIM",
+      "risk_login": "Anomalie de connexion",
+      "risk_network": "Réseau de mules",
+      "risk_rules": "Autre règle de risque",
+      "fraud_model": "Modèle ML",
+      "fraud_policy": "Politique de fraude",
+      "fraud_cost_policy": "Politique de coût",
+      "merchant_reputation": "Réputation marchand",
+      "trust_signals": "Signaux de confiance",
+      "dispute_evidence": "Preuves de litige",
+      "payment_limits": "Limites de paiement",
+      "auth_guard": "Garde d'authentification",
+      "idempotency": "Idempotence"
+    },
     "comparisonTitle": "Défense off vs on",
     "comparisonDescription": "Le même scénario exécuté deux fois — défenses désactivées d'abord, puis activées. L'état des règles est toujours restauré ensuite.",
     "compareOff": "Défense OFF",
@@ -101,6 +146,10 @@
       "credential_stuffing": {
         "title": "Credential stuffing",
         "description": "20 échecs de connexion rejoués contre un seul compte."
+      },
+      "qr_adversarial": {
+        "title": "Bibliothèque QR adversariale",
+        "description": "Les formes d'attaque QR exécutées par le vrai validateur, avec chaque défense nommée activée puis désactivée."
       }
     }
   }

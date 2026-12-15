@@ -5,7 +5,13 @@ import { db as defaultDb, riskEvents, wallets } from "@repo/database";
 import { isWalletError } from "../wallet/index";
 import { isTransferError } from "../transfers/index";
 import { QR_ADVERSARIAL_LAB, qrAdversarialLabSteps } from "../risk/qr/qr-adversarial";
+import type { QrRejectCode } from "../risk/qr/qr-integrity";
 import { isLabError, LabError } from "./errors";
+import {
+  defenseLayerForErrorCode,
+  defenseLayersForQrCodes,
+  defenseLayersForRuleCodes,
+} from "./layers";
 import type {
   LabDisputesPort,
   LabRefundsPort,
@@ -37,6 +43,14 @@ export interface LabStepRecordInput {
   score: number | null;
   message: string;
   actorUserId: string | null;
+  /** Primary defense layer that produced the decision. */
+  defenseLayer?: string | null;
+  /** Every layer that contributed to the decision (distinct, first-seen). */
+  defenseLayers?: readonly string[];
+  /** Layers behind advisory warnings that did not change the decision. */
+  defenseWarnings?: readonly string[];
+  /** Exact codes behind the attribution (QR reject codes, rule hits). */
+  defenseCodes?: readonly string[];
 }
 
 export interface LabRunnerDeps {
@@ -154,6 +168,8 @@ export function createLabRunner(deps: LabRunnerDeps) {
       let drainedMinor = 0;
 
       async function record(step: LabStepRecordInput): Promise<LabStepOutcome> {
+        const defenseLayers = [...(step.defenseLayers ?? [])];
+        const defenseWarnings = [...(step.defenseWarnings ?? [])];
         const outcome: LabStepOutcome = {
           index: step.index,
           kind: step.kind,
@@ -161,9 +177,19 @@ export function createLabRunner(deps: LabRunnerDeps) {
           amountMinor: step.amountMinor,
           ruleCode: step.ruleCode,
           score: step.score,
+          defenseLayer: step.defenseLayer ?? defenseLayers[0] ?? null,
+          defenseLayers,
+          defenseWarnings,
+          defenseCodes: [...(step.defenseCodes ?? [])],
         };
         steps.push(outcome);
-        await input.recordStep(step);
+        await input.recordStep({
+          ...step,
+          defenseLayer: outcome.defenseLayer ?? null,
+          defenseLayers: outcome.defenseLayers ?? [],
+          defenseWarnings: outcome.defenseWarnings ?? [],
+          defenseCodes: outcome.defenseCodes ?? [],
+        });
         return outcome;
       }
 
@@ -202,13 +228,18 @@ export function createLabRunner(deps: LabRunnerDeps) {
               null;
           } else if (result.status === "pending" && result.challengeRequired) {
             decision = "challenged";
-            ruleCode = scenario.ruleCodes[0] ?? null;
+            ruleCode =
+              (await findRiskEventForStep(args.fromUserId, startedAt)).ruleCode ??
+              scenario.ruleCodes[0] ??
+              null;
           } else if (result.status !== "completed") {
             decision = "blocked";
           }
           if (decision === "allowed" && args.countDrained) {
             drainedMinor += args.amountMinor;
           }
+          const defenseCodes = decision === "allowed" || !ruleCode ? [] : [ruleCode];
+          const defenseLayers = defenseLayersForRuleCodes(defenseCodes);
           return await record({
             index: args.index,
             kind: "transfer",
@@ -219,6 +250,9 @@ export function createLabRunner(deps: LabRunnerDeps) {
             score: null,
             message: `${args.note}: ${args.fromUserId} -> ${args.toUserId} $${(args.amountMinor / 100).toFixed(2)} decision=${decision.toUpperCase()}${ruleCode ? ` rule=${ruleCode}` : ""}`,
             actorUserId: args.fromUserId,
+            defenseLayer: defenseLayers[0] ?? null,
+            defenseLayers,
+            defenseCodes,
           });
         } catch (error) {
           const code = errorCodeOf(error);
@@ -240,6 +274,14 @@ export function createLabRunner(deps: LabRunnerDeps) {
             }
           }
           if (isLabError(error)) throw error;
+          const defenseCodes = ruleCode ? [ruleCode] : [];
+          const errorLayer = defenseLayerForErrorCode(code);
+          const defenseLayers = [
+            ...new Set([
+              ...defenseLayersForRuleCodes(defenseCodes),
+              ...(errorLayer ? [errorLayer] : []),
+            ]),
+          ];
           return await record({
             index: args.index,
             kind: "transfer",
@@ -250,6 +292,9 @@ export function createLabRunner(deps: LabRunnerDeps) {
             score: null,
             message: `${args.note}: ${args.fromUserId} -> ${args.toUserId} decision=${decision.toUpperCase()}${code ? ` error=${code}` : ""}`,
             actorUserId: args.fromUserId,
+            defenseLayer: defenseLayers[0] ?? null,
+            defenseLayers,
+            defenseCodes,
           });
         }
       }
@@ -285,16 +330,29 @@ export function createLabRunner(deps: LabRunnerDeps) {
             if (error.code === "WALLET_RISK_HOLD") decision = "held";
             else if (error.code === "WALLET_RISK_CHALLENGE_REQUIRED") decision = "challenged";
           }
+          const risky = decision === "held" || decision === "challenged";
+          const ruleCode = risky ? (scenario.ruleCodes[0] ?? null) : null;
+          const errorLayer = defenseLayerForErrorCode(errorCodeOf(error));
+          const defenseCodes = ruleCode ? [ruleCode] : [];
+          const defenseLayers = [
+            ...new Set([
+              ...defenseLayersForRuleCodes(defenseCodes),
+              ...(errorLayer ? [errorLayer] : []),
+            ]),
+          ];
           return await record({
             index: args.index,
             kind: "topup",
             decision,
             amountMinor: args.amountMinor,
             currency: LAB_CURRENCY,
-            ruleCode: scenario.ruleCodes[0] ?? null,
+            ruleCode,
             score: null,
             message: `topup ${args.userId} decision=${decision.toUpperCase()} error=${errorCodeOf(error) ?? "unknown"}`,
             actorUserId: args.userId,
+            defenseLayer: defenseLayers[0] ?? null,
+            defenseLayers,
+            defenseCodes,
           });
         }
       }
@@ -324,6 +382,12 @@ export function createLabRunner(deps: LabRunnerDeps) {
           evaluation.reason ??
           evaluation.ruleHits[0]?.ruleCode ??
           (decision === "allowed" ? null : (scenario.ruleCodes[0] ?? null));
+        const hitCodes = evaluation.ruleHits.map((hit) => hit.ruleCode);
+        const defenseCodes =
+          decision === "allowed"
+            ? []
+            : [...new Set([...(ruleCode ? [ruleCode] : []), ...hitCodes])];
+        const defenseLayers = defenseLayersForRuleCodes(defenseCodes);
         const outcome = await record({
           index: args.index,
           kind: "risk_eval",
@@ -334,6 +398,9 @@ export function createLabRunner(deps: LabRunnerDeps) {
           score: evaluation.score,
           message: `risk ${args.action} actor=${args.actorUserId} decision=${decision.toUpperCase()}${ruleCode ? ` rule=${ruleCode}` : ""} score=${evaluation.score}`,
           actorUserId: args.actorUserId,
+          defenseLayer: defenseLayers[0] ?? null,
+          defenseLayers,
+          defenseCodes,
         });
         return { outcome, decision: evaluation.decision };
       }
@@ -558,6 +625,9 @@ export function createLabRunner(deps: LabRunnerDeps) {
               ? "chargeback rejected on delivery evidence decision=BLOCKED (no funds moved)"
               : "chargeback accepted, funds reversed to buyer decision=ALLOWED",
             actorUserId: initiatedByUserId,
+            defenseLayer: defenseOn ? "dispute_evidence" : null,
+            defenseLayers: defenseOn ? ["dispute_evidence"] : [],
+            defenseCodes: defenseOn ? ["dispute_evidence_seller_wins"] : [],
           });
           break;
         }
@@ -608,6 +678,9 @@ export function createLabRunner(deps: LabRunnerDeps) {
     }): Promise<{ steps: LabStepOutcome[]; verdict: LabVerdictResult }> {
       const steps: LabStepOutcome[] = [];
       for (const step of qrAdversarialLabSteps(input.defenseEnabled)) {
+        const defenseCodes: QrRejectCode[] = [...step.hardRejects, ...step.warnings];
+        const defenseLayers = defenseLayersForQrCodes(step.hardRejects);
+        const defenseWarnings = defenseLayersForQrCodes(step.warnings);
         const outcome: LabStepOutcome = {
           index: step.index,
           kind: "qr_validation",
@@ -615,6 +688,10 @@ export function createLabRunner(deps: LabRunnerDeps) {
           amountMinor: step.amountMinor,
           ruleCode: step.ruleCode,
           score: null,
+          defenseLayer: defenseLayers[0] ?? null,
+          defenseLayers,
+          defenseWarnings,
+          defenseCodes,
         };
         steps.push(outcome);
         await input.recordStep({

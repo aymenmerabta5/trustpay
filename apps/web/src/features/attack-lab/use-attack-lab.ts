@@ -2,8 +2,13 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
-import { resetLabSandbox, runLabScenario, updateLabDefense } from "./mutations";
-import { LAB_SCENARIO_CODES, type LabRun, type LabScenarioCode } from "./model";
+import {
+  resetLabSandbox,
+  runLabScenario,
+  runQrAdversarialLibrary,
+  updateLabDefense,
+} from "./mutations";
+import { LAB_SCENARIO_CODES, layerCoverage, type LabRun, type LabScenarioCode } from "./model";
 import {
   labErrorCode,
   useInvalidateLabQueries,
@@ -16,6 +21,7 @@ import {
 type LabAction =
   | { kind: "reset" }
   | { kind: "run"; scenario: LabScenarioCode; defenseEnabled?: boolean }
+  | { kind: "qr"; defenseEnabled?: boolean }
   | { kind: "defense"; scenario: LabScenarioCode; defenseEnabled: boolean }
   | { kind: "compare"; scenario: LabScenarioCode };
 
@@ -64,6 +70,10 @@ export function useAttackLab() {
           return await resetLabSandbox();
         case "run":
           return await runLabScenario(action);
+        case "qr":
+          return await runQrAdversarialLibrary(
+            action.defenseEnabled !== undefined ? { defenseEnabled: action.defenseEnabled } : {},
+          );
         case "defense":
           return await updateLabDefense(action);
         case "compare": {
@@ -78,7 +88,7 @@ export function useAttackLab() {
         await invalidate();
         if (!isCurrent()) return;
         setFormError(null);
-        if (action.kind === "run") {
+        if (action.kind === "run" || action.kind === "qr") {
           setActiveRunId((result as LabRun).id);
           setComparison(null);
         } else if (action.kind === "compare") {
@@ -144,6 +154,14 @@ export function useAttackLab() {
     void mutation.run({ kind: "compare", scenario: selectedScenario });
   }
 
+  function runQrLibrary(defenseEnabled?: boolean) {
+    setFormError(null);
+    void mutation.run({
+      kind: "qr",
+      ...(defenseEnabled !== undefined ? { defenseEnabled } : {}),
+    });
+  }
+
   function resetSandbox() {
     setFormError(null);
     void mutation.run({ kind: "reset" });
@@ -163,13 +181,18 @@ export function useAttackLab() {
     void invalidate();
   }
 
+  const events = React.useMemo(() => eventsQuery.data ?? [], [eventsQuery.data]);
+  const layerCoverageForRun = React.useMemo(() => layerCoverage(events), [events]);
+
   return {
     data: {
       scenarios: scenariosQuery.data?.items ?? [],
       defenseEnabledByScenario,
       runs,
       activeRun,
-      events: eventsQuery.data ?? [],
+      events,
+      eventsLoading: activeRunId !== null && eventsQuery.isPending,
+      layerCoverage: layerCoverageForRun,
       comparisonRuns,
       loading: scenariosQuery.isPending || defensesQuery.isPending || runsQuery.isPending,
       loadError: Boolean(scenariosQuery.error || defensesQuery.error || runsQuery.error),
@@ -188,6 +211,7 @@ export function useAttackLab() {
       runForScenario,
       toggleDefense,
       runComparison,
+      runQrLibrary,
       resetSandbox,
       openRun,
       refresh,

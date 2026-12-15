@@ -8,6 +8,7 @@
     "runningScenario": "الهجوم قيد التنفيذ…",
     "runAttack": "شنّ الهجوم",
     "compareButton": "قارن الدفاع معطّلًا ومفعّلًا",
+    "runQrLibrary": "تشغيل مكتبة هجمات QR",
     "retry": "إعادة المحاولة",
     "loadError": "مختبر الهجمات غير متاح",
     "loadErrorDescription": "تعذّر تحميل السيناريوهات والدفاعات والتشغيلات. حاول مجددًا.",
@@ -35,6 +36,50 @@
     "stepsCounts": "{allowed} مسموح · {challenged} متحدى · {held} محتجزة · {blocked} محظورة",
     "noRunTitle": "لا تشغيل محدد",
     "noRunDescription": "شغّل هجومًا لترى حكمه هنا.",
+    "caughtByLayers": "اعتُرض بواسطة الطبقات",
+    "layersTitle": "طبقات الدفاع",
+    "layersDescription": "كل طبقة يمكنها إيقاف خطوة في هذا التشغيل. طبقات الاعتراض أوقفت خطوة، وطبقات التحذير أطلقت تنبيهًا فقط، والطبقات الخاملة لم تُفعّل.",
+    "layersEngaged": "{engaged}/{total} مفعّلة",
+    "layersNotRecorded": "هذا التشغيل أقدم من تتبع الطبقات، لذا لا يوجد سجل متاح.",
+    "layersUnattributed": "{count} خطوة موقوفة تعذّر نسبها إلى طبقة.",
+    "layerIdle": "خاملة",
+    "layerCaught": "اعتُرض ×{count}",
+    "layerWarned": "حذّر ×{count}",
+    "layerGroups": {
+      "qr": "مدقق QR",
+      "risk": "قواعد المخاطر",
+      "detector": "كاشف الاحتيال",
+      "workflow": "مسار الدفع",
+      "other": "أخرى"
+    },
+    "layers": {
+      "qr_integrity": "سلامة QR",
+      "qr_payload_shape": "شكل حمولة QR",
+      "qr_merchant_registry": "سجل التاجر",
+      "qr_amount_binding": "ربط المبلغ",
+      "qr_name_comparison": "مقارنة اسم التاجر",
+      "qr_source_warning": "تحذيرات مصدر QR",
+      "qr_merchant_reputation": "سمعة التاجر (QR)",
+      "risk_blacklist": "القائمة السوداء",
+      "risk_velocity": "السرعة",
+      "risk_structuring": "التقسيم",
+      "risk_amount": "شذوذ المبلغ",
+      "risk_recipient": "مخاطر المستفيد",
+      "risk_refund": "سرعة المبالغ المستردة",
+      "risk_device": "الجهاز / الشريحة",
+      "risk_login": "شذوذ تسجيل الدخول",
+      "risk_network": "شبكة المولات",
+      "risk_rules": "قاعدة مخاطر أخرى",
+      "fraud_model": "نموذج التعلم الآلي",
+      "fraud_policy": "سياسة الاحتيال",
+      "fraud_cost_policy": "سياسة التكلفة",
+      "merchant_reputation": "سمعة التاجر",
+      "trust_signals": "إشارات الثقة",
+      "dispute_evidence": "أدلة النزاع",
+      "payment_limits": "حدود الدفع",
+      "auth_guard": "حارس المصادقة",
+      "idempotency": "عدم التكرار"
+    },
     "comparisonTitle": "الدفاع معطّل مقابل مفعّل",
     "comparisonDescription": "نفس السيناريو منفذ مرتين — الدفاعات معطلة أولًا ثم مفعلة. تُستعاد حالة القواعد دائمًا بعد ذلك.",
     "compareOff": "الدفاع معطّل",
@@ -101,6 +146,10 @@
       "credential_stuffing": {
         "title": "حشو بيانات الاعتماد",
         "description": "20 محاولة تسجيل دخول فاشلة تُعاد على حساب واحد."
+      },
+      "qr_adversarial": {
+        "title": "مكتبة QR الهجومية",
+        "description": "أشكال هجوم QR تعمل عبر المدقق الحقيقي، مع تفعيل كل دفاع مسمّى ثم تعطيله."
       }
     }
   }

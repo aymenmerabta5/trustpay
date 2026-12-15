@@ -179,6 +179,14 @@ export interface LabStepOutcome {
   amountMinor: number;
   ruleCode: string | null;
   score: number | null;
+  /** Primary defense layer that produced the decision (null when allowed). */
+  defenseLayer?: string | null;
+  /** Every layer that contributed to the decision (distinct, first-seen). */
+  defenseLayers?: readonly string[];
+  /** Layers behind advisory warnings that did not change the decision. */
+  defenseWarnings?: readonly string[];
+  /** Exact codes behind the attribution (QR reject codes, rule hits). */
+  defenseCodes?: readonly string[];
 }
 
 export type LabVerdict = "stopped" | "succeeded" | "baseline_passed";
@@ -190,6 +198,10 @@ export interface LabVerdictResult {
   blockedCount: number;
   challengedCount: number;
   allowedCount: number;
+  /** Distinct defense layers that stopped at least one step, first-seen order. */
+  layersFired: string[];
+  /** Layer behind the first stopped step. */
+  stoppedByLayer: string | null;
 }
 
 /** The verdict only needs these catalog fields (QR drills are not catalog codes). */
@@ -213,13 +225,27 @@ export function computeLabVerdict(
   let challengedCount = 0;
   let allowedCount = 0;
   let stoppedBy: string | null = null;
+  let stoppedByLayer: string | null = null;
+  const layersFired: string[] = [];
   for (const step of steps) {
     if (step.decision === "held") heldCount += 1;
     else if (step.decision === "blocked") blockedCount += 1;
     else if (step.decision === "challenged") challengedCount += 1;
     else allowedCount += 1;
-    if (stoppedBy === null && step.decision !== "allowed") {
-      stoppedBy = step.ruleCode ?? scenario.ruleCodes[0] ?? scenario.expectedDefense;
+    if (step.decision !== "allowed") {
+      const layers =
+        step.defenseLayers && step.defenseLayers.length > 0
+          ? step.defenseLayers
+          : step.defenseLayer
+            ? [step.defenseLayer]
+            : [];
+      for (const layer of layers) {
+        if (!layersFired.includes(layer)) layersFired.push(layer);
+      }
+      if (stoppedBy === null) {
+        stoppedBy = step.ruleCode ?? scenario.ruleCodes[0] ?? scenario.expectedDefense;
+        stoppedByLayer = step.defenseLayer ?? layers[0] ?? null;
+      }
     }
   }
   const stopped = heldCount + blockedCount + challengedCount > 0;
@@ -228,7 +254,16 @@ export function computeLabVerdict(
     : stopped
       ? "stopped"
       : "succeeded";
-  return { verdict, stoppedBy, heldCount, blockedCount, challengedCount, allowedCount };
+  return {
+    verdict,
+    stoppedBy,
+    heldCount,
+    blockedCount,
+    challengedCount,
+    allowedCount,
+    layersFired,
+    stoppedByLayer,
+  };
 }
 
 /** Synthetic device/IP signals used by runner steps (documentation value). */

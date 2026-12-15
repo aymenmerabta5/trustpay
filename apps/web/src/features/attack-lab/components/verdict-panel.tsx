@@ -4,7 +4,16 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { formatLabMoney, outcomeNumber, outcomeString, verdictOf, type LabRun } from "../model";
+import {
+  formatLabMoney,
+  isKnownDefenseLayer,
+  outcomeNumber,
+  outcomeString,
+  runLayerIds,
+  runStoppedByLayer,
+  verdictOf,
+  type LabRun,
+} from "../model";
 
 export function VerdictPanel({ run }: { run: LabRun | null }): React.JSX.Element {
   const t = useTranslations("lab");
@@ -13,10 +22,16 @@ export function VerdictPanel({ run }: { run: LabRun | null }): React.JSX.Element
   const drainedMinor = outcomeNumber(run, "drainedMinor");
   const fundingSpentMinor = outcomeNumber(run, "fundingSpentMinor");
   const stoppedBy = outcomeString(run, "stoppedBy");
+  const stoppedByLayer = runStoppedByLayer(run);
+  const layerIds = runLayerIds(run);
   const allowedCount = outcomeNumber(run, "allowedCount");
   const heldCount = outcomeNumber(run, "heldCount");
   const blockedCount = outcomeNumber(run, "blockedCount");
   const challengedCount = outcomeNumber(run, "challengedCount");
+
+  function layerLabel(id: string): string {
+    return isKnownDefenseLayer(id) ? t(`layers.${id}` as never) : id;
+  }
 
   return (
     <Card>
@@ -84,6 +99,22 @@ export function VerdictPanel({ run }: { run: LabRun | null }): React.JSX.Element
             </div>
           </dl>
         )}
+        {run ? (
+          <div className="mt-5 flex flex-col gap-2 border-t border-border pt-4">
+            <span className="text-xs text-muted-foreground">{t("caughtByLayers")}</span>
+            <div className="flex flex-wrap gap-2">
+              {layerIds.length === 0 ? (
+                <span className="text-sm text-muted-foreground">—</span>
+              ) : (
+                layerIds.map((id) => (
+                  <Badge key={id} variant={id === stoppedByLayer ? "default" : "secondary"}>
+                    {layerLabel(id)}
+                  </Badge>
+                ))
+              )}
+            </div>
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );

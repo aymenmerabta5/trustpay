@@ -499,6 +499,10 @@ export function createLabService(deps: LabServiceDependencies = {}) {
                 currency: step.currency,
                 ruleCode: step.ruleCode,
                 score: step.score,
+                defenseLayer: step.defenseLayer ?? null,
+                defenseLayers: (step.defenseLayers ?? []).join(",") || null,
+                defenseWarnings: (step.defenseWarnings ?? []).join(",") || null,
+                defenseCodes: (step.defenseCodes ?? []).join(",") || null,
               },
             });
           },
@@ -509,6 +513,8 @@ export function createLabService(deps: LabServiceDependencies = {}) {
         const outcome: Record<string, string | number | boolean | null> = {
           verdict: execution.verdict.verdict,
           stoppedBy: execution.verdict.stoppedBy,
+          stoppedByLayer: execution.verdict.stoppedByLayer,
+          layersFired: execution.verdict.layersFired.join(","),
           drainedMinor: execution.drainedMinor,
           fundingSpentMinor,
           labFundingDeltaMinor,
@@ -525,13 +531,15 @@ export function createLabService(deps: LabServiceDependencies = {}) {
           actorUserId: admin.userId,
           message:
             execution.verdict.verdict === "stopped"
-              ? `Verdict: attack STOPPED by ${execution.verdict.stoppedBy ?? scenario.expectedDefense}.`
+              ? `Verdict: attack STOPPED by ${execution.verdict.stoppedBy ?? scenario.expectedDefense} (layer ${execution.verdict.stoppedByLayer ?? "unattributed"}).`
               : execution.verdict.verdict === "succeeded"
                 ? "Verdict: attack SUCCEEDED — defenses did not stop it."
                 : "Verdict: legitimate traffic allowed as expected.",
           meta: {
             verdict: execution.verdict.verdict,
             stoppedBy: execution.verdict.stoppedBy,
+            stoppedByLayer: execution.verdict.stoppedByLayer,
+            layersFired: execution.verdict.layersFired.join(","),
             drainedMinor: execution.drainedMinor,
           },
         });
@@ -648,6 +656,10 @@ export function createLabService(deps: LabServiceDependencies = {}) {
                 currency: step.currency,
                 ruleCode: step.ruleCode,
                 score: step.score,
+                defenseLayer: step.defenseLayer ?? null,
+                defenseLayers: (step.defenseLayers ?? []).join(",") || null,
+                defenseWarnings: (step.defenseWarnings ?? []).join(",") || null,
+                defenseCodes: (step.defenseCodes ?? []).join(",") || null,
               },
             });
           },
@@ -655,6 +667,8 @@ export function createLabService(deps: LabServiceDependencies = {}) {
         const outcome: Record<string, string | number | boolean | null> = {
           verdict: execution.verdict.verdict,
           stoppedBy: execution.verdict.stoppedBy,
+          stoppedByLayer: execution.verdict.stoppedByLayer,
+          layersFired: execution.verdict.layersFired.join(","),
           drainedMinor: 0,
           allowedCount: execution.verdict.allowedCount,
           heldCount: execution.verdict.heldCount,
@@ -668,9 +682,13 @@ export function createLabService(deps: LabServiceDependencies = {}) {
           actorUserId: admin.userId,
           message:
             execution.verdict.verdict === "stopped"
-              ? `Verdict: QR attacks STOPPED (${execution.verdict.blockedCount} blocked, ${execution.verdict.allowedCount} warned).`
+              ? `Verdict: QR attacks STOPPED (${execution.verdict.blockedCount} blocked, ${execution.verdict.allowedCount} warned) across ${execution.verdict.layersFired.length} defense layer(s): ${execution.verdict.layersFired.join(", ")}.`
               : `Verdict: QR attacks SUCCEEDED undefended (${execution.verdict.allowedCount} allowed).`,
-          meta: { verdict: execution.verdict.verdict, defenseEnabled },
+          meta: {
+            verdict: execution.verdict.verdict,
+            defenseEnabled,
+            layersFired: execution.verdict.layersFired.join(","),
+          },
         });
         const [updated] = await database
           .update(labRuns)

@@ -15,6 +15,12 @@ export function runLabScenario(input: {
   });
 }
 
+export function runQrAdversarialLibrary(input: { defenseEnabled?: boolean } = {}): Promise<LabRun> {
+  return orpcClient.lab.runQrAdversarial(
+    input.defenseEnabled !== undefined ? { defenseEnabled: input.defenseEnabled } : {},
+  );
+}
+
 export function updateLabDefense(input: {
   scenario: LabScenarioCode;
   defenseEnabled: boolean;

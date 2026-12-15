@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { AttackLabModel } from "../use-attack-lab";
 import { LAB_SCENARIO_CODES, riskFeedEvents, type LabScenario } from "../model";
 import { ComparisonPanel } from "./comparison-panel";
+import { DefenseLayers } from "./defense-layers";
 import { RecentRuns } from "./recent-runs";
 import { RiskFeed } from "./risk-feed";
 import { ScenarioGrid } from "./scenario-grid";
@@ -56,6 +57,14 @@ export function AttackLabWorkspace(model: AttackLabModel): React.JSX.Element {
           </Button>
           <Button
             type="button"
+            variant="outline"
+            disabled={state.pending}
+            onClick={() => actions.runQrLibrary()}
+          >
+            {t("runQrLibrary")}
+          </Button>
+          <Button
+            type="button"
             variant="ghost"
             disabled={state.refreshing}
             onClick={actions.refresh}
@@ -102,6 +111,9 @@ export function AttackLabWorkspace(model: AttackLabModel): React.JSX.Element {
       />
 
       <VerdictPanel run={data.activeRun} />
+      {data.activeRun ? (
+        <DefenseLayers report={data.layerCoverage} loading={data.eventsLoading} />
+      ) : null}
 
       {state.comparison && data.comparisonRuns ? (
         <ComparisonPanel offRun={data.comparisonRuns.off} onRun={data.comparisonRuns.on} />

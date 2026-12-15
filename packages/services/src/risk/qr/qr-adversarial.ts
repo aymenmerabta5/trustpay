@@ -220,8 +220,8 @@ export interface QrLabStep {
   decision: "allowed" | "blocked";
   ruleCode: string | null;
   amountMinor: number;
-  hardRejects: string[];
-  warnings: string[];
+  hardRejects: QrRejectCode[];
+  warnings: QrRejectCode[];
   message: string;
 }
 

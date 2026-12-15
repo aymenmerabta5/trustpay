@@ -5,6 +5,19 @@ export { createLabRunner, type LabRunner } from "./runner";
 export { createLabDisputeAdapter, createLabRefundAdapter } from "./adapters";
 export { LabError, LAB_ERROR_CODES, isLabError, type LabErrorCode } from "./errors";
 export {
+  LAB_DEFENSE_LAYERS,
+  LAB_DEFENSE_LAYER_GROUPS,
+  defenseLayerForErrorCode,
+  defenseLayerForQrCode,
+  defenseLayerForRuleCode,
+  defenseLayerGroup,
+  defenseLayersForQrCodes,
+  defenseLayersForRuleCodes,
+  isLabDefenseLayerId,
+  type LabDefenseLayerGroup,
+  type LabDefenseLayerId,
+} from "./layers";
+export {
   LAB_CURRENCY,
   LAB_PERSONAS,
   LAB_SCENARIOS,
