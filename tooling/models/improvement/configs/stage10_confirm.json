@@ -1,0 +1,335 @@
+[
+  {
+    "name": "ms_ratios_s42",
+    "group": "ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 42
+  },
+  {
+    "name": "ms_ratios_s7",
+    "group": "ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 7
+  },
+  {
+    "name": "ms_ratios_s13",
+    "group": "ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 13
+  },
+  {
+    "name": "ms_ratios_s21",
+    "group": "ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 21
+  },
+  {
+    "name": "ms_ratios_s2024",
+    "group": "ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 2024
+  },
+  {
+    "name": "ms_grid_s42",
+    "group": "grid_ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "collusion_grid_flag",
+      "collusion_grid_resid"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 42
+  },
+  {
+    "name": "ms_grid_s7",
+    "group": "grid_ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "collusion_grid_flag",
+      "collusion_grid_resid"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 7
+  },
+  {
+    "name": "ms_grid_s13",
+    "group": "grid_ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "collusion_grid_flag",
+      "collusion_grid_resid"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 13
+  },
+  {
+    "name": "ms_grid_s21",
+    "group": "grid_ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "collusion_grid_flag",
+      "collusion_grid_resid"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 21
+  },
+  {
+    "name": "ms_grid_s2024",
+    "group": "grid_ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "collusion_grid_flag",
+      "collusion_grid_resid"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 2024
+  },
+  {
+    "name": "hon5_geo_grid_dw",
+    "group": "honest_geo_grid_dw",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs",
+      "payer_merchant_mismatch",
+      "geo_mismatch_count",
+      "collusion_grid_flag",
+      "collusion_grid_resid"
+    ],
+    "params": {
+      "grow_policy": "Depthwise"
+    },
+    "seed": 42
+  },
+  {
+    "name": "hon5_geo_grid_lr005",
+    "group": "honest_geo_grid_lr005",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs",
+      "payer_merchant_mismatch",
+      "geo_mismatch_count",
+      "collusion_grid_flag",
+      "collusion_grid_resid"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 42
+  }
+]

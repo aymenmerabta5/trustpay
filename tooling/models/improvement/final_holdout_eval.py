@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -30,8 +31,8 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from harness import (
     BASELINE_34, CAT_COLS, DATA, ROOT,
     best_f1_threshold, best_f2_threshold, build_features,
-    event_ids_by_split, full_metrics, precision_threshold, capacity_metrics,
-    point_metrics, load_baseline_model,
+    event_ids_by_split, fit_channel_amount_grids, full_metrics,
+    precision_threshold, capacity_metrics, point_metrics, load_baseline_model,
 )
 from run_experiments import resolve_columns
 
@@ -346,9 +347,18 @@ def save_importance(model: CatBoostClassifier, cols: list[str], path: Path) -> N
     imp.to_csv(path)
 
 
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def run_version(version: dict, df: pd.DataFrame, X_all: pd.DataFrame,
                 y: pd.Series, idx: dict[str, np.ndarray],
-                ev: dict[str, np.ndarray], metadata: dict[str, pd.DataFrame]) -> dict:
+                ev: dict[str, np.ndarray], metadata: dict[str, pd.DataFrame],
+                grids: dict[str, dict[str, float]]) -> dict:
     version_id = version["version_id"]
     out_dir = VERSIONS / version_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -373,6 +383,7 @@ def run_version(version: dict, df: pd.DataFrame, X_all: pd.DataFrame,
         "features": cols,
         "cat_features": cats,
         "n_features": len(cols),
+        "collusion_grid_constants": grids,
         "params_base": spec_params,
         "base_config": BASE_CONFIG,
         "seeds": seeds,
@@ -443,6 +454,11 @@ def run_version(version: dict, df: pd.DataFrame, X_all: pd.DataFrame,
                 "bootstrap_test": boot,
             }
             model.save_model(str(out_dir / "model.cbm"))
+            model.save_model(
+                str(out_dir / "model_export.py"), format="python",
+                pool=Pool(X.loc[idx["train"]], y.loc[idx["train"]], cat_features=cats),
+            )
+            rec["primary"]["model_sha256"] = sha256_file(out_dir / "model.cbm")
             save_importance(model, cols, out_dir / "feature_importance.csv")
             np.save(out_dir / "val_scores.npy", sv)
             np.save(out_dir / "test_scores.npy", st)
@@ -483,6 +499,17 @@ def run_version(version: dict, df: pd.DataFrame, X_all: pd.DataFrame,
                     ),
                 }
                 model_full.save_model(str(out_dir / "refit_model.cbm"))
+                model_full.save_model(
+                    str(out_dir / "refit_model_export.py"), format="python",
+                    pool=Pool(
+                        X.loc[np.concatenate([idx["train"], idx["val"]])],
+                        y.loc[np.concatenate([idx["train"], idx["val"]])],
+                        cat_features=cats,
+                    ),
+                )
+                rec["primary"]["refit"]["model_sha256"] = sha256_file(
+                    out_dir / "refit_model.cbm"
+                )
                 save_importance(model_full, cols, out_dir / "refit_feature_importance.csv")
                 np.save(out_dir / "refit_test_scores.npy", st_full)
                 print(f"[refit-primary] {version_id} AP={test_full['pr_auc']:.5f} "
@@ -534,6 +561,7 @@ def run_version(version: dict, df: pd.DataFrame, X_all: pd.DataFrame,
         "base_config": BASE_CONFIG,
         "features": cols,
         "cat_features": cats,
+        "collusion_grid_constants": grids,
         "seeds": seeds,
         "primary_seed": primary_seed,
         "refit": do_refit,
@@ -561,11 +589,14 @@ def main() -> None:
         m = df.loc[idx[s]].reset_index(drop=True).copy()
         m["_day"] = pd.to_datetime(m["event_ts"]).dt.date
         metadata[s] = m
+    grids = fit_channel_amount_grids(df)
+    (VERSIONS / "collusion_grids.json").write_text(json.dumps(grids, indent=2), encoding="utf-8")
+    print(f"[final] collusion grid constants (train-only): {json.dumps(grids)}", flush=True)
 
     all_reports = {}
     for version in selection["versions"]:
         version["params"] = dict(version.get("params", {}), thread_count=args.threads)
-        rec = run_version(version, df, X_all, y, idx, ev, metadata)
+        rec = run_version(version, df, X_all, y, idx, ev, metadata, grids)
         all_reports[version["version_id"]] = {
             "aggregate": rec["aggregate"],
             "primary_seed": rec["primary_seed"],
@@ -573,6 +604,7 @@ def main() -> None:
     (VERSIONS / "summary.json").write_text(json.dumps({
         "selection_file": str(args.selection),
         "versions": all_reports,
+        "collusion_grid_constants": grids,
     }, indent=2), encoding="utf-8")
     print("[final] done", flush=True)
 

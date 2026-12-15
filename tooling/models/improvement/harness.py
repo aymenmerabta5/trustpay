@@ -89,6 +89,95 @@ RAW_ONLY_EXTRA = [
     "amount_channel_z_abs",
 ]
 
+# Second-round velocity-shape / ratio candidates (ratios are not expressible
+# as axis-aligned tree splits, which is why the first ratio batch helped).
+RATIOS_V2 = [
+    "velocity_min_1h", "velocity_range_1h", "velocity_second_max_1h",
+    "velocity_burst_flag", "velocity_all_single", "merchant_isolated_flag",
+    "payer_device_absdiff", "merchant_payer_diff",
+    "payer_share_1h", "device_share_1h", "merchant_share_1h",
+    "payer_sum_per_velocity", "amount_over_payer_sum",
+    "amount_over_device_count", "amount_over_merchant_count",
+    "newdev_velocity_max", "newdev_merchant_over_device",
+    "newdev_amt_vs_payer_avg",
+]
+
+# Targeted scenario-signature interactions (generator mutation patterns).
+INTERACTIONS_V2 = [
+    "is_fraud_night_hour", "night_ip_mismatch", "newdev_ip_mismatch",
+    "internet_amount_z", "fraud_night_newdev_amount_z",
+    "night_failed_pins_ge2", "amount_z_x_newdev",
+]
+
+
+def fit_channel_amount_grids(df: pd.DataFrame,
+                             train_mask: np.ndarray | None = None) -> dict[str, dict[str, float]]:
+    """Fit effective 1000-DZD lattice scales from train-split collusion seeds.
+
+    The dataset's per-channel amount calibration multiplies every amount by a
+    channel constant after the merchant-collusion scenario rounds seed amounts
+    to multiples of 1000 DZD.  That breaks the literal rounded-1000 check, so
+    we recover the channel scale from TRAIN-ONLY collusion seed rows (rows with
+    no in-hour companions) and expose the distance to that lattice.  Validation
+    and test rows are never used to fit these constants.
+    """
+    if train_mask is None:
+        tr = df[df["split"] == "train"]
+    else:
+        tr = df.loc[np.asarray(train_mask, dtype=bool)]
+    out: dict[str, dict[str, float]] = {}
+    for ch in sorted(df["channel"].astype(str).unique()):
+        sdf = tr[tr["channel"].astype(str) == ch]
+        if {"is_fraud", "fraud_scenario", "payer_txn_count_1h",
+                "device_txn_count_1h", "merchant_txn_count_1h"}.issubset(sdf.columns):
+            base = sdf[
+                (sdf["is_fraud"] == 1)
+                & (sdf["fraud_scenario"] == "merchant_collusion")
+                & (sdf["payer_txn_count_1h"] == 1)
+                & (sdf["device_txn_count_1h"] == 1)
+                & (sdf["merchant_txn_count_1h"] == 1)
+            ]
+        else:
+            base = sdf.iloc[0:0]
+        amounts = base["amount_dzd"].to_numpy(dtype=float)
+        if len(amounts) < 2:
+            out[ch] = {"g": 1.0, "half_width": 0.0, "n_seed": int(len(amounts))}
+            continue
+        i0 = int(np.argmin(amounts))
+        k0 = max(1, int(round(amounts[i0] / 1000.0)))
+        g = float(amounts[i0] / (1000.0 * k0))
+        for _ in range(20):
+            k = np.maximum(1, np.rint(amounts / (1000.0 * g)))
+            g = float(np.sum(amounts * k) / (1000.0 * np.sum(k * k)))
+        k = np.maximum(1, np.rint(amounts / (1000.0 * g))).astype(float)
+        # each rounded-cent amount constrains g to a feasible interval
+        lo = float(np.max((amounts - 0.005) / (1000.0 * k)))
+        hi = float(np.min((amounts + 0.005) / (1000.0 * k)))
+        if lo <= hi:
+            mid = (lo + hi) / 2.0
+            half = (hi - lo) / 2.0
+        else:
+            mid, half = g, 5e-8
+        out[ch] = {"g": float(mid), "half_width": float(half), "n_seed": int(len(amounts))}
+    return out
+
+
+def add_amount_grid_features(X: pd.DataFrame, df: pd.DataFrame,
+                             grids: dict[str, dict[str, float]]) -> None:
+    """Restore the calibrated round-1000 lattice signal for collusion seeds."""
+    ch = df["channel"].astype(str).to_numpy()
+    g_map = {k: v["g"] for k, v in grids.items()}
+    hw_map = {k: v["half_width"] for k, v in grids.items()}
+    g = np.array([g_map.get(c, 1.0) for c in ch], dtype=float)
+    hw = np.array([hw_map.get(c, 0.0) for c in ch], dtype=float)
+    amount = df["amount_dzd"].to_numpy(dtype=float)
+    k = np.maximum(1.0, np.rint(amount / (1000.0 * g)))
+    pred = 1000.0 * k * g
+    resid = np.abs(amount - pred)
+    tol = 0.007 + 1000.0 * k * hw
+    X["collusion_grid_flag"] = (resid <= tol).astype("int8")
+    X["collusion_grid_resid"] = np.minimum(resid, 5.0).astype("float32")
+
 
 def load_experiment_frame(path: Path = DATA) -> pd.DataFrame:
     """Load data and immediately drop test rows.  Raises if any test row appears."""
@@ -133,6 +222,8 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     X["night_new_device"] = (df["is_night"] * df["device_is_new"]).astype("int8")
     X["small_amount"] = (df["amount_dzd"] < 5000).astype("int8")
     X["pins_gt0"] = (df["failed_pins_1h"] > 0).astype("int8")
+    amount_grids = fit_channel_amount_grids(df)
+    add_amount_grid_features(X, df, amount_grids)
 
     # ---- optional extra causal features ---------------------------------
     payer_cnt = df["payer_txn_count_1h"].astype("float32").clip(lower=1.0)
@@ -170,6 +261,66 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         df["payer_home_wilaya"].astype(str) != df["merchant_wilaya"].astype(str)
     ).astype("int8")
     X["geo_mismatch_count"] = (df["ip_mismatch"] + df["geo_mismatch"]).astype("int8")
+
+    # ---- second-round velocity-shape / interaction candidates ------------
+    p_cnt = df["payer_txn_count_1h"].astype("float32")
+    d_cnt = df["device_txn_count_1h"].astype("float32")
+    m_cnt = df["merchant_txn_count_1h"].astype("float32")
+    vel_stack = np.vstack([p_cnt, d_cnt, m_cnt])
+    vmax = vel_stack.max(axis=0).astype("float32")
+    vmin = vel_stack.min(axis=0).astype("float32")
+    vmed = np.median(vel_stack, axis=0).astype("float32")
+    vsum = (p_cnt + d_cnt + m_cnt).clip(lower=1.0)
+    X["velocity_min_1h"] = vmin
+    X["velocity_range_1h"] = (vmax - vmin).astype("float32")
+    X["velocity_second_max_1h"] = vmed
+    X["velocity_burst_flag"] = ((p_cnt > 1) & (d_cnt > 1) & (m_cnt > 1)).astype("int8")
+    X["velocity_all_single"] = ((p_cnt == 1) & (d_cnt == 1) & (m_cnt == 1)).astype("int8")
+    X["merchant_isolated_flag"] = ((m_cnt > 1) & (d_cnt <= 1)).astype("int8")
+    X["payer_device_absdiff"] = np.abs(p_cnt - d_cnt).astype("float32")
+    X["merchant_payer_diff"] = (m_cnt - p_cnt).astype("float32")
+    X["payer_share_1h"] = (p_cnt / vsum).astype("float32")
+    X["device_share_1h"] = (d_cnt / vsum).astype("float32")
+    X["merchant_share_1h"] = (m_cnt / vsum).astype("float32")
+    X["payer_sum_per_velocity"] = (df["payer_amount_sum_1h"] / vsum).astype("float32")
+    X["amount_over_payer_sum"] = (df["amount_dzd"] / (df["payer_amount_sum_1h"] + 1.0)).astype("float32")
+    X["amount_over_device_count"] = (df["amount_dzd"] / d_cnt).astype("float32")
+    X["amount_over_merchant_count"] = (df["amount_dzd"] / m_cnt).astype("float32")
+    X["newdev_velocity_max"] = (df["device_is_new"] * vmax).astype("float32")
+    X["newdev_merchant_over_device"] = (
+        df["device_is_new"] * df["merchant_txn_count_1h"] / dev_cnt
+    ).astype("float32")
+    X["newdev_amt_vs_payer_avg"] = (
+        df["device_is_new"] * df["amount_dzd"] / (payer_amt_per + 1.0)
+    ).astype("float32")
+
+    fraud_night = df["hour_of_day"].isin([22, 23, 0, 1, 2, 3, 4]).astype("int8")
+    X["is_fraud_night_hour"] = fraud_night
+    X["night_ip_mismatch"] = (df["is_night"] * df["ip_mismatch"]).astype("int8")
+    X["newdev_ip_mismatch"] = (df["device_is_new"] * df["ip_mismatch"]).astype("int8")
+    X["fraud_night_amount_z"] = (fraud_night * X["amount_channel_z"]).astype("float32")
+    X["fraud_night_olddev_amount_z"] = (
+        fraud_night * (1 - df["device_is_new"]) * X["amount_channel_z"]
+    ).astype("float32")
+    X["internet_amount_z"] = (
+        (df["channel"] == "internet").astype("int8") * X["amount_channel_z"]
+    ).astype("float32")
+    X["internet_high_amt"] = (
+        (df["channel"] == "internet") & (X["amount_channel_z"] > 1.0)
+    ).astype("int8")
+    X["single_night_highamt"] = (
+        ((p_cnt == 1) & (d_cnt == 1) & (m_cnt == 1))
+        & (fraud_night == 1) & (X["amount_channel_z"] > 1.0)
+    ).astype("int8")
+    X["fraud_night_newdev_amount_z"] = (
+        fraud_night * df["device_is_new"] * X["amount_channel_z"]
+    ).astype("float32")
+    X["night_failed_pins_ge2"] = (
+        df["is_night"] * (df["failed_pins_1h"] >= 2).astype("int8")
+    ).astype("int8")
+    X["amount_z_x_newdev"] = (
+        df["device_is_new"] * X["amount_channel_z"]
+    ).astype("float32")
 
     # clean categorical strings
     for c in CAT_COLS:

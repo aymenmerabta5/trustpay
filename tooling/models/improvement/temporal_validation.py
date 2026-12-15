@@ -28,8 +28,8 @@ from catboost import Pool
 
 from harness import (
     BASELINE_34, BASELINE_FREQ, CAT_COLS, ROOT,
-    event_ids_by_split, full_metrics, load_experiment_frame, rank_metrics,
-    capacity_metrics, score_val,
+    add_amount_grid_features, event_ids_by_split, fit_channel_amount_grids,
+    full_metrics, load_experiment_frame, rank_metrics, capacity_metrics, score_val,
 )
 from run_experiments import resolve_columns
 
@@ -58,6 +58,8 @@ def build_fold_matrix(df: pd.DataFrame, base_X: pd.DataFrame, fold_train_mask: n
     for ent in ("payer_id", "device_id", "merchant_id"):
         counts = tr[ent].value_counts()
         X[f"{ent}_freq"] = df[ent].map(counts).fillna(0).astype("float32")
+    fold_grids = fit_channel_amount_grids(df, train_mask=fold_train_mask)
+    add_amount_grid_features(X, df, fold_grids)
     return X
 
 
