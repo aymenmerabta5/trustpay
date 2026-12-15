@@ -1,35 +1,43 @@
 import type * as React from "react";
-import { View } from "react-native";
+import { useRef } from "react";
+import { View, type TextInput } from "react-native";
 import { Link } from "expo-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AuthDivider, AuthFrame } from "./auth-frame";
-import { NativeFormField as AuthTextField } from "@/components/form-fields/native-field";
+import { AuthTextField } from "./auth-text-field";
+import { PasswordField } from "./password-field";
 import type { SignInFormState } from "../types";
 
 export function SignInForm({ state }: { state: SignInFormState }): React.JSX.Element {
   const t = useSurfaceTranslations("auth");
   const { methods, form, notice } = state;
   const error = state.error ?? methods.error;
+  const passwordRef = useRef<TextInput>(null);
   return (
     <AuthFrame
       title={t("signIn.title")}
       description={t("signIn.description")}
       footer={
         <View className="gap-1">
-          <View className="flex-row flex-wrap justify-between gap-2">
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
             <Link href="/" asChild>
               <Button variant="ghost">
                 <Text>{t("signIn.backHome")}</Text>
               </Button>
             </Link>
-            <Link href="/auth/sign-up" asChild>
-              <Button variant="ghost">
-                <Text>{t("signIn.createAccountLink")}</Text>
-              </Button>
-            </Link>
+            <View className="flex-row flex-wrap items-center gap-1">
+              <Text className="text-sm text-muted-foreground">
+                {t("signIn.createAccountPrompt")}
+              </Text>
+              <Link href="/auth/sign-up" asChild>
+                <Button variant="ghost">
+                  <Text>{t("signIn.createAccountLink")}</Text>
+                </Button>
+              </Link>
+            </View>
           </View>
           <View className="flex-row flex-wrap justify-center gap-1">
             <Link href="/auth/magic-link" asChild>
@@ -89,20 +97,29 @@ export function SignInForm({ state }: { state: SignInFormState }): React.JSX.Ele
                   disabled={pending || methods.pending}
                   keyboardType="email-address"
                   autoCapitalize="none"
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  returnKeyType="next"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
                 />
               )}
             </form.Field>
             <form.Field name="password">
               {(input) => (
-                <AuthTextField
+                <PasswordField
                   label={t("signIn.passwordLabel")}
                   value={input.state.value}
                   onChange={input.handleChange}
                   onBlur={input.handleBlur}
                   errors={input.state.meta.errors}
                   disabled={pending || methods.pending}
-                  secureTextEntry
-                  maxLength={64}
+                  autoComplete="current-password"
+                  textContentType="password"
+                  returnKeyType="go"
+                  inputRef={passwordRef}
+                  onSubmitEditing={() => {
+                    if (!pending && !methods.pending) void form.handleSubmit();
+                  }}
                 />
               )}
             </form.Field>

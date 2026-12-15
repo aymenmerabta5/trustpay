@@ -7,9 +7,16 @@ import type { AttackLabModel } from "../use-attack-lab";
 type T = AttackLabModel["t"];
 
 export function VerdictBadge({ run, t }: { run: LabRun | null; t: T }): React.JSX.Element | null {
+  if (!run) return null;
   const verdict = verdictOf(run);
   const key = verdictKey(verdict);
-  if (!key) return null;
+  if (!key) {
+    return (
+      <Badge variant="outline" className="text-xs">
+        {run.status}
+      </Badge>
+    );
+  }
   return (
     <Badge
       variant={

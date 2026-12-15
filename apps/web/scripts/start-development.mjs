@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createConnection } from "node:net";
 import { fileURLToPath } from "node:url";
 
@@ -12,6 +12,13 @@ const HARNESS_PORT_ENV = "EVE_NEXT_PRODUCTION_PORT";
 const DEFAULT_HARNESS_PORT = 4274;
 const DEFAULT_WEB_PORT = 3000;
 const LOOPBACK_HOST = "127.0.0.1";
+// The web app runs from apps/web, but this repository keeps one local environment
+// file at the monorepo root and Bun only auto-loads `.env` files from the current
+// working directory. Load the root file before any child starts so the app sees
+// the same environment whether `bun run dev` is launched here or from the repo
+// root. Existing variables win, matching Bun's --env-file precedence.
+const REPOSITORY_ENV_FILE = fileURLToPath(new URL("../../../.env.local", import.meta.url));
+if (existsSync(REPOSITORY_ENV_FILE)) process.loadEnvFile(REPOSITORY_ENV_FILE);
 // Nested jobs supervision owns a 10s graceful + 5s forced shutdown budget.
 // The outer deployment supervisor must not kill that wrapper before it finishes.
 // All top-level trees are stopped concurrently so this remains a total budget,

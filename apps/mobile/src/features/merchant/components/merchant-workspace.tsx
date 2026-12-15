@@ -1,8 +1,9 @@
 "use client";
 import type * as React from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import type { MerchantWorkspaceModel } from "../use-merchant-workspace";
@@ -16,46 +17,71 @@ import { MerchantProductEditSheet } from "./merchant-product-edit-sheet";
 import { MerchantProductsCard } from "./merchant-products-card";
 import { MerchantProfileCard } from "./merchant-profile-card";
 import { MerchantProfileSheet } from "./merchant-profile-sheet";
+import { MerchantSignInRequired } from "./merchant-sign-in-required";
+
+function MerchantWorkspaceSkeleton(): React.JSX.Element {
+  return (
+    <View className="gap-4" accessibilityState={{ busy: true }}>
+      <Skeleton className="h-28 w-full" />
+      <Skeleton className="h-40 w-full" />
+    </View>
+  );
+}
 
 export function MerchantWorkspace(model: MerchantWorkspaceModel): React.JSX.Element {
   const t = model.t;
   const locale = model.locale;
   const merchant = model.merchant;
+  const insets = useSafeAreaInsets();
+
+  if (model.sessionPending) {
+    return (
+      <View className="flex-1 bg-background p-5">
+        <MerchantWorkspaceSkeleton />
+      </View>
+    );
+  }
+  if (!model.signedIn) {
+    return <MerchantSignInRequired t={t} />;
+  }
 
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
       refreshControl={
         <RefreshControl refreshing={model.refreshing} onRefresh={() => void model.refresh()} />
       }
     >
       <View className="w-full max-w-[960px] self-center gap-4 p-5">
         <View className="gap-1">
-          <Text className="text-2xl font-bold">{t("title")}</Text>
+          <Text accessibilityRole="header" className="text-2xl font-bold">
+            {t("title")}
+          </Text>
           <Text className="text-sm text-muted-foreground">{t("description")}</Text>
         </View>
 
         {model.loadError ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("unavailable")}</CardTitle>
-              <CardDescription>{t("unavailableDescription")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button variant="outline" disabled={model.refreshing} onPress={model.refresh}>
-                <Text>{t("retry")}</Text>
-              </Button>
-            </CardContent>
-          </Card>
+          <Alert variant="destructive" accessibilityRole="alert" className="gap-1">
+            <AlertTitle>{t("unavailable")}</AlertTitle>
+            <AlertDescription>{t("unavailableDescription")}</AlertDescription>
+            <Button
+              className="mt-2 self-start"
+              size="sm"
+              variant="outline"
+              disabled={model.refreshing}
+              onPress={() => void model.refresh()}
+            >
+              <Text>{t("retry")}</Text>
+            </Button>
+          </Alert>
         ) : null}
 
         {model.loading && !merchant ? (
-          <View className="gap-4">
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-40 w-full" />
-          </View>
+          <MerchantWorkspaceSkeleton />
         ) : !merchant ? (
           <MerchantOnboardingCard model={model.profile} t={t} />
         ) : (

@@ -1,76 +1,75 @@
 "use client";
 import type * as React from "react";
 import Link from "next/link";
-import { ArrowUpRight, FileText, Inbox, Send, ShieldAlert, Store, Wallet } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowUpRight } from "lucide-react";
 import { useSurfaceTranslations } from "@/lib/translations";
-import { AGENT_QUICK_LINKS, type AgentQuickLink } from "../models";
-
-const QUICK_LINK_ICONS: Record<
-  AgentQuickLink["key"],
-  React.ComponentType<{ className?: string }>
-> = {
-  wallet: Wallet,
-  send: Send,
-  request: Inbox,
-  merchant: Store,
-  disputes: ShieldAlert,
-  statements: FileText,
-};
+import { AGENT_QUICK_LINKS } from "../models";
 
 /**
- * Shortcut list to the features the guide talks about. `compact` renders a
- * two-column chip grid for the floating panel instead of a full card.
+ * Index of the features the guide talks about. The page renders a ruled list;
+ * the floating panel uses a compact inline version.
  */
 export function AgentQuickLinks({ compact = false }: { compact?: boolean }): React.JSX.Element {
   const t = useSurfaceTranslations("agent");
   if (compact) {
     return (
-      <nav aria-label={t("quickLinksTitle")} className="grid grid-cols-2 gap-2">
-        {AGENT_QUICK_LINKS.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex min-w-0 items-center justify-between gap-1.5 rounded-lg border border-border/70 bg-card px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="truncate">{t(`quickLinks.${item.key}`)}</span>
-            <ArrowUpRight className="size-3.5 shrink-0 rtl:-scale-x-100" aria-hidden />
-          </Link>
-        ))}
+      <nav aria-label={t("quickLinksTitle")} className="flex flex-col gap-2">
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          {t("quickLinksTitle")}
+        </p>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+          {AGENT_QUICK_LINKS.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="group inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                {t(`quickLinks.${item.key}`)}
+                <ArrowUpRight
+                  aria-hidden
+                  className="size-3 text-muted-foreground/60 rtl:-scale-x-100"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
     );
   }
   return (
-    <Card className="rounded-2xl border-border/80 shadow-surface">
-      <CardHeader className="p-5">
-        <CardTitle as="h2" className="text-base">
+    <nav aria-label={t("quickLinksTitle")} className="flex flex-col gap-3">
+      <div>
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
           {t("quickLinksTitle")}
-        </CardTitle>
-        <CardDescription>{t("quickLinksDescription")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-0.5 px-3 pb-3">
-        {AGENT_QUICK_LINKS.map((item) => {
-          const Icon = QUICK_LINK_ICONS[item.key];
-          return (
+        </h2>
+        <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
+          {t("quickLinksDescription")}
+        </p>
+      </div>
+      <ul className="border-t border-border">
+        {AGENT_QUICK_LINKS.map((item, index) => (
+          <li key={item.href} className="border-b border-border">
             <Link
-              key={item.href}
               href={item.href}
-              className="group flex items-center gap-3 rounded-xl px-2 py-2 text-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group flex items-baseline gap-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-brand-soft group-hover:text-brand">
-                <Icon className="size-4" aria-hidden />
+              <span
+                aria-hidden
+                className="w-5 shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground/60"
+              >
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="min-w-0 flex-1 truncate font-medium">
+              <span className="min-w-0 flex-1 text-sm font-medium">
                 {t(`quickLinks.${item.key}`)}
               </span>
               <ArrowUpRight
-                className="size-4 shrink-0 text-muted-foreground/70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100"
                 aria-hidden
+                className="size-3.5 shrink-0 text-muted-foreground/50 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
               />
             </Link>
-          );
-        })}
-      </CardContent>
-    </Card>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

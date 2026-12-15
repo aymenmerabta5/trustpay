@@ -1,5 +1,6 @@
 import type * as React from "react";
-import { View } from "react-native";
+import { useRef } from "react";
+import { View, type TextInput } from "react-native";
 import { Link } from "expo-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ export function ResetPasswordForm({ state }: { state: ResetPasswordFormState }):
   const t = useSurfaceTranslations("recovery");
   const { form } = state;
   const linkInvalid = !state.token;
+  const confirmRef = useRef<TextInput>(null);
   return (
     <AuthFrame
       title={t("resetPassword.title")}
@@ -58,6 +60,10 @@ export function ResetPasswordForm({ state }: { state: ResetPasswordFormState }):
                     onBlur={field.handleBlur}
                     errors={field.state.meta.errors}
                     disabled={pending}
+                    autoComplete="new-password"
+                    textContentType="newPassword"
+                    returnKeyType="next"
+                    onSubmitEditing={() => confirmRef.current?.focus()}
                   />
                 )}
               </form.Field>
@@ -71,7 +77,10 @@ export function ResetPasswordForm({ state }: { state: ResetPasswordFormState }):
                     onBlur={field.handleBlur}
                     errors={field.state.meta.errors}
                     disabled={pending}
+                    autoComplete="new-password"
+                    textContentType="newPassword"
                     returnKeyType="done"
+                    inputRef={confirmRef}
                     onSubmitEditing={() => {
                       if (!pending) void form.handleSubmit();
                     }}

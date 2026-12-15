@@ -1,11 +1,12 @@
 import type * as React from "react";
 import { View } from "react-native";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { EmptyState } from "@/features/admin-users/components/admin-ui";
 import type { useAdminNativeT } from "@/features/admin-users/use-admin-native-t";
-import { decisionVariant, riskDecisionLabelKey } from "../model";
+import { decisionVariant, percentOf, riskDecisionLabelKey } from "../model";
 import type { AdminOverview } from "../queries";
 
 type Translate = ReturnType<typeof useAdminNativeT>;
@@ -23,18 +24,29 @@ export function RiskMixPanel({
     { key: "hold", value: data.risk.hold },
     { key: "block", value: data.risk.block },
   ] as const;
+  const total = data.risk.allow + data.risk.challenge + data.risk.hold + data.risk.block;
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t("metrics.riskMix.title")}</CardTitle>
       </CardHeader>
       <CardContent className="gap-2">
-        {rows.map((row) => (
-          <View key={row.key} className="flex-row items-center justify-between gap-2">
-            <Badge variant={decisionVariant(row.key)}>{t(riskDecisionLabelKey(row.key))}</Badge>
-            <Text className="font-semibold">{row.value}</Text>
-          </View>
-        ))}
+        {total === 0 ? (
+          <Text className="text-sm text-muted-foreground">{t("metrics.riskMix.empty")}</Text>
+        ) : (
+          rows.map((row) => (
+            <View key={row.key} className="flex-row items-center justify-between gap-2">
+              <Badge variant={decisionVariant(row.key)}>{t(riskDecisionLabelKey(row.key))}</Badge>
+              <Text className="font-semibold">
+                {row.value}
+                <Text className="text-xs font-normal text-muted-foreground">
+                  {" "}
+                  {percentOf(row.value, total)}
+                </Text>
+              </Text>
+            </View>
+          ))
+        )}
         <Text className="text-xs text-muted-foreground">
           {t("metrics.riskMix.pending", { count: data.risk.pendingReview })}
         </Text>
@@ -46,9 +58,11 @@ export function RiskMixPanel({
 export function DisputePipelinePanel({
   data,
   t,
+  onOpenDisputes,
 }: {
   data: AdminOverview;
   t: Translate;
+  onOpenDisputes?: () => void;
 }): React.JSX.Element {
   const rows = [
     { key: "open", value: data.disputes.open },
@@ -68,9 +82,22 @@ export function DisputePipelinePanel({
             <Text className="text-sm text-muted-foreground">
               {t(`metrics.disputes.${row.key}`)}
             </Text>
-            <Text className="font-semibold">{row.value}</Text>
+            <Text className="font-semibold">
+              {row.value}
+              {row.key === "total" ? null : (
+                <Text className="text-xs font-normal text-muted-foreground">
+                  {" "}
+                  {percentOf(row.value, data.disputes.total)}
+                </Text>
+              )}
+            </Text>
           </View>
         ))}
+        {onOpenDisputes ? (
+          <Button size="sm" variant="outline" className="self-start" onPress={onOpenDisputes}>
+            {t("metrics.disputes.openAction")}
+          </Button>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -79,9 +106,11 @@ export function DisputePipelinePanel({
 export function TopRulesPanel({
   data,
   t,
+  onManageRules,
 }: {
   data: AdminOverview;
   t: Translate;
+  onManageRules?: () => void;
 }): React.JSX.Element {
   return (
     <Card>
@@ -105,6 +134,11 @@ export function TopRulesPanel({
             </View>
           ))
         )}
+        {onManageRules ? (
+          <Button size="sm" variant="outline" className="self-start" onPress={onManageRules}>
+            {t("metrics.rules.manage")}
+          </Button>
+        ) : null}
       </CardContent>
     </Card>
   );

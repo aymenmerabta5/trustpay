@@ -20,7 +20,20 @@ export function SessionsList({ ws }: { ws: CheckoutLinksWorkspace }): React.JSX.
       {loading ? (
         <Skeleton className="h-24 w-full" />
       ) : error ? (
-        <Text className="text-sm text-destructive">{error}</Text>
+        <View className="gap-2">
+          <Text className="text-sm text-destructive" accessibilityRole="alert">
+            {error}
+          </Text>
+          <Button
+            variant="outline"
+            size="sm"
+            className="self-start"
+            disabled={ws.refreshing}
+            onPress={ws.refresh}
+          >
+            {t("sessions.retry")}
+          </Button>
+        </View>
       ) : items.length === 0 ? (
         <Text className="text-sm text-muted-foreground">{t("sessions.empty")}</Text>
       ) : (

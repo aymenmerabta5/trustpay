@@ -1,0 +1,8 @@
+{
+  "notifications": {
+    "pushEnabled": "Push notifications are enabled on this device.",
+    "pushBlocked": "Push notifications are blocked. Enable them in your device settings.",
+    "pushOpenSettings": "Open settings",
+    "pushFailed": "Push notifications could not be enabled."
+  }
+}

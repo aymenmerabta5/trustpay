@@ -1,10 +1,12 @@
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { orpcClient } from "@/lib/orpc";
 import {
   authScopedQueryKey,
+  currentQueryAuthGeneration,
   currentQueryAuthScope,
   queryAuthScopeSignature,
+  subscribeQueryAuthGeneration,
   type QueryAuthScope,
 } from "@/lib/query-client";
 
@@ -61,4 +63,18 @@ export function useNotificationInbox(
 export function useInvalidateNotificationInbox(): () => Promise<void> {
   const queryClient = useQueryClient();
   return useCallback(() => invalidateNotificationInbox(queryClient), [queryClient]);
+}
+
+/**
+ * Reactive auth generation for ownership-aware effects. Query-library access
+ * stays in this adapter; workflow hooks depend on the returned generation.
+ */
+export function useQueryAuthGeneration(): number {
+  const queryClient = useQueryClient();
+  const subscribe = useCallback(
+    (changed: () => void) => subscribeQueryAuthGeneration(queryClient, changed),
+    [queryClient],
+  );
+  const snapshot = useCallback(() => currentQueryAuthGeneration(queryClient), [queryClient]);
+  return useSyncExternalStore(subscribe, snapshot, () => 0);
 }

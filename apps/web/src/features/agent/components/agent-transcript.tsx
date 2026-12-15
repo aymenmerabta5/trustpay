@@ -1,6 +1,5 @@
 "use client";
 import type * as React from "react";
-import { Sparkles } from "lucide-react";
 import {
   Bubble,
   BubbleContent,
@@ -28,8 +27,8 @@ export interface AgentMessage {
 
 /**
  * Scrollable transcript shared by the full page and the floating assistant.
- * `empty` renders the welcome/starters state; `compact` tightens spacing for
- * the floating panel without changing the message structure.
+ * Assistant answers read as annotated document text; only the user's message
+ * gets a filled bubble. `empty` renders the welcome/starters state.
  */
 export function AgentTranscript({
   messages,
@@ -46,7 +45,7 @@ export function AgentTranscript({
 }): React.JSX.Element {
   const t = useSurfaceTranslations("agent");
   return (
-    <MessageScrollerProvider autoScroll>
+    <MessageScrollerProvider autoScroll={messages.length > 0}>
       <MessageScroller className={className}>
         <MessageScrollerViewport>
           <MessageScrollerContent
@@ -55,11 +54,11 @@ export function AgentTranscript({
             aria-label={t("conversationLabel")}
             className={cn(
               "mx-auto min-h-full w-full",
-              compact ? "gap-4 p-3" : "max-w-3xl gap-5 px-4 py-4 sm:px-8 sm:py-5",
+              compact ? "gap-5 p-3.5" : "max-w-3xl gap-7 px-4 py-6 sm:px-8",
             )}
           >
             {messages.length === 0 ? (
-              <div className="my-auto w-full">{empty}</div>
+              <div className="w-full sm:my-auto">{empty}</div>
             ) : (
               messages.map((message) => {
                 const isUser = message.role === "user";
@@ -69,52 +68,56 @@ export function AgentTranscript({
                     messageId={message.id}
                     scrollAnchor={isUser}
                   >
-                    <Message align={isUser ? "end" : "start"} className="gap-3">
-                      {isUser ? null : (
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "flex shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand ring-1 ring-brand/20",
-                            compact ? "size-7" : "size-8",
-                          )}
-                        >
-                          <Sparkles className={compact ? "size-3.5" : "size-4"} />
-                        </span>
-                      )}
+                    <Message align={isUser ? "end" : "start"} className="w-full">
                       <MessageContent
                         className={cn(
-                          "min-w-0",
-                          isUser ? "items-end" : "items-start",
-                          compact ? "max-w-[85%]" : "max-w-[86%]",
+                          "min-w-0 w-full max-w-full items-stretch gap-0",
+                          isUser && "items-end",
                         )}
                       >
-                        <MessageHeader className="px-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground/80">
-                          {isUser ? t("userRole") : t("assistantRole")}
-                        </MessageHeader>
-                        <Bubble
-                          align={isUser ? "end" : "start"}
-                          variant={isUser ? "default" : "muted"}
+                        <MessageHeader
                           className={cn(
-                            "rounded-2xl border",
-                            isUser
-                              ? "border-primary/20 bg-primary text-primary-foreground"
-                              : "border-border/60 bg-muted/40",
-                            compact ? "px-3 py-2" : "px-4 py-3",
+                            "mb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground",
+                            isUser && "w-full text-end",
                           )}
                         >
-                          <BubbleContent className="whitespace-normal">
+                          {isUser ? t("userRole") : t("assistantRole")}
+                        </MessageHeader>
+                        {isUser ? (
+                          <Bubble
+                            align="end"
+                            variant="secondary"
+                            className={cn(
+                              "max-w-[85%] rounded-md border border-border px-3.5 py-2.5 text-foreground",
+                              compact && "px-3 py-2",
+                            )}
+                          >
+                            <BubbleContent className="whitespace-normal">
+                              {message.parts.map((part, index) =>
+                                part.type === "text" ? (
+                                  <AgentMarkdown
+                                    key={message.id + "-text-" + String(index)}
+                                    text={part.text ?? ""}
+                                    className={compact ? "text-sm leading-6" : undefined}
+                                  />
+                                ) : null,
+                              )}
+                            </BubbleContent>
+                          </Bubble>
+                        ) : (
+                          <div className="w-full border-s-2 border-brand/25 ps-3.5 sm:ps-4">
                             {message.parts.map((part, index) =>
                               part.type === "text" ? (
                                 <AgentMarkdown
                                   key={message.id + "-text-" + String(index)}
                                   text={part.text ?? ""}
-                                  streaming={streaming && !isUser}
-                                  className={compact ? "text-sm leading-6" : undefined}
+                                  streaming={streaming}
+                                  className={cn(compact ? "text-sm leading-6" : "max-w-[68ch]")}
                                 />
                               ) : null,
                             )}
-                          </BubbleContent>
-                        </Bubble>
+                          </div>
+                        )}
                       </MessageContent>
                     </Message>
                   </MessageScrollerItem>
@@ -123,8 +126,14 @@ export function AgentTranscript({
             )}
             {streaming ? (
               <MessageScrollerItem messageId="streaming">
-                <Marker className="justify-start ps-11">
-                  <MarkerContent className="shimmer text-xs">{t("streaming")}</MarkerContent>
+                <Marker className="justify-start ps-4 sm:ps-5">
+                  <MarkerContent className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    <span
+                      aria-hidden
+                      className="size-1.5 animate-pulse bg-brand motion-reduce:animate-none"
+                    />
+                    {t("streaming")}
+                  </MarkerContent>
                 </Marker>
               </MessageScrollerItem>
             ) : null}

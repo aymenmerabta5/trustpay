@@ -19,7 +19,7 @@ export function LockPanel({ model }: { model: AccountLockModel }): React.JSX.Ele
       <CardContent className="gap-4">
         {model.errorText ? (
           <Alert accessibilityRole="alert" variant="destructive">
-            <AlertTitle>{t("fraud.errorTitle")}</AlertTitle>
+            <AlertTitle>{t("fraud.lockErrorTitle")}</AlertTitle>
             <AlertDescription>{model.errorText}</AlertDescription>
           </Alert>
         ) : null}
@@ -34,11 +34,17 @@ export function LockPanel({ model }: { model: AccountLockModel }): React.JSX.Ele
             onChangeText={model.setUserId}
             autoCapitalize="none"
             autoComplete="off"
+            maxLength={128}
             editable={!model.pending}
           />
         </FormField>
         <FormField label={t("fraud.reasonLabel")}>
-          <Input value={model.reason} onChangeText={model.setReason} editable={!model.pending} />
+          <Input
+            value={model.reason}
+            onChangeText={model.setReason}
+            maxLength={500}
+            editable={!model.pending}
+          />
         </FormField>
         <View className="flex-row flex-wrap gap-2">
           <Button variant="destructive" disabled={model.pending} onPress={() => void model.lock()}>

@@ -37,7 +37,7 @@ export function MerchantInvoiceRow({
             {invoice.number}
           </Text>
           <Text className="text-sm text-muted-foreground" numberOfLines={1}>
-            {t("invoices.payer")}: {payer}
+            {t("invoices.payer")}: <Text style={{ writingDirection: "ltr" }}>{payer}</Text>
           </Text>
           <Text className="text-xs text-muted-foreground">
             {formatMerchantDate(invoice.createdAt, locale)}

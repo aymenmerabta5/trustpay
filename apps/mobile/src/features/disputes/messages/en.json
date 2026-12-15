@@ -4,6 +4,11 @@
       "loading": "Loading…",
       "retry": "Retry"
     },
+    "auth": {
+      "signInRequired": "Sign in required",
+      "signInDescription": "Disputes are tied to your account and the payments you made.",
+      "signIn": "Sign in"
+    },
     "list": {
       "pageTitle": "Disputes & buyer protection",
       "title": "Your disputes",

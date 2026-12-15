@@ -5,7 +5,13 @@
       "description": "Scheduled payments to merchants and the refunds you requested or need to review. All amounts are simulated."
     },
     "common": {
+      "loading": "Loading…",
       "retry": "Retry"
+    },
+    "auth": {
+      "signInRequired": "Sign in required",
+      "signInDescription": "Recurring payments and refunds are tied to your account.",
+      "signIn": "Sign in"
     },
     "recurring": {
       "title": "Your recurring payments",

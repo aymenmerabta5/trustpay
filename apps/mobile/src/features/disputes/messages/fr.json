@@ -4,6 +4,11 @@
       "loading": "Chargement…",
       "retry": "Réessayer"
     },
+    "auth": {
+      "signInRequired": "Connexion requise",
+      "signInDescription": "Les litiges sont liés à votre compte et aux paiements que vous avez effectués.",
+      "signIn": "Se connecter"
+    },
     "list": {
       "pageTitle": "Litiges et protection de l'acheteur",
       "title": "Vos litiges",

@@ -70,6 +70,7 @@ export function BlacklistPanel({ model }: { model: BlacklistModel }): React.JSX.
             onChangeText={model.setValue}
             placeholder={t("rules.blacklist.valuePlaceholder")}
             autoCapitalize="none"
+            maxLength={320}
             editable={!model.pending}
           />
         </FormField>

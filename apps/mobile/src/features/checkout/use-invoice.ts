@@ -50,6 +50,7 @@ export function useInvoiceWorkspace(invoiceId: string) {
 
   const errorCode = query.error ? machineErrorCode(query.error) : null;
   const hasId = invoiceId.length > 0;
+  const canRetry = hasId && !signedOut;
 
   return {
     t,
@@ -58,6 +59,7 @@ export function useInvoiceWorkspace(invoiceId: string) {
     signedOut,
     loading: hasId && !signedOut && query.isPending,
     refreshing: query.isFetching && !query.isPending,
+    canRetry,
     loadError: !hasId
       ? t("invoice.notFound")
       : signedOut
@@ -68,11 +70,11 @@ export function useInvoiceWorkspace(invoiceId: string) {
             : t("invoice.unavailable")
           : null,
     refresh: () => {
-      void query.refetch();
+      if (canRetry) void query.refetch();
     },
     pending: mutation.isPending,
     shared,
-    shareUnavailable: mutation.data?.kind === "unavailable",
+    shareUnavailable: !mutation.isPending && mutation.data?.kind === "unavailable",
     displayedError: mutation.error ? t("invoice.pdfError") : null,
     share: () => {
       void mutation.run({ kind: "share" });

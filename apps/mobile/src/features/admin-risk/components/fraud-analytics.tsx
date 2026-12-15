@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { View } from "react-native";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { LoadingBlock } from "@/features/admin-users/components/admin-ui";
@@ -40,9 +41,19 @@ export function FraudAnalytics({
         {analytics.isPending ? (
           <LoadingBlock label={t("common.loading")} />
         ) : analytics.error ? (
-          <Text accessibilityRole="alert" className="text-sm text-destructive">
-            {t("fraud.errorTitle")}
-          </Text>
+          <View className="items-start gap-2">
+            <Text accessibilityRole="alert" className="text-sm text-destructive">
+              {t("fraud.errorTitle")}
+            </Text>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={analytics.isFetching}
+              onPress={() => void analytics.refetch()}
+            >
+              {t("common.retry")}
+            </Button>
+          </View>
         ) : (
           <>
             <View className="flex-row flex-wrap gap-2">

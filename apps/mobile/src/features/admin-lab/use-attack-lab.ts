@@ -65,6 +65,7 @@ export function useAttackLab() {
       const run = await runMutation.mutateAsync(input);
       await invalidate();
       setActiveRunId(run.id);
+      setComparison(null);
       if (isScenarioCode(run.scenario)) setSelectedScenario(run.scenario);
       return run;
     } catch (error) {

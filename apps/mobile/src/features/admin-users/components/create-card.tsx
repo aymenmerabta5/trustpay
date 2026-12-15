@@ -8,7 +8,7 @@ import { useTranslations } from "@/lib/i18n";
 import { canCreateAdminUser, type AdminRole } from "../model";
 import type { useAdminCreateForm } from "../use-admin-forms";
 import type { AdminOperations } from "../use-admin-operations";
-import { FormField } from "./admin-ui";
+import { FormField, InlineError } from "./admin-ui";
 import { OptionChips } from "./option-chips";
 
 function fieldError(errors: readonly unknown[]): string | null {
@@ -46,6 +46,13 @@ export function AdminCreateCard({
         </View>
       </CardHeader>
       <CardContent className="gap-4">
+        {operations.error ? (
+          <InlineError
+            message={operations.error}
+            dismissLabel={t("list.dismiss")}
+            onDismiss={operations.dismissError}
+          />
+        ) : null}
         <form.Field name="name" validators={{ onChange: ({ value }) => validateName(value) }}>
           {(field) => (
             <FormField
@@ -59,6 +66,7 @@ export function AdminCreateCard({
                 onBlur={field.handleBlur}
                 placeholder={t("create.namePlaceholder")}
                 autoComplete="name"
+                maxLength={80}
                 editable={!operations.createPending}
               />
             </FormField>
@@ -100,6 +108,7 @@ export function AdminCreateCard({
                 onBlur={field.handleBlur}
                 secureTextEntry
                 autoComplete="new-password"
+                maxLength={128}
                 editable={!operations.createPending}
               />
             </FormField>

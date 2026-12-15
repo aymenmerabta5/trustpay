@@ -19,6 +19,8 @@ function messageAt(messages: unknown, key: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+const NAMESPACE = "dashboardHome";
+
 /**
  * Local fragment translator for the dashboard slice. Reads
  * features/dashboard/messages/*.json directly; the integration checkpoint
@@ -28,7 +30,9 @@ export function useDashboardTranslations() {
   const { locale } = usePlatformI18n();
   return React.useCallback(
     (key: string, values?: Readonly<Record<string, string | number>>) => {
-      const message = messageAt(messagesByLocale[locale], key) ?? messageAt(enMessages, key) ?? key;
+      const path = `${NAMESPACE}.${key}`;
+      const message =
+        messageAt(messagesByLocale[locale], path) ?? messageAt(enMessages, path) ?? key;
       if (!values) return message;
       return message.replace(/\{([a-zA-Z0-9_]+)\}/g, (token, name: string) =>
         name in values ? String(values[name]) : token,

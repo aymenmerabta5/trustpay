@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { Sparkles, X } from "lucide-react";
+import { BookOpenText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSurfaceTranslations } from "@/lib/translations";
@@ -27,16 +27,15 @@ export function AgentLauncher({
       aria-controls="agent-assistant-panel"
       onClick={onToggle}
       className={cn(
-        "fixed end-4 bottom-4 z-[var(--layer-overlay)] size-12 rounded-full border border-brand/40 bg-brand text-brand-foreground shadow-popover transition-transform duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:end-6 sm:bottom-6",
-        "[&_svg]:size-5",
-        "before:absolute before:-inset-1 before:-z-10 before:rounded-full before:bg-brand/25 before:blur-md before:content-[''] motion-safe:before:animate-pulse motion-reduce:before:animate-none",
+        "fixed end-4 bottom-4 z-[var(--layer-overlay)] size-11 rounded-lg border border-brand/40 bg-brand text-brand-foreground shadow-popover transition-colors hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:end-6 sm:bottom-6",
+        "[&_svg]:size-4.5",
       )}
     >
-      {open ? <X aria-hidden /> : <Sparkles aria-hidden />}
+      {open ? <X aria-hidden /> : <BookOpenText aria-hidden />}
       {busy ? (
         <span
           aria-hidden
-          className="absolute -end-0.5 -top-0.5 size-3 rounded-full border-2 border-background bg-warning"
+          className="absolute -end-0.5 -top-0.5 size-2 border border-background bg-warning"
         />
       ) : null}
     </Button>

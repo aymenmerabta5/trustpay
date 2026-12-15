@@ -8,7 +8,7 @@ const rows = [trustItems.slice(0, 2), trustItems.slice(2)] as const;
 
 export function TrustStrip({ t }: { t: MarketingTranslator }): React.JSX.Element {
   return (
-    <View className="border-y border-border py-5">
+    <View accessibilityLabel={t("trust.balancesTitle")} className="border-y border-border py-5">
       <View className="gap-4">
         {rows.map((row) => (
           <View key={row[0].titleKey} className="flex-row gap-4">

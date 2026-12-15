@@ -30,7 +30,7 @@ export function MerchantInvoicesCard({
             <CardTitle>{t("invoices.title")}</CardTitle>
             <CardDescription>{t("invoices.description")}</CardDescription>
           </View>
-          <Button size="sm" disabled={model.pending} onPress={() => model.setInvoiceOpen(true)}>
+          <Button size="sm" disabled={model.pending} onPress={model.openInvoice}>
             <Text>{t("invoices.create")}</Text>
           </Button>
         </View>

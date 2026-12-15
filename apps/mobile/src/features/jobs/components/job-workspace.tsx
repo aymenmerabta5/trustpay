@@ -1,6 +1,7 @@
 "use client";
 import type * as React from "react";
 import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Text } from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
@@ -22,8 +23,15 @@ export function JobWorkspace({
   cancel,
 }: ReturnType<typeof useJobWorkspace>): React.JSX.Element {
   const t = useTranslations("jobs");
+  const insets = useSafeAreaInsets();
   return (
-    <ScrollView className="flex-1 bg-background" keyboardShouldPersistTaps="handled">
+    <ScrollView
+      className="flex-1 bg-background"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
+    >
       <View className="w-full max-w-[760px] self-center gap-5 p-5">
         <View className="gap-1">
           <Text accessibilityRole="header" className="text-2xl font-bold tracking-tight">
@@ -87,7 +95,11 @@ export function JobWorkspace({
           </CardContent>
         </Card>
         {error ? (
-          <Alert accessibilityRole="alert" variant="destructive">
+          <Alert
+            accessibilityLiveRegion="assertive"
+            accessibilityRole="alert"
+            variant="destructive"
+          >
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
@@ -97,9 +109,11 @@ export function JobWorkspace({
               <CardTitle>{t("result")}</CardTitle>
             </CardHeader>
             <CardContent>
-              <Text selectable className="font-mono text-xs">
-                {JSON.stringify(result, null, 2)}
-              </Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator>
+                <Text selectable className="rounded-lg bg-muted p-3 font-mono text-xs">
+                  {JSON.stringify(result, null, 2)}
+                </Text>
+              </ScrollView>
             </CardContent>
           </Card>
         ) : null}

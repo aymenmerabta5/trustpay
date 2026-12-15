@@ -10,6 +10,18 @@
       "invalidDescription": "This link is missing its payment code or the code isn't valid. Ask for a new link.",
       "continueToDashboard": "Go to dashboard",
       "shellNote": "This link opened the TrustPay shell. The full screen is wired by its owning slice."
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu",
+      "title": "Menu",
+      "account": "Account",
+      "theme": "Theme"
+    },
+    "routes": {
+      "contacts": "Contacts",
+      "scan": "Scan to pay",
+      "invoice": "Invoice"
     }
   }
 }

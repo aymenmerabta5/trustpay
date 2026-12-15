@@ -1,10 +1,6 @@
 import { orpcClient } from "@/lib/orpc";
 import type { CheckoutSessionItem, PaymentLinkItem } from "./models";
 
-export function fetchPaymentLinkByToken(token: string): Promise<PaymentLinkItem> {
-  return orpcClient.payments.links.getPaymentLink({ linkId: token });
-}
-
 export function createPaymentLink(input: {
   title: string;
   description?: string;

@@ -1,5 +1,4 @@
 import * as Clipboard from "expo-clipboard";
-import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
 
@@ -18,6 +17,8 @@ export async function shareStatementCsv(
   dialogTitle: string,
 ): Promise<StatementExportOutcome> {
   if (Platform.OS !== "web" && (await Sharing.isAvailableAsync())) {
+    // Loaded lazily so the web bundle never touches the native file-system module.
+    const { File, Paths } = await import("expo-file-system");
     const file = new File(Paths.cache, fileName);
     if (file.exists) file.delete();
     file.create();

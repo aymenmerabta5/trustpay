@@ -19,6 +19,7 @@ export function useBlacklist() {
       return;
     }
     setValueError(null);
+    mutations.resetError();
     try {
       await mutations.add.mutateAsync({ kind, value: trimmed });
       setValue("");
@@ -28,6 +29,7 @@ export function useBlacklist() {
   }
 
   function remove(entry: BlacklistEntry): void {
+    mutations.resetError();
     mutations.remove.mutate(entry);
   }
 

@@ -30,7 +30,9 @@ export function ContactRow({
     <Card>
       <CardContent className="gap-2 pt-4">
         <View className="flex-row flex-wrap items-center gap-2">
-          <Text className="flex-1 text-base font-semibold">{contactTitle(contact)}</Text>
+          <Text numberOfLines={1} className="flex-1 text-base font-semibold">
+            {contactTitle(contact)}
+          </Text>
           {contact.isTrusted && !contact.isBlocked ? (
             <Badge variant="secondary">{t("trusted")}</Badge>
           ) : null}

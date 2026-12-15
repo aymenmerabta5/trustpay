@@ -19,6 +19,15 @@ export function WebhookDeliveries({
       <Text className="text-sm font-semibold">{t("webhooks.deliveriesTitle")}</Text>
       {webhooks.deliveriesLoading ? (
         <Skeleton className="h-16 w-full" />
+      ) : webhooks.deliveriesError && webhooks.deliveries.length === 0 ? (
+        <View className="gap-2">
+          <Text accessibilityRole="alert" className="text-sm text-destructive">
+            {webhooks.deliveriesError}
+          </Text>
+          <Button size="sm" variant="outline" onPress={webhooks.retryDeliveries}>
+            <Text>{t("retry")}</Text>
+          </Button>
+        </View>
       ) : webhooks.deliveries.length === 0 ? (
         <Text className="text-sm text-muted-foreground">{t("webhooks.deliveriesEmpty")}</Text>
       ) : (

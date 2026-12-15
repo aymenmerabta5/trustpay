@@ -9,6 +9,7 @@
     "activity": {
       "title": "Money movement",
       "description": "Daily inflow and outflow over the selected period.",
+      "currency": "Currency",
       "inflow": "In",
       "outflow": "Out",
       "range7": "7 days",

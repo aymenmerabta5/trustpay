@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { usePlatformI18n } from "@/lib/i18n";
 import { formatMinor, type RefundReviewsView } from "../models";
 
 export function RefundReviewsList({
@@ -17,6 +18,7 @@ export function RefundReviewsList({
   reviews: RefundReviewsView;
   t: (key: string) => string;
 }): React.JSX.Element {
+  const { locale } = usePlatformI18n();
   if (reviews.loading && reviews.items.length === 0) {
     return (
       <Card>
@@ -59,7 +61,9 @@ export function RefundReviewsList({
           reviews.items.map((item) => (
             <View key={item.id} className="gap-2 rounded-lg border border-border p-3">
               <View className="flex-row flex-wrap items-center gap-2">
-                <Text className="font-medium">{formatMinor(item.amountMinor, item.currency)}</Text>
+                <Text className="font-medium" style={{ writingDirection: "ltr" }}>
+                  {formatMinor(item.amountMinor, item.currency, locale)}
+                </Text>
                 <Badge variant="secondary">{t(`status.${item.status}`)}</Badge>
               </View>
               {item.reason ? (

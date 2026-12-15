@@ -30,6 +30,7 @@
       "deactivate": "Désactiver",
       "reactivate": "Réactiver",
       "unavailable": "Impossible de charger les liens de paiement.",
+      "retry": "Réessayer",
       "signInTitle": "Connectez-vous pour gérer vos liens de paiement",
       "signInDescription": "Les liens de paiement appartiennent à votre compte marchand. Connectez-vous pour les créer et les partager.",
       "signIn": "Se connecter"
@@ -39,7 +40,8 @@
       "empty": "Aucune session de paiement pour le moment.",
       "netLabel": "Net marchand",
       "invoiceLink": "Voir la facture",
-      "unavailable": "Impossible de charger les sessions de paiement."
+      "unavailable": "Impossible de charger les sessions de paiement.",
+      "retry": "Réessayer"
     },
     "pay": {
       "title": "Payer avec TrustPay",
@@ -54,7 +56,7 @@
       "guestEmailLabel": "E-mail pour votre facture (optionnel)",
       "guestEmailHint": "Nouveau sur TrustPay ? Utilisez votre e-mail — après le paiement, vous pourrez créer un compte pour voir votre facture et votre historique.",
       "paidTitle": "Paiement terminé",
-      "paidDescription": "Ce paiement est réglé. Merci.",
+      "paidDescription": "Ce paiement est réglé. Votre facture est prête ci-dessous.",
       "invoiceReady": "Facture",
       "viewInvoice": "Voir la facture",
       "expiredTitle": "Ce lien a expiré",
@@ -84,6 +86,9 @@
       "placeholder": "https://…/pay/<code> ou <code>",
       "open": "Ouvrir le paiement",
       "paste": "Coller depuis le presse-papiers",
+      "pasteFailed": "Impossible de lire le presse-papiers. Collez le lien manuellement.",
+      "clipboardEmpty": "Votre presse-papiers est vide.",
+      "back": "Retour",
       "invalid": "Cela ne ressemble pas à un lien de paiement TrustPay. Vérifiez le code et réessayez.",
       "signInTitle": "Connexion requise",
       "signInDescription": "Payer depuis votre portefeuille nécessite un compte TrustPay. Connectez-vous, puis rouvrez le lien.",

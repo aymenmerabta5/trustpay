@@ -21,6 +21,7 @@ export function ProfileIdentityView({
   setPhone,
   setLocale,
   pending,
+  saved,
   error,
   avatarSet,
   clearAvatar,
@@ -41,6 +42,11 @@ export function ProfileIdentityView({
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
+        {saved ? (
+          <Alert accessibilityRole="alert" accessibilityLiveRegion="polite">
+            <AlertTitle>{t("saved")}</AlertTitle>
+          </Alert>
+        ) : null}
         <Text className="text-sm font-medium">{t("usernameLabel")}</Text>
         <Input
           value={username}
@@ -48,15 +54,20 @@ export function ProfileIdentityView({
           placeholder={t("usernamePlaceholder")}
           autoCapitalize="none"
           autoCorrect={false}
+          autoComplete="username"
+          textContentType="username"
           maxLength={32}
           editable={!pending}
           accessibilityLabel={t("usernameLabel")}
+          style={{ writingDirection: "ltr" }}
         />
         <Text className="text-sm text-muted-foreground">{t("usernameHint")}</Text>
         <Text className="text-sm font-medium">{t("displayNameLabel")}</Text>
         <Input
           value={displayName}
           onChangeText={setDisplayName}
+          autoComplete="name"
+          textContentType="name"
           maxLength={160}
           editable={!pending}
           accessibilityLabel={t("displayNameLabel")}
@@ -66,9 +77,12 @@ export function ProfileIdentityView({
           value={phone}
           onChangeText={setPhone}
           keyboardType="phone-pad"
+          autoComplete="tel"
+          textContentType="telephoneNumber"
           maxLength={32}
           editable={!pending}
           accessibilityLabel={t("phoneLabel")}
+          style={{ writingDirection: "ltr" }}
         />
         <Text className="text-sm font-medium">{t("localeLabel")}</Text>
         <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
@@ -99,8 +113,8 @@ export function ProfileIdentityView({
             </Button>
           ) : null}
         </View>
-        <Button disabled={pending || !username.trim()} isLoading={pending} onPress={save}>
-          {t("save")}
+        <Button disabled={pending} isLoading={pending} onPress={save}>
+          {t(pending ? "saving" : "save")}
         </Button>
       </CardContent>
     </Card>

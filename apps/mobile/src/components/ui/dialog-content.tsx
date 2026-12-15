@@ -70,7 +70,7 @@ export function DialogContent({
           accessibilityViewIsModal
           onAccessibilityEscape={close}
           className={cn(
-            "w-full max-w-lg rounded-lg border border-border bg-background p-6 shadow-lg",
+            "w-full max-w-lg rounded-lg border border-border bg-popover p-6 text-popover-foreground shadow-modal",
             className,
           )}
         >

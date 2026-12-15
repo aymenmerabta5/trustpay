@@ -2,14 +2,15 @@
 import * as React from "react";
 import { useRouter } from "expo-router";
 import { usePlatformI18n } from "@/lib/i18n";
-import { dateFilterToIso } from "./model";
-import { useHistory } from "./queries";
+import { dateFilterToIso, normalizeDateInput } from "./model";
+import { useHistory, useWalletSessionState } from "./queries";
 import { useWalletTranslations } from "./use-wallet-translations";
 
 export function useTransactions() {
   const t = useWalletTranslations();
   const { locale } = usePlatformI18n();
   const router = useRouter();
+  const session = useWalletSessionState();
   const [kind, setKind] = React.useState("");
   const [currency, setCurrency] = React.useState("");
   const [from, setFrom] = React.useState("");
@@ -34,30 +35,43 @@ export function useTransactions() {
     () => history.data?.pages.flatMap((page) => page.items) ?? [],
     [history.data],
   );
+  const clearFilters = () => {
+    setKind("");
+    setCurrency("");
+    setFrom("");
+    setTo("");
+  };
 
   return {
     t,
     locale,
-    kind,
-    setKind,
-    currency,
-    setCurrency,
-    from,
-    setFrom,
-    to,
-    setTo,
-    dateError,
-    items,
-    loading: history.isPending,
-    fetchingMore: history.isFetchingNextPage,
-    refreshing: history.isFetching && !history.isFetchingNextPage,
-    loadError: history.error ? t("transactions.unavailable") : null,
-    hasNextPage: history.hasNextPage ?? false,
-    loadMore: () => {
-      void history.fetchNextPage();
+    identity: { signedIn: session.signedIn, pending: session.isPending },
+    filters: {
+      kind,
+      setKind,
+      currency,
+      setCurrency,
+      from,
+      setFrom: (value: string) => setFrom(normalizeDateInput(value)),
+      to,
+      setTo: (value: string) => setTo(normalizeDateInput(value)),
+      dateError,
+      hasActiveFilters: Boolean(kind || currency || from || to),
+      clear: clearFilters,
     },
-    refresh: () => {
-      void history.refetch();
+    history: {
+      items,
+      loading: history.isPending,
+      fetchingMore: history.isFetchingNextPage,
+      refreshing: history.isFetching && !history.isFetchingNextPage,
+      loadError: history.error ? t("transactions.unavailable") : null,
+      hasNextPage: history.hasNextPage ?? false,
+      loadMore: () => {
+        if (history.hasNextPage && !history.isFetchingNextPage) void history.fetchNextPage();
+      },
+      refresh: () => {
+        void history.refetch();
+      },
     },
     openTransaction: (transactionId: string) => {
       router.push(`/transactions/${transactionId}`);

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
+import { useAuth } from "@/hooks/use-auth";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import {
   cancelPaymentRequest,
@@ -19,6 +20,7 @@ import {
 import { requestShareUrl } from "./links";
 import { useInvalidateTransfers, useMoneyRequests } from "./queries";
 import { requestErrorKey } from "./request-errors";
+import { shouldRotateAttemptKey } from "./idempotency";
 
 type RequestAction =
   | { kind: "create" }
@@ -28,6 +30,7 @@ type RequestAction =
 
 export function useRequestMoney() {
   const t = useTransfersT();
+  const auth = useAuth();
   const invalidateTransfers = useInvalidateTransfers();
   const requests = useMoneyRequests();
   const [created, setCreated] = useState<PaymentRequestItem | null>(null);
@@ -112,9 +115,12 @@ export function useRequestMoney() {
         }
       },
       onError: (error, action) => {
-        if (action.kind === "pay" && machineErrorCode(error) === "TRANSFER_CHALLENGE_REQUIRED") {
-          setChallengeRequestId(action.requestId);
-        }
+        if (action.kind !== "pay") return;
+        const code = machineErrorCode(error);
+        if (code === "TRANSFER_CHALLENGE_REQUIRED") setChallengeRequestId(action.requestId);
+        // A definitive rejection is stored under its idempotency key, so a
+        // retry with the same key would replay it; drop it for a fresh attempt.
+        if (shouldRotateAttemptKey(code)) payKeyByRequestRef.current.delete(action.requestId);
       },
     },
   );
@@ -149,6 +155,9 @@ export function useRequestMoney() {
       setNote: (value: string) => form.setFieldValue("note", value),
       expiryDays: values.expiryDays,
       setExpiryDays: (value: string) => form.setFieldValue("expiryDays", value),
+    },
+    auth: {
+      signedOut: !auth.isPending && !auth.isAuthenticated,
     },
     created: {
       request: created,

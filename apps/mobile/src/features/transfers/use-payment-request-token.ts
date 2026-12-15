@@ -6,6 +6,7 @@ import { declinePaymentRequest, payPaymentRequest } from "./mutations";
 import { machineErrorCode, newIdempotencyKey } from "./models";
 import { useInvalidatePaymentRequest, usePaymentRequest } from "./queries";
 import { useTransfersT } from "./use-transfers-translations";
+import { shouldRotateAttemptKey } from "./idempotency";
 
 const ERROR_KEYS: Record<string, string> = {
   TRANSFER_INSUFFICIENT_FUNDS: "insufficientFunds",
@@ -49,11 +50,15 @@ export function usePaymentRequestToken(token: string) {
         setChallengeOpen(false);
         await invalidateRequest();
       },
-      onError: (error, _action, isCurrent) => {
-        if (!isCurrent()) return;
+      onError: (error, action, isCurrent) => {
+        if (!isCurrent() || action.kind !== "pay") return;
+        const code = machineErrorCode(error);
         // Keep the challenge sheet only for a step-up error; any other failure
         // (funds, expiry, already paid) must surface its mapped message instead.
-        setChallengeOpen(machineErrorCode(error) === "TRANSFER_CHALLENGE_REQUIRED");
+        setChallengeOpen(code === "TRANSFER_CHALLENGE_REQUIRED");
+        // Definitive rejections are stored under the key, so rotate it to let
+        // a corrected retry start a fresh attempt instead of replaying.
+        if (shouldRotateAttemptKey(code)) payKeyRef.current = newIdempotencyKey("mobile-token-pay");
       },
     },
   );
@@ -61,18 +66,20 @@ export function usePaymentRequestToken(token: string) {
   const errorCode = mutation.error ? machineErrorCode(mutation.error) : null;
   const errorKey = errorCode ? ERROR_KEYS[errorCode] : undefined;
   const hasToken = token.length > 0;
+  const notFound =
+    !hasToken ||
+    (query.error !== null && machineErrorCode(query.error) === "TRANSFER_REQUEST_NOT_FOUND");
 
   return {
     request: query.data ?? null,
     loading: hasToken && query.isPending,
-    loadError: !hasToken
+    refreshing: hasToken && query.isFetching && !query.isPending,
+    loadError: notFound
       ? t("requestPay.notFound")
       : query.error
-        ? machineErrorCode(query.error) === "TRANSFER_REQUEST_NOT_FOUND"
-          ? t("requestPay.notFound")
-          : t("requestPay.unavailable")
+        ? t("requestPay.unavailable")
         : null,
-    canRetry: hasToken,
+    canRetry: !notFound,
     pending: mutation.isPending,
     challengeOpen,
     displayedError: challengeOpen

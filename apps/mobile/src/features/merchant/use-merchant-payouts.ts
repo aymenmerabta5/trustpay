@@ -59,6 +59,10 @@ export function useMerchantPayouts() {
     payoutForm,
     payoutOpen,
     setPayoutOpen,
+    openPayout: () => {
+      setFormError(null);
+      setPayoutOpen(true);
+    },
     formError,
     pending: mutation.isPending,
   };

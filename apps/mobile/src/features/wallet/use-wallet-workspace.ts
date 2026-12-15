@@ -6,14 +6,8 @@ import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { usePlatformI18n } from "@/lib/i18n";
 import { addBankAccount, createTopup, createWithdrawal, removeBankAccount } from "./mutations";
 import { newIdempotencyKey, parseWalletAmountMinor, walletErrorKey } from "./model";
-import {
-  useBankAccounts,
-  useHistory,
-  useInvalidateWalletQueries,
-  useWalletHolds,
-  useWalletSummary,
-  walletErrorCode,
-} from "./queries";
+import { useInvalidateWalletQueries, useWalletSessionState, walletErrorCode } from "./queries";
+import { useWalletData } from "./use-wallet-data";
 import { useWalletTranslations } from "./use-wallet-translations";
 
 type MoneyFormValues = { amount: string; currency: string; bankAccountId: string };
@@ -41,16 +35,27 @@ export function useWalletWorkspace() {
   const { locale } = usePlatformI18n();
   const invalidate = useInvalidateWalletQueries();
   const router = useRouter();
-  const summaryQuery = useWalletSummary();
-  const bankQuery = useBankAccounts();
-  const holdsQuery = useWalletHolds();
-  const recentQuery = useHistory({}, 10);
+  const data = useWalletData();
+  const session = useWalletSessionState();
   const [topupOpen, setTopupOpen] = React.useState(false);
   const [withdrawalOpen, setWithdrawalOpen] = React.useState(false);
   const [addBankOpen, setAddBankOpen] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
   const topupKeyRef = React.useRef(newIdempotencyKey());
   const withdrawalKeyRef = React.useRef(newIdempotencyKey());
+
+  const openTopup = React.useCallback((open: boolean) => {
+    setFormError(null);
+    setTopupOpen(open);
+  }, []);
+  const openWithdrawal = React.useCallback((open: boolean) => {
+    setFormError(null);
+    setWithdrawalOpen(open);
+  }, []);
+  const openAddBank = React.useCallback((open: boolean) => {
+    setFormError(null);
+    setAddBankOpen(open);
+  }, []);
 
   const mutation = useAuthOwnedMutation(
     async (action: WalletAction) => {
@@ -136,42 +141,35 @@ export function useWalletWorkspace() {
   const topupValues = useStore(topupForm.store, (state) => state.values);
   const withdrawalValues = useStore(withdrawalForm.store, (state) => state.values);
   const bankValues = useStore(bankForm.store, (state) => state.values);
-  const bankAccounts = bankQuery.data ?? [];
-  const recentEntries = React.useMemo(
-    () => recentQuery.data?.pages.flatMap((page) => page.items) ?? [],
-    [recentQuery.data],
-  );
 
   return {
     t,
     locale,
-    summary: summaryQuery.data,
-    bankAccounts,
-    holds: holdsQuery.data ?? [],
-    recentEntries,
-    loading: summaryQuery.isPending || bankQuery.isPending,
-    refreshing:
-      summaryQuery.isFetching ||
-      bankQuery.isFetching ||
-      holdsQuery.isFetching ||
-      recentQuery.isFetching,
-    loadError: Boolean(summaryQuery.error || bankQuery.error),
-    formError,
+    identity: { signedIn: session.signedIn, pending: session.isPending },
+    balances: data.balances,
+    bank: data.bank,
+    holds: data.holds,
+    recent: data.recent,
+    refreshing: data.refreshing,
+    loadError: data.loadError,
     pending: mutation.isPending,
+    formError,
     dialogs: {
       topupOpen,
-      setTopupOpen,
+      setTopupOpen: openTopup,
       withdrawalOpen,
-      setWithdrawalOpen,
+      setWithdrawalOpen: openWithdrawal,
       addBankOpen,
-      setAddBankOpen,
+      setAddBankOpen: openAddBank,
     },
     forms: {
       topupValues,
       withdrawalValues,
       bankValues,
-      topupBankOptions: bankAccounts.filter((a) => a.currency === topupValues.currency),
-      withdrawalBankOptions: bankAccounts.filter((a) => a.currency === withdrawalValues.currency),
+      topupBankOptions: data.bank.accounts.filter((a) => a.currency === topupValues.currency),
+      withdrawalBankOptions: data.bank.accounts.filter(
+        (a) => a.currency === withdrawalValues.currency,
+      ),
       setTopupField: (field: keyof MoneyFormValues, value: string) =>
         topupForm.setFieldValue(field, value),
       setWithdrawalField: (field: keyof MoneyFormValues, value: string) =>

@@ -1,0 +1,8 @@
+{
+  "notifications": {
+    "pushEnabled": "Les notifications push sont activées sur cet appareil.",
+    "pushBlocked": "Les notifications push sont bloquées. Activez-les dans les réglages de l’appareil.",
+    "pushOpenSettings": "Ouvrir les réglages",
+    "pushFailed": "Impossible d’activer les notifications push."
+  }
+}

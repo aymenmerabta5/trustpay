@@ -1,14 +1,14 @@
 "use client";
 import type * as React from "react";
-import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AgentQuickLinks } from "./agent-quick-links";
 import { AgentStarters } from "./agent-starters";
 
 /**
- * Empty-conversation state: a short welcome plus starter prompts. The page
- * hides the quick links because it renders them in its own side column.
+ * Empty-conversation state: a short introduction followed by a numbered
+ * topic index. The page hides the quick links because it renders them in its
+ * own side column.
  */
 export function AgentWelcome({
   busy,
@@ -26,44 +26,26 @@ export function AgentWelcome({
     <div
       className={cn(
         "flex w-full flex-col",
-        compact ? "gap-4 py-1" : "mx-auto max-w-2xl items-center gap-4 py-1 sm:gap-5 sm:py-2",
+        compact ? "gap-5 py-1" : "mx-auto max-w-2xl gap-7 py-2",
       )}
     >
-      <div
-        className={cn(
-          "flex flex-col gap-2.5",
-          compact ? "items-start" : "items-center text-center",
-        )}
-      >
-        <span
-          aria-hidden
+      <div className="flex flex-col gap-2">
+        <h2
           className={cn(
-            "flex items-center justify-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/20",
-            compact ? "size-9" : "size-10 sm:size-11",
+            "text-balance font-semibold tracking-tight",
+            compact ? "text-base" : "text-xl sm:text-2xl",
           )}
         >
-          <Sparkles className={compact ? "size-4" : "size-5"} />
-        </span>
-        <div className="flex flex-col gap-1.5">
-          <p
-            className={cn(
-              "text-balance font-semibold tracking-tight",
-              compact ? "text-sm" : "text-[17px] sm:text-lg",
-            )}
-          >
-            {t("empty")}
-          </p>
-          <p
-            className={cn(
-              "text-muted-foreground",
-              compact
-                ? "text-xs leading-5"
-                : "max-w-[46ch] text-[13px] leading-5 sm:text-sm sm:leading-6",
-            )}
-          >
-            {t("emptyDescription")}
-          </p>
-        </div>
+          {t("empty")}
+        </h2>
+        <p
+          className={cn(
+            "text-pretty text-muted-foreground",
+            compact ? "text-xs leading-5" : "max-w-[52ch] text-[13px] leading-6 sm:text-sm",
+          )}
+        >
+          {t("emptyDescription")}
+        </p>
       </div>
       <AgentStarters busy={busy} onSelectPrompt={onSelectPrompt} compact={compact} />
       {showQuickLinks ? <AgentQuickLinks compact /> : null}

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { usePlatformI18n } from "@/lib/i18n";
 import { formatMinor } from "../models";
 import type { useDisputesPage } from "../use-disputes";
 
@@ -17,6 +18,7 @@ export function OpenDisputeForm({
   ws: ReturnType<typeof useDisputesPage>;
   t: (key: string) => string;
 }): React.JSX.Element {
+  const { locale } = usePlatformI18n();
   const { form, flow, payments } = ws;
   return (
     <Card>
@@ -50,7 +52,7 @@ export function OpenDisputeForm({
                   accessibilityState={{ selected }}
                   onPress={() => form.selectPayment(payment.id)}
                 >
-                  {`${formatMinor(payment.amountMinor, payment.currency)}${payment.note ? ` · ${payment.note}` : ""}`}
+                  {`${formatMinor(payment.amountMinor, payment.currency, locale)}${payment.note ? ` · ${payment.note}` : ""}`}
                 </Button>
               );
             })}

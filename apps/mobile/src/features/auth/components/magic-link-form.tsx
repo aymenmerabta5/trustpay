@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AuthFrame } from "./auth-frame";
-import { NativeFormField as AuthTextField } from "@/components/form-fields/native-field";
+import { AuthTextField } from "./auth-text-field";
 import type { EmailFlowFormState } from "../types";
 
 export function EmailFlowForm({ state }: { state: EmailFlowFormState }): React.JSX.Element {
@@ -14,6 +14,7 @@ export function EmailFlowForm({ state }: { state: EmailFlowFormState }): React.J
   const { form } = state;
   return (
     <AuthFrame
+      kicker={t("emailFlow.kicker")}
       title={t("emailFlow.magicLink.title")}
       description={t("emailFlow.magicLink.description")}
       footer={
@@ -51,6 +52,12 @@ export function EmailFlowForm({ state }: { state: EmailFlowFormState }): React.J
                   disabled={pending}
                   keyboardType="email-address"
                   autoCapitalize="none"
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  returnKeyType="send"
+                  onSubmitEditing={() => {
+                    if (!pending) void form.handleSubmit();
+                  }}
                 />
               )}
             </form.Field>

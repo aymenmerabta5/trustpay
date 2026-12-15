@@ -87,6 +87,8 @@
     "primaryNavigation": "Navigation principale"
   },
   "notifications": {
+    "unread": "Non lue",
+    "viewAll": "Voir toutes les notifications",
     "title": "Notifications",
     "description": "Les nouveautés et l’activité de votre compte.",
     "defaultTitle": "Bonjour de GhostInit",
@@ -329,7 +331,7 @@
       },
       "configuration": {
         "title": "Assistant temporairement indisponible",
-        "description": "La passerelle IA ou le secret interne du harness n’est pas encore configuré dans cet environnement."
+        "description": "Le service de l’assistant est hors ligne ou en cours de configuration. Réessayez dans un instant ou parcourez les liens des fonctionnalités en attendant."
       },
       "generic": {
         "title": "Impossible de joindre le Guide TrustPay",

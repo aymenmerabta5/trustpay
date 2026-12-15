@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,14 +15,16 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
-import type { RefundRequestModel } from "../use-refund-request";
+import type { RefundRequestView } from "../models";
 
 /** Pure view for the mobile refund action; workflow lives in use-refund-request.ts. */
 export function RefundActionView({
   model,
+  label,
   t,
 }: {
-  model: RefundRequestModel;
+  model: RefundRequestView;
+  label?: string;
   t: (key: string) => string;
 }): React.JSX.Element {
   return (
@@ -46,50 +48,64 @@ export function RefundActionView({
         <Button
           variant="outline"
           className="self-start"
-          accessibilityLabel={t("refunds.requestAction")}
+          accessibilityLabel={label ?? t("refunds.requestAction")}
           onPress={() => model.setOpen(true)}
         >
-          {t("refunds.requestAction")}
+          {label ?? t("refunds.requestAction")}
         </Button>
         <Dialog open={model.open} onOpenChange={model.setOpen}>
           <DialogContent accessibilityLabel={t("refunds.dialogTitle")}>
-            <DialogHeader>
-              <DialogTitle>{t("refunds.dialogTitle")}</DialogTitle>
-              <DialogDescription>{t("refunds.dialogDescription")}</DialogDescription>
-            </DialogHeader>
-            <View className="gap-3">
-              <Text className="text-sm font-medium">{t("refunds.amountLabel")}</Text>
-              <Input
-                value={model.amount}
-                onChangeText={model.setAmount}
-                placeholder="10.00"
-                accessibilityLabel={t("refunds.amountLabel")}
-                keyboardType="decimal-pad"
-                maxLength={24}
-              />
-              <Text className="text-sm font-medium">{t("refunds.reasonLabel")}</Text>
-              <Input
-                value={model.reason}
-                onChangeText={model.setReason}
-                accessibilityLabel={t("refunds.reasonLabel")}
-                maxLength={500}
-                multiline
-                textAlignVertical="top"
-                className="h-24 py-2"
-              />
-            </View>
-            <DialogFooter className="mt-4">
-              <Button
-                variant="outline"
-                disabled={model.pending}
-                onPress={() => model.setOpen(false)}
+            <KeyboardAvoidingView
+              behavior={Platform.OS === "ios" ? "padding" : undefined}
+              className="gap-4"
+            >
+              <DialogHeader>
+                <DialogTitle>{t("refunds.dialogTitle")}</DialogTitle>
+                <DialogDescription>{t("refunds.dialogDescription")}</DialogDescription>
+              </DialogHeader>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                className="max-h-[60vh]"
+                contentContainerClassName="gap-3"
               >
-                {t("refunds.cancel")}
-              </Button>
-              <Button disabled={model.pending} isLoading={model.pending} onPress={model.submit}>
-                {model.pending ? t("refunds.submitting") : t("refunds.submit")}
-              </Button>
-            </DialogFooter>
+                <Text className="text-sm font-medium">{t("refunds.amountLabel")}</Text>
+                <Input
+                  value={model.amount}
+                  onChangeText={model.setAmount}
+                  placeholder="10.00"
+                  accessibilityLabel={t("refunds.amountLabel")}
+                  keyboardType="decimal-pad"
+                  maxLength={24}
+                  textAlign="left"
+                />
+                <Text className="text-sm font-medium">{t("refunds.reasonLabel")}</Text>
+                <Input
+                  value={model.reason}
+                  onChangeText={model.setReason}
+                  accessibilityLabel={t("refunds.reasonLabel")}
+                  maxLength={500}
+                  multiline
+                  textAlignVertical="top"
+                  className="h-24 py-2"
+                />
+              </ScrollView>
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  disabled={model.pending}
+                  onPress={() => model.setOpen(false)}
+                >
+                  {t("refunds.cancel")}
+                </Button>
+                <Button
+                  disabled={model.pending || model.amount.trim().length === 0}
+                  isLoading={model.pending}
+                  onPress={model.submit}
+                >
+                  {model.pending ? t("refunds.submitting") : t("refunds.submit")}
+                </Button>
+              </DialogFooter>
+            </KeyboardAvoidingView>
           </DialogContent>
         </Dialog>
       </CardContent>

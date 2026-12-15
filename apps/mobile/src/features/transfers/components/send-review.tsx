@@ -20,10 +20,10 @@ export function SendReview({
       </CardHeader>
       <CardContent className="gap-3">
         <DetailRow label={t("send.recipientLabel")} value={form.recipientIdentifier} />
-        <DetailRow label={t("send.amountLabel")} value={form.formattedAmount ?? "—"} />
-        <DetailRow label={t("send.currencyLabel")} value={form.currency} />
+        <DetailRow label={t("send.amountLabel")} value={form.formattedAmount ?? "—"} ltr />
+        <DetailRow label={t("send.currencyLabel")} value={form.currency} ltr />
         {form.isCrossCurrency ? (
-          <DetailRow label={t("send.recipientCurrencyLabel")} value={form.recipientCurrency} />
+          <DetailRow label={t("send.recipientCurrencyLabel")} value={form.recipientCurrency} ltr />
         ) : null}
         {form.isCrossCurrency ? (
           <Text className="text-sm text-muted-foreground">{t("send.fxFeeNote")}</Text>

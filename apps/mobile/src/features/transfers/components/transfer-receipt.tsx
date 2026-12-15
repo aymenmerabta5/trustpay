@@ -36,19 +36,23 @@ export function TransferReceipt({
         <DetailRow
           label={t("receipt.amount")}
           value={formatMinor(transfer.amountMinor, transfer.currency)}
+          ltr
         />
         <DetailRow
           label={t("receipt.fee")}
           value={formatMinor(transfer.feeMinor, transfer.currency)}
+          ltr
         />
         <DetailRow
           label={t("receipt.net")}
           value={formatMinor(transfer.netMinor, transfer.currency)}
+          ltr
         />
         <DetailRow
           label={t("receipt.reference")}
           value={transfer.ledgerTransactionId ?? transfer.id}
           selectable
+          ltr
         />
         {transfer.status === "held" ? (
           <Text className="text-sm text-muted-foreground">{t("receipt.heldNote")}</Text>

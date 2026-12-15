@@ -1,6 +1,7 @@
 "use client";
 import type * as React from "react";
 import { View } from "react-native";
+import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,18 +15,29 @@ export function TwoFactorView({ model }: { model: TwoFactorSettings }): React.JS
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("twoFactor.title")}</CardTitle>
-        <CardDescription>
-          {t(model.enabled ? "twoFactor.enabled" : "twoFactor.disabled")}
-        </CardDescription>
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <CardTitle>{t("twoFactor.title")}</CardTitle>
+          <Badge variant={model.enabled ? "secondary" : "outline"}>
+            {t(model.enabled ? "twoFactor.enabled" : "twoFactor.disabled")}
+          </Badge>
+        </View>
+        <CardDescription>{t("twoFactor.description")}</CardDescription>
       </CardHeader>
       <CardContent className="gap-3">
-        <SettingsFeedback error={model.error} />
+        <SettingsFeedback error={model.error} errorTitle={t("twoFactor.errorTitle")} />
         {model.enabled ? (
           <View className="gap-3">
+            <Text className="text-sm text-muted-foreground">
+              {t("twoFactor.enabledDescription")}
+            </Text>
             <disableForm.Field name="password">
               {(field) => (
-                <SettingsField field={field} label={t("twoFactor.passwordLabel")} secureTextEntry />
+                <SettingsField
+                  field={field}
+                  label={t("twoFactor.passwordLabel")}
+                  description={t("twoFactor.passwordDescription")}
+                  secureTextEntry
+                />
               )}
             </disableForm.Field>
             <disableForm.Subscribe
@@ -33,6 +45,7 @@ export function TwoFactorView({ model }: { model: TwoFactorSettings }): React.JS
             >
               {([canSubmit, pending]) => (
                 <Button
+                  variant="destructive"
                   disabled={!canSubmit || pending}
                   onPress={() => void disableForm.handleSubmit()}
                 >
@@ -43,19 +56,33 @@ export function TwoFactorView({ model }: { model: TwoFactorSettings }): React.JS
           </View>
         ) : model.totpUri ? (
           <View className="gap-3">
-            <Text>{t("twoFactor.scanDescription")}</Text>
+            <Text className="text-sm text-muted-foreground">{t("twoFactor.scanDescription")}</Text>
             <Text selectable className="font-mono text-xs">
               {model.totpUri}
             </Text>
             {model.backupCodes ? (
-              <View>
-                <Text>{t("twoFactor.backupCodesTitle")}</Text>
-                <Text selectable>{model.backupCodes.join("\n")}</Text>
-                <Text>{t("twoFactor.backupCodesDescription")}</Text>
+              <View className="gap-1">
+                <Text className="text-sm font-medium">{t("twoFactor.backupCodesTitle")}</Text>
+                <Text selectable className="font-mono text-xs">
+                  {model.backupCodes.join("\n")}
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                  {t("twoFactor.backupCodesDescription")}
+                </Text>
               </View>
             ) : null}
             <verifyForm.Field name="code">
-              {(field) => <SettingsField field={field} label={t("twoFactor.codeLabel")} />}
+              {(field) => (
+                <SettingsField
+                  field={field}
+                  label={t("twoFactor.codeLabel")}
+                  description={t("twoFactor.codeDescription")}
+                  placeholder="000000"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  autoCapitalize="none"
+                />
+              )}
             </verifyForm.Field>
             <verifyForm.Subscribe
               selector={(state) => [state.canSubmit, state.isSubmitting] as const}
@@ -72,9 +99,17 @@ export function TwoFactorView({ model }: { model: TwoFactorSettings }): React.JS
           </View>
         ) : (
           <View className="gap-3">
+            <Text className="text-sm text-muted-foreground">
+              {t("twoFactor.enableDescription")}
+            </Text>
             <enableForm.Field name="password">
               {(field) => (
-                <SettingsField field={field} label={t("twoFactor.passwordLabel")} secureTextEntry />
+                <SettingsField
+                  field={field}
+                  label={t("twoFactor.passwordLabel")}
+                  description={t("twoFactor.passwordDescription")}
+                  secureTextEntry
+                />
               )}
             </enableForm.Field>
             <enableForm.Subscribe

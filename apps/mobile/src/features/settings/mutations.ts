@@ -1,7 +1,7 @@
 "use client";
 import { identityClient } from "@/lib/auth-client";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
-import { requestQueryAuthScopeRefresh, currentQueryAuthScope } from "@/lib/query-client";
+import { authScopedQueryKey, currentQueryAuthScope } from "@/lib/query-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { identitySessionsQueryKey } from "./queries";
 
@@ -10,7 +10,15 @@ import { identityFailure, type TwoFactorInput } from "./model";
 
 export function useSettingsIdentityRefresh(): () => void {
   const queryClient = useQueryClient();
-  return () => requestQueryAuthScopeRefresh(queryClient);
+  const session = identityClient.useSession();
+  return () => {
+    void session.refetch();
+    const scope = currentQueryAuthScope(queryClient);
+    if (!scope) return;
+    void queryClient.invalidateQueries({
+      queryKey: authScopedQueryKey(scope, orpc.me.queryOptions().queryKey),
+    });
+  };
 }
 export function useUpdateProfileMutation() {
   return useAuthOwnedMutation(async (input: { name: string }) => {
@@ -20,10 +28,21 @@ export function useUpdateProfileMutation() {
 }
 
 export function useChangePasswordMutation() {
-  return useAuthOwnedMutation(async (input: { currentPassword: string; newPassword: string }) => {
-    const result = await identityClient.changePassword({ ...input, revokeOtherSessions: true });
-    if (result.error) throw identityFailure(result.error);
-  });
+  const queryClient = useQueryClient();
+  return useAuthOwnedMutation(
+    async (input: { currentPassword: string; newPassword: string }) => {
+      const result = await identityClient.changePassword({ ...input, revokeOtherSessions: true });
+      if (result.error) throw identityFailure(result.error);
+    },
+    {
+      onSuccess: async (_data, _input, isCurrent) => {
+        if (!isCurrent()) return;
+        const scope = currentQueryAuthScope(queryClient);
+        if (scope)
+          await queryClient.invalidateQueries({ queryKey: identitySessionsQueryKey(scope) });
+      },
+    },
+  );
 }
 export function useTwoFactorMutation() {
   return useAuthOwnedMutation(async (input: TwoFactorInput) => {

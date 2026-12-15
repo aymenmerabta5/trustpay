@@ -47,8 +47,25 @@ export function exponentForCurrency(currency: string): number {
   return CURRENCY_EXPONENTS[currency.trim().toUpperCase()] ?? 2;
 }
 
+/**
+ * Normalises what an Arabic-locale numeric keyboard can emit (Arabic-Indic
+ * digits, the Arabic decimal separator and grouping marks) plus the French
+ * comma, so `parseAmountToMinor` accepts the same value the user sees.
+ */
+function normalizeAmountInput(value: string): string {
+  return value
+    .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => {
+      const code = digit.charCodeAt(0);
+      return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+    })
+    .replace(/\u066B/g, ".")
+    .replace(/\u066C/g, "")
+    .replace(/\s/g, "")
+    .replace(",", ".");
+}
+
 export function parseAmountToMinor(value: string, currency: string): number | null {
-  const trimmed = value.trim().replace(",", ".");
+  const trimmed = normalizeAmountInput(value);
   if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
   const exponent = exponentForCurrency(currency);
   const [whole = "0", fraction = ""] = trimmed.split(".");
@@ -111,6 +128,24 @@ const TRANSFER_ERROR_KEYS: Record<string, string> = {
 /** Message key for a machine error code, or null when it has no specific copy. */
 export function transferErrorKey(code: string | null): string | null {
   return code ? (TRANSFER_ERROR_KEYS[code] ?? null) : null;
+}
+
+/** Escrow holds are only offered for same-currency sends. */
+export function escrowAllowed(currency: string, recipientCurrency: string): boolean {
+  return recipientCurrency === "same" || recipientCurrency === currency;
+}
+
+/** Translation key for the send flow's primary error, or null when there is none. */
+export function sendErrorKey(input: {
+  amountInvalid: boolean;
+  recipientInvalid: boolean;
+  errorKey: string | null;
+  hasError: boolean;
+}): string | null {
+  if (input.amountInvalid) return "errors.invalidAmount";
+  if (input.recipientInvalid) return "errors.recipientRequired";
+  if (input.errorKey) return `errors.${input.errorKey}`;
+  return input.hasError ? "errors.generic" : null;
 }
 
 /** Typed view contracts consumed by focused components (pure types). */
@@ -186,6 +221,7 @@ export interface RequestListsView {
 export interface PaymentRequestView {
   request: PaymentRequestItem | null;
   loading: boolean;
+  refreshing: boolean;
   loadError: string | null;
   canRetry: boolean;
   pending: boolean;

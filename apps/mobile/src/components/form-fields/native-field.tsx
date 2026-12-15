@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { View, type TextInputProps } from "react-native";
+import { View, type TextInput, type TextInputProps } from "react-native";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 function firstError(errors: readonly unknown[]): string | null {
@@ -28,6 +28,16 @@ export interface NativeFormFieldProps {
   placeholder?: string;
   keyboardType?: TextInputProps["keyboardType"];
   autoCapitalize?: TextInputProps["autoCapitalize"];
+  multiline?: boolean;
+  numberOfLines?: number;
+  autoComplete?: TextInputProps["autoComplete"];
+  textContentType?: TextInputProps["textContentType"];
+  returnKeyType?: TextInputProps["returnKeyType"];
+  onSubmitEditing?: TextInputProps["onSubmitEditing"];
+  autoFocus?: boolean;
+  inputRef?: React.Ref<TextInput>;
+  /** Optional control rendered opposite the label (e.g. a "Forgot?" link). */
+  labelAccessory?: React.ReactNode;
 }
 export function NativeFormField({
   label,
@@ -42,12 +52,25 @@ export function NativeFormField({
   placeholder,
   keyboardType,
   autoCapitalize,
+  multiline,
+  numberOfLines,
+  autoComplete,
+  textContentType,
+  returnKeyType,
+  onSubmitEditing,
+  autoFocus,
+  inputRef,
+  labelAccessory,
 }: NativeFormFieldProps): React.JSX.Element {
   const error = firstError(errors);
   return (
     <View className="gap-2">
-      <Text className="text-sm font-medium">{label}</Text>
+      <View className="flex-row items-center justify-between gap-2">
+        <Text className="text-sm font-medium">{label}</Text>
+        {labelAccessory ?? null}
+      </View>
       <Input
+        ref={inputRef}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
@@ -58,6 +81,15 @@ export function NativeFormField({
         placeholder={placeholder}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
+        multiline={multiline}
+        numberOfLines={numberOfLines}
+        autoComplete={autoComplete}
+        textContentType={textContentType}
+        returnKeyType={returnKeyType}
+        onSubmitEditing={onSubmitEditing}
+        autoFocus={autoFocus}
+        textAlignVertical={multiline ? "top" : undefined}
+        className={multiline ? "h-auto min-h-24 py-2" : undefined}
       />
       {description ? <Text className="text-xs text-muted-foreground">{description}</Text> : null}
       {error ? (

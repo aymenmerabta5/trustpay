@@ -1,6 +1,5 @@
 import type * as React from "react";
 import { View } from "react-native";
-import { SectionHeading } from "@/features/admin-users/components/admin-ui";
 import type { AdminNativeTranslate } from "@/features/admin-users/messages";
 import type { useFraudAnalyticsQuery } from "../queries";
 import type { useAccountLock } from "../use-account-lock";
@@ -25,11 +24,6 @@ export function FraudSection({
 }): React.JSX.Element {
   return (
     <View className="gap-4">
-      <SectionHeading
-        badge={t("common.simulated")}
-        title={t("fraud.title")}
-        description={t("fraud.description")}
-      />
       <FraudAnalytics t={t} locale={locale} analytics={analytics} />
       <FraudQueue model={queue} />
       <ReviewPanel model={queue} />

@@ -22,6 +22,7 @@ export function KycSectionView({
   documents,
   loading,
   pending,
+  submitted,
   documentType,
   fileName,
   fileMissing,
@@ -57,6 +58,11 @@ export function KycSectionView({
             {t("retry")}
           </Button>
         ) : null}
+        {submitted ? (
+          <Alert accessibilityRole="alert" accessibilityLiveRegion="polite">
+            <AlertTitle>{t("documentSubmitted")}</AlertTitle>
+          </Alert>
+        ) : null}
         {loading ? (
           <Skeleton className="h-24 w-full" />
         ) : (
@@ -64,12 +70,13 @@ export function KycSectionView({
             {!verified ? (
               <>
                 <Text className="text-sm font-medium">{t("documentTypeLabel")}</Text>
-                <View className="flex-row flex-wrap gap-2">
+                <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
                   {KYC_DOCUMENT_TYPES.map((value) => (
                     <Button
                       key={value}
                       size="sm"
                       variant={documentType === value ? "default" : "outline"}
+                      accessibilityRole="radio"
                       accessibilityState={{ selected: documentType === value }}
                       disabled={pending}
                       onPress={() => setDocumentType(value)}
@@ -98,7 +105,7 @@ export function KycSectionView({
                   </Text>
                 ) : null}
                 <Button disabled={pending} isLoading={pending} onPress={submit}>
-                  {t("documentSubmit")}
+                  {t(pending ? "documentSubmitting" : "documentSubmit")}
                 </Button>
               </>
             ) : null}

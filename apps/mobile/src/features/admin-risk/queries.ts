@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "@/lib/orpc";
-import type { AnalystQueueStatus } from "./types";
+import type { AnalystQueueFilters, AnalystQueueStatus } from "./types";
 
 export function fraudQueueQueryKey() {
   return orpc.payments.risk.listFraudQueue.key({ type: "query" });
@@ -54,12 +54,19 @@ export function fraudMetricsQueryKey() {
   return orpc.payments.risk.getFraudMetrics.key({ type: "query" });
 }
 
-export function useAnalystQueueQuery(status: AnalystQueueStatus | null) {
-  return useQuery(
-    orpc.payments.risk.listAnalystQueue.queryOptions({
-      input: { limit: 25, ...(status ? { status } : {}) },
-    }),
-  );
+function toAnalystQueueFilters(
+  input: AnalystQueueFilters | AnalystQueueStatus | null | undefined,
+): AnalystQueueFilters {
+  if (!input) return {};
+  return typeof input === "string" ? { status: input } : input;
+}
+
+export function useAnalystQueueQuery(input: AnalystQueueFilters | AnalystQueueStatus | null = {}) {
+  const filters = toAnalystQueueFilters(input);
+  return useQuery({
+    ...orpc.payments.risk.listAnalystQueue.queryOptions({ input: { limit: 50, ...filters } }),
+    placeholderData: (previous) => previous,
+  });
 }
 
 export function useAnalystQueueItemQuery(queueId: string | null) {
@@ -72,12 +79,12 @@ export function useAnalystQueueItemQuery(queueId: string | null) {
 }
 
 export function useAnalystDecisionsQuery(queueId: string | null) {
-  return useQuery(
-    orpc.payments.risk.listAnalystDecisions.queryOptions({
-      input: { limit: 25, ...(queueId ? { queueId } : {}) },
-      enabled: queueId !== null,
+  return useQuery({
+    ...orpc.payments.risk.listAnalystDecisions.queryOptions({
+      input: { limit: 50, ...(queueId ? { queueId } : {}) },
     }),
-  );
+    enabled: queueId !== null,
+  });
 }
 
 export function useFraudMetricsQuery(days = 30) {

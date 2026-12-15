@@ -24,3 +24,5 @@ The integrated process exposes browser traffic through the Next.js origin. If Ag
 - `/.well-known/workflow/` for Workflow callbacks
 
 Set `AI_GATEWAY_API_KEY` on non-Vercel hosts when the agent uses a string model ID. Replace the generated placeholder through the host secret manager.
+
+To call OpenRouter directly instead of the gateway, set `AGENT_MODEL_PROVIDER=openrouter`, `AGENT_MODEL_ID` to an OpenRouter model id, and `OPENROUTER_API_KEY`. Set `AGENT_MODEL_CONTEXT_WINDOW_TOKENS` to the model's context window so compaction never waits on a gateway catalog lookup.

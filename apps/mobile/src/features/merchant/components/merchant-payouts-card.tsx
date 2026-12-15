@@ -29,7 +29,7 @@ export function MerchantPayoutsCard({
             <CardTitle>{t("payouts.title")}</CardTitle>
             <CardDescription>{t("payouts.description")}</CardDescription>
           </View>
-          <Button size="sm" disabled={model.pending} onPress={() => model.setPayoutOpen(true)}>
+          <Button size="sm" disabled={model.pending} onPress={model.openPayout}>
             <Text>{t("payouts.payoutNow")}</Text>
           </Button>
         </View>

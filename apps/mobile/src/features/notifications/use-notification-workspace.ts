@@ -1,7 +1,6 @@
 "use client";
 import { useForm, useStore } from "@tanstack/react-form";
-import { Platform } from "react-native";
-import * as Device from "expo-device";
+import { Linking, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { usePushNotifications } from "@/hooks/use-push";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
@@ -17,7 +16,9 @@ import {
   publishSelfNotification,
   registerNotificationDevice,
 } from "./mutations";
-import { useTranslations } from "@/lib/i18n";
+import { createPushTranslate } from "./model";
+import { usePushPermission } from "./use-push-permission";
+import { usePlatformI18n, useTranslations } from "@/lib/i18n";
 
 type NotificationAction =
   | { kind: "publish"; title: string; body: string }
@@ -28,24 +29,14 @@ export function useNotificationWorkspace(
   initialItems?: NotificationItem[],
   initialScope?: NotificationScope,
 ) {
+  const { locale } = usePlatformI18n();
   const t = useTranslations("notifications");
+  const pushT = createPushTranslate(locale);
   const router = useRouter();
   const push = usePushNotifications();
+  const pushPermission = usePushPermission(push.permissionStatus);
   const inbox = useNotificationInbox(initialItems, initialScope);
   const invalidateInbox = useInvalidateNotificationInbox();
-  const form = useForm({
-    defaultValues: { title: t("defaultTitle"), body: t("defaultBody") },
-    onSubmit: async ({ value }): Promise<void> => {
-      await mutation.run({ kind: "publish", ...value });
-    },
-  });
-  const { title, body } = useStore(form.store, (state) => state.values);
-  const setTitle = (value: string): void => {
-    form.setFieldValue("title", value);
-  };
-  const setBody = (value: string): void => {
-    form.setFieldValue("body", value);
-  };
   const mutation = useAuthOwnedMutation(
     async (action: NotificationAction, isCurrent) => {
       if (action.kind === "publish") {
@@ -65,7 +56,8 @@ export function useNotificationWorkspace(
       return { destination: null };
     },
     {
-      onSuccess: async (result, _action, isCurrent) => {
+      onSuccess: async (result, action, isCurrent) => {
+        if (action.kind === "push") return;
         await invalidateInbox();
         if (isCurrent() && result.destination) {
           router.push(result.destination);
@@ -73,6 +65,21 @@ export function useNotificationWorkspace(
       },
     },
   );
+  const form = useForm({
+    defaultValues: { title: t("defaultTitle"), body: t("defaultBody") },
+    onSubmit: async ({ value }): Promise<void> => {
+      await mutation.run({ kind: "publish", ...value });
+    },
+  });
+  const { title, body } = useStore(form.store, (state) => state.values);
+  const setTitle = (value: string): void => {
+    form.setFieldValue("title", value);
+  };
+  const setBody = (value: string): void => {
+    form.setFieldValue("body", value);
+  };
+  const pushError =
+    mutation.variables?.kind === "push" && mutation.error ? pushT("pushFailed") : null;
   return {
     title,
     setTitle,
@@ -83,7 +90,7 @@ export function useNotificationWorkspace(
     loading: inbox.isPending,
     refreshing: inbox.isFetching,
     loadError: Boolean(inbox.error),
-    displayedError: mutation.error?.message ?? (inbox.error ? t("unavailable") : null),
+    displayedError: pushError ?? mutation.error?.message ?? (inbox.error ? t("unavailable") : null),
     refresh: () => {
       mutation.reset();
       void inbox.refetch();
@@ -97,9 +104,13 @@ export function useNotificationWorkspace(
     markRead: (id: string) => {
       void mutation.run({ kind: "mark", id });
     },
-    canEnablePush: (Platform.OS === "ios" || Platform.OS === "android") && Device.isDevice,
+    pushPermission,
     enablePush: () => {
+      if (pushPermission === "granted" || pushPermission === "unsupported") return;
       void mutation.run({ kind: "push" });
+    },
+    openPushSettings: () => {
+      void Linking.openSettings();
     },
   };
 }

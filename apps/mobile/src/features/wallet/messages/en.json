@@ -17,7 +17,11 @@
     "recentActivityDescription": "Your latest simulated transactions.",
     "noActivity": "No activity yet",
     "noActivityDescription": "Top up your wallet to see your first transaction here.",
-    "viewAll": "View all transactions"
+    "viewAll": "View all transactions",
+    "signInRequired": "Sign in to open your wallet",
+    "signInRequiredDescription": "Your balances, bank accounts and transactions are private to your account.",
+    "signIn": "Sign in",
+    "createAccount": "Create account"
   },
   "topup": {
     "title": "Top up wallet",
@@ -75,7 +79,8 @@
     "loadMore": "Load more",
     "loadingMore": "Loading…",
     "unavailable": "Transactions unavailable",
-    "invalidDate": "Use a valid date (YYYY-MM-DD)."
+    "invalidDate": "Use a valid date (YYYY-MM-DD).",
+    "clearFilters": "Clear filters"
   },
   "detail": {
     "back": "Back to transactions",
@@ -93,7 +98,8 @@
     "unavailableDescription": "This transaction could not be loaded. It may belong to another account.",
     "transactionId": "Transaction ID",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "share": "Share"
   },
   "dashboard": {
     "title": "Wallet balance",

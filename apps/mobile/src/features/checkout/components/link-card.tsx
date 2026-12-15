@@ -92,7 +92,16 @@ export function LinkCard({
                 resizeMode="contain"
               />
             ) : null}
-            {ws.qr.error ? <Text className="text-sm text-destructive">{ws.qr.error}</Text> : null}
+            {ws.qr.error ? (
+              <View className="gap-1">
+                <Text className="text-sm text-destructive" accessibilityRole="alert">
+                  {ws.qr.error}
+                </Text>
+                <Button variant="link" size="sm" className="self-start" onPress={ws.qr.refresh}>
+                  {t("links.retry")}
+                </Button>
+              </View>
+            ) : null}
             <Text className="text-xs" selectable>
               {url}
             </Text>

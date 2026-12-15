@@ -1,8 +1,8 @@
 "use client";
 import type * as React from "react";
-import { ArrowUp, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { useSurfaceTranslations } from "@/lib/translations";
 
 /** Message composer shared by the agent page and the floating assistant. */
@@ -22,35 +22,34 @@ export function AgentComposer({
   const t = useSurfaceTranslations("agent");
   return (
     <form
-      className="border-t border-border/60 bg-card p-3 sm:p-4"
+      className="border-t border-border bg-card p-3 sm:p-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSend();
       }}
     >
-      <InputGroup className="rounded-2xl border-border/70 bg-background shadow-none focus-within:border-brand/40 focus-within:ring-brand/15 focus-within:ring-offset-0">
-        <InputGroupInput
-          ref={inputRef}
-          value={input}
-          onChange={(event) => onInputChange(event.target.value)}
-          placeholder={busy ? t("workingPlaceholder") : t("messagePlaceholder")}
-          aria-label={t("messageLabel")}
-          autoComplete="off"
-          disabled={busy}
-          className="h-11"
-        />
-        <InputGroupAddon className="pe-1.5">
-          <Button
-            type="submit"
-            size="icon"
-            className="size-8 rounded-full"
-            disabled={busy || !input.trim()}
-            aria-label={busy ? t("working") : t("send")}
-          >
-            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <ArrowUp aria-hidden />}
-          </Button>
-        </InputGroupAddon>
-      </InputGroup>
+      <div className="flex items-center gap-2">
+        <InputGroup className="min-w-0 flex-1 rounded-md border-border bg-background shadow-none focus-within:border-brand/40 focus-within:ring-brand/15 focus-within:ring-offset-0">
+          <InputGroupInput
+            ref={inputRef}
+            value={input}
+            onChange={(event) => onInputChange(event.target.value)}
+            placeholder={busy ? t("workingPlaceholder") : t("messagePlaceholder")}
+            aria-label={t("messageLabel")}
+            autoComplete="off"
+            disabled={busy}
+            className="h-10 text-sm"
+          />
+        </InputGroup>
+        <Button
+          type="submit"
+          className="h-10 shrink-0 rounded-md px-3.5"
+          disabled={busy || !input.trim()}
+        >
+          {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
+          {busy ? t("working") : t("send")}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { identityClient } from "@/lib/auth-client";
 import { orpcClient } from "@/lib/orpc";
 import { authScopedQueryKey, currentQueryAuthScope, type QueryAuthScope } from "@/lib/query-client";
 
@@ -77,6 +78,11 @@ function enabledFor(queryClient: QueryClient): boolean {
 export function useCurrentUserId(): string | null {
   const queryClient = useQueryClient();
   return currentQueryAuthScope(queryClient)?.userId ?? null;
+}
+
+/** Auth session for the merchant routes' signed-in/signed-out guard. */
+export function useMerchantSession() {
+  return identityClient.useSession();
 }
 
 export function useMyMerchant() {

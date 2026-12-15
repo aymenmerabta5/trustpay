@@ -2,7 +2,7 @@ import type * as React from "react";
 import { View } from "react-native";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { formatCheckoutDate, formatMinor, isLinkExpired } from "../models";
@@ -19,18 +19,18 @@ export function PayLinkCard({ ws }: { ws: ReturnType<typeof usePayToken> }): Rea
     <Card>
       <CardHeader>
         <CardTitle>{link.title}</CardTitle>
-        <CardDescription>{link.description ?? t("pay.description")}</CardDescription>
       </CardHeader>
       <CardContent className="gap-3">
-        <View className="flex-row flex-wrap items-center gap-2">
-          <Badge variant="secondary">{link.status}</Badge>
-          {closed ? (
-            <Badge variant="outline">
-              {expired ? t("pay.expiredTitle") : t("pay.closedTitle")}
-            </Badge>
-          ) : null}
-          {link.oneTime ? <Badge variant="outline">{t("links.oneTimeBadge")}</Badge> : null}
-        </View>
+        {closed || link.oneTime ? (
+          <View className="flex-row flex-wrap items-center gap-2">
+            {closed ? (
+              <Badge variant="secondary">
+                {expired ? t("pay.expiredTitle") : t("pay.closedTitle")}
+              </Badge>
+            ) : null}
+            {link.oneTime ? <Badge variant="outline">{t("links.oneTimeBadge")}</Badge> : null}
+          </View>
+        ) : null}
 
         {link.merchantSlug ? (
           <PayDetailRow label={t("pay.merchant")} value={link.merchantSlug} />
@@ -45,6 +45,7 @@ export function PayLinkCard({ ws }: { ws: ReturnType<typeof usePayToken> }): Rea
                 : t("pay.openAmount")
           }
         />
+        {link.description ? <PayDetailRow label={t("pay.note")} value={link.description} /> : null}
         {link.expiresAt ? (
           <PayDetailRow
             label={t("pay.expires")}
@@ -97,11 +98,7 @@ export function PayLinkCard({ ws }: { ws: ReturnType<typeof usePayToken> }): Rea
               )}
             </View>
 
-            <Button
-              disabled={ws.flow.pending || ws.email.error !== null}
-              isLoading={ws.flow.pending}
-              onPress={ws.flow.pay}
-            >
+            <Button disabled={!ws.flow.canPay} isLoading={ws.flow.pending} onPress={ws.flow.pay}>
               {ws.flow.pending ? t("pay.paying") : t("pay.pay")}
             </Button>
           </>

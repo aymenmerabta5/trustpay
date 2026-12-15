@@ -1,95 +1,92 @@
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { Link } from "expo-router";
-import { useHeaderIdentity } from "./queries";
-import { getInitials } from "./model";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
 import { BrandWordmark } from "@/components/brand-wordmark";
-import { Skeleton } from "@/components/ui/skeleton";
-import { LocaleSwitcher, useTranslations } from "@/lib/i18n";
-import { TRUSTPAY_MOBILE_NAVIGATION } from "./navigation";
+import { NavigationMenu } from "./navigation-menu";
+import { GuideButton } from "./components/guide-button";
+import { NotificationBellButton } from "./components/notification-bell-button";
+import { useShellHeader } from "./use-shell-header";
 
+/** Three-bar glyph drawn with views so no icon dependency is required. */
+function MenuGlyph(): React.JSX.Element {
+  return (
+    <View accessible={false} className="w-5 gap-1">
+      <View className="h-0.5 w-full rounded-full bg-foreground" />
+      <View className="h-0.5 w-full rounded-full bg-foreground" />
+      <View className="h-0.5 w-3.5 rounded-full bg-foreground" />
+    </View>
+  );
+}
+
+/**
+ * Native app header: safe-area aware, shows the section title plus a back
+ * affordance on pushed/deep-linked screens, the unread notification bell, and
+ * the shell navigation menu (the sidebar equivalent) from every screen.
+ */
 export function Header(): React.JSX.Element {
-  const t = useTranslations("header");
-  const trustpayT = useTranslations("trustpay");
-  const { user, isPending } = useHeaderIdentity();
-  const isAuthed = !!user;
-  const initials = getInitials(user?.name, user?.email);
+  const insets = useSafeAreaInsets();
+  const {
+    t,
+    backAction,
+    backGlyph,
+    goBack,
+    title,
+    menuOpen,
+    openMenu,
+    closeMenu,
+    isAuthed,
+    unreadNotifications,
+    openNotifications,
+  } = useShellHeader();
 
   return (
-    <View className="border-b border-border bg-background">
-      <View className="min-h-14 flex-row items-center justify-between px-4">
-        <View className="flex-row items-center gap-3">
+    <View className="border-b border-border bg-background" style={{ paddingTop: insets.top }}>
+      <View className="min-h-14 flex-row items-center gap-2 px-2">
+        {backAction ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            accessibilityLabel={t("common.back")}
+            onPress={goBack}
+          >
+            <Text accessible={false} className="text-2xl leading-none">
+              {backGlyph}
+            </Text>
+          </Button>
+        ) : (
           <Link href="/" asChild>
-            <Button variant="ghost" size="sm" accessibilityLabel={t("home")}>
+            <Button variant="ghost" size="sm" accessibilityLabel={t("header.home")}>
               <BrandWordmark />
             </Button>
           </Link>
+        )}
+        <View className="min-w-0 flex-1">
+          <Text accessibilityRole="header" numberOfLines={1} className="text-base font-semibold">
+            {title}
+          </Text>
         </View>
-        <View className="flex-row items-center gap-2">
-          <LocaleSwitcher />
-          {isPending ? (
-            <Skeleton accessibilityLabel={t("userMenu")} className="size-11 rounded-full" />
-          ) : isAuthed ? (
-            <Link href="/settings" asChild>
-              <Button size="icon" variant="secondary" accessibilityLabel={t("userMenu")}>
-                <Text className="text-[11px] font-bold">{initials}</Text>
-              </Button>
-            </Link>
-          ) : (
-            <View className="flex-row gap-2">
-              <Link href="/auth/sign-in" asChild>
-                <Button variant="outline" size="sm">
-                  <Text>{t("signIn")}</Text>
-                </Button>
-              </Link>
-              <Link href="/auth/sign-up" asChild>
-                <Button size="sm">
-                  <Text>{t("signUp")}</Text>
-                </Button>
-              </Link>
-            </View>
-          )}
-        </View>
-      </View>
-      {isAuthed ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-1 px-4 pb-2"
+        {isAuthed ? <GuideButton accessibilityLabel={t("agent.openAssistant")} /> : null}
+        {isAuthed ? (
+          <NotificationBellButton
+            unreadCount={unreadNotifications}
+            onPress={openNotifications}
+            accessibilityLabel={t("header.notifications")}
+          />
+        ) : null}
+        <Button
+          variant="ghost"
+          size="icon"
+          accessibilityLabel={t("appShell.menu.open")}
+          accessibilityState={{ expanded: menuOpen }}
+          onPress={openMenu}
         >
-          <Link href="/dashboard" asChild>
-            <Button variant="ghost" size="sm">
-              <Text>{t("dashboard")}</Text>
-            </Button>
-          </Link>
-          {TRUSTPAY_MOBILE_NAVIGATION.map((entry) => (
-            <Link key={entry.id} href={entry.href} asChild>
-              <Button variant="ghost" size="sm">
-                <Text>
-                  {entry.id === "profile" ? t("profile") : trustpayT(`nav.${entry.labelKey}`)}
-                </Text>
-              </Button>
-            </Link>
-          ))}
-          <Link href="/agent" asChild>
-            <Button variant="ghost" size="sm">
-              <Text>{t("agent")}</Text>
-            </Button>
-          </Link>
-          <Link href="/notifications" asChild>
-            <Button variant="ghost" size="sm">
-              <Text>{t("notifications")}</Text>
-            </Button>
-          </Link>
-          <Link href="/settings" asChild>
-            <Button variant="ghost" size="sm">
-              <Text>{t("settings")}</Text>
-            </Button>
-          </Link>
-        </ScrollView>
-      ) : null}
+          <MenuGlyph />
+        </Button>
+      </View>
+      <NavigationMenu open={menuOpen} onClose={closeMenu} />
     </View>
   );
 }

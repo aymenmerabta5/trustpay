@@ -5,7 +5,13 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { requestRefund } from "./mutations";
 import { useLifecycleT } from "./use-lifecycle-translations";
-import { machineErrorCode, newIdempotencyKey, parseAmountToMinor } from "./models";
+import {
+  machineErrorCode,
+  newIdempotencyKey,
+  parseAmountToMinor,
+  type RefundRequestView,
+} from "./models";
+import { useInvalidateLifecycle } from "./queries";
 
 const ERROR_KEYS: Record<string, string> = {
   REFUND_EXCEEDS_CAPTURED: "exceedsCaptured",
@@ -23,8 +29,9 @@ export interface RefundTarget {
 }
 
 /** Buyer-side refund request workflow for the mobile refund action. */
-export function useRefundRequest(target: RefundTarget) {
+export function useRefundRequest(target: RefundTarget): RefundRequestView {
   const t = useLifecycleT();
+  const invalidate = useInvalidateLifecycle();
   const [open, setOpen] = useState(false);
   const [amountInvalid, setAmountInvalid] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -52,7 +59,7 @@ export function useRefundRequest(target: RefundTarget) {
       return { kind: "done" as const };
     },
     {
-      onSuccess: (outcome, _input, isCurrent) => {
+      onSuccess: async (outcome, _input, isCurrent) => {
         if (!isCurrent()) return;
         if (outcome.kind === "invalid") {
           setAmountInvalid(true);
@@ -61,7 +68,7 @@ export function useRefundRequest(target: RefundTarget) {
         setAmountInvalid(false);
         setSubmitted(true);
         setOpen(false);
-        idempotencyKeyRef.current = newIdempotencyKey("mobile-refund");
+        await invalidate();
       },
     },
   );
@@ -81,6 +88,7 @@ export function useRefundRequest(target: RefundTarget) {
     setOpen: (value: boolean) => {
       setOpen(value);
       if (value) setSubmitted(false);
+      else idempotencyKeyRef.current = newIdempotencyKey("mobile-refund");
     },
     submitted,
     pending: mutation.isPending,

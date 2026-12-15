@@ -6,10 +6,12 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Text } from "@/components/ui/text";
 import type { NamespaceTranslate } from "@/lib/i18n";
-import type { ChatMessage } from "../model";
+import { agentErrorKind, type ChatMessage } from "../model";
 import { AgentMessage } from "./agent-message";
+import { AgentQuickLinks } from "./agent-quick-links";
 import { AgentStarters } from "./agent-starters";
 
 /**
@@ -32,6 +34,7 @@ export function AgentTranscript({
 }): React.JSX.Element {
   const scrollRef = React.useRef<ScrollView>(null);
   const pinnedToBottom = React.useRef(true);
+  const errorKind = agentErrorKind(error);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -70,6 +73,10 @@ export function AgentTranscript({
               <View className="w-full pt-1">
                 <AgentStarters busy={responding} onSelectPrompt={onSelectPrompt} t={t} />
               </View>
+              <AgentQuickLinks t={t} />
+              <Text className="text-center text-xs leading-5 text-muted-foreground">
+                {t("conversationDescription")}
+              </Text>
             </View>
           ) : (
             messages.map((message) => (
@@ -77,6 +84,7 @@ export function AgentTranscript({
                 key={message.id}
                 message={message}
                 assistantLabel={t("assistantRole")}
+                userLabel={t("userRole")}
               />
             ))
           )}
@@ -90,16 +98,11 @@ export function AgentTranscript({
       </ScrollView>
 
       {error ? (
-        <View
-          accessibilityLiveRegion="assertive"
-          className="gap-1 border-t border-border px-4 py-2.5"
-        >
-          <Text accessibilityRole="alert" className="text-sm font-medium text-destructive">
-            {t("requestError")}
-          </Text>
-          <Text selectable className="text-xs text-muted-foreground">
-            {error.message}
-          </Text>
+        <View accessibilityLiveRegion="assertive" className="border-t border-border px-4 py-2.5">
+          <Alert variant="destructive">
+            <AlertTitle>{t(`errors.${errorKind}.title`)}</AlertTitle>
+            <AlertDescription>{t(`errors.${errorKind}.description`)}</AlertDescription>
+          </Alert>
         </View>
       ) : null}
     </>

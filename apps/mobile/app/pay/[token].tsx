@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { useLocalSearchParams } from "expo-router";
 import { parseTrustpayToken } from "@/features/app-shell/deep-link-model";
-import { parseCheckoutToken } from "@/features/checkout/models";
+import { parseCheckoutToken, routeParamValue } from "@/features/checkout/models";
 import { PayTokenPage } from "@/features/checkout/page";
 
 /**
@@ -13,7 +13,8 @@ import { PayTokenPage } from "@/features/checkout/page";
  * checkout parser as a fallback for pasted full URLs.
  */
 export default function PayTokenRoute(): React.JSX.Element {
-  const params = useLocalSearchParams<{ token?: string }>();
-  const token = parseTrustpayToken(params.token) ?? parseCheckoutToken(params.token) ?? "";
-  return <PayTokenPage token={token} />;
+  const params = useLocalSearchParams<{ token?: string | string[] }>();
+  const rawToken = routeParamValue(params.token);
+  const token = parseTrustpayToken(rawToken) ?? parseCheckoutToken(rawToken) ?? "";
+  return <PayTokenPage key={token} token={token} />;
 }

@@ -6,13 +6,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
+import { usePlatformI18n } from "@/lib/i18n";
 import { formatMinor, type DisputeItem } from "../models";
 
-function DetailRow({ label, value }: { label: string; value: string }): React.JSX.Element {
+function DetailRow({
+  label,
+  value,
+  ltr,
+}: {
+  label: string;
+  value: string;
+  ltr?: boolean;
+}): React.JSX.Element {
   return (
     <View className="gap-0.5">
       <Text className="text-sm text-muted-foreground">{label}</Text>
-      <Text className="text-sm">{value}</Text>
+      <Text className="text-sm" style={ltr ? { writingDirection: "ltr" } : undefined}>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -32,10 +43,13 @@ export function DisputeSummary({
   onEscalate(): void;
   t: (key: string) => string;
 }): React.JSX.Element {
+  const { locale } = usePlatformI18n();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{formatMinor(dispute.amountMinor, dispute.currency)}</CardTitle>
+        <CardTitle style={{ writingDirection: "ltr" }}>
+          {formatMinor(dispute.amountMinor, dispute.currency, locale)}
+        </CardTitle>
         <View className="flex-row flex-wrap gap-2">
           <Badge variant="outline">{t(`status.${dispute.status}`)}</Badge>
           {dispute.resolution ? (
@@ -46,7 +60,7 @@ export function DisputeSummary({
       <CardContent className="gap-3">
         <DetailRow label={t("detail.reason")} value={t(`reasons.${dispute.reasonCode}`)} />
         {showOpener ? (
-          <DetailRow label={t("admin.openedBy")} value={dispute.openedByUserId} />
+          <DetailRow label={t("admin.openedBy")} value={dispute.openedByUserId} ltr />
         ) : null}
         <DetailRow
           label={t("detail.openedAt")}

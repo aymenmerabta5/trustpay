@@ -117,6 +117,21 @@ export function translate(locale: Locale, key: TranslationKey, values?: Translat
   return interpolate(localized ?? fallback ?? key, values);
 }
 
+const directionRestartMessages: Readonly<Record<Locale, string>> = {
+  en: "Restart the app to apply the new text direction.",
+  fr: "Redémarrez l'application pour appliquer le nouveau sens de lecture.",
+  ar: "أعد تشغيل التطبيق لتطبيق اتجاه النص الجديد.",
+};
+
+/**
+ * Copy for the native-only hint shown after a direction-changing locale
+ * switch (`I18nManager` applies it on the next launch). Kept beside the locale
+ * model so shared translation catalogs stay untouched.
+ */
+export function directionRestartHint(locale: Locale): string {
+  return directionRestartMessages[locale];
+}
+
 export interface PlatformI18nContext {
   locale: Locale;
   direction: LocaleDirection;

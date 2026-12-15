@@ -30,7 +30,7 @@ export function MerchantProductsCard({
             <CardTitle>{t("products.title")}</CardTitle>
             <CardDescription>{t("products.description")}</CardDescription>
           </View>
-          <Button size="sm" disabled={model.pending} onPress={() => model.setProductOpen(true)}>
+          <Button size="sm" disabled={model.pending} onPress={model.openCreateProduct}>
             <Text>{t("products.add")}</Text>
           </Button>
         </View>

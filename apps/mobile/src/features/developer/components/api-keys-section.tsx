@@ -65,6 +65,15 @@ export function ApiKeysSection({ model }: { model: DeveloperWorkspaceModel }): R
         </Button>
         {apiKeys.loading ? (
           <Skeleton className="h-20 w-full" />
+        ) : apiKeys.error && apiKeys.items.length === 0 ? (
+          <View className="gap-2">
+            <Text accessibilityRole="alert" className="text-sm text-destructive">
+              {apiKeys.error}
+            </Text>
+            <Button size="sm" variant="outline" onPress={apiKeys.retry}>
+              <Text>{t("retry")}</Text>
+            </Button>
+          </View>
         ) : apiKeys.items.length === 0 ? (
           <Text className="text-sm text-muted-foreground">{t("apiKeys.empty")}</Text>
         ) : (

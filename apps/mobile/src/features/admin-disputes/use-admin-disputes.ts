@@ -1,6 +1,13 @@
 import { useState } from "react";
+import { Linking } from "react-native";
 import { usePlatformI18n, useTranslations } from "@/lib/i18n";
-import { disputeErrorKey, isDisputeOpen, parseAmountToMinor, resolutionKey } from "./model";
+import {
+  disputeErrorKey,
+  isDisputeOpen,
+  parseAmountToMinor,
+  resolutionKey,
+  safeExternalUrl,
+} from "./model";
 import { useAdminDisputeEventsQuery, useAdminDisputeQuery, useAdminDisputesQuery } from "./queries";
 import { useEscalateAdminDispute, useResolveAdminDispute } from "./mutations";
 import { DISPUTE_RESOLUTIONS, type DisputeResolution } from "./types";
@@ -33,9 +40,15 @@ export function useAdminDisputes() {
     setSelectedId(disputeId);
   }
 
+  function resetMutations(): void {
+    escalate.reset();
+    resolve.reset();
+  }
+
   async function escalateSelected(): Promise<void> {
     if (!selectedId) return;
     setLocalError(null);
+    resetMutations();
     try {
       await escalate.mutateAsync({ disputeId: selectedId });
     } catch {
@@ -55,6 +68,7 @@ export function useAdminDisputes() {
       amountMinor = parsed;
     }
     setLocalError(null);
+    resetMutations();
     try {
       await resolve.mutateAsync({
         disputeId: selectedId,
@@ -70,6 +84,7 @@ export function useAdminDisputes() {
   }
 
   const mutationError = resolve.error ?? escalate.error;
+  const eventItems = events.data?.items ?? [];
 
   return {
     t,
@@ -87,8 +102,17 @@ export function useAdminDisputes() {
     selected: {
       item,
       loading: selectedId !== null && detail.isPending,
-      events: events.data?.items ?? [],
-      eventsLoading: selectedId !== null && events.isPending,
+      error: detail.error ? t("detail.unavailable") : null,
+      events: eventItems,
+      eventsError: events.error ? t("detail.timelineUnavailable") : null,
+      eventsRetry: () => {
+        void events.refetch();
+      },
+      eventsLoading: selectedId !== null && events.isPending && eventItems.length === 0,
+      openEvidence: (url: string) => {
+        const safe = safeExternalUrl(url);
+        if (safe) void Linking.openURL(safe).catch(() => undefined);
+      },
       canResolve,
       canEscalate,
     },

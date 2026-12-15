@@ -41,8 +41,8 @@ export function RecentRuns({
               onPress={() => onOpenRun(run.id)}
               className={
                 run.id === activeRunId
-                  ? "flex-row flex-wrap items-center gap-2 rounded-md border border-primary bg-muted px-3 py-2"
-                  : "flex-row flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2"
+                  ? "min-h-11 flex-row flex-wrap items-center gap-2 rounded-md border border-primary bg-muted px-3 py-2"
+                  : "min-h-11 flex-row flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2"
               }
             >
               <Text className="flex-1 text-sm font-medium">

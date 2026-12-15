@@ -133,10 +133,16 @@ export function useMerchantInvoices({ merchant, currentUserId }: UseMerchantInvo
     return canPay(invoice, merchant, currentUserId);
   }
 
+  function openInvoice(): void {
+    setFormError(null);
+    setInvoiceOpen(true);
+  }
+
   return {
     invoiceForm,
     invoiceOpen,
     setInvoiceOpen,
+    openInvoice,
     formError,
     pending: mutation.isPending,
     feePreview,

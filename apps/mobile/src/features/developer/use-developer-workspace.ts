@@ -135,6 +135,7 @@ export function useDeveloperWorkspace() {
     apiKeys: {
       items: keysQuery.data?.items ?? [],
       loading: keysQuery.isPending,
+      error: keysQuery.error ? t("genericError") : null,
       name: keyName,
       setName: (value: string) => keyForm.setFieldValue("name", value),
       scopes: keyScopes,
@@ -147,8 +148,11 @@ export function useDeveloperWorkspace() {
     webhooks: {
       items: webhooksQuery.data?.items ?? [],
       loading: webhooksQuery.isPending,
+      error: webhooksQuery.error ? t("genericError") : null,
       deliveries: deliveriesQuery.data?.items ?? [],
       deliveriesLoading: deliveriesQuery.isPending,
+      deliveriesError: deliveriesQuery.error ? t("genericError") : null,
+      retryDeliveries: () => void deliveriesQuery.refetch(),
       selectedEndpointId,
       selectEndpoint: (endpointId: string) =>
         setSelectedEndpointId((current) => (current === endpointId ? null : endpointId)),

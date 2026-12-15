@@ -101,6 +101,11 @@ export function LinkCreateForm({ ws }: { ws: CheckoutLinksWorkspace }): React.JS
               maxLength={18}
               accessibilityLabel={t("links.amountLabel")}
             />
+            {form.amount.trim().length > 0 && form.amountMinor === null ? (
+              <Text className="text-sm text-destructive" accessibilityRole="alert">
+                {t("errors.invalidAmount")}
+              </Text>
+            ) : null}
           </View>
         ) : null}
         <CheckRow

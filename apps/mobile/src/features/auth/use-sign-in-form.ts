@@ -5,6 +5,7 @@ import { useForm } from "@tanstack/react-form";
 import { createSignInSchema } from "@/lib/auth-validation";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { signInWithEmail } from "./mutations";
+import { markEmailRequestPending } from "./use-email-callback";
 import { useAuthIntent } from "./use-auth-intent";
 import { useAuthMethods } from "./use-auth-methods";
 import { useAuthNavigation } from "./use-auth-navigation";
@@ -36,6 +37,11 @@ export function useSignInForm() {
         const result = await signInWithEmail(value);
         if (!ticket.isCurrent()) return;
         if (result.error) {
+          // The server emails a verification link for unverified accounts.
+          if (result.error.code === "EMAIL_NOT_VERIFIED") {
+            await markEmailRequestPending("verify-email");
+          }
+          if (!ticket.isCurrent()) return;
           setError(t("signIn.genericError"));
           return;
         }
