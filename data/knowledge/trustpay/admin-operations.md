@@ -39,7 +39,7 @@ postings.
 `/admin/lab` runs a catalog of scenarios: a baseline plus nine attacks such as
 card testing, account takeover, phishing payout, structuring, velocity fraud,
 refund abuse, chargeback abuse, merchant collusion and credential stuffing. The
-lab uses dedicated personas and wallets in USD with known reset balances. A run
+lab uses dedicated personas and wallets in DZD with known reset balances. A run
 reports whether the attack was stopped or succeeded, how much was drained, the
 stopping rule, and a defense-off versus defense-on comparison. Each scenario
 can toggle its defense and the challenge/hold thresholds.

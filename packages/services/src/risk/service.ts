@@ -2073,7 +2073,7 @@ async function executeChallengePayload(
   }
   if (type === "ledger_post") {
     const kind = typeof payload["kind"] === "string" ? payload["kind"] : "risk_resume";
-    const currency = typeof payload["currency"] === "string" ? payload["currency"] : "USD";
+    const currency = typeof payload["currency"] === "string" ? payload["currency"] : "DZD";
     const idempotencyKey =
       typeof payload["idempotencyKey"] === "string" ? payload["idempotencyKey"] : randomUUID();
     const entriesRaw = payload["entries"];

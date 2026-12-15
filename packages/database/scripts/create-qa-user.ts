@@ -12,7 +12,7 @@ const EMAIL = "qa.user@trustpay.test";
 const PASSWORD = "TrustPay123!";
 const USERNAME = "qauser";
 const NAME = "QA User";
-const CURRENCIES = ["DZD", "USD", "EUR", "MAD"] as const;
+const CURRENCIES = ["DZD", "USD", "EUR"] as const;
 
 async function main(): Promise<void> {
   const passwordHash = await hashSeedPassword(PASSWORD);
@@ -85,9 +85,9 @@ async function main(): Promise<void> {
   if (!existingBank) {
     await db.insert(simulatedBankAccounts).values({
       userId,
-      accountLabel: "QA Test Bank USD",
-      accountNumberMasked: "DE89 •••• 4242",
-      currency: "USD",
+      accountLabel: "QA Test Bank DZD",
+      accountNumberMasked: "DZ59 •••• 4242",
+      currency: "DZD",
       status: "active",
       isDefault: true,
     });

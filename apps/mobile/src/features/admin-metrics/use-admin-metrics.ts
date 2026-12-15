@@ -16,7 +16,7 @@ export function useAdminMetrics() {
     staleError: Boolean(query.error && data),
     days,
     setDays,
-    currency: currency ?? data?.currency ?? "USD",
+    currency: currency ?? data?.currency ?? "DZD",
     setCurrency,
     currencies: data?.currencies.map((row) => row.currency) ?? [],
     payments: data?.series.reduce((sum, point) => sum + point.payments, 0) ?? 0,

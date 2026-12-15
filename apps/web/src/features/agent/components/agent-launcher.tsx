@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { BookOpenText, X } from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSurfaceTranslations } from "@/lib/translations";
@@ -27,11 +27,11 @@ export function AgentLauncher({
       aria-controls="agent-assistant-panel"
       onClick={onToggle}
       className={cn(
-        "fixed end-4 bottom-4 z-[var(--layer-overlay)] size-11 rounded-lg border border-brand/40 bg-brand text-brand-foreground shadow-popover transition-colors hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:end-6 sm:bottom-6",
-        "[&_svg]:size-4.5",
+        "fixed end-4 bottom-4 z-[var(--layer-overlay)] size-12 rounded-full border border-brand/40 bg-brand text-brand-foreground shadow-popover transition-colors hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:end-6 sm:bottom-6",
+        "[&_svg]:size-5",
       )}
     >
-      {open ? <X aria-hidden /> : <BookOpenText aria-hidden />}
+      {open ? <X aria-hidden /> : <MessageCircle aria-hidden />}
       {busy ? (
         <span
           aria-hidden

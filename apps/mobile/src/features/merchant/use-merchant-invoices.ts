@@ -55,7 +55,7 @@ export function useMerchantInvoices({ merchant, currentUserId }: UseMerchantInvo
       payerEmail: "",
       productId: "",
       amount: "",
-      currency: merchant?.currency ?? "USD",
+      currency: merchant?.currency ?? "DZD",
     } satisfies InvoiceValues,
     onSubmit: async ({ value }) => {
       setFormError(null);

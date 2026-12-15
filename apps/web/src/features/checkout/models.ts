@@ -86,7 +86,7 @@ export interface InvoiceItem {
   createdAt: string;
 }
 
-export const SUPPORTED_CURRENCIES = ["DZD", "USD", "EUR", "MAD"] as const;
+export const SUPPORTED_CURRENCIES = ["DZD", "USD", "EUR"] as const;
 
 /** Machine error code -> i18n fragment under `checkout.errors`. */
 export const CHECKOUT_ERROR_KEYS: Record<string, string> = {
@@ -109,7 +109,7 @@ export const CHECKOUT_ERROR_KEYS: Record<string, string> = {
   UNAUTHORIZED: "accountRequired",
 };
 
-const CURRENCY_EXPONENTS: Record<string, number> = { USD: 2, EUR: 2, MAD: 2 };
+const CURRENCY_EXPONENTS: Record<string, number> = { USD: 2, EUR: 2 };
 
 export function exponentForCurrency(currency: string): number {
   return CURRENCY_EXPONENTS[currency.trim().toUpperCase()] ?? 2;

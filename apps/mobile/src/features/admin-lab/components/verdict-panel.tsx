@@ -45,8 +45,8 @@ export function VerdictPanel({
           <EmptyState title={t("lab.noRunTitle")} description={t("lab.noRunDescription")} />
         ) : (
           <View className="flex-row flex-wrap gap-3">
-            <Stat label={t("lab.drained")} value={formatLabMoney(drained, "USD", locale)} />
-            <Stat label={t("lab.fundingSpent")} value={formatLabMoney(funding, "USD", locale)} />
+            <Stat label={t("lab.drained")} value={formatLabMoney(drained, "DZD", locale)} />
+            <Stat label={t("lab.fundingSpent")} value={formatLabMoney(funding, "DZD", locale)} />
             <Stat label={t("lab.stoppedBy")} value={stoppedBy ?? "—"} />
             <Stat
               label={t("lab.stepsSummary")}

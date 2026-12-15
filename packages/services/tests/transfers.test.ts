@@ -29,6 +29,11 @@ describe("transfers pure policy", () => {
   it("converts at the fixed simulated FX rates", () => {
     expect(convertFxMinor(9900, "USD", "EUR")).toBe(9108);
     expect(convertFxMinor(5000, "USD", "USD")).toBe(5000);
+    // DZD is the reference currency of the simulated table.
+    expect(convertFxMinor(134, "DZD", "USD")).toBe(1);
+    expect(convertFxMinor(10_000, "USD", "DZD")).toBe(1_340_000);
+    expect(convertFxMinor(14_565, "DZD", "EUR")).toBe(100);
+    expect(convertFxMinor(100, "EUR", "DZD")).toBe(14_565);
     expect(() => convertFxMinor(100, "USD", "GBP")).toThrow();
   });
 

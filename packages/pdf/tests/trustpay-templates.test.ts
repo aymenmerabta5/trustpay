@@ -13,7 +13,7 @@ describe("TrustPay PDF templates", () => {
         data: {
           paymentId: "pay_test_1",
           kind: "transfer",
-          currency: "USD",
+          currency: "DZD",
           createdAt: new Date("2026-01-15T00:00:00Z"),
           lines: [
             {

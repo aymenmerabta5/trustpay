@@ -2,7 +2,7 @@
 // No `server-only`, DB, or network imports so this module is directly
 // `bun test`-able (same pattern as ledger/pure.ts and risk/pure.ts).
 
-export const LAB_CURRENCY = "USD" as const;
+export const LAB_CURRENCY = "DZD" as const;
 
 /** Dedicated lab personas (seeded by packages/database/src/seed/lab.ts). */
 export const LAB_PERSONAS = {
@@ -30,7 +30,7 @@ export function personaKeyOf(userId: string): LabPersonaKey | null {
 }
 
 /**
- * Known reset balances (USD minor units) for lab operational wallets.
+ * Known reset balances (DZD minor units) for lab operational wallets.
  * Kept in sync with `LAB_USERS.targetMinor` in
  * `packages/database/src/seed/lab.ts` (the database package cannot import
  * services, so the constants are duplicated deliberately).

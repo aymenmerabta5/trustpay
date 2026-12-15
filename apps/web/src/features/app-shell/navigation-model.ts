@@ -29,14 +29,23 @@ export type WorkspaceDestination =
 export const WORKSPACE_NAVIGATION = [
   { path: "/dashboard", label: "dashboard", match: "subtree" },
   { path: "/profile", label: "profile", match: "subtree" },
-  { path: "/agent", label: "agent", match: "subtree" },
   { path: "/notifications", label: "notifications", match: "subtree" },
   { path: "/settings", label: "settings", match: "subtree" },
   { path: "/admin", label: "admin", match: "subtree" },
 ] as const;
 
+/**
+ * Workspace destinations that keep the workspace shell without a sidebar
+ * entry. The agent is now reachable from the floating launcher on every page,
+ * and `/agent` stays available from the user menu for the full-page view.
+ */
+export const WORKSPACE_UNLISTED_NAVIGATION = [
+  { path: "/agent", label: "agent", match: "subtree" },
+] as const;
+
 export type WorkspaceSectionLabel =
   | (typeof WORKSPACE_NAVIGATION)[number]["label"]
+  | (typeof WORKSPACE_UNLISTED_NAVIGATION)[number]["label"]
   | TrustpayNavLabel;
 
 /**
@@ -83,6 +92,7 @@ export function workspaceSection(pathname: string): WorkspaceSectionLabel | unde
     isTrustpayCurrentPath(pathname, entry.path),
   );
   if (trustpay) return trustpay.label;
-  return WORKSPACE_NAVIGATION.find((entry) => isCurrentPath(pathname, entry.path, entry.match))
-    ?.label;
+  return [...WORKSPACE_NAVIGATION, ...WORKSPACE_UNLISTED_NAVIGATION].find((entry) =>
+    isCurrentPath(pathname, entry.path, entry.match),
+  )?.label;
 }

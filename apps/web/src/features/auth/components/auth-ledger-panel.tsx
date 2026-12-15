@@ -62,7 +62,11 @@ export function AuthLedgerPanel({
               dir="ltr"
               className="mt-1 text-[2rem] font-semibold leading-none tracking-tight tabular-nums sm:text-[2.25rem]"
             >
-              {formatAuthLedgerAmount(authLedgerBalances[0].value, "USD", locale)}
+              {formatAuthLedgerAmount(
+                authLedgerBalances[0].value,
+                authLedgerBalances[0].currency,
+                locale,
+              )}
             </p>
             <dl className="mt-5 hidden grid-cols-3 gap-2 sm:grid">
               {authLedgerBalances.map((balance) => (
@@ -116,7 +120,7 @@ export function AuthLedgerPanel({
                     )}
                   >
                     {incoming ? "+" : "−"}
-                    {formatAuthLedgerAmount(entry.value, "USD", locale)}
+                    {formatAuthLedgerAmount(entry.value, "DZD", locale)}
                   </p>
                 </li>
               );

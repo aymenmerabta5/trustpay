@@ -215,7 +215,8 @@ mobile `features/wallet/` + wallet/transactions screens, i18n `wallet`,
 
 **Features:**
 
-- Multi-currency wallets (USD/EUR/MAD, fixed simulated FX for display conversion only)
+- Multi-currency wallets (DZD main, USD/EUR supported; fixed simulated FX for
+  display conversion only)
 - Top up from `simulated_bank_accounts` (fake IBAN/card test instruments; "add test bank"
   flow), withdraw to bank — both post ledger journals via A01 `LedgerPort`, call `RiskPort`
 - Available vs pending vs held balances; holds list with release reasons

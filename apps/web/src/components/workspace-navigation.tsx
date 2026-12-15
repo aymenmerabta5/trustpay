@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { LayoutDashboard, UserRound, Bot, Bell, Settings2, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, UserRound, Bell, Settings2, ShieldCheck } from "lucide-react";
 import { useSurfaceTranslations } from "@/lib/translations";
 import type { WorkspaceIdentity } from "./workspace-identity";
 import { WorkspaceIdentityStatus } from "./workspace-identity-status";
@@ -13,7 +13,6 @@ import { TrustpayNavigation } from "@/features/trustpay-shell/components/navigat
 const ICONS = {
   dashboard: LayoutDashboard,
   profile: UserRound,
-  agent: Bot,
   notifications: Bell,
   settings: Settings2,
   admin: ShieldCheck,

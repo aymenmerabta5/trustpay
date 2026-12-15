@@ -7,7 +7,7 @@ import { TransferError } from "./errors";
  * Fee model (LEDGER.md): consumer-to-consumer same-currency transfers are
  * free. Cross-currency transfers pay a simulated FX fee in the sender
  * currency (config const below); conversion uses fixed simulated rates
- * against USD. System/clearing wallets absorb the FX legs.
+ * against DZD. System/clearing wallets absorb the FX legs.
  */
 export const TRANSFER_FEE_POLICY = {
   /** Same-currency P2P fee in basis points: free by default. */
@@ -30,12 +30,12 @@ interface FxRate {
 
 /** Fixed simulated rates: recipient minor units per sender minor unit. */
 export const SIMULATED_FX_RATES: Readonly<Record<string, FxRate>> = {
+  "DZD:USD": { numerator: 1, denominator: 134 },
+  "USD:DZD": { numerator: 134, denominator: 1 },
+  "DZD:EUR": { numerator: 100, denominator: 14565 },
+  "EUR:DZD": { numerator: 14565, denominator: 100 },
   "USD:EUR": { numerator: 92, denominator: 100 },
   "EUR:USD": { numerator: 108, denominator: 100 },
-  "USD:MAD": { numerator: 98, denominator: 10 },
-  "MAD:USD": { numerator: 10, denominator: 98 },
-  "EUR:MAD": { numerator: 1065, denominator: 100 },
-  "MAD:EUR": { numerator: 100, denominator: 1065 },
 };
 
 export function normalizeCurrencyCode(currency: string): string {

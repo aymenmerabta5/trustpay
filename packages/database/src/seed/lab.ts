@@ -15,9 +15,9 @@ import { hashSeedPassword } from "./base";
 
 /**
  * A10 attack-lab personas (idempotent). Dedicated `trustpay_lab_*` users
- * with USD `kind='user'` wallets (the wallets the real wallet/transfers
+ * with DZD `kind='user'` wallets (the wallets the real wallet/transfers
  * services move — `getBalanceByOwnerCurrency` defaults to `kind='user'`),
- * matching `kind='lab'` sandbox wallets, a simulated USD bank account for
+ * matching `kind='lab'` sandbox wallets, a simulated DZD bank account for
  * topups, and trusted-contact pairs used by the runner so the
  * `new_recipient_hold` rule does not mask structuring/velocity signals.
  *
@@ -77,7 +77,7 @@ export const LAB_USERS = [
 
 export const LAB_USER_IDS: readonly string[] = LAB_USERS.map((user) => user.id);
 
-const BANK_ACCOUNT_NUMBER = "DE89 •••• 9090";
+const BANK_ACCOUNT_NUMBER = "DZ59 •••• 9090";
 
 const TRUSTED_CONTACT_PAIRS: readonly (readonly [string, string])[] = [
   ["trustpay_lab_victim", "trustpay_lab_accomplice"],
@@ -141,23 +141,23 @@ export async function seedLab(ctx: SeedContext): Promise<Record<string, string>>
       .select()
       .from(wallets)
       .where(eq(wallets.ownerUserId, labUser.id));
-    if (!existingWallets.some((w) => w.currency === "USD" && w.kind === "user")) {
+    if (!existingWallets.some((w) => w.currency === "DZD" && w.kind === "user")) {
       await db.insert(wallets).values({
         ownerUserId: labUser.id,
         kind: "user",
-        label: `lab ${labUser.label} USD`,
-        currency: "USD",
+        label: `lab ${labUser.label} DZD`,
+        currency: "DZD",
         balanceMinor: 0,
         heldMinor: 0,
         status: "active",
       });
     }
-    if (!existingWallets.some((w) => w.currency === "USD" && w.kind === "lab")) {
+    if (!existingWallets.some((w) => w.currency === "DZD" && w.kind === "lab")) {
       await db.insert(wallets).values({
         ownerUserId: labUser.id,
         kind: "lab",
-        label: `lab sandbox ${labUser.label} USD`,
-        currency: "USD",
+        label: `lab sandbox ${labUser.label} DZD`,
+        currency: "DZD",
         balanceMinor: 0,
         heldMinor: 0,
         status: "active",
@@ -171,16 +171,16 @@ export async function seedLab(ctx: SeedContext): Promise<Record<string, string>>
         and(
           eq(simulatedBankAccounts.userId, labUser.id),
           eq(simulatedBankAccounts.accountNumberMasked, BANK_ACCOUNT_NUMBER),
-          eq(simulatedBankAccounts.currency, "USD"),
+          eq(simulatedBankAccounts.currency, "DZD"),
         ),
       )
       .limit(1);
     if (!existingBank) {
       await db.insert(simulatedBankAccounts).values({
         userId: labUser.id,
-        accountLabel: `Lab ${labUser.label} Test Bank USD`,
+        accountLabel: `Lab ${labUser.label} Test Bank DZD`,
         accountNumberMasked: BANK_ACCOUNT_NUMBER,
-        currency: "USD",
+        currency: "DZD",
         status: "active",
         isDefault: true,
       });
@@ -202,13 +202,13 @@ export async function seedLab(ctx: SeedContext): Promise<Record<string, string>>
       and(
         eq(wallets.kind, "system"),
         eq(wallets.systemKind, "lab_funding"),
-        eq(wallets.currency, "USD"),
+        eq(wallets.currency, "DZD"),
       ),
     )
     .limit(1);
   if (fundingWallet) {
     for (const labUser of LAB_USERS) {
-      const fundingKey = `seed:lab:funding:${labUser.key}:USD`;
+      const fundingKey = `seed:lab:funding:${labUser.key}:DZD`;
       const [existingTx] = await db
         .select({ id: ledgerTransactions.id })
         .from(ledgerTransactions)
@@ -221,7 +221,7 @@ export async function seedLab(ctx: SeedContext): Promise<Record<string, string>>
         .where(
           and(
             eq(wallets.ownerUserId, labUser.id),
-            eq(wallets.currency, "USD"),
+            eq(wallets.currency, "DZD"),
             eq(wallets.kind, "user"),
           ),
         )
@@ -235,7 +235,7 @@ export async function seedLab(ctx: SeedContext): Promise<Record<string, string>>
           .insert(ledgerTransactions)
           .values({
             kind: "lab",
-            currency: "USD",
+            currency: "DZD",
             idempotencyKey: fundingKey,
             referenceType: "seed",
             referenceId: "lab",
@@ -260,7 +260,7 @@ export async function seedLab(ctx: SeedContext): Promise<Record<string, string>>
           {
             transactionId: posted.id,
             walletId: freshFunding.id,
-            currency: "USD",
+            currency: "DZD",
             amountMinor: -amountMinor,
             kind: "debit",
             sequence: 0,
@@ -269,7 +269,7 @@ export async function seedLab(ctx: SeedContext): Promise<Record<string, string>>
           {
             transactionId: posted.id,
             walletId: freshUser.id,
-            currency: "USD",
+            currency: "DZD",
             amountMinor,
             kind: "credit",
             sequence: 1,
@@ -290,7 +290,7 @@ export async function seedLab(ctx: SeedContext): Promise<Record<string, string>>
           action: "ledger.posted",
           entityType: "ledger_transaction",
           entityId: posted.id,
-          currency: "USD",
+          currency: "DZD",
           amountMinor: null,
           meta: { kind: "lab", idempotencyKey: fundingKey, seed: "lab" },
         });

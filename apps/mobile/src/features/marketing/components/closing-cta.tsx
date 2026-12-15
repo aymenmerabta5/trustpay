@@ -42,7 +42,7 @@ export function ClosingCta({
         <View className="gap-1">
           <Text className="text-xs font-medium text-muted-foreground">{t("riskLabel")}</Text>
           <AmountText className="text-4xl font-semibold tracking-tight">
-            {formatMarketingAmount(0, "USD", locale)}
+            {formatMarketingAmount(0, "DZD", locale)}
           </AmountText>
         </View>
         <View className="gap-2.5 border-t border-border pt-4">

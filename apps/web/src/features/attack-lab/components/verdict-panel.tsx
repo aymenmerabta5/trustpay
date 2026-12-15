@@ -56,13 +56,13 @@ export function VerdictPanel({ run }: { run: LabRun | null }): React.JSX.Element
             <div>
               <dt className="text-xs text-muted-foreground">{t("drained")}</dt>
               <dd className="mt-1 text-lg font-semibold" dir="ltr">
-                {formatLabMoney(drainedMinor, "USD", locale)}
+                {formatLabMoney(drainedMinor, "DZD", locale)}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">{t("fundingSpent")}</dt>
               <dd className="mt-1 text-lg font-semibold" dir="ltr">
-                {formatLabMoney(fundingSpentMinor, "USD", locale)}
+                {formatLabMoney(fundingSpentMinor, "DZD", locale)}
               </dd>
             </div>
             <div>

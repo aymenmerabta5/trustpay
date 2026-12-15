@@ -10,6 +10,6 @@ export const exampleInvoiceData: InvoiceData = {
     { description: "Design System Setup", quantity: 1, unitPrice: 1200 },
     { description: "Monthly Retainer — Development", quantity: 2, unitPrice: 2500 },
   ],
-  currency: "USD",
+  currency: "DZD",
   notes: "Payment due within 14 days. Thank you!",
 };

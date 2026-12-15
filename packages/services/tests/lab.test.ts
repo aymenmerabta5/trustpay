@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { and, eq, sql } from "drizzle-orm";
 import {
+  LAB_CURRENCY,
   LAB_PERSONAS,
   LAB_SCENARIOS,
   LAB_TARGET_BALANCES_MINOR,
@@ -52,6 +53,7 @@ describe("lab pure model", () => {
     expect(isLabUserId("trustpay_alice")).toBe(false);
     expect(isLabUserId(null)).toBe(false);
     expect(LAB_TARGET_BALANCES_MINOR[LAB_PERSONAS.victim]).toBe(1_000_000);
+    expect(LAB_CURRENCY).toBe("DZD");
   });
 
   it("verdict: stopped when a step is held, succeeded when all allowed", () => {
@@ -130,7 +132,7 @@ describe("lab scenarios (DB-gated, lab personas only)", () => {
         .where(
           and(
             eq(dbModule.wallets.ownerUserId, "trustpay_alice"),
-            eq(dbModule.wallets.currency, "USD"),
+            eq(dbModule.wallets.currency, "DZD"),
             eq(dbModule.wallets.kind, "user"),
           ),
         )
@@ -299,7 +301,7 @@ describe("lab scenarios (DB-gated, lab personas only)", () => {
       .where(
         and(
           eq(dbModule!.wallets.ownerUserId, "trustpay_alice"),
-          eq(dbModule!.wallets.currency, "USD"),
+          eq(dbModule!.wallets.currency, "DZD"),
           eq(dbModule!.wallets.kind, "user"),
         ),
       )
@@ -322,7 +324,7 @@ describe("lab scenarios (DB-gated, lab personas only)", () => {
         .where(
           and(
             eq(dbModule!.wallets.ownerUserId, LAB_PERSONAS.victim),
-            eq(dbModule!.wallets.currency, "USD"),
+            eq(dbModule!.wallets.currency, "DZD"),
             eq(dbModule!.wallets.kind, "user"),
           ),
         )
@@ -330,7 +332,7 @@ describe("lab scenarios (DB-gated, lab personas only)", () => {
       expect(victimWallet?.balanceMinor).toBe(LAB_TARGET_BALANCES_MINOR[LAB_PERSONAS.victim]);
 
       // Lab-scoped reconcile: every lab wallet's balance must equal the sum
-      // of its ledger entries. (A global USD reconcile can transiently flag
+      // of its ledger entries. (A global DZD reconcile can transiently flag
       // the shared clearing wallet while other Wave-2 suites clean up their
       // throwaway wallets on this shared DB; that is not lab-caused.)
       void ledgerModule;
@@ -339,7 +341,7 @@ describe("lab scenarios (DB-gated, lab personas only)", () => {
         .from(dbModule!.wallets)
         .where(
           and(
-            eq(dbModule!.wallets.currency, "USD"),
+            eq(dbModule!.wallets.currency, "DZD"),
             sql`${dbModule!.wallets.ownerUserId} like 'trustpay_lab_%'`,
           ),
         );

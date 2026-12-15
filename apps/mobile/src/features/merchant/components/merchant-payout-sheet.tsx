@@ -70,7 +70,7 @@ export function MerchantPayoutSheet({
       <Text className="text-sm text-muted-foreground">
         {t("payouts.minimumHint").replace(
           "{minimum}",
-          formatMerchantAmount(MIN_PAYOUT_MINOR, "USD", locale),
+          formatMerchantAmount(MIN_PAYOUT_MINOR, "DZD", locale),
         )}
       </Text>
     </MerchantSheet>

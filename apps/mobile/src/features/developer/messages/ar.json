@@ -65,7 +65,7 @@
       "exportTitle": "تصدير الكشف (CSV)",
       "exportDescription": "يصدّر أسطر دفتر الأستاذ لعملة ومدة محدّدتين.",
       "currency": "العملة",
-      "currencyPlaceholder": "USD",
+      "currencyPlaceholder": "DZD",
       "from": "من",
       "to": "إلى",
       "datePlaceholder": "YYYY-MM-DD",

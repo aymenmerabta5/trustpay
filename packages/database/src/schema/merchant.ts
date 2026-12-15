@@ -24,7 +24,7 @@ export const merchants = pgTable(
     businessName: text("business_name").notNull(),
     slug: text("slug").notNull(),
     email: varchar("email", { length: 255 }).notNull(),
-    currency: varchar("currency", { length: 3 }).default("USD").notNull(),
+    currency: varchar("currency", { length: 3 }).default("DZD").notNull(),
     status: text("status").default("pending").notNull(),
     feeBps: integer("fee_bps").default(290).notNull(),
     feeFixedMinor: bigint("fee_fixed_minor", { mode: "number" }).default(30).notNull(),

@@ -6,8 +6,8 @@ import { WalletActivity } from "./wallet-activity";
 
 const balances = [
   { currency: "DZD", value: 4280.65 },
+  { currency: "USD", value: 2150 },
   { currency: "EUR", value: 1940.2 },
-  { currency: "MAD", value: 2150 },
 ] as const;
 
 export async function WalletPreview(): Promise<React.JSX.Element> {
@@ -41,7 +41,7 @@ export async function WalletPreview(): Promise<React.JSX.Element> {
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="text-xs text-muted-foreground">{t("available")}</p>
             <p className="text-xs font-medium text-brand">
-              <span dir="ltr">+ {formatMarketingAmount(212.4, "USD", locale)}</span>{" "}
+              <span dir="ltr">+ {formatMarketingAmount(212.4, "DZD", locale)}</span>{" "}
               {t("thisMonth")}
             </p>
           </div>
@@ -49,7 +49,7 @@ export async function WalletPreview(): Promise<React.JSX.Element> {
             dir="ltr"
             className="mt-1 text-[2rem] font-semibold leading-tight tracking-tight tabular-nums sm:text-[2.5rem]"
           >
-            {formatMarketingAmount(balances[0].value, "USD", locale)}
+            {formatMarketingAmount(balances[0].value, balances[0].currency, locale)}
           </p>
 
           <dl className="mt-4 grid grid-cols-3 gap-2">
@@ -93,7 +93,7 @@ export async function WalletPreview(): Promise<React.JSX.Element> {
         <div>
           <p className="text-[11px] leading-4 text-muted-foreground">{t("linkPaid")}</p>
           <p dir="ltr" className="text-sm font-semibold leading-5 tabular-nums">
-            + {formatMarketingAmount(64, "USD", locale)}
+            + {formatMarketingAmount(64, "DZD", locale)}
           </p>
         </div>
       </div>

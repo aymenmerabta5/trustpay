@@ -37,19 +37,19 @@ export function WalletPreviewCard({
             <Text className="text-xs text-muted-foreground">{t("walletPreview.available")}</Text>
             <Text className="text-xs font-medium text-brand">
               {"+ "}
-              <AmountText>{formatMarketingAmount(212.4, "USD", locale)}</AmountText>
+              <AmountText>{formatMarketingAmount(212.4, "DZD", locale)}</AmountText>
               {` ${t("walletPreview.thisMonth")}`}
             </Text>
           </View>
           <AmountText
             accessibilityLabel={`${t("walletPreview.available")}: ${formatMarketingAmount(
               previewBalances[0].value,
-              "USD",
+              "DZD",
               locale,
             )}`}
             className="text-3xl font-semibold tracking-tight"
           >
-            {formatMarketingAmount(previewBalances[0].value, "USD", locale)}
+            {formatMarketingAmount(previewBalances[0].value, "DZD", locale)}
           </AmountText>
         </View>
 
@@ -122,7 +122,7 @@ export function WalletPreviewCard({
                     incoming ? "text-success" : "text-foreground",
                   )}
                 >
-                  {`${incoming ? "+" : "−"}${formatMarketingAmount(row.value, "USD", locale)}`}
+                  {`${incoming ? "+" : "−"}${formatMarketingAmount(row.value, "DZD", locale)}`}
                 </AmountText>
               </View>
             );
@@ -138,7 +138,7 @@ export function WalletPreviewCard({
           {t("walletPreview.linkPaid")}
         </Text>
         <AmountText className="shrink-0 text-xs font-semibold">
-          {`+ ${formatMarketingAmount(64, "USD", locale)}`}
+          {`+ ${formatMarketingAmount(64, "DZD", locale)}`}
         </AmountText>
       </View>
     </View>

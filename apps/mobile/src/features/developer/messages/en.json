@@ -65,7 +65,7 @@
       "exportTitle": "Export statement (CSV)",
       "exportDescription": "Exports ledger lines for one wallet currency and period.",
       "currency": "Currency",
-      "currencyPlaceholder": "USD",
+      "currencyPlaceholder": "DZD",
       "from": "From",
       "to": "To",
       "datePlaceholder": "YYYY-MM-DD",

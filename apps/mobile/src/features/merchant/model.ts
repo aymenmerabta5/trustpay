@@ -1,7 +1,7 @@
 import { exponentForCurrency, parseMoney } from "@repo/kernel";
 
 /** Simulated currencies with a seeded wallet per user. */
-export const SIMULATED_CURRENCIES = ["DZD", "USD", "EUR", "MAD"] as const;
+export const SIMULATED_CURRENCIES = ["DZD", "USD", "EUR"] as const;
 export type SimulatedCurrency = (typeof SIMULATED_CURRENCIES)[number];
 export const SIMULATED_CURRENCY_OPTIONS = SIMULATED_CURRENCIES.map((currency) => ({
   label: currency,

@@ -2,7 +2,7 @@
  * Static sample data for the sign-in/sign-up ledger illustration.
  * It mirrors the marketing wallet preview and is never read from the API.
  */
-export type AuthLedgerCurrency = "DZD" | "USD" | "EUR" | "MAD";
+export type AuthLedgerCurrency = "DZD" | "USD" | "EUR";
 export type AuthLedgerDirection = "in" | "out";
 export type AuthLedgerEntryId = "received" | "merchantPayment" | "transfer";
 export type AuthLedgerStatus = "completed" | "pending";
@@ -21,8 +21,8 @@ export interface AuthLedgerEntry {
 
 export const authLedgerBalances: readonly AuthLedgerBalance[] = [
   { currency: "DZD", value: 4280.65 },
+  { currency: "USD", value: 2150 },
   { currency: "EUR", value: 1940.2 },
-  { currency: "MAD", value: 2150 },
 ];
 
 export const authLedgerEntries: readonly AuthLedgerEntry[] = [

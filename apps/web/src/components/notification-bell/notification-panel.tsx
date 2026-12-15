@@ -4,13 +4,7 @@ import { ArrowRight, Bell } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { PopoverDescription, PopoverTitle } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { NotificationItem } from "@/lib/notifications";
@@ -92,7 +86,6 @@ export function NotificationPanel({
                 <Bell aria-hidden />
               </EmptyMedia>
               <EmptyTitle className="text-sm font-semibold">{t("empty")}</EmptyTitle>
-              <EmptyDescription className="text-xs leading-5">{t("description")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         )

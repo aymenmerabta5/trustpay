@@ -13,20 +13,20 @@ export async function WalletLedgerVisual(): Promise<React.JSX.Element> {
         <div className="flex items-center justify-between gap-3">
           <dt className="text-muted-foreground">{t("debits")}</dt>
           <dd dir="ltr" className="font-medium tabular-nums">
-            {formatMarketingAmount(512.35, "USD", locale)}
+            {formatMarketingAmount(512.35, "DZD", locale)}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
           <dt className="text-muted-foreground">{t("credits")}</dt>
           <dd dir="ltr" className="font-medium tabular-nums">
-            {formatMarketingAmount(512.35, "USD", locale)}
+            {formatMarketingAmount(512.35, "DZD", locale)}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-border pt-2.5">
           <dt className="text-muted-foreground">{t("difference")}</dt>
           <dd className="flex items-center gap-1.5 font-medium">
             <span dir="ltr" className="tabular-nums text-success">
-              {formatMarketingAmount(0, "USD", locale)}
+              {formatMarketingAmount(0, "DZD", locale)}
             </span>
             <Check className="size-3.5 text-brand" aria-hidden />
             <span className="text-brand">{t("balanced")}</span>
@@ -50,7 +50,7 @@ export async function SendVisual(): Promise<React.JSX.Element> {
           dir="ltr"
           className="shrink-0 rounded-full border border-brand/20 bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand tabular-nums"
         >
-          {formatMarketingAmount(25, "USD", locale)}
+          {formatMarketingAmount(25, "DZD", locale)}
         </span>
         <span aria-hidden className="min-w-0 flex-1 border-t border-dashed border-border" />
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-medium">
@@ -76,7 +76,7 @@ export async function LinkVisual(): Promise<React.JSX.Element> {
       </div>
       <div className="mt-3 flex items-end justify-between gap-3">
         <p dir="ltr" className="text-lg font-semibold tabular-nums">
-          {formatMarketingAmount(64, "USD", locale)}
+          {formatMarketingAmount(64, "DZD", locale)}
         </p>
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand/20 bg-brand-soft px-2 py-0.5 text-[11px] font-medium text-brand">
           <Check className="size-3" aria-hidden />
@@ -98,7 +98,7 @@ export async function MerchantVisual(): Promise<React.JSX.Element> {
           <span className="truncate">Meridian Store</span>
         </span>
         <span dir="ltr" className="shrink-0 tabular-nums">
-          {formatMarketingAmount(64, "USD", locale)}
+          {formatMarketingAmount(64, "DZD", locale)}
         </span>
       </div>
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-2.5 text-xs">
@@ -106,7 +106,7 @@ export async function MerchantVisual(): Promise<React.JSX.Element> {
         <span className="flex items-center gap-1 font-medium text-success">
           <ArrowUpRight className="size-3.5" aria-hidden />
           <span dir="ltr" className="tabular-nums">
-            {formatMarketingAmount(62.4, "USD", locale)}
+            {formatMarketingAmount(62.4, "DZD", locale)}
           </span>
         </span>
       </div>

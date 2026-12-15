@@ -99,7 +99,7 @@ function formatDate(d: Date, locale = "en"): string {
     day: "numeric",
   });
 }
-function formatMoney(amount: number, currency = "USD", locale = "en"): string {
+function formatMoney(amount: number, currency = "DZD", locale = "en"): string {
   return new Intl.NumberFormat(pdfLocaleTag(locale), { style: "currency", currency }).format(
     amount,
   );
@@ -109,7 +109,7 @@ export function InvoiceTemplate({ data, locale = "en" }: { data: InvoiceData; lo
   const resolvedLocale = normalizePdfLocale(locale);
   const message = (key: Parameters<typeof pdfMessage>[1]) => pdfMessage(resolvedLocale, key);
   const subtotal = data.items.reduce((s, it) => s + it.quantity * it.unitPrice, 0);
-  const currency = data.currency ?? "USD";
+  const currency = data.currency ?? "DZD";
   return (
     <Document>
       <Page size="A4" style={[styles.page, { textAlign: pdfTextAlign(resolvedLocale) }]}>

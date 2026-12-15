@@ -51,7 +51,7 @@ export async function WalletActivity(): Promise<React.JSX.Element> {
                 className={`shrink-0 text-xs font-medium tabular-nums ${incoming ? "text-success" : ""}`}
               >
                 {incoming ? "+" : "−"}
-                {formatMarketingAmount(row.value, "USD", locale)}
+                {formatMarketingAmount(row.value, "DZD", locale)}
               </p>
             </li>
           );

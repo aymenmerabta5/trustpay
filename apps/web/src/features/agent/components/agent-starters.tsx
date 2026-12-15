@@ -31,24 +31,28 @@ export function AgentStarters({
               disabled={busy}
               onClick={() => onSelectPrompt(prompt)}
               className={cn(
-                "group grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-start gap-3 border-b border-border py-3 text-start transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
-                compact && "py-2.5",
+                "group grid items-start border-b border-border text-start transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
+                compact
+                  ? "grid-cols-[minmax(0,1fr)_auto] gap-2 py-2"
+                  : "grid-cols-[1.75rem_minmax(0,1fr)_auto] gap-3 py-3",
               )}
             >
-              <span
-                aria-hidden
-                className="pt-0.5 font-mono text-[10px] tabular-nums text-muted-foreground/70"
-              >
-                {String(index + 1).padStart(2, "0")}
-              </span>
+              {compact ? null : (
+                <span
+                  aria-hidden
+                  className="pt-0.5 font-mono text-[10px] tabular-nums text-muted-foreground/70"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              )}
               <span className="min-w-0">
                 <span className="block text-sm font-medium leading-5 text-foreground">
                   {t(`starters.${id}.title`)}
                 </span>
                 <span
                   className={cn(
-                    "mt-0.5 block text-xs leading-5 text-muted-foreground",
-                    !compact && "max-w-[46ch]",
+                    "mt-0.5 text-xs leading-5 text-muted-foreground",
+                    compact ? "line-clamp-1" : "block max-w-[46ch]",
                   )}
                 >
                   {t(`starters.${id}.description`)}

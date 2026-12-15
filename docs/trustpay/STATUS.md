@@ -46,8 +46,8 @@
   (`better-auth/crypto`, verified: scrypt `hash:salt`, `verifyPassword`
   round-trips) into `accounts` (`provider_id='credential'`,
   `account_id=<user id>`) with deterministic ids `trustpay_<name>`;
-  per-user profiles/wallets (USD/EUR/MAD) and system wallets
-  (clearing/fee_revenue/escrow/lab_funding) + lab wallets. Idempotent.
+  per-user profiles/wallets (DZD primary; USD/EUR supported) and system
+  wallets (clearing/fee_revenue/escrow/lab_funding) + lab wallets. Idempotent.
   Requires a migrated local DB; otherwise it exits with a clear error.
   A01 worktree observed blocker: no `.env.local` (fails fast with
   `Invalid environment variables` from `@repo/config/server`) and no
@@ -93,7 +93,7 @@ All 12 slices merged to main. Final verification on a clean DB
 - Clean-worktree gates: lint:all PASS, format:check PASS, turbo
   test PASS, production build PASS (web+harness).
 - HTTP acceptance smoke (prod server): seeded alice/admin logins
-  200, wallet getSummary 200 (USD available 50000), lab
+  200, wallet getSummary 200 (DZD available 50000), lab
   listScenarios 200, structuring ON -> verdict=stopped
   stoppedBy=structuring_hold, OFF -> verdict=succeeded drained
   792000, all 8 risk rules restored.

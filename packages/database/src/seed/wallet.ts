@@ -4,9 +4,11 @@ import type { SeedContext } from "./index";
 import { SEED_USERS } from "./base";
 
 /**
- * A03 seed data: one simulated bank account (USD, default) per persona
- * with a test instrument, plus a EUR account for alice. Idempotent:
- * accounts are keyed by (user, masked number, currency).
+ * A03 seed data: one simulated bank account per persona with a test
+ * instrument. DZD is the default account (the platform's main currency);
+ * alice also keeps her EUR and USD accounts so the multi-currency flow
+ * stays visible. Idempotent: accounts are keyed by (user, masked number,
+ * currency).
  */
 const SEED_BANK_ACCOUNTS: {
   userKey: (typeof SEED_USERS)[number]["key"];
@@ -16,9 +18,9 @@ const SEED_BANK_ACCOUNTS: {
 }[] = [
   {
     userKey: "alice",
-    label: "Alice Test Bank USD",
-    accountNumberMasked: "DE89 •••• 4821",
-    currency: "USD",
+    label: "Alice Test Bank DZD",
+    accountNumberMasked: "DZ59 •••• 4821",
+    currency: "DZD",
   },
   {
     userKey: "alice",
@@ -27,22 +29,28 @@ const SEED_BANK_ACCOUNTS: {
     currency: "EUR",
   },
   {
-    userKey: "bob",
-    label: "Bob Test Bank USD",
-    accountNumberMasked: "DE89 •••• 7710",
+    userKey: "alice",
+    label: "Alice Test Bank USD",
+    accountNumberMasked: "DE89 •••• 4821",
     currency: "USD",
+  },
+  {
+    userKey: "bob",
+    label: "Bob Test Bank DZD",
+    accountNumberMasked: "DZ59 •••• 7710",
+    currency: "DZD",
   },
   {
     userKey: "merchant",
-    label: "Meridian Test Bank USD",
-    accountNumberMasked: "DE89 •••• 2210",
-    currency: "USD",
+    label: "Meridian Test Bank DZD",
+    accountNumberMasked: "DZ59 •••• 2210",
+    currency: "DZD",
   },
   {
     userKey: "attacker",
-    label: "Mallory Test Bank USD",
-    accountNumberMasked: "DE89 •••• 0666",
-    currency: "USD",
+    label: "Mallory Test Bank DZD",
+    accountNumberMasked: "DZ59 •••• 0666",
+    currency: "DZD",
   },
 ];
 
@@ -65,14 +73,13 @@ export async function seedWallet(ctx: SeedContext): Promise<void> {
       )
       .limit(1);
     if (existing) continue;
-    const isFirstForUser = account.currency === "USD";
     await db.insert(simulatedBankAccounts).values({
       userId,
       accountLabel: account.label,
       accountNumberMasked: account.accountNumberMasked,
       currency: account.currency,
       status: "active",
-      isDefault: isFirstForUser,
+      isDefault: account.currency === "DZD",
     });
   }
 }

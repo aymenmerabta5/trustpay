@@ -17,7 +17,7 @@ export function useAdminOverview() {
     error: query.error,
     days,
     setDays,
-    currency: currency ?? query.data?.currency ?? "USD",
+    currency: currency ?? query.data?.currency ?? "DZD",
     setCurrency,
     retry: () => {
       void query.refetch();

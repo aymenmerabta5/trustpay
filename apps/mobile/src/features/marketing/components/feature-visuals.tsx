@@ -18,17 +18,17 @@ export function WalletLedgerVisual({
     <VisualFrame>
       <AmountRow
         label={t("features.debits")}
-        value={formatMarketingAmount(512.35, "USD", locale)}
+        value={formatMarketingAmount(512.35, "DZD", locale)}
       />
       <AmountRow
         label={t("features.credits")}
-        value={formatMarketingAmount(512.35, "USD", locale)}
+        value={formatMarketingAmount(512.35, "DZD", locale)}
       />
       <View className="flex-row items-center justify-between gap-3 border-t border-border pt-2.5">
         <Text className="text-xs text-muted-foreground">{t("features.difference")}</Text>
         <View className="flex-row items-center gap-1.5">
           <AmountText className="text-xs font-medium text-success">
-            {formatMarketingAmount(0, "USD", locale)}
+            {formatMarketingAmount(0, "DZD", locale)}
           </AmountText>
           <Text aria-hidden className="text-xs text-brand">
             ✓
@@ -47,7 +47,7 @@ export function SendVisual({ locale }: { locale: string }): React.JSX.Element {
         <Initial letter="A" />
         <View aria-hidden className="min-w-0 flex-1 border-t border-dashed border-border" />
         <Badge className="border-brand/20 bg-brand-soft" textClassName="text-brand">
-          <AmountText className="text-brand">{formatMarketingAmount(25, "USD", locale)}</AmountText>
+          <AmountText className="text-brand">{formatMarketingAmount(25, "DZD", locale)}</AmountText>
         </Badge>
         <View aria-hidden className="min-w-0 flex-1 border-t border-dashed border-border" />
         <Initial letter="B" />
@@ -80,7 +80,7 @@ export function LinkVisual({
       </View>
       <View className="flex-row items-end justify-between gap-3">
         <AmountText className="text-lg font-semibold">
-          {formatMarketingAmount(64, "USD", locale)}
+          {formatMarketingAmount(64, "DZD", locale)}
         </AmountText>
         <Badge className="border-brand/20 bg-brand-soft" textClassName="text-brand">
           {`✓ ${t("features.paid")}`}
@@ -107,13 +107,13 @@ export function MerchantVisual({
           </Text>
         </View>
         <AmountText className="shrink-0 text-xs">
-          {formatMarketingAmount(64, "USD", locale)}
+          {formatMarketingAmount(64, "DZD", locale)}
         </AmountText>
       </View>
       <View className="flex-row items-center justify-between gap-3 border-t border-border pt-2.5">
         <Text className="text-xs text-muted-foreground">{t("features.payout")}</Text>
         <AmountText className="text-xs font-medium text-success">
-          {`+ ${formatMarketingAmount(62.4, "USD", locale)}`}
+          {`+ ${formatMarketingAmount(62.4, "DZD", locale)}`}
         </AmountText>
       </View>
     </VisualFrame>

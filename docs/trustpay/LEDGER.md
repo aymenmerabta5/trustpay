@@ -30,7 +30,8 @@
 ## Wallets
 
 `wallets.kind`: `user` (owner = `owner_user_id`), `system`, `lab`.
-System wallets (one per currency USD/EUR/MAD, `system_kind`):
+System wallets (one per currency DZD/USD/EUR, `system_kind`; DZD is the
+reference currency):
 
 | system_kind   | Meaning                                                                                            |
 | ------------- | -------------------------------------------------------------------------------------------------- |
@@ -45,7 +46,7 @@ captured | expired`.
 
 ## Posting examples (all must sum to zero)
 
-- Topup 100.00 USD: user `+10000`, clearing `-10000` (kind `topup`).
+- Topup 100.00 DZD: user `+10000`, clearing `-10000` (kind `topup`).
 - Transfer 50.00, fee 1.50: recipient `+4850`, sender `-5000`, fee_revenue
   `+150` (kind `transfer`).
 - Checkout: buyer `-amount`, escrow `+(amount-fee)`, fee_revenue `+fee`;

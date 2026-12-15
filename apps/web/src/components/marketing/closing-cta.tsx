@@ -39,7 +39,7 @@ export async function MarketingClosingCta(): Promise<React.JSX.Element> {
           <div className="rounded-xl bg-card p-5 text-card-foreground shadow-surface sm:p-6">
             <p className="text-xs font-medium text-muted-foreground">{t("riskLabel")}</p>
             <p dir="ltr" className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
-              {formatMarketingAmount(0, "USD", locale)}
+              {formatMarketingAmount(0, "DZD", locale)}
             </p>
             <dl className="mt-5 space-y-2.5 border-t border-border pt-4 text-xs">
               <div className="flex items-center justify-between gap-3">

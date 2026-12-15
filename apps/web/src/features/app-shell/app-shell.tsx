@@ -7,7 +7,8 @@ import { HeaderActions } from "@/components/header-actions";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { WorkspaceNavigationTrigger } from "@/components/workspace-navigation-trigger";
 import { NotificationInboxBell } from "@/features/notifications/bell";
-import { isTrustpaySectionLabel } from "./navigation-model";
+import { FloatingAgent } from "@/features/agent/floating-agent";
+import { isCurrentPath, isTrustpaySectionLabel } from "./navigation-model";
 import { useAppShell } from "./use-app-shell";
 
 export function AppShell({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -40,6 +41,9 @@ export function AppShell({ children }: { children: React.ReactNode }): React.JSX
         </Header>
         {children}
       </div>
+      {identity.status === "authenticated" && !isCurrentPath(pathname, "/agent", "subtree") ? (
+        <FloatingAgent />
+      ) : null}
     </div>
   );
 }

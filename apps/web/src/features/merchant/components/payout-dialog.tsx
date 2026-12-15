@@ -77,7 +77,7 @@ export function PayoutDialog({
             </FieldGroup>
             <p className="text-sm text-muted-foreground">
               {t("payouts.minimumHint", {
-                minimum: formatMerchantAmount(minPayoutMinor, "USD", locale),
+                minimum: formatMerchantAmount(minPayoutMinor, "DZD", locale),
               })}
             </p>
             <DialogFooter>

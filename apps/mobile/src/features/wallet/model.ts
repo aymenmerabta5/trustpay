@@ -1,6 +1,6 @@
 import { exponentForCurrency, parseMoney } from "@repo/kernel";
 
-export const SIMULATED_CURRENCIES = ["DZD", "USD", "EUR", "MAD"] as const;
+export const SIMULATED_CURRENCIES = ["DZD", "USD", "EUR"] as const;
 export type SimulatedCurrency = (typeof SIMULATED_CURRENCIES)[number];
 
 export const HISTORY_KINDS = [

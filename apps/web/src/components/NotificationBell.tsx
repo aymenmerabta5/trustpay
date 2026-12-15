@@ -1,7 +1,6 @@
 "use client";
 import * as React from "react";
 import { Bell } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { NotificationItem as BellNotificationItem } from "@/lib/notifications";
@@ -58,13 +57,12 @@ export function NotificationBell({
       >
         <Bell data-icon="inline-start" aria-hidden />
         {unread > 0 ? (
-          <Badge
-            variant="default"
+          <span
             aria-hidden
-            className="absolute -top-0.5 -end-0.5 h-5 min-w-5 justify-center rounded-full border-transparent bg-primary px-1 text-[10px] font-semibold leading-none tabular-nums text-primary-foreground"
+            className="absolute -top-0.5 -end-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none tabular-nums text-primary-foreground shadow-control"
           >
             {unread > 9 ? "9+" : unread}
-          </Badge>
+          </span>
         ) : null}
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={8} className="w-[26rem] overflow-hidden p-0">

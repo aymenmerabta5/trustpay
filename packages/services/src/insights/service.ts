@@ -57,7 +57,7 @@ function requireAdmin(actor: InsightsActor): InsightsActor {
 }
 
 function normalizeCurrency(value: string | undefined): string {
-  const currency = (value ?? "USD").toUpperCase();
+  const currency = (value ?? "DZD").toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) {
     throw new InsightsError("INSIGHTS_INVALID_INPUT", "Currency code is invalid");
   }
@@ -356,7 +356,7 @@ export function createInsightsService(
         const currency =
           input.currency !== undefined
             ? normalizeCurrency(input.currency)
-            : (currencies[0]?.currency ?? "USD");
+            : (currencies[0]?.currency ?? "DZD");
 
         const [
           metrics,

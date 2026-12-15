@@ -65,7 +65,7 @@
       "exportTitle": "Exporter le relevé (CSV)",
       "exportDescription": "Exporte les lignes du grand livre pour une devise et une période.",
       "currency": "Devise",
-      "currencyPlaceholder": "USD",
+      "currencyPlaceholder": "DZD",
       "from": "Du",
       "to": "Au",
       "datePlaceholder": "AAAA-MM-JJ",

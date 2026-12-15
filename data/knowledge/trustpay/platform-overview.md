@@ -25,11 +25,12 @@ payments, disputes, risk and merchant tooling without financial risk.
 
 ## Money and currencies
 
-Amounts are integer minor units with a three-letter currency code. The seeded
-and system wallets use USD, EUR and MAD. Cross-currency transfers use fixed
-simulated rates against USD, for example USD to EUR at 0.92 and USD to MAD at
-9.8. Because the rates are fixed, an exchange rate you see is a demo value, not
-a market quote.
+Amounts are integer minor units with a three-letter currency code. DZD is the
+platform's main and reference currency; the seeded and system wallets use DZD,
+with USD and EUR as supported secondary currencies. Cross-currency transfers
+use fixed simulated rates against DZD, for example 1 USD = 134 DZD, 1 EUR =
+145.65 DZD, and USD to EUR at 0.92 (EUR to USD at 1.08). Because the rates are
+fixed, an exchange rate you see is a demo value, not a market quote.
 
 ## Accounts and roles
 

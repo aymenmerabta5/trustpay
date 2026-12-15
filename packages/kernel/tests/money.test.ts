@@ -36,7 +36,7 @@ describe("Money", () => {
     expect(compareMoney(a, b)).toBe(1);
     expect(compareMoney(b, a)).toBe(-1);
     expect(compareMoney(a, createMoney(1000, "USD"))).toBe(0);
-    expect(isZeroMoney(zeroMoney("MAD"))).toBe(true);
+    expect(isZeroMoney(zeroMoney("DZD"))).toBe(true);
     expect(isNegativeMoney(createMoney(-1, "EUR"))).toBe(true);
     expect(sumMoney([a, b, negateMoney(b)]).amountMinor).toBe(1000);
   });
@@ -48,7 +48,7 @@ describe("Money", () => {
   it("parses decimal strings without floating point drift", () => {
     expect(parseMoney("12.34", "USD").amountMinor).toBe(1234);
     expect(parseMoney("-0.05", "USD").amountMinor).toBe(-5);
-    expect(parseMoney("7", "MAD").amountMinor).toBe(700);
+    expect(parseMoney("7", "DZD").amountMinor).toBe(700);
     expect(parseMoney("100", "JPY").amountMinor).toBe(100);
     expect(exponentForCurrency("JPY")).toBe(0);
     expect(() => parseMoney("1.234", "USD")).toThrow();
@@ -57,6 +57,6 @@ describe("Money", () => {
 
   it("formats with Intl.NumberFormat by currency", () => {
     expect(formatMoney(createMoney(1234, "USD"))).toContain("12.34");
-    expect(formatMoney(createMoney(700, "MAD"))).toContain("7");
+    expect(formatMoney(createMoney(700, "DZD"))).toContain("7");
   });
 });

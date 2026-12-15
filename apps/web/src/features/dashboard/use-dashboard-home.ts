@@ -32,7 +32,7 @@ export function useDashboardHome(initialUser?: DashboardUser) {
     currencies,
     activity: activity.data,
     activityPending: activity.isPending,
-    activityCurrency: activity.data?.currency ?? activityCurrency ?? "USD",
+    activityCurrency: activity.data?.currency ?? activityCurrency ?? "DZD",
     setActivityCurrency: setSelectedCurrency,
     entries,
     historyPending: history.isPending,
