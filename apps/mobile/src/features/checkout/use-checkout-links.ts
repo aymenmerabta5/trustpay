@@ -7,7 +7,6 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { env } from "@repo/config/expo";
 import { useAuth } from "@/hooks/use-auth";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
-import { useCopy } from "@/hooks/use-copy";
 import { usePlatformI18n } from "@/lib/i18n";
 import { createPaymentLink, deactivatePaymentLink, reactivatePaymentLink } from "./mutations";
 import {
@@ -20,6 +19,7 @@ import {
 } from "./models";
 import { useInvalidateCheckout } from "./queries";
 import { useCheckoutT } from "./use-checkout-translations";
+import { useCopyFeedback } from "./use-copy-feedback";
 import { usePaymentLinksWorkspace } from "./use-payment-links";
 
 const ERROR_KEYS: Record<string, string> = {
@@ -49,9 +49,8 @@ export function useCheckoutLinks() {
   const paymentLinks = usePaymentLinksWorkspace(signedOut);
   const [created, setCreated] = useState<PaymentLinkItem | null>(null);
   const [amountInvalid, setAmountInvalid] = useState(false);
-  const { copy } = useCopy();
-  const [copiedToken, setCopiedToken] = useState<string | null>(null);
-  const payOrigin = normalizeApiBaseUrl(env.EXPO_PUBLIC_APP_URL) ?? "";
+  const { copiedToken, copyToken } = useCopyFeedback();
+  const payOrigin = normalizeApiBaseUrl(env.EXPO_PUBLIC_APP_URL ?? env.EXPO_PUBLIC_API_URL) ?? "";
 
   const form = useForm({
     defaultValues: {
@@ -159,7 +158,7 @@ export function useCheckoutLinks() {
       copiedToken,
       copy: async (link: PaymentLinkItem) => {
         const token = link.token ?? link.slug;
-        if (await copy(payUrlForToken(token, payOrigin))) setCopiedToken(token);
+        await copyToken(token, payUrlForToken(token, payOrigin));
       },
     },
     sessions: paymentLinks.sessions,

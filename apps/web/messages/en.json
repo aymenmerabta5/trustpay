@@ -87,6 +87,8 @@
     "primaryNavigation": "Primary"
   },
   "notifications": {
+    "unread": "Unread",
+    "viewAll": "View all notifications",
     "title": "Notifications",
     "description": "Updates and activity for your account.",
     "defaultTitle": "Hello from GhostInit",
@@ -329,7 +331,7 @@
       },
       "configuration": {
         "title": "Assistant temporarily unavailable",
-        "description": "The AI gateway or harness internal secret is not configured in this environment yet."
+        "description": "The assistant service is offline or still being set up. Try again in a moment, or browse the feature links while you wait."
       },
       "generic": {
         "title": "Could not reach TrustPay Guide",

@@ -20,6 +20,10 @@ export function useAdminIdentity() {
     sessionPending,
     hasSession: Boolean(session?.user),
     applicationPending: application.isPending,
+    applicationError: Boolean(session?.user) && application.isError,
+    retryApplication: () => {
+      void application.refetch();
+    },
     isAdmin: (role === "admin" || role === "superAdmin") && user?.banned !== true,
   };
 }

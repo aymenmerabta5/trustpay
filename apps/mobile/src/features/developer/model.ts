@@ -62,6 +62,13 @@ export function statementRange(value: { from: string; to: string }): {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value.from) || !/^\d{4}-\d{2}-\d{2}$/.test(value.to)) return null;
   const from = new Date(`${value.from}T00:00:00.000Z`);
   const to = new Date(`${value.to}T23:59:59.999Z`);
-  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from > to) return null;
+  if (
+    Number.isNaN(from.getTime()) ||
+    Number.isNaN(to.getTime()) ||
+    from.toISOString().slice(0, 10) !== value.from ||
+    to.toISOString().slice(0, 10) !== value.to ||
+    from > to
+  )
+    return null;
   return { from: from.toISOString(), to: to.toISOString() };
 }

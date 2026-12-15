@@ -1,6 +1,5 @@
 import type * as React from "react";
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import {
   EmptyState,
@@ -8,70 +7,63 @@ import {
   LoadError,
   SectionHeading,
 } from "@/features/admin-users/components/admin-ui";
-import { OptionChips } from "@/features/admin-users/components/option-chips";
 import type { AdminNativeTranslate } from "@/features/admin-users/messages";
-import { ADMIN_RANGES, formatOverviewAmount, type AdminRange } from "../model";
 import type { useAdminMetrics } from "../use-admin-metrics";
+import { MetricsControls } from "./metrics-controls";
+import { MetricsKpiGrid } from "./metrics-kpi";
 import { DisputePipelinePanel, RiskMixPanel, TopRulesPanel } from "./metrics-panels";
-import { CurrencyBookPanel, SystemWalletsPanel, TrendPanel } from "./metrics-money-panels";
+import { CurrencyBookPanel } from "./metrics-currency-book-panel";
+import { SystemWalletsPanel } from "./metrics-system-wallets-panel";
+import { TrendPanel } from "./metrics-trend-panel";
 import { OperationsFeed } from "./metrics-feed-panels";
 
-function Kpi({ label, value }: { label: string; value: string }): React.JSX.Element {
-  return (
-    <View className="min-w-[45%] flex-1 gap-1 rounded-xl border border-border bg-card p-3">
-      <Text className="text-xs uppercase text-muted-foreground">{label}</Text>
-      <Text className="text-lg font-semibold">{value}</Text>
-    </View>
-  );
-}
+export type MetricsSectionTarget = "fraud" | "rules" | "disputes";
 
+/** Operations overview: filters, states, KPIs and the analytics panels. */
 export function MetricsSection({
   t,
   locale,
   model,
+  onOpenSection,
 }: {
   t: AdminNativeTranslate;
   locale: string;
   model: ReturnType<typeof useAdminMetrics>;
+  onOpenSection?: (target: MetricsSectionTarget) => void;
 }): React.JSX.Element {
   const data = model.data;
   const currency = data?.currency ?? model.currency;
-  const numbers = new Intl.NumberFormat(locale);
-  const periodOptions = ADMIN_RANGES.map((days) => ({
-    value: String(days),
-    label: t(days === 7 ? "metrics.days7" : days === 30 ? "metrics.days30" : "metrics.days90"),
-  }));
-  const currencyOptions = model.currencies.map((code) => ({ value: code, label: code }));
+  const currencyCodes = model.currencies.includes(currency)
+    ? model.currencies
+    : [currency, ...model.currencies];
+  const currencyOptions = currencyCodes.map((code) => ({ value: code, label: code }));
 
   return (
     <View className="gap-4">
-      <SectionHeading title={t("metrics.title")} description={t("metrics.description")} />
-      <OptionChips
-        label={t("metrics.period")}
-        options={periodOptions}
-        value={String(model.days)}
-        onChange={(value) => model.setDays(Number(value) as AdminRange)}
+      <SectionHeading
+        badge={t("metrics.badge")}
+        title={t("metrics.title")}
+        description={t("metrics.description")}
       />
-      {currencyOptions.length > 0 ? (
-        <OptionChips
-          label={t("metrics.currency")}
-          options={currencyOptions}
-          value={currency}
-          onChange={model.setCurrency}
-        />
-      ) : null}
-      <Button
-        size="sm"
-        variant="outline"
-        className="self-start"
-        disabled={model.fetching}
-        isLoading={model.fetching}
-        onPress={model.retry}
-      >
-        {t("metrics.refresh")}
-      </Button>
+      <MetricsControls
+        t={t}
+        locale={locale}
+        days={model.days}
+        currency={currency}
+        currencyOptions={currencyOptions}
+        updatedAt={model.generatedAt}
+        fetching={model.fetching}
+        onDaysChange={model.setDays}
+        onCurrencyChange={model.setCurrency}
+        onRefresh={model.retry}
+      />
 
       {model.pending ? <LoadingBlock label={t("metrics.loading")} /> : null}
+      {model.staleError ? (
+        <Text accessibilityRole="alert" className="text-xs text-muted-foreground">
+          {t("metrics.errorDescription")}
+        </Text>
+      ) : null}
       {model.error && !data ? (
         <LoadError
           title={t("metrics.errorTitle")}
@@ -87,44 +79,33 @@ export function MetricsSection({
 
       {data ? (
         <View className="gap-4">
-          <View className="flex-row flex-wrap gap-2">
-            <Kpi
-              label={t("metrics.kpis.volume")}
-              value={formatOverviewAmount(data.metrics.totalVolumeMinor, currency, locale)}
-            />
-            <Kpi
-              label={t("metrics.kpis.fees")}
-              value={formatOverviewAmount(data.metrics.feesCollectedMinor, currency, locale)}
-            />
-            <Kpi label={t("metrics.kpis.payments")} value={numbers.format(model.payments)} />
-            <Kpi
-              label={t("metrics.kpis.fraud")}
-              value={numbers.format(data.risk.challenge + data.risk.hold + data.risk.block)}
-            />
-            <Kpi
-              label={t("metrics.kpis.activeUsers")}
-              value={numbers.format(data.metrics.activeUsers)}
-            />
-            <Kpi
-              label={t("metrics.kpis.wallets")}
-              value={numbers.format(data.metrics.walletsCount)}
-            />
-            <Kpi
-              label={t("metrics.kpis.openDisputes")}
-              value={numbers.format(data.metrics.openDisputes)}
-            />
-            <Kpi
-              label={t("metrics.kpis.pendingReview")}
-              value={numbers.format(data.risk.pendingReview)}
-            />
-          </View>
+          <MetricsKpiGrid
+            data={data}
+            payments={model.payments}
+            currency={currency}
+            locale={locale}
+            t={t}
+          />
           <RiskMixPanel data={data} t={t} />
-          <DisputePipelinePanel data={data} t={t} />
-          <TopRulesPanel data={data} t={t} />
+          <DisputePipelinePanel
+            data={data}
+            t={t}
+            onOpenDisputes={onOpenSection ? () => onOpenSection("disputes") : undefined}
+          />
+          <TopRulesPanel
+            data={data}
+            t={t}
+            onManageRules={onOpenSection ? () => onOpenSection("rules") : undefined}
+          />
           <TrendPanel data={data} locale={locale} t={t} />
           <CurrencyBookPanel data={data} locale={locale} t={t} />
           <SystemWalletsPanel data={data} locale={locale} t={t} />
-          <OperationsFeed data={data} locale={locale} t={t} />
+          <OperationsFeed
+            data={data}
+            locale={locale}
+            t={t}
+            onOpenFraud={onOpenSection ? () => onOpenSection("fraud") : undefined}
+          />
         </View>
       ) : null}
     </View>

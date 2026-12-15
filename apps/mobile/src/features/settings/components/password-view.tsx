@@ -28,7 +28,12 @@ export function PasswordView({ model }: { model: PasswordForm }): React.JSX.Elem
         </form.Field>
         <form.Field name="newPassword">
           {(field) => (
-            <SettingsField field={field} label={t("password.newPasswordLabel")} secureTextEntry />
+            <SettingsField
+              field={field}
+              label={t("password.newPasswordLabel")}
+              description={t("password.newPasswordDescription")}
+              secureTextEntry
+            />
           )}
         </form.Field>
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
@@ -40,7 +45,9 @@ export function PasswordView({ model }: { model: PasswordForm }): React.JSX.Elem
         </form.Subscribe>
         <SettingsFeedback
           error={model.error}
+          errorTitle={t("password.errorTitle")}
           success={model.success ? t("password.successMessage") : undefined}
+          successTitle={t("password.successTitle")}
         />
       </CardContent>
     </Card>

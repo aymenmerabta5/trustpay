@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AuthFrame } from "./auth-frame";
+import { AuthTextField } from "./auth-text-field";
 import { TrustDeviceField } from "./trust-device-field";
-import { NativeFormField as AuthTextField } from "@/components/form-fields/native-field";
 import { firstError } from "../form-errors";
 import type { TwoFactorFormState } from "../types";
 
@@ -82,6 +82,12 @@ export function TwoFactorForm({
                     errors={field.state.meta.errors}
                     disabled={pending}
                     autoCapitalize="none"
+                    autoComplete="one-time-code"
+                    textContentType="oneTimeCode"
+                    returnKeyType="done"
+                    onSubmitEditing={() => {
+                      if (!pending) void form.handleSubmit();
+                    }}
                   />
                 ) : (
                   <View className="gap-2">

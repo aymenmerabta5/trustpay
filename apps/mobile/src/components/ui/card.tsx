@@ -11,7 +11,7 @@ export function Card({
     <TextClassContext.Provider value="text-card-foreground">
       <View
         className={cn(
-          "bg-card border border-border flex flex-col gap-6 rounded-xl py-6 shadow-sm",
+          "bg-card border border-border flex flex-col gap-6 rounded-xl py-6 shadow-surface",
           className,
         )}
         {...props}

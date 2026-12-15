@@ -67,6 +67,7 @@ export function useKycWorkspace() {
     documents: kycQuery.data?.documents ?? [],
     loading: kycQuery.isPending,
     pending: mutation.isPending,
+    submitted: mutation.isSuccess,
     documentType,
     fileName: document?.name ?? null,
     fileMissing,

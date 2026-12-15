@@ -75,6 +75,15 @@ export function WebhooksSection({ model }: { model: DeveloperWorkspaceModel }): 
         </Button>
         {webhooks.loading ? (
           <Skeleton className="h-20 w-full" />
+        ) : webhooks.error && webhooks.items.length === 0 ? (
+          <View className="gap-2">
+            <Text accessibilityRole="alert" className="text-sm text-destructive">
+              {webhooks.error}
+            </Text>
+            <Button size="sm" variant="outline" onPress={webhooks.retry}>
+              <Text>{t("retry")}</Text>
+            </Button>
+          </View>
         ) : webhooks.items.length === 0 ? (
           <Text className="text-sm text-muted-foreground">{t("webhooks.empty")}</Text>
         ) : (

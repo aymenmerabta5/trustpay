@@ -5,7 +5,13 @@
       "description": "Paiements programmés vers les marchands et remboursements demandés ou à examiner. Tous les montants sont simulés."
     },
     "common": {
+      "loading": "Chargement…",
       "retry": "Réessayer"
+    },
+    "auth": {
+      "signInRequired": "Connexion requise",
+      "signInDescription": "Les paiements récurrents et les remboursements sont liés à votre compte.",
+      "signIn": "Se connecter"
     },
     "recurring": {
       "title": "Vos paiements récurrents",

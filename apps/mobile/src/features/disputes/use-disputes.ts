@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useRouter } from "expo-router";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
+import { usePlatformI18n } from "@/lib/i18n";
 import { openDispute } from "./mutations";
 import {
   DISPUTE_REASON_CODES,
@@ -27,6 +28,7 @@ const ERROR_KEYS: Record<string, string> = {
 
 export function useDisputesPage() {
   const t = useDisputesT();
+  const { locale } = usePlatformI18n();
   const router = useRouter();
   const invalidateDisputes = useInvalidateDisputes();
   const disputes = useDisputes();
@@ -95,7 +97,7 @@ export function useDisputesPage() {
     details: values.details,
     setDetails: (value: string) => form.setFieldValue("details", value),
     selectedAmountLabel: selectedPayment
-      ? formatMinor(selectedPayment.amountMinor, selectedPayment.currency)
+      ? formatMinor(selectedPayment.amountMinor, selectedPayment.currency, locale)
       : null,
   };
 

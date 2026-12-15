@@ -1,6 +1,6 @@
 "use client";
 import type * as React from "react";
-import { Minus, Sparkles } from "lucide-react";
+import { Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSurfaceTranslations } from "@/lib/translations";
@@ -14,23 +14,15 @@ export function AgentAssistantHeader({
 }): React.JSX.Element {
   const t = useSurfaceTranslations("agent");
   return (
-    <header className="flex items-center gap-2.5 border-b border-border/70 bg-muted/30 px-3 py-2">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand ring-1 ring-brand/20"
-      >
-        <Sparkles className="size-4" />
-      </span>
+    <header className="flex items-center gap-3 border-b border-border bg-card px-3.5 py-2.5">
+      <span aria-hidden className="size-2 shrink-0 bg-brand" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold leading-5">{t("title")}</p>
+        <p className="truncate text-[13px] font-semibold leading-5">{t("title")}</p>
         <p
           role="status"
-          className="flex items-center gap-1.5 text-[11px] leading-4 text-muted-foreground"
+          className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
         >
-          <span
-            aria-hidden
-            className={cn("size-1.5 rounded-full", busy ? "bg-warning" : "bg-success")}
-          />
+          <span aria-hidden className={cn("size-1.5", busy ? "bg-warning" : "bg-success")} />
           {busy ? t("statusThinking") : t("statusOnline")}
         </p>
       </div>

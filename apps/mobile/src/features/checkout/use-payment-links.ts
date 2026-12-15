@@ -32,6 +32,9 @@ export function usePaymentLinksWorkspace(signedOut: boolean) {
       payload: qrQuery.data?.payload ?? null,
       loading: qrQuery.isPending && qrToken !== null,
       error: qrQuery.error ? t("links.qrUnavailable") : null,
+      refresh: () => {
+        void qrQuery.refetch();
+      },
       select: (token: string) => setQrToken(token),
       toggle: (token: string) => setQrToken((current) => (current === token ? null : token)),
     },

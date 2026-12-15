@@ -101,7 +101,11 @@
     "open": "فتح",
     "read": "مقروء",
     "markRead": "تحديد كمقروء",
-    "enablePush": "تفعيل الإشعارات الفورية"
+    "enablePush": "تفعيل الإشعارات الفورية",
+    "pushEnabled": "الإشعارات الفورية مفعّلة على هذا الجهاز.",
+    "pushBlocked": "الإشعارات الفورية محظورة. فعّلها من إعدادات الجهاز.",
+    "pushOpenSettings": "فتح الإعدادات",
+    "pushFailed": "تعذّر تفعيل الإشعارات الفورية."
   },
   "featureFlags": {
     "pending": "جارٍ التنفيذ…",
@@ -1491,6 +1495,18 @@
       "invalidDescription": "ينقص هذا الرابط رمز الدفع أو أن الرمز غير صالح. اطلب رابطاً جديداً.",
       "continueToDashboard": "الانتقال إلى لوحة التحكم",
       "shellNote": "فتح هذا الرابط هيكل TrustPay. الشاشة الكاملة يربطها المكوّن المسؤول عنها."
+    },
+    "menu": {
+      "open": "فتح القائمة",
+      "close": "إغلاق القائمة",
+      "title": "القائمة",
+      "account": "الحساب",
+      "theme": "المظهر"
+    },
+    "routes": {
+      "contacts": "جهات الاتصال",
+      "scan": "المسح للدفع",
+      "invoice": "الفاتورة"
     }
   },
   "biometric": {
@@ -1513,7 +1529,7 @@
       "pay": "ادفع الآن",
       "paying": "جارٍ الدفع…",
       "paidTitle": "اكتمل الدفع",
-      "paidDescription": "تم دفع هذه العملية. شكرًا لك.",
+      "paidDescription": "تم دفع هذه العملية. فاتورتك جاهزة أدناه.",
       "invoiceReady": "الفاتورة",
       "expiredTitle": "انتهى هذا الرابط",
       "closedTitle": "هذا الرابط مغلق",
@@ -1548,7 +1564,10 @@
       "invalid": "هذا لا يبدو رابط دفع TrustPay. تحقق من الرمز وحاول مرة أخرى.",
       "signInTitle": "تسجيل الدخول مطلوب",
       "signInDescription": "الدفع من محفظتك يتطلب حساب TrustPay. سجّل الدخول ثم أعد فتح الرابط.",
-      "signIn": "تسجيل الدخول"
+      "signIn": "تسجيل الدخول",
+      "pasteFailed": "تعذّرت قراءة الحافظة. الصق الرابط يدويًا.",
+      "clipboardEmpty": "الحافظة فارغة.",
+      "back": "رجوع"
     },
     "challenge": {
       "title": "يلزم التحقق",
@@ -1605,14 +1624,16 @@
       "unavailable": "تعذر تحميل روابط الدفع.",
       "signInTitle": "سجّل الدخول لإدارة روابط الدفع",
       "signInDescription": "روابط الدفع تخص حساب التاجر. سجّل الدخول لإنشائها ومشاركتها.",
-      "signIn": "تسجيل الدخول"
+      "signIn": "تسجيل الدخول",
+      "retry": "إعادة المحاولة"
     },
     "sessions": {
       "title": "عمليات الدفع الأخيرة",
       "empty": "لا توجد جلسات دفع بعد.",
       "netLabel": "صافي التاجر",
       "invoiceLink": "عرض الفاتورة",
-      "unavailable": "تعذر تحميل جلسات الدفع."
+      "unavailable": "تعذر تحميل جلسات الدفع.",
+      "retry": "إعادة المحاولة"
     },
     "invoice": {
       "title": "فاتورة الشراء",
@@ -1755,6 +1776,11 @@
       "notFound": "هذا النزاع غير موجود.",
       "riskBlocked": "حظرت سياسة المخاطر هذا الإجراء.",
       "resolutionFailed": "تعذر ترحيل الحل. تحقق من الأرصدة المتاحة وحاول مجددًا."
+    },
+    "auth": {
+      "signInRequired": "تسجيل الدخول مطلوب",
+      "signInDescription": "ترتبط النزاعات بحسابك وبالمدفوعات التي قمت بها.",
+      "signIn": "تسجيل الدخول"
     }
   },
   "lifecycle": {
@@ -1829,7 +1855,13 @@
       "pending": "قيد الانتظار"
     },
     "common": {
-      "retry": "إعادة المحاولة"
+      "retry": "إعادة المحاولة",
+      "loading": "جارٍ التحميل…"
+    },
+    "auth": {
+      "signInRequired": "تسجيل الدخول مطلوب",
+      "signInDescription": "ترتبط المدفوعات المتكررة والمبالغ المستردة بحسابك.",
+      "signIn": "تسجيل الدخول"
     }
   },
   "merchantMobile": {
@@ -1944,7 +1976,7 @@
       "createTitle": "فاتورة جديدة",
       "createDescription": "أنشئ مسودة أولاً ثم أصدرها ليتمكن الدافع من الدفع. يُثبّت الرسم عند إنشاء الفاتورة.",
       "empty": "لا توجد فواتير بعد",
-      "emptyDescription": "أنشئ فاتورة لمطالبة أحد المشترين بالدفع.",
+      "emptyDescription": "أنشئ فاتورة لفواتير أحد المشترين.",
       "payer": "الدافع",
       "openPayer": "أي دافع",
       "payerEmailLabel": "بريد الدافع الإلكتروني (اختياري)",
@@ -1972,7 +2004,10 @@
     "dialogs": {
       "cancel": "إلغاء",
       "errorTitle": "حدث خطأ ما"
-    }
+    },
+    "signInRequired": "تسجيل الدخول مطلوب",
+    "signInRequiredDescription": "سجّل الدخول لإدارة ملف التاجر والمنتجات والفواتير والتحويلات.",
+    "signIn": "تسجيل الدخول"
   },
   "profiles": {
     "identityTitle": "هوية TrustPay",
@@ -2189,7 +2224,8 @@
       "alreadyPaid": "تم دفع هذا الطلب مسبقاً.",
       "requestExpired": "انتهى هذا الطلب.",
       "invalidAmount": "أدخل مبلغاً صالحاً أكبر من صفر.",
-      "recipientRequired": "أدخل مستلماً."
+      "recipientRequired": "أدخل مستلماً.",
+      "title": "لم يتم إرسال الدفعة"
     },
     "status": {
       "pending": "قيد الانتظار",
@@ -2200,6 +2236,11 @@
       "paid": "مدفوع",
       "declined": "مرفوض",
       "expired": "منتهٍ"
+    },
+    "auth": {
+      "title": "سجّل الدخول للمتابعة",
+      "description": "سجّل الدخول لإرسال الأموال أو طلب المدفوعات.",
+      "signIn": "تسجيل الدخول"
     }
   },
   "wallet": {
@@ -2220,7 +2261,11 @@
     "recentActivityDescription": "أحدث معاملاتكم المحاكاة.",
     "noActivity": "لا نشاط بعد",
     "noActivityDescription": "اشحنوا محفظتكم لرؤية أول معاملة هنا.",
-    "viewAll": "عرض كل المعاملات"
+    "viewAll": "عرض كل المعاملات",
+    "signInRequired": "سجّلوا الدخول لفتح محفظتكم",
+    "signInRequiredDescription": "أرصدتكم وحساباتكم البنكية ومعاملاتكم خاصة بحسابكم.",
+    "signIn": "تسجيل الدخول",
+    "createAccount": "إنشاء حساب"
   },
   "topup": {
     "title": "شحن المحفظة",
@@ -2278,7 +2323,8 @@
     "loadMore": "تحميل المزيد",
     "loadingMore": "جارٍ التحميل…",
     "unavailable": "المعاملات غير متاحة",
-    "invalidDate": "استخدموا تاريخاً صالحاً (YYYY-MM-DD)."
+    "invalidDate": "استخدموا تاريخاً صالحاً (YYYY-MM-DD).",
+    "clearFilters": "مسح عوامل التصفية"
   },
   "detail": {
     "back": "عودة إلى المعاملات",
@@ -2296,7 +2342,8 @@
     "unavailableDescription": "تعذّر تحميل هذه المعاملة. قد تنتمي إلى حساب آخر.",
     "transactionId": "معرّف المعاملة",
     "copy": "نسخ",
-    "copied": "تم النسخ"
+    "copied": "تم النسخ",
+    "share": "مشاركة"
   },
   "kinds": {
     "topup": "شحن",
@@ -2323,7 +2370,7 @@
       "description": "مدفوعات احتجزتها أو تحدّتها أو حظرتها قواعد المخاطر، بانتظار قرار المسؤول.",
       "queueTitle": "قائمة المراجعة",
       "empty": "لا مدفوعات بانتظار المراجعة.",
-      "errorTitle": "تعذّر تحديث قفل الحساب",
+      "errorTitle": "تعذّر تحميل قائمة الاحتيال",
       "subject": "الموضوع",
       "user": "المستخدم",
       "decision": "قرار المخاطر",
@@ -2365,7 +2412,8 @@
       "lock": "قفل الحساب",
       "unlock": "فتح الحساب",
       "lockedNotice": "تم قفل الحساب.",
-      "unlockedNotice": "تم فتح الحساب."
+      "unlockedNotice": "تم فتح الحساب.",
+      "lockErrorTitle": "تعذّر تحديث قفل الحساب"
     },
     "rules": {
       "title": "قواعد المخاطر",
@@ -2544,7 +2592,15 @@
         "activeUsers": "المستخدمون النشطون",
         "wallets": "المحافظ النشطة",
         "openDisputes": "النزاعات المفتوحة",
-        "pendingReview": "بانتظار المراجعة"
+        "pendingReview": "بانتظار المراجعة",
+        "volumeHint": "التحويلات والمدفوعات المكتملة",
+        "feesHint": "إيرادات المنصة خلال الفترة",
+        "paymentsHint": "التحويلات وجلسات الدفع",
+        "fraudHint": "محجوزة أو مطلوب التحقق منها أو محظورة",
+        "activeUsersHint": "جهات فاعلة مختلفة خلال الفترة",
+        "walletsHint": "محافظ المستخدمين المفتوحة",
+        "openDisputesHint": "مفتوحة أو قيد المراجعة",
+        "pendingReviewHint": "قائمة الاحتيال بانتظار قرار"
       },
       "riskMix": {
         "title": "توزيع قرارات الاحتيال",
@@ -2552,7 +2608,8 @@
         "challenge": "تحدٍّ",
         "hold": "احتجاز",
         "block": "حظر",
-        "pending": "{count} بانتظار المراجعة"
+        "pending": "{count} بانتظار المراجعة",
+        "empty": "لا توجد قرارات مخاطر في هذه الفترة."
       },
       "disputes": {
         "title": "مسار النزاعات",
@@ -2560,38 +2617,60 @@
         "under_review": "قيد المراجعة",
         "resolved": "محلولة",
         "withdrawn": "مسحوبة",
-        "total": "المجموع"
+        "total": "المجموع",
+        "openAction": "فتح مكتب النزاعات"
       },
       "rules": {
         "title": "أكثر قواعد الاحتيال انطلاقًا",
         "empty": "لا انطلاق لقواعد في هذه الفترة.",
         "hits": "{count} إصابة",
         "hold": "{count} احتجاز",
-        "block": "{count} حظر"
+        "block": "{count} حظر",
+        "manage": "إدارة القواعد"
       },
       "currencyBook": {
         "title": "دفتر العملات",
         "empty": "لا عملات بعد.",
         "balance": "رصيد المحافظ",
-        "held": "محتجز"
+        "held": "محتجز",
+        "description": "الحجم والرسوم ورصيد المحافظ حسب العملة.",
+        "volume": "الحجم",
+        "fees": "الرسوم"
       },
       "systemWallets": {
         "title": "محافظ النظام",
-        "empty": "لا محافظ نظام مهيأة."
+        "empty": "لا محافظ نظام مهيأة.",
+        "description": "أرصدة المقاصة وإيرادات الرسوم والضمان.",
+        "kinds": {
+          "clearing": "مقاصة",
+          "fee_revenue": "إيرادات الرسوم",
+          "escrow": "ضمان",
+          "lab_funding": "تمويل المختبر",
+          "system": "نظام"
+        }
       },
       "feed": {
         "riskTitle": "أحدث أحداث المخاطر",
         "auditTitle": "أحدث سجل تدقيق",
         "empty": "لا شيء للعرض بعد.",
         "score": "النقاط {score}",
-        "guest": "زائر"
+        "guest": "زائر",
+        "riskDescription": "أحدث قرارات محرك مكافحة الاحتيال.",
+        "auditDescription": "الإجراءات الإدارية وإجراءات الدفع.",
+        "by": "بواسطة {name}",
+        "viewFraud": "فتح قائمة الاحتيال"
       },
       "trend": {
         "title": "النشاط اليومي",
-        "empty": "لا نشاط في هذه الفترة."
+        "empty": "لا نشاط في هذه الفترة.",
+        "fees": "الرسوم",
+        "payments": "المدفوعات",
+        "fraud": "الاحتيال"
       },
       "emptyTitle": "لا مؤشرات متاحة",
-      "emptyDescription": "لم تُرجع خدمة التحليلات أي نظرة عامة."
+      "emptyDescription": "لم تُرجع خدمة التحليلات أي نظرة عامة.",
+      "badge": "العمليات المصرفية",
+      "updated": "آخر تحديث {time}"
     },
     "audit": {
       "title": "سجل التدقيق",
@@ -2728,6 +2807,180 @@
         "open": "مفتوح / غير نهائي",
         "simulated": "قرار محاكاة (ليس قرارًا بشريًا)"
       }
+    },
+    "console": {
+      "tabs": {
+        "alerts": "تنبيهات المخاطر",
+        "scorer": "كاشف QR",
+        "queue": "مراجعة القائمة",
+        "metrics": "المقاييس"
+      }
+    },
+    "queue": {
+      "title": "قائمة المحللين",
+      "description": "مدفوعات QR التي أشار إليها نموذج الاحتيال للمراجعة أو حظرها. الإشارة ترشيح وليست احتيالًا مؤكدًا.",
+      "empty": "لا مدفوعات مُشار إليها تطابق هذا التصفية.",
+      "errorTitle": "تعذّر تحميل قائمة المحللين",
+      "actionErrorTitle": "فشلت عملية القائمة",
+      "selectHint": "اختر مدفوعة مُشارًا إليها لمراجعتها.",
+      "reviewTitle": "مراجعة الحالة",
+      "filterAll": "الكل",
+      "filterDecided": "محسومة",
+      "filterEscalated": "مُصعَّدة",
+      "filterSimulated": "تصرفات محاكاة",
+      "status": {
+        "pending": "معلّقة",
+        "in_review": "قيد المراجعة",
+        "decided": "محسومة",
+        "escalated": "مُصعَّدة",
+        "expired": "منتهية"
+      },
+      "decision": {
+        "approve": "موافقة",
+        "review": "مراجعة",
+        "block": "حظر"
+      },
+      "dispositionLabel": "التصرف",
+      "disposition": {
+        "confirmed_fraud": "احتيال مؤكد",
+        "legitimate": "مشروعة",
+        "escalated": "مُصعَّدة"
+      },
+      "score": "نقاط النموذج",
+      "priority": "الأولوية",
+      "txnId": "المدفوعة",
+      "assignedTo": "مسندة إلى",
+      "unassigned": "غير مسندة",
+      "slaDue": "موعد SLA",
+      "environment": "البيئة",
+      "modelVersion": "النموذج",
+      "claim": "استلام",
+      "release": "إطلاق",
+      "reopen": "إعادة فتح",
+      "escalate": "تصعيد",
+      "override": "تجاوز",
+      "decide": "تسجيل التصرف",
+      "notesLabel": "ملاحظة المحلل",
+      "notesPlaceholder": "ماذا تحققت منه؟ لا تلصق أرقام البطاقات أو رموز PIN أو الرموز.",
+      "reasonCodesLabel": "رموز الأسباب",
+      "reasonCodesPlaceholder": "مفصولة بفواصل، مثل RC_NEW_DEVICE, RC_VELOCITY_1H",
+      "simulatedLabel": "تصرف محاكاة",
+      "simulatedHint": "للعروض فقط: يُسجَّل بالمصدر simulated ويُستبعد من مقاييس البشر.",
+      "decisionLogTitle": "سجل القرارات",
+      "decisionLogEmpty": "لا إجراءات مسجلة لهذا العنصر بعد.",
+      "actor": "الجهة الفاعلة",
+      "occurredAt": "الوقت",
+      "outcomeLabel": "النتيجة",
+      "finalLabel": {
+        "confirmed": "أكّد بشري الاحتيال",
+        "legitimate": "مشروعة بحسب بشري",
+        "open": "مفتوحة / غير نهائية",
+        "simulated": "تصرف محاكاة (ليس قرارًا بشريًا)"
+      },
+      "action": {
+        "claim": "تم الاستلام",
+        "assign": "تم الإسناد",
+        "release": "تم الإطلاق",
+        "set_disposition": "تم تعيين التصرف",
+        "escalate": "تم التصعيد",
+        "reopen": "أُعيد الفتح",
+        "override": "تم التجاوز",
+        "expire": "انتهت",
+        "import": "أشار إليها النموذج"
+      }
+    },
+    "scorer": {
+      "title": "كاشف مدفوعات QR",
+      "description": "قيّم مدفوعة بنموذج الاحتيال CatBoost والقواعد الشفافة، ثم اطّلع على القرار المفسّر: موافقة / مراجعة / حظر.",
+      "presetTitle": "جرّب سيناريو",
+      "preset": {
+        "ordinary": "مدفوعة عادية",
+        "hardCase": "حالة صعبة: دفعة صغيرة، جهاز جديد",
+        "simSwap": "نمط تبديل SIM",
+        "newMerchantBurst": "جهاز جديد + دفعة تاجر"
+      },
+      "channel": "القناة",
+      "channels": {
+        "tpe": "طرفية (TPE)",
+        "internet": "إنترنت",
+        "mobile": "جوال",
+        "p2p": "ند للند"
+      },
+      "amount": "المبلغ (دج)",
+      "merchantWilaya": "ولاية التاجر",
+      "payerHomeWilaya": "ولاية إقامة الدافع",
+      "ipWilaya": "ولاية الاتصال (IP)",
+      "deviceOs": "نظام الجهاز",
+      "deviceOsValues": {
+        "android": "أندرويد",
+        "ios": "iOS",
+        "feature_phone": "هاتف بسيط"
+      },
+      "deviceAgeDays": "عمر الجهاز (أيام)",
+      "failedPins": "رموز PIN الفاشلة (ساعة)",
+      "payerTxnCount": "مدفوعات الدافع (ساعة)",
+      "deviceTxnCount": "مدفوعات الجهاز (ساعة)",
+      "merchantTxnCount": "مدفوعات التاجر (ساعة)",
+      "qrPayload": "محتوى QR (اختياري)",
+      "qrSource": "مصدر QR",
+      "qrSourceValues": {
+        "camera": "الكاميرا",
+        "gallery": "المعرض",
+        "url": "رابط"
+      },
+      "qrTitle": "التحقق من رمز QR",
+      "qrVerifiedMerchant": "تاجر موثّق",
+      "qrUnverifiedMerchant": "تاجر غير موثّق",
+      "qrDynamic": "QR ديناميكي",
+      "qrStatic": "QR ثابت",
+      "qrBoundAmount": "المبلغ المرتبط",
+      "qrHardRejects": "رفض قاطع",
+      "qrWarnings": "تحذيرات",
+      "submit": "تقييم المدفوعة",
+      "resultTitle": "القرار",
+      "decision": {
+        "approve": "موافقة",
+        "review": "مراجعة",
+        "block": "حظر"
+      },
+      "score": "نقاط الاحتيال",
+      "thresholds": "حدود المراجعة / الحظر",
+      "reasonsTitle": "أبرز الإشارات",
+      "customerMessage": "الرسالة المعروضة للعميل",
+      "candidateNote": "إشارة المراجعة ترشيح يلتقطه النظام وليست احتيالًا مؤكدًا.",
+      "empty": "قيّم مدفوعة لعرض القرار وأسبابه.",
+      "invalidAmount": "أدخل مبلغًا بحد أقصى منزلتين عشريتين",
+      "invalidNumber": "أدخل عددًا صحيحًا",
+      "required": "هذا الحقل مطلوب",
+      "errorTitle": "تعذّر تقييم المدفوعة"
+    },
+    "fraudMetrics": {
+      "title": "مقاييس الاحتيال",
+      "description": "إشارات النموذج خلال آخر 30 يومًا، منفصلة عما أكّده البشر فعليًا.",
+      "assessments": "التقييمات",
+      "approve": "موافق عليها",
+      "review": "أُرسلت للمراجعة",
+      "block": "محظورة",
+      "openQueue": "القائمة المفتوحة",
+      "decided": "محسومة",
+      "escalated": "مُصعَّدة",
+      "confirmedFraud": "احتيال مؤكد (بشري)",
+      "legitimate": "مشروعة (بشري)",
+      "falseAlarms": "إنذارات كاذبة",
+      "pendingReview": "بانتظار المراجعة",
+      "humanOnly": "تصرفات بشرية فقط",
+      "simulatedOnly": "تصرفات محاكاة (مستبعدة من مقاييس البشر)",
+      "precision": "الدقة عند المراجعة",
+      "confirmationRate": "معدل التأكيد",
+      "benchmarkTitle": "مرجع النموذج (اختبار زمني)",
+      "prAuc": "PR-AUC للاختبار",
+      "rocAuc": "ROC-AUC للاختبار",
+      "refitPrAuc": "PR-AUC بعد إعادة الضبط train+val",
+      "noScenarioPrAuc": "PR-AUC بدون سيناريو",
+      "caveat": "مدرَّب على محاكاة معايرة. device_is_new وميزات السرعة *_1h مولّدة من السيناريوهات، لذا رقم PR-AUC الرئيسي متفائل؛ استشهد برقم بدون سيناريو كتوقع للإنتاج.",
+      "oldestOpen": "أقدم عنصر مفتوح",
+      "hoursHint": "ساعات",
+      "errorTitle": "تعذّر تحميل مقاييس الاحتيال"
     }
   },
   "dashboardHome": {
@@ -2751,7 +3004,8 @@
       "empty": "لا توجد حركة محفظة في هذه الفترة.",
       "unavailable": "النشاط غير متاح حاليًا.",
       "chartLabel": "حركة الأموال اليومية",
-      "selectedSummary": "داخل {inflow} · خارج {outflow} · {entries} قيود"
+      "selectedSummary": "داخل {inflow} · خارج {outflow} · {entries} قيود",
+      "currency": "العملة"
     },
     "recent": {
       "viewAll": "عرض الكل"

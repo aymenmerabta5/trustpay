@@ -3,19 +3,22 @@
 import { useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { useForm, useStore } from "@tanstack/react-form";
+import { useAuth } from "@/hooks/use-auth";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { cancelTransfer, confirmTransfer, sendTransfer } from "./mutations";
 import { useTransfersT } from "./use-transfers-translations";
 import {
+  escrowAllowed,
   formatMinor,
   machineErrorCode,
   newIdempotencyKey,
   parseAmountToMinor,
+  sendErrorKey,
   transferErrorKey,
   type TransferItem,
 } from "./models";
 import { useInvalidateTransfers, useTransferHistory } from "./queries";
-import { shouldRotateSendKey } from "./send-retry";
+import { shouldRotateAttemptKey } from "./idempotency";
 
 type SendAction =
   | { kind: "send"; stepUpCompleted?: boolean }
@@ -25,6 +28,7 @@ type SendAction =
 export function useSendTransfer() {
   const t = useTransfersT();
   const router = useRouter();
+  const auth = useAuth();
   const invalidateTransfers = useInvalidateTransfers();
   const history = useTransferHistory();
   const [step, setStep] = useState<"details" | "review" | "done">("details");
@@ -46,6 +50,7 @@ export function useSendTransfer() {
     onSubmit: async () => undefined,
   });
   const values = useStore(form.store, (state) => state.values);
+  const isCrossCurrency = !escrowAllowed(values.currency, values.recipientCurrency);
 
   const mutation = useAuthOwnedMutation(
     async (action: SendAction) => {
@@ -61,7 +66,7 @@ export function useSendTransfer() {
             : {}),
           ...(values.note.trim() ? { note: values.note.trim() } : {}),
           idempotencyKey: idempotencyKeyRef.current,
-          ...(values.escrowHold ? { escrowHold: true } : {}),
+          ...(values.escrowHold && !isCrossCurrency ? { escrowHold: true } : {}),
           ...(action.stepUpCompleted ? { stepUpCompleted: true } : {}),
         });
         return { kind: "sent" as const, transfer };
@@ -92,11 +97,13 @@ export function useSendTransfer() {
           setStep("done");
         }
       },
-      onError: (error, _action, isCurrent) => {
-        if (!isCurrent()) return;
+      onError: (error, action, isCurrent) => {
+        if (!isCurrent() || action.kind !== "send") return;
         const code = machineErrorCode(error);
-        if (code !== "TRANSFER_CHALLENGE_REQUIRED") setChallengeOpen(false);
-        if (shouldRotateSendKey(code)) {
+        // A challenge rejection leaves the transfer pending under the same
+        // idempotency key, so reopen the step-up dialog instead of dead-ending.
+        setChallengeOpen(code === "TRANSFER_CHALLENGE_REQUIRED");
+        if (shouldRotateAttemptKey(code)) {
           idempotencyKeyRef.current = newIdempotencyKey("mobile-send");
         }
       },
@@ -105,15 +112,13 @@ export function useSendTransfer() {
 
   const errorCode = mutation.error ? machineErrorCode(mutation.error) : null;
   const errorKey = transferErrorKey(errorCode);
-  const displayedError = amountInvalid
-    ? t("errors.invalidAmount")
-    : recipientInvalid
-      ? t("errors.recipientRequired")
-      : errorKey
-        ? t(`errors.${errorKey}`)
-        : mutation.error
-          ? t("errors.generic")
-          : null;
+  const displayedErrorKey = sendErrorKey({
+    amountInvalid,
+    recipientInvalid,
+    errorKey,
+    hasError: mutation.error !== null,
+  });
+  const displayedError = !challengeOpen && displayedErrorKey ? t(displayedErrorKey) : null;
 
   const amountMinor = parseAmountToMinor(values.amount, values.currency);
 
@@ -135,12 +140,14 @@ export function useSendTransfer() {
       setRecipientCurrency: (value: string) => form.setFieldValue("recipientCurrency", value),
       note: values.note,
       setNote: (value: string) => form.setFieldValue("note", value),
-      escrowHold: values.escrowHold,
+      escrowHold: values.escrowHold && !isCrossCurrency,
       setEscrowHold: (value: boolean) => form.setFieldValue("escrowHold", value),
       amountMinor,
-      isCrossCurrency:
-        values.recipientCurrency !== "same" && values.recipientCurrency !== values.currency,
+      isCrossCurrency,
       formattedAmount: amountMinor !== null ? formatMinor(amountMinor, values.currency) : null,
+    },
+    auth: {
+      signedOut: !auth.isPending && !auth.isAuthenticated,
     },
     flow: {
       step,
@@ -165,6 +172,7 @@ export function useSendTransfer() {
       cancelChallenge: () => {
         setChallengeOpen(false);
         idempotencyKeyRef.current = newIdempotencyKey("mobile-send");
+        mutation.reset();
         setStep("details");
       },
       sendAnother: () => {

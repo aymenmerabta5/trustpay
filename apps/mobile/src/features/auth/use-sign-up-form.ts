@@ -4,6 +4,7 @@ import { useForm } from "@tanstack/react-form";
 import { createSignUpSchema } from "@/lib/auth-validation";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { signUpWithEmail } from "./mutations";
+import { markEmailRequestPending } from "./use-email-callback";
 import { useAuthIntent } from "./use-auth-intent";
 import { useAuthMethods } from "./use-auth-methods";
 import { useAuthNavigation } from "./use-auth-navigation";
@@ -39,7 +40,12 @@ export function useSignUpForm() {
           setError(t("signUp.genericError"));
           return;
         }
-        await navigation.afterSignUp(Boolean(result.data?.token), value.email);
+        const hasSession = Boolean(result.data?.token);
+        // Sign-up emails the verification link from the server, so register the
+        // pending handoff the callback route checks before trusting a cookie.
+        if (!hasSession) await markEmailRequestPending("verify-email");
+        if (!ticket.isCurrent()) return;
+        await navigation.afterSignUp(hasSession);
       } catch {
         if (ticket.isCurrent()) setError(t("signUp.genericError"));
       } finally {

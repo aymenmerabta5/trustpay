@@ -41,6 +41,7 @@ export function DisputeContributionForms({
             autoCorrect={false}
             keyboardType="url"
             maxLength={2048}
+            textAlign="left"
           />
           <Button
             disabled={flow.pending || evidenceForm.body.trim().length === 0}

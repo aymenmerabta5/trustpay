@@ -25,6 +25,7 @@ export function ShareLinkView({
         numberOfLines={compact ? 1 : 2}
         ellipsizeMode="middle"
         selectable
+        style={{ writingDirection: "ltr" }}
       >
         {link}
       </Text>

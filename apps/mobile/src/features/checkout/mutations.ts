@@ -19,10 +19,6 @@ function qrFields(input: CheckoutQrFields) {
   };
 }
 
-export function fetchPaymentLinkByToken(token: string): Promise<PaymentLinkItem> {
-  return orpcClient.payments.links.getPaymentLink({ linkId: token });
-}
-
 export function createPaymentLink(input: {
   title: string;
   description?: string;

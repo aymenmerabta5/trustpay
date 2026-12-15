@@ -101,7 +101,11 @@
     "open": "Open",
     "read": "Read",
     "markRead": "Mark read",
-    "enablePush": "Enable push notifications"
+    "enablePush": "Enable push notifications",
+    "pushEnabled": "Push notifications are enabled on this device.",
+    "pushBlocked": "Push notifications are blocked. Enable them in your device settings.",
+    "pushOpenSettings": "Open settings",
+    "pushFailed": "Push notifications could not be enabled."
   },
   "featureFlags": {
     "pending": "Working…",
@@ -1491,6 +1495,18 @@
       "invalidDescription": "This link is missing its payment code or the code isn't valid. Ask for a new link.",
       "continueToDashboard": "Go to dashboard",
       "shellNote": "This link opened the TrustPay shell. The full screen is wired by its owning slice."
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu",
+      "title": "Menu",
+      "account": "Account",
+      "theme": "Theme"
+    },
+    "routes": {
+      "contacts": "Contacts",
+      "scan": "Scan to pay",
+      "invoice": "Invoice"
     }
   },
   "biometric": {
@@ -1513,7 +1529,7 @@
       "pay": "Pay now",
       "paying": "Paying…",
       "paidTitle": "Payment complete",
-      "paidDescription": "This checkout is paid. Thank you.",
+      "paidDescription": "This checkout is paid. Your invoice is ready below.",
       "invoiceReady": "Invoice",
       "expiredTitle": "This link has expired",
       "closedTitle": "This link is closed",
@@ -1548,7 +1564,10 @@
       "invalid": "That does not look like a TrustPay payment link. Check the code and try again.",
       "signInTitle": "Sign in required",
       "signInDescription": "Paying from your wallet needs a TrustPay account. Sign in, then open the link again.",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "pasteFailed": "Could not read the clipboard. Paste the link manually.",
+      "clipboardEmpty": "Your clipboard is empty.",
+      "back": "Back"
     },
     "challenge": {
       "title": "Verification required",
@@ -1605,14 +1624,16 @@
       "unavailable": "Payment links could not be loaded.",
       "signInTitle": "Sign in to manage payment links",
       "signInDescription": "Payment links belong to your merchant account. Sign in to create and share them.",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "retry": "Retry"
     },
     "sessions": {
       "title": "Recent checkouts",
       "empty": "No checkout sessions yet.",
       "netLabel": "Merchant net",
       "invoiceLink": "View invoice",
-      "unavailable": "Checkout sessions could not be loaded."
+      "unavailable": "Checkout sessions could not be loaded.",
+      "retry": "Retry"
     },
     "invoice": {
       "title": "Purchase invoice",
@@ -1755,6 +1776,11 @@
       "notFound": "This dispute was not found.",
       "riskBlocked": "Risk policy blocked this action.",
       "resolutionFailed": "The resolution could not be posted. Check available balances and try again."
+    },
+    "auth": {
+      "signInRequired": "Sign in required",
+      "signInDescription": "Disputes are tied to your account and the payments you made.",
+      "signIn": "Sign in"
     }
   },
   "lifecycle": {
@@ -1829,7 +1855,13 @@
       "pending": "Pending"
     },
     "common": {
-      "retry": "Retry"
+      "retry": "Retry",
+      "loading": "Loading…"
+    },
+    "auth": {
+      "signInRequired": "Sign in required",
+      "signInDescription": "Recurring payments and refunds are tied to your account.",
+      "signIn": "Sign in"
     }
   },
   "merchantMobile": {
@@ -1972,7 +2004,10 @@
     "dialogs": {
       "cancel": "Cancel",
       "errorTitle": "Something went wrong"
-    }
+    },
+    "signInRequired": "Sign in required",
+    "signInRequiredDescription": "Sign in to manage your merchant profile, products, invoices and payouts.",
+    "signIn": "Sign in"
   },
   "profiles": {
     "identityTitle": "TrustPay identity",
@@ -2189,7 +2224,8 @@
       "alreadyPaid": "This request was already paid.",
       "requestExpired": "This request has expired.",
       "invalidAmount": "Enter a valid amount greater than zero.",
-      "recipientRequired": "Enter a recipient."
+      "recipientRequired": "Enter a recipient.",
+      "title": "Payment not sent"
     },
     "status": {
       "pending": "Pending",
@@ -2200,6 +2236,11 @@
       "paid": "Paid",
       "declined": "Declined",
       "expired": "Expired"
+    },
+    "auth": {
+      "title": "Sign in to continue",
+      "description": "Sign in to send money or request payments.",
+      "signIn": "Sign in"
     }
   },
   "wallet": {
@@ -2220,7 +2261,11 @@
     "recentActivityDescription": "Your latest simulated transactions.",
     "noActivity": "No activity yet",
     "noActivityDescription": "Top up your wallet to see your first transaction here.",
-    "viewAll": "View all transactions"
+    "viewAll": "View all transactions",
+    "signInRequired": "Sign in to open your wallet",
+    "signInRequiredDescription": "Your balances, bank accounts and transactions are private to your account.",
+    "signIn": "Sign in",
+    "createAccount": "Create account"
   },
   "topup": {
     "title": "Top up wallet",
@@ -2278,7 +2323,8 @@
     "loadMore": "Load more",
     "loadingMore": "Loading…",
     "unavailable": "Transactions unavailable",
-    "invalidDate": "Use a valid date (YYYY-MM-DD)."
+    "invalidDate": "Use a valid date (YYYY-MM-DD).",
+    "clearFilters": "Clear filters"
   },
   "detail": {
     "back": "Back to transactions",
@@ -2296,7 +2342,8 @@
     "unavailableDescription": "This transaction could not be loaded. It may belong to another account.",
     "transactionId": "Transaction ID",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "share": "Share"
   },
   "kinds": {
     "topup": "Top-up",
@@ -2323,7 +2370,7 @@
       "description": "Payments held, challenged or blocked by risk rules, awaiting an administrator decision.",
       "queueTitle": "Review queue",
       "empty": "No payments are waiting for review.",
-      "errorTitle": "Could not update the account lock",
+      "errorTitle": "Could not load the fraud queue",
       "subject": "Subject",
       "user": "User",
       "decision": "Risk decision",
@@ -2365,7 +2412,8 @@
       "lock": "Lock account",
       "unlock": "Unlock account",
       "lockedNotice": "Account locked.",
-      "unlockedNotice": "Account unlocked."
+      "unlockedNotice": "Account unlocked.",
+      "lockErrorTitle": "Could not update the account lock"
     },
     "rules": {
       "title": "Risk rules",
@@ -2544,7 +2592,15 @@
         "activeUsers": "Active users",
         "wallets": "Active wallets",
         "openDisputes": "Open disputes",
-        "pendingReview": "Pending review"
+        "pendingReview": "Pending review",
+        "volumeHint": "Completed transfers and checkout",
+        "feesHint": "Platform revenue in period",
+        "paymentsHint": "Transfers and checkout sessions",
+        "fraudHint": "Held, challenged or blocked",
+        "activeUsersHint": "Distinct actors in period",
+        "walletsHint": "Open user wallets",
+        "openDisputesHint": "Open or under review",
+        "pendingReviewHint": "Fraud queue awaiting a decision"
       },
       "riskMix": {
         "title": "Fraud mix",
@@ -2552,7 +2608,8 @@
         "challenge": "Challenge",
         "hold": "Hold",
         "block": "Block",
-        "pending": "{count} awaiting review"
+        "pending": "{count} awaiting review",
+        "empty": "No risk decisions in this period."
       },
       "disputes": {
         "title": "Dispute pipeline",
@@ -2560,38 +2617,60 @@
         "under_review": "Under review",
         "resolved": "Resolved",
         "withdrawn": "Withdrawn",
-        "total": "Total"
+        "total": "Total",
+        "openAction": "Open dispute desk"
       },
       "rules": {
         "title": "Top fraud rules",
         "empty": "No rule hits in this period.",
         "hits": "{count} hits",
         "hold": "{count} hold",
-        "block": "{count} block"
+        "block": "{count} block",
+        "manage": "Manage rules"
       },
       "currencyBook": {
         "title": "Currency book",
         "empty": "No currencies yet.",
         "balance": "Wallet float",
-        "held": "Held"
+        "held": "Held",
+        "description": "Volume, fees and wallet float by currency.",
+        "volume": "Volume",
+        "fees": "Fees"
       },
       "systemWallets": {
         "title": "System wallets",
-        "empty": "No system wallets configured."
+        "empty": "No system wallets configured.",
+        "description": "Clearing, fee revenue and escrow balances.",
+        "kinds": {
+          "clearing": "Clearing",
+          "fee_revenue": "Fee revenue",
+          "escrow": "Escrow",
+          "lab_funding": "Lab funding",
+          "system": "System"
+        }
       },
       "feed": {
         "riskTitle": "Recent risk events",
         "auditTitle": "Recent audit trail",
         "empty": "Nothing to show yet.",
         "score": "Score {score}",
-        "guest": "Guest"
+        "guest": "Guest",
+        "riskDescription": "Latest decisions from the fraud engine.",
+        "auditDescription": "Administrative and payment actions.",
+        "by": "by {name}",
+        "viewFraud": "Open fraud queue"
       },
       "trend": {
         "title": "Daily activity",
-        "empty": "No activity in this period."
+        "empty": "No activity in this period.",
+        "fees": "Fees",
+        "payments": "Payments",
+        "fraud": "Fraud"
       },
       "emptyTitle": "No metrics available",
-      "emptyDescription": "The analytics service returned no overview."
+      "emptyDescription": "The analytics service returned no overview.",
+      "badge": "Bank operations",
+      "updated": "Updated {time}"
     },
     "audit": {
       "title": "Audit log",
@@ -2728,6 +2807,180 @@
         "open": "Open / not final",
         "simulated": "Simulated disposition (not a human decision)"
       }
+    },
+    "console": {
+      "tabs": {
+        "alerts": "Risk alerts",
+        "scorer": "QR detector",
+        "queue": "Queue review",
+        "metrics": "Metrics"
+      }
+    },
+    "queue": {
+      "title": "Analyst queue",
+      "description": "QR payments flagged for review or blocked by the fraud model. A review flag is a candidate, not a confirmed fraud.",
+      "empty": "No flagged payments match this filter.",
+      "errorTitle": "Could not load the analyst queue",
+      "actionErrorTitle": "The queue action failed",
+      "selectHint": "Select a flagged payment to review it.",
+      "reviewTitle": "Case review",
+      "filterAll": "All",
+      "filterDecided": "Decided",
+      "filterEscalated": "Escalated",
+      "filterSimulated": "Simulated dispositions",
+      "status": {
+        "pending": "Pending",
+        "in_review": "In review",
+        "decided": "Decided",
+        "escalated": "Escalated",
+        "expired": "Expired"
+      },
+      "decision": {
+        "approve": "Approve",
+        "review": "Review",
+        "block": "Block"
+      },
+      "dispositionLabel": "Disposition",
+      "disposition": {
+        "confirmed_fraud": "Confirmed fraud",
+        "legitimate": "Legitimate",
+        "escalated": "Escalated"
+      },
+      "score": "Model score",
+      "priority": "Priority",
+      "txnId": "Payment",
+      "assignedTo": "Assigned to",
+      "unassigned": "Unassigned",
+      "slaDue": "SLA due",
+      "environment": "Environment",
+      "modelVersion": "Model",
+      "claim": "Claim",
+      "release": "Release",
+      "reopen": "Reopen",
+      "escalate": "Escalate",
+      "override": "Override",
+      "decide": "Record disposition",
+      "notesLabel": "Analyst note",
+      "notesPlaceholder": "What did you verify? Never paste card numbers, PINs or tokens.",
+      "reasonCodesLabel": "Reason codes",
+      "reasonCodesPlaceholder": "Comma-separated, e.g. RC_NEW_DEVICE, RC_VELOCITY_1H",
+      "simulatedLabel": "Simulated disposition",
+      "simulatedHint": "For demos only: recorded with source=simulated and excluded from human metrics.",
+      "decisionLogTitle": "Decision log",
+      "decisionLogEmpty": "No logged actions for this item yet.",
+      "actor": "Actor",
+      "occurredAt": "When",
+      "outcomeLabel": "Outcome",
+      "finalLabel": {
+        "confirmed": "Fraud confirmed by a human",
+        "legitimate": "Legitimate per a human",
+        "open": "Open / not final",
+        "simulated": "Simulated disposition (not a human decision)"
+      },
+      "action": {
+        "claim": "Claimed",
+        "assign": "Assigned",
+        "release": "Released",
+        "set_disposition": "Disposition set",
+        "escalate": "Escalated",
+        "reopen": "Reopened",
+        "override": "Overridden",
+        "expire": "Expired",
+        "import": "Flagged by model"
+      }
+    },
+    "scorer": {
+      "title": "QR payment detector",
+      "description": "Score a payment with the CatBoost fraud model and the transparent rules, then see the explained approve / review / block decision.",
+      "presetTitle": "Try a scenario",
+      "preset": {
+        "ordinary": "Ordinary payment",
+        "hardCase": "Hard case: small burst, new device",
+        "simSwap": "SIM-swap pattern",
+        "newMerchantBurst": "New device + merchant burst"
+      },
+      "channel": "Channel",
+      "channels": {
+        "tpe": "Terminal (TPE)",
+        "internet": "Internet",
+        "mobile": "Mobile",
+        "p2p": "P2P"
+      },
+      "amount": "Amount (DZD)",
+      "merchantWilaya": "Merchant wilaya",
+      "payerHomeWilaya": "Payer home wilaya",
+      "ipWilaya": "Connection wilaya (IP)",
+      "deviceOs": "Device OS",
+      "deviceOsValues": {
+        "android": "Android",
+        "ios": "iOS",
+        "feature_phone": "Feature phone"
+      },
+      "deviceAgeDays": "Device age (days)",
+      "failedPins": "Failed PINs (1h)",
+      "payerTxnCount": "Payer payments (1h)",
+      "deviceTxnCount": "Device payments (1h)",
+      "merchantTxnCount": "Merchant payments (1h)",
+      "qrPayload": "QR payload (optional)",
+      "qrSource": "QR source",
+      "qrSourceValues": {
+        "camera": "Camera",
+        "gallery": "Gallery",
+        "url": "URL"
+      },
+      "qrTitle": "QR verification",
+      "qrVerifiedMerchant": "Verified merchant",
+      "qrUnverifiedMerchant": "Unverified merchant",
+      "qrDynamic": "Dynamic QR",
+      "qrStatic": "Static QR",
+      "qrBoundAmount": "Bound amount",
+      "qrHardRejects": "Hard rejects",
+      "qrWarnings": "Warnings",
+      "submit": "Score payment",
+      "resultTitle": "Decision",
+      "decision": {
+        "approve": "Approve",
+        "review": "Review",
+        "block": "Block"
+      },
+      "score": "Fraud score",
+      "thresholds": "Review / block thresholds",
+      "reasonsTitle": "Main signals",
+      "customerMessage": "What the customer is told",
+      "candidateNote": "A review flag is a candidate caught by the system, not a confirmed fraud.",
+      "empty": "Score a payment to see the decision and its reasons.",
+      "invalidAmount": "Enter an amount with at most two decimals",
+      "invalidNumber": "Enter a whole number",
+      "required": "This field is required",
+      "errorTitle": "Could not score the payment"
+    },
+    "fraudMetrics": {
+      "title": "Fraud metrics",
+      "description": "Model flags over the last 30 days, separated from what a human actually confirmed.",
+      "assessments": "Assessments",
+      "approve": "Approved",
+      "review": "Sent to review",
+      "block": "Blocked",
+      "openQueue": "Open queue",
+      "decided": "Decided",
+      "escalated": "Escalated",
+      "confirmedFraud": "Confirmed fraud (human)",
+      "legitimate": "Legitimate (human)",
+      "falseAlarms": "False alarms",
+      "pendingReview": "Pending review",
+      "humanOnly": "Human dispositions only",
+      "simulatedOnly": "Simulated dispositions (excluded from human metrics)",
+      "precision": "Precision at review",
+      "confirmationRate": "Confirmation rate",
+      "benchmarkTitle": "Model benchmark (time-split test)",
+      "prAuc": "Test PR-AUC",
+      "rocAuc": "Test ROC-AUC",
+      "refitPrAuc": "Refit train+val PR-AUC",
+      "noScenarioPrAuc": "No-scenario ablation PR-AUC",
+      "caveat": "Trained on a calibrated simulation. device_is_new and the *_1h velocity features are scenario-generated, so the headline PR-AUC is optimistic; quote the no-scenario number as the production expectation.",
+      "oldestOpen": "Oldest open item",
+      "hoursHint": "hours",
+      "errorTitle": "Could not load fraud metrics"
     }
   },
   "dashboardHome": {
@@ -2751,7 +3004,8 @@
       "empty": "No wallet activity in this period.",
       "unavailable": "Activity is unavailable right now.",
       "chartLabel": "Daily money movement",
-      "selectedSummary": "In {inflow} · Out {outflow} · {entries} entries"
+      "selectedSummary": "In {inflow} · Out {outflow} · {entries} entries",
+      "currency": "Currency"
     },
     "recent": {
       "viewAll": "View all"

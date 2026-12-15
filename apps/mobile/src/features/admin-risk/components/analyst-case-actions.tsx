@@ -115,7 +115,7 @@ export function AnalystCaseActions({
           onChangeText={onReasonCodesChange}
           placeholder={t("analystQueue.reasonCodesPlaceholder")}
           autoCapitalize="characters"
-          maxLength={400}
+          maxLength={300}
           editable={!pending}
         />
       </FormField>

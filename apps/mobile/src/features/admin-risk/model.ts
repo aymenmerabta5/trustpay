@@ -87,6 +87,11 @@ export function formatRiskAmount(snapshot: RiskAmountSnapshot, locale: string): 
   return formatAmountMinor(snapshot.amountMinor, snapshot.currency, locale);
 }
 
+/** Cost-model values are major-unit DZD; render them like the web console. */
+export function formatDzdMajor(amountDzd: number, locale: string): string {
+  return formatRiskAmount({ amountMinor: Math.round(amountDzd * 100), currency: "DZD" }, locale);
+}
+
 export function formatEventTime(iso: string, locale: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -155,4 +160,139 @@ export function ruleToEditorValues(rule: RiskRule): RuleEditorValues {
 
 export function blacklistEntryKey(entry: BlacklistEntry): string {
   return `${entry.kind}:${entry.value}`;
+}
+
+export function queueStatusKey(value: string): AdminNativeKey {
+  switch (value) {
+    case "in_review":
+      return "queue.status.in_review";
+    case "decided":
+      return "queue.status.decided";
+    case "escalated":
+      return "queue.status.escalated";
+    case "expired":
+      return "queue.status.expired";
+    default:
+      return "queue.status.pending";
+  }
+}
+
+export function queueDecisionKey(value: string): AdminNativeKey {
+  switch (value) {
+    case "block":
+      return "queue.decision.block";
+    case "review":
+      return "queue.decision.review";
+    default:
+      return "queue.decision.approve";
+  }
+}
+
+export function dispositionKey(value: string): AdminNativeKey {
+  switch (value) {
+    case "confirmed_fraud":
+      return "queue.disposition.confirmed_fraud";
+    case "escalated":
+      return "queue.disposition.escalated";
+    default:
+      return "queue.disposition.legitimate";
+  }
+}
+
+export function queueActionKey(value: string): AdminNativeKey {
+  switch (value) {
+    case "claim":
+      return "queue.action.claim";
+    case "assign":
+      return "queue.action.assign";
+    case "release":
+      return "queue.action.release";
+    case "set_disposition":
+      return "queue.action.set_disposition";
+    case "escalate":
+      return "queue.action.escalate";
+    case "reopen":
+      return "queue.action.reopen";
+    case "override":
+      return "queue.action.override";
+    case "expire":
+      return "queue.action.expire";
+    default:
+      return "queue.action.import";
+  }
+}
+
+export function scorerDecisionKey(value: string): AdminNativeKey {
+  switch (value) {
+    case "block":
+      return "scorer.decision.block";
+    case "review":
+      return "scorer.decision.review";
+    default:
+      return "scorer.decision.approve";
+  }
+}
+
+/** Internal cost-sensitive action -> console label (challenge/hold/review are step-ups). */
+export function costActionKey(action: string | null): AdminNativeKey {
+  switch (action) {
+    case "approve":
+      return "analystQueue.costActions.approve";
+    case "challenge":
+      return "analystQueue.costActions.challenge";
+    case "hold":
+      return "analystQueue.costActions.hold";
+    case "block":
+      return "analystQueue.costActions.block";
+    default:
+      return "analystQueue.costActions.review";
+  }
+}
+
+export function amountBandKey(band: string | null): AdminNativeKey {
+  switch (band) {
+    case "micro":
+      return "analystQueue.costBands.micro";
+    case "low":
+      return "analystQueue.costBands.low";
+    case "medium":
+      return "analystQueue.costBands.medium";
+    case "high":
+      return "analystQueue.costBands.high";
+    case "very_high":
+      return "analystQueue.costBands.very_high";
+    default:
+      return "analystQueue.costBands.unknown";
+  }
+}
+
+export function costItemKey(item: string): AdminNativeKey {
+  switch (item) {
+    case "review":
+      return "analystQueue.costItems.review";
+    case "challenge":
+      return "analystQueue.costItems.challenge";
+    case "hold":
+      return "analystQueue.costItems.hold";
+    case "block":
+      return "analystQueue.costItems.block";
+    default:
+      return "analystQueue.costItems.approve";
+  }
+}
+
+/** Console locale (e.g. "ar-DZ") -> customer safety copy locale. */
+export function safetyLocaleOf(locale: string): "en" | "fr" | "ar" {
+  const base = locale.trim().toLowerCase().split("-")[0];
+  if (base === "fr") return "fr";
+  if (base === "ar") return "ar";
+  return "en";
+}
+
+export function parseReasonCodes(raw: string): string[] | undefined {
+  const codes = raw
+    .split(",")
+    .map((code) => code.trim())
+    .filter(Boolean);
+  return codes.length > 0 ? codes : undefined;
 }

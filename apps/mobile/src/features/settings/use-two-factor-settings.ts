@@ -7,7 +7,8 @@ import { useTwoFactorMutation } from "./mutations";
 
 export function useTwoFactorSettings() {
   const t = useSurfaceTranslations("settings");
-  const serverEnabled = useSettingsIdentityQuery().twoFactorEnabled;
+  const identity = useSettingsIdentityQuery();
+  const serverEnabled = identity.twoFactorEnabled;
   const prepare = useTwoFactorMutation();
   const complete = useTwoFactorMutation();
   const enabled =
@@ -36,6 +37,7 @@ export function useTwoFactorSettings() {
       verifyForm.reset();
       enableForm.reset();
       prepare.reset();
+      void identity.refresh();
     },
   });
   const disableForm = useAppForm({
@@ -50,6 +52,7 @@ export function useTwoFactorSettings() {
       if (result.status !== "success" || !result.isCurrent()) return;
       disableForm.reset();
       prepare.reset();
+      void identity.refresh();
     },
   });
   return {

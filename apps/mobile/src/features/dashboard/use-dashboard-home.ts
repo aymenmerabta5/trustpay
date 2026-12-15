@@ -18,9 +18,17 @@ export function useDashboardHome() {
   const identity = useDashboardIdentity();
   const [range, setRangeState] = React.useState<DashboardRange>(30);
   const [selectedChunkKey, setSelectedChunkKey] = React.useState<string | null>(null);
+  const [selectedCurrency, setSelectedCurrencyState] = React.useState<string | undefined>(
+    undefined,
+  );
 
   const summary = useWalletSummary();
-  const primaryCurrency = summary.data?.wallets[0]?.currency;
+  const currencies = React.useMemo(
+    () => [...new Set(summary.data?.wallets.map((wallet) => wallet.currency) ?? [])],
+    [summary.data],
+  );
+  const primaryCurrency =
+    selectedCurrency && currencies.includes(selectedCurrency) ? selectedCurrency : currencies[0];
   const activity = useDashboardActivity(range, primaryCurrency);
   const history = useHistory({}, 6);
 
@@ -56,12 +64,18 @@ export function useDashboardHome() {
       pending: activity.isPending,
       error: Boolean(activity.error),
       currency: activity.data?.currency ?? primaryCurrency ?? "USD",
+      selectedCurrency: primaryCurrency ?? "USD",
+      currencies,
       range,
       chunks,
       selectedChunk,
       setRange: (nextRange: DashboardRange) => {
         setSelectedChunkKey(null);
         setRangeState(nextRange);
+      },
+      setCurrency: (currency: string) => {
+        setSelectedChunkKey(null);
+        setSelectedCurrencyState(currency);
       },
       selectChunk: (key: string) =>
         setSelectedChunkKey((current) => (current === key ? null : key)),

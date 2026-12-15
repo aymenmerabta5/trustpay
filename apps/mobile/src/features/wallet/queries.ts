@@ -4,6 +4,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/use-auth";
 import { orpcClient } from "@/lib/orpc";
 import { authScopedQueryKey, currentQueryAuthScope, type QueryAuthScope } from "@/lib/query-client";
 
@@ -95,6 +96,16 @@ function scopedKey(queryClient: QueryClient, parts: readonly string[]) {
 
 function enabledFor(queryClient: QueryClient): boolean {
   return currentQueryAuthScope(queryClient) !== null;
+}
+
+/**
+ * Session gate for the wallet surfaces. The wallet queries stay disabled while
+ * signed out, so views must branch on this instead of rendering a permanent
+ * pending skeleton.
+ */
+export function useWalletSessionState() {
+  const { user, isPending, error } = useAuth();
+  return { signedIn: Boolean(user), isPending, error: error ? true : false };
 }
 
 export function useWalletSummary() {
@@ -191,6 +202,7 @@ export async function invalidateWalletQueries(queryClient: QueryClient): Promise
     ["bank-accounts"],
     ["holds"],
     ["history"],
+    ["activity"],
   ];
   await Promise.all(
     partsList.map((parts) =>

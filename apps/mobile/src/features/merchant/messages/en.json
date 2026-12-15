@@ -5,6 +5,9 @@
     "unavailable": "Merchant unavailable",
     "unavailableDescription": "Your merchant data could not be loaded. Please try again.",
     "retry": "Retry",
+    "signInRequired": "Sign in required",
+    "signInRequiredDescription": "Sign in to manage your merchant profile, products, invoices and payouts.",
+    "signIn": "Sign in",
     "onboarding": {
       "title": "Become a merchant",
       "description": "Create your business profile to sell products, issue invoices and receive payouts.",

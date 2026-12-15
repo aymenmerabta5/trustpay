@@ -33,6 +33,7 @@ export function RecurringForm({
           accessibilityLabel={t("recurring.merchantLabel")}
           autoCapitalize="none"
           autoCorrect={false}
+          textAlign="left"
         />
         <Text className="text-sm font-medium">{t("recurring.amountLabel")}</Text>
         <Input
@@ -42,9 +43,12 @@ export function RecurringForm({
           accessibilityLabel={t("recurring.amountLabel")}
           keyboardType="decimal-pad"
           maxLength={24}
+          textAlign="left"
         />
         {form.formattedAmount ? (
-          <Text className="text-sm text-muted-foreground">{form.formattedAmount}</Text>
+          <Text className="text-sm text-muted-foreground" style={{ writingDirection: "ltr" }}>
+            {form.formattedAmount}
+          </Text>
         ) : null}
         <Text className="text-sm font-medium">{t("recurring.currencyLabel")}</Text>
         <View className="flex-row flex-wrap gap-2">
@@ -75,7 +79,7 @@ export function RecurringForm({
           ))}
         </View>
         <Button
-          disabled={pending}
+          disabled={pending || !form.merchantId.trim() || !form.amount.trim()}
           isLoading={pending}
           accessibilityLabel={t("recurring.create")}
           onPress={onCreate}

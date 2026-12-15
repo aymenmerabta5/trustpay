@@ -101,7 +101,11 @@
     "open": "Ouvrir",
     "read": "Lue",
     "markRead": "Marquer comme lue",
-    "enablePush": "Activer les notifications push"
+    "enablePush": "Activer les notifications push",
+    "pushEnabled": "Les notifications push sont activées sur cet appareil.",
+    "pushBlocked": "Les notifications push sont bloquées. Activez-les dans les réglages de l’appareil.",
+    "pushOpenSettings": "Ouvrir les réglages",
+    "pushFailed": "Impossible d’activer les notifications push."
   },
   "featureFlags": {
     "pending": "Opération en cours…",
@@ -1491,6 +1495,18 @@
       "invalidDescription": "Il manque le code de paiement à ce lien ou le code n'est pas valide. Demandez un nouveau lien.",
       "continueToDashboard": "Aller au tableau de bord",
       "shellNote": "Ce lien a ouvert le shell TrustPay. L'écran complet est branché par son module propriétaire."
+    },
+    "menu": {
+      "open": "Ouvrir le menu",
+      "close": "Fermer le menu",
+      "title": "Menu",
+      "account": "Compte",
+      "theme": "Thème"
+    },
+    "routes": {
+      "contacts": "Contacts",
+      "scan": "Scanner pour payer",
+      "invoice": "Facture"
     }
   },
   "biometric": {
@@ -1513,7 +1529,7 @@
       "pay": "Payer maintenant",
       "paying": "Paiement…",
       "paidTitle": "Paiement terminé",
-      "paidDescription": "Ce paiement est réglé. Merci.",
+      "paidDescription": "Ce paiement est réglé. Votre facture est prête ci-dessous.",
       "invoiceReady": "Facture",
       "expiredTitle": "Ce lien a expiré",
       "closedTitle": "Ce lien est fermé",
@@ -1548,7 +1564,10 @@
       "invalid": "Cela ne ressemble pas à un lien de paiement TrustPay. Vérifiez le code et réessayez.",
       "signInTitle": "Connexion requise",
       "signInDescription": "Payer depuis votre portefeuille nécessite un compte TrustPay. Connectez-vous, puis rouvrez le lien.",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "pasteFailed": "Impossible de lire le presse-papiers. Collez le lien manuellement.",
+      "clipboardEmpty": "Votre presse-papiers est vide.",
+      "back": "Retour"
     },
     "challenge": {
       "title": "Vérification requise",
@@ -1605,14 +1624,16 @@
       "unavailable": "Impossible de charger les liens de paiement.",
       "signInTitle": "Connectez-vous pour gérer vos liens de paiement",
       "signInDescription": "Les liens de paiement appartiennent à votre compte marchand. Connectez-vous pour les créer et les partager.",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "retry": "Réessayer"
     },
     "sessions": {
       "title": "Paiements récents",
       "empty": "Aucune session de paiement pour le moment.",
       "netLabel": "Net marchand",
       "invoiceLink": "Voir la facture",
-      "unavailable": "Impossible de charger les sessions de paiement."
+      "unavailable": "Impossible de charger les sessions de paiement.",
+      "retry": "Réessayer"
     },
     "invoice": {
       "title": "Facture d'achat",
@@ -1755,6 +1776,11 @@
       "notFound": "Ce litige est introuvable.",
       "riskBlocked": "La politique de risque a bloqué cette action.",
       "resolutionFailed": "La résolution n'a pas pu être comptabilisée. Vérifiez les soldes disponibles et réessayez."
+    },
+    "auth": {
+      "signInRequired": "Connexion requise",
+      "signInDescription": "Les litiges sont liés à votre compte et aux paiements que vous avez effectués.",
+      "signIn": "Se connecter"
     }
   },
   "lifecycle": {
@@ -1829,7 +1855,13 @@
       "pending": "En attente"
     },
     "common": {
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "loading": "Chargement…"
+    },
+    "auth": {
+      "signInRequired": "Connexion requise",
+      "signInDescription": "Les paiements récurrents et les remboursements sont liés à votre compte.",
+      "signIn": "Se connecter"
     }
   },
   "merchantMobile": {
@@ -1972,7 +2004,10 @@
     "dialogs": {
       "cancel": "Annuler",
       "errorTitle": "Quelque chose s'est mal passé"
-    }
+    },
+    "signInRequired": "Connexion requise",
+    "signInRequiredDescription": "Connectez-vous pour gérer votre profil marchand, vos produits, vos factures et vos versements.",
+    "signIn": "Se connecter"
   },
   "profiles": {
     "identityTitle": "Identité TrustPay",
@@ -2189,7 +2224,8 @@
       "alreadyPaid": "Cette demande a déjà été payée.",
       "requestExpired": "Cette demande a expiré.",
       "invalidAmount": "Saisissez un montant valide supérieur à zéro.",
-      "recipientRequired": "Saisissez un destinataire."
+      "recipientRequired": "Saisissez un destinataire.",
+      "title": "Paiement non envoyé"
     },
     "status": {
       "pending": "En attente",
@@ -2200,6 +2236,11 @@
       "paid": "Payé",
       "declined": "Refusé",
       "expired": "Expiré"
+    },
+    "auth": {
+      "title": "Connectez-vous pour continuer",
+      "description": "Connectez-vous pour envoyer de l'argent ou demander des paiements.",
+      "signIn": "Se connecter"
     }
   },
   "wallet": {
@@ -2220,7 +2261,11 @@
     "recentActivityDescription": "Vos dernières transactions simulées.",
     "noActivity": "Aucune activité",
     "noActivityDescription": "Rechargez votre portefeuille pour voir votre première transaction ici.",
-    "viewAll": "Voir toutes les transactions"
+    "viewAll": "Voir toutes les transactions",
+    "signInRequired": "Connectez-vous pour ouvrir votre portefeuille",
+    "signInRequiredDescription": "Vos soldes, comptes bancaires et transactions sont privés et liés à votre compte.",
+    "signIn": "Se connecter",
+    "createAccount": "Créer un compte"
   },
   "topup": {
     "title": "Recharger le portefeuille",
@@ -2278,7 +2323,8 @@
     "loadMore": "Charger plus",
     "loadingMore": "Chargement…",
     "unavailable": "Transactions indisponibles",
-    "invalidDate": "Utilisez une date valide (AAAA-MM-JJ)."
+    "invalidDate": "Utilisez une date valide (AAAA-MM-JJ).",
+    "clearFilters": "Effacer les filtres"
   },
   "detail": {
     "back": "Retour aux transactions",
@@ -2296,7 +2342,8 @@
     "unavailableDescription": "Cette transaction n'a pas pu être chargée. Elle appartient peut-être à un autre compte.",
     "transactionId": "Identifiant de transaction",
     "copy": "Copier",
-    "copied": "Copié"
+    "copied": "Copié",
+    "share": "Partager"
   },
   "kinds": {
     "topup": "Recharge",
@@ -2323,7 +2370,7 @@
       "description": "Paiements retenus, contestés ou bloqués par les règles de risque, en attente d'une décision d'administrateur.",
       "queueTitle": "File de revue",
       "empty": "Aucun paiement n'attend de revue.",
-      "errorTitle": "Impossible de mettre à jour le verrouillage du compte",
+      "errorTitle": "Impossible de charger la file anti-fraude",
       "subject": "Objet",
       "user": "Utilisateur",
       "decision": "Décision de risque",
@@ -2365,7 +2412,8 @@
       "lock": "Verrouiller le compte",
       "unlock": "Déverrouiller le compte",
       "lockedNotice": "Compte verrouillé.",
-      "unlockedNotice": "Compte déverrouillé."
+      "unlockedNotice": "Compte déverrouillé.",
+      "lockErrorTitle": "Impossible de mettre à jour le verrouillage du compte"
     },
     "rules": {
       "title": "Règles de risque",
@@ -2544,7 +2592,15 @@
         "activeUsers": "Utilisateurs actifs",
         "wallets": "Portefeuilles actifs",
         "openDisputes": "Litiges ouverts",
-        "pendingReview": "En attente de revue"
+        "pendingReview": "En attente de revue",
+        "volumeHint": "Virements et paiements terminés",
+        "feesHint": "Revenus de la plateforme sur la période",
+        "paymentsHint": "Virements et sessions de paiement",
+        "fraudHint": "Retenus, contestés ou bloqués",
+        "activeUsersHint": "Acteurs distincts sur la période",
+        "walletsHint": "Portefeuilles utilisateurs ouverts",
+        "openDisputesHint": "Ouverts ou en cours d'examen",
+        "pendingReviewHint": "File de fraude en attente de décision"
       },
       "riskMix": {
         "title": "Répartition des fraudes",
@@ -2552,7 +2608,8 @@
         "challenge": "Contester",
         "hold": "Retenir",
         "block": "Bloquer",
-        "pending": "{count} en attente de revue"
+        "pending": "{count} en attente de revue",
+        "empty": "Aucune décision de risque sur cette période."
       },
       "disputes": {
         "title": "Pipeline des litiges",
@@ -2560,38 +2617,60 @@
         "under_review": "En cours d'examen",
         "resolved": "Résolus",
         "withdrawn": "Retirés",
-        "total": "Total"
+        "total": "Total",
+        "openAction": "Ouvrir le bureau des litiges"
       },
       "rules": {
         "title": "Principales règles de fraude",
         "empty": "Aucun déclenchement de règle sur cette période.",
         "hits": "{count} déclenchements",
         "hold": "{count} retenues",
-        "block": "{count} bloquées"
+        "block": "{count} bloquées",
+        "manage": "Gérer les règles"
       },
       "currencyBook": {
         "title": "Livre des devises",
         "empty": "Aucune devise pour le moment.",
         "balance": "Encours des portefeuilles",
-        "held": "Retenu"
+        "held": "Retenu",
+        "description": "Volume, frais et encours des portefeuilles par devise.",
+        "volume": "Volume",
+        "fees": "Frais"
       },
       "systemWallets": {
         "title": "Portefeuilles système",
-        "empty": "Aucun portefeuille système configuré."
+        "empty": "Aucun portefeuille système configuré.",
+        "description": "Soldes de compensation, revenus de frais et séquestre.",
+        "kinds": {
+          "clearing": "Compensation",
+          "fee_revenue": "Revenus de frais",
+          "escrow": "Séquestre",
+          "lab_funding": "Financement labo",
+          "system": "Système"
+        }
       },
       "feed": {
         "riskTitle": "Événements de risque récents",
         "auditTitle": "Piste d'audit récente",
         "empty": "Rien à afficher pour le moment.",
         "score": "Score {score}",
-        "guest": "Invité"
+        "guest": "Invité",
+        "riskDescription": "Dernières décisions du moteur anti-fraude.",
+        "auditDescription": "Actions administratives et de paiement.",
+        "by": "par {name}",
+        "viewFraud": "Ouvrir la file anti-fraude"
       },
       "trend": {
         "title": "Activité quotidienne",
-        "empty": "Aucune activité sur cette période."
+        "empty": "Aucune activité sur cette période.",
+        "fees": "Frais",
+        "payments": "Paiements",
+        "fraud": "Fraude"
       },
       "emptyTitle": "Aucune métrique disponible",
-      "emptyDescription": "Le service d'analyse n'a renvoyé aucune vue d'ensemble."
+      "emptyDescription": "Le service d'analyse n'a renvoyé aucune vue d'ensemble.",
+      "badge": "Opérations bancaires",
+      "updated": "Mis à jour {time}"
     },
     "audit": {
       "title": "Journal d'audit",
@@ -2728,6 +2807,180 @@
         "open": "Ouvert / non final",
         "simulated": "Décision simulée (pas une décision humaine)"
       }
+    },
+    "console": {
+      "tabs": {
+        "alerts": "Alertes de risque",
+        "scorer": "Détecteur QR",
+        "queue": "Revue de la file",
+        "metrics": "Métriques"
+      }
+    },
+    "queue": {
+      "title": "File d'analyse",
+      "description": "Paiements QR signalés pour revue ou bloqués par le modèle de fraude. Un signalement est un candidat, pas une fraude confirmée.",
+      "empty": "Aucun paiement signalé ne correspond à ce filtre.",
+      "errorTitle": "Impossible de charger la file d'analyse",
+      "actionErrorTitle": "L'action sur la file a échoué",
+      "selectHint": "Sélectionnez un paiement signalé pour le traiter.",
+      "reviewTitle": "Revue du dossier",
+      "filterAll": "Tous",
+      "filterDecided": "Décidés",
+      "filterEscalated": "Escaladés",
+      "filterSimulated": "Dispositions simulées",
+      "status": {
+        "pending": "En attente",
+        "in_review": "En revue",
+        "decided": "Décidé",
+        "escalated": "Escaladé",
+        "expired": "Expiré"
+      },
+      "decision": {
+        "approve": "Approuver",
+        "review": "Revue",
+        "block": "Bloquer"
+      },
+      "dispositionLabel": "Disposition",
+      "disposition": {
+        "confirmed_fraud": "Fraude confirmée",
+        "legitimate": "Légitime",
+        "escalated": "Escaladé"
+      },
+      "score": "Score du modèle",
+      "priority": "Priorité",
+      "txnId": "Paiement",
+      "assignedTo": "Assigné à",
+      "unassigned": "Non assigné",
+      "slaDue": "Échéance SLA",
+      "environment": "Environnement",
+      "modelVersion": "Modèle",
+      "claim": "Prendre en charge",
+      "release": "Libérer",
+      "reopen": "Rouvrir",
+      "escalate": "Escalader",
+      "override": "Outrepasser",
+      "decide": "Enregistrer la disposition",
+      "notesLabel": "Note de l'analyste",
+      "notesPlaceholder": "Qu'avez-vous vérifié ? Ne collez jamais de numéros de carte, codes PIN ou jetons.",
+      "reasonCodesLabel": "Codes de motif",
+      "reasonCodesPlaceholder": "Séparés par des virgules, ex. RC_NEW_DEVICE, RC_VELOCITY_1H",
+      "simulatedLabel": "Disposition simulée",
+      "simulatedHint": "Pour les démos uniquement : enregistrée avec source=simulated et exclue des métriques humaines.",
+      "decisionLogTitle": "Journal des décisions",
+      "decisionLogEmpty": "Aucune action enregistrée pour cet élément.",
+      "actor": "Acteur",
+      "occurredAt": "Date",
+      "outcomeLabel": "Résultat",
+      "finalLabel": {
+        "confirmed": "Fraude confirmée par un humain",
+        "legitimate": "Légitime selon un humain",
+        "open": "Ouvert / non final",
+        "simulated": "Disposition simulée (pas une décision humaine)"
+      },
+      "action": {
+        "claim": "Prise en charge",
+        "assign": "Assigné",
+        "release": "Libéré",
+        "set_disposition": "Disposition définie",
+        "escalate": "Escaladé",
+        "reopen": "Rouvert",
+        "override": "Outrepassé",
+        "expire": "Expiré",
+        "import": "Signalé par le modèle"
+      }
+    },
+    "scorer": {
+      "title": "Détecteur de paiement QR",
+      "description": "Évaluez un paiement avec le modèle de fraude CatBoost et les règles transparentes, puis consultez la décision expliquée approuver / revue / bloquer.",
+      "presetTitle": "Essayez un scénario",
+      "preset": {
+        "ordinary": "Paiement ordinaire",
+        "hardCase": "Cas difficile : petite rafale, nouvel appareil",
+        "simSwap": "Schéma de SIM-swap",
+        "newMerchantBurst": "Nouvel appareil + rafale marchand"
+      },
+      "channel": "Canal",
+      "channels": {
+        "tpe": "Terminal (TPE)",
+        "internet": "Internet",
+        "mobile": "Mobile",
+        "p2p": "P2P"
+      },
+      "amount": "Montant (DZD)",
+      "merchantWilaya": "Wilaya du marchand",
+      "payerHomeWilaya": "Wilaya de résidence du payeur",
+      "ipWilaya": "Wilaya de connexion (IP)",
+      "deviceOs": "Système de l'appareil",
+      "deviceOsValues": {
+        "android": "Android",
+        "ios": "iOS",
+        "feature_phone": "Téléphone simple"
+      },
+      "deviceAgeDays": "Âge de l'appareil (jours)",
+      "failedPins": "PIN échoués (1 h)",
+      "payerTxnCount": "Paiements du payeur (1 h)",
+      "deviceTxnCount": "Paiements de l'appareil (1 h)",
+      "merchantTxnCount": "Paiements du marchand (1 h)",
+      "qrPayload": "Contenu QR (optionnel)",
+      "qrSource": "Source du QR",
+      "qrSourceValues": {
+        "camera": "Caméra",
+        "gallery": "Galerie",
+        "url": "URL"
+      },
+      "qrTitle": "Vérification du QR",
+      "qrVerifiedMerchant": "Marchand vérifié",
+      "qrUnverifiedMerchant": "Marchand non vérifié",
+      "qrDynamic": "QR dynamique",
+      "qrStatic": "QR statique",
+      "qrBoundAmount": "Montant lié",
+      "qrHardRejects": "Rejets fermes",
+      "qrWarnings": "Avertissements",
+      "submit": "Évaluer le paiement",
+      "resultTitle": "Décision",
+      "decision": {
+        "approve": "Approuver",
+        "review": "Revue",
+        "block": "Bloquer"
+      },
+      "score": "Score de fraude",
+      "thresholds": "Seuils revue / blocage",
+      "reasonsTitle": "Principaux signaux",
+      "customerMessage": "Message affiché au client",
+      "candidateNote": "Un signalement de revue est un candidat détecté par le système, pas une fraude confirmée.",
+      "empty": "Évaluez un paiement pour voir la décision et ses raisons.",
+      "invalidAmount": "Saisissez un montant avec au plus deux décimales",
+      "invalidNumber": "Saisissez un nombre entier",
+      "required": "Ce champ est requis",
+      "errorTitle": "Impossible d'évaluer le paiement"
+    },
+    "fraudMetrics": {
+      "title": "Métriques de fraude",
+      "description": "Signalements du modèle sur les 30 derniers jours, séparés de ce qu'un humain a réellement confirmé.",
+      "assessments": "Évaluations",
+      "approve": "Approuvés",
+      "review": "Envoyés en revue",
+      "block": "Bloqués",
+      "openQueue": "File ouverte",
+      "decided": "Décidés",
+      "escalated": "Escaladés",
+      "confirmedFraud": "Fraude confirmée (humain)",
+      "legitimate": "Légitime (humain)",
+      "falseAlarms": "Fausses alertes",
+      "pendingReview": "En attente de revue",
+      "humanOnly": "Dispositions humaines uniquement",
+      "simulatedOnly": "Dispositions simulées (exclues des métriques humaines)",
+      "precision": "Précision à la revue",
+      "confirmationRate": "Taux de confirmation",
+      "benchmarkTitle": "Référence du modèle (test temporel)",
+      "prAuc": "PR-AUC de test",
+      "rocAuc": "ROC-AUC de test",
+      "refitPrAuc": "PR-AUC réajusté train+val",
+      "noScenarioPrAuc": "PR-AUC ablation sans scénario",
+      "caveat": "Entraîné sur une simulation calibrée. device_is_new et les variables de vélocité *_1h sont générées par scénario, donc la PR-AUC affichée est optimiste ; citez la valeur sans scénario comme attente en production.",
+      "oldestOpen": "Plus ancien élément ouvert",
+      "hoursHint": "heures",
+      "errorTitle": "Impossible de charger les métriques de fraude"
     }
   },
   "dashboardHome": {
@@ -2751,7 +3004,8 @@
       "empty": "Aucune activité de portefeuille sur cette période.",
       "unavailable": "L'activité est indisponible pour le moment.",
       "chartLabel": "Mouvements d'argent quotidiens",
-      "selectedSummary": "Entrées {inflow} · Sorties {outflow} · {entries} écritures"
+      "selectedSummary": "Entrées {inflow} · Sorties {outflow} · {entries} écritures",
+      "currency": "Devise"
     },
     "recent": {
       "viewAll": "Tout voir"

@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Text } from "@/components/ui/text";
@@ -18,6 +19,7 @@ import { SignedOutState } from "./components/signed-out-state";
 
 export function DashboardScreen(): React.JSX.Element {
   const model = useDashboardHome();
+  const insets = useSafeAreaInsets();
   const dashboardT = useTranslations("dashboard");
   const errorsT = useTranslations("errors");
   const { identity, activity, summary, history, navigation } = model;
@@ -29,6 +31,7 @@ export function DashboardScreen(): React.JSX.Element {
     <ScrollView
       className="flex-1 bg-background"
       refreshControl={<RefreshControl refreshing={model.refreshing} onRefresh={model.refresh} />}
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
     >
       <View className="gap-4 p-5">
         <View className="flex-row items-center justify-between gap-2">
@@ -71,12 +74,15 @@ export function DashboardScreen(): React.JSX.Element {
           pending={activity.pending}
           error={activity.error}
           currency={activity.currency}
+          selectedCurrency={activity.selectedCurrency}
+          currencies={activity.currencies}
           range={activity.range}
           chunks={activity.chunks}
           selectedChunk={activity.selectedChunk}
           locale={model.locale}
           t={model.t}
           onRangeChange={activity.setRange}
+          onCurrencyChange={activity.setCurrency}
           onSelectChunk={activity.selectChunk}
           onRetry={model.refresh}
         />

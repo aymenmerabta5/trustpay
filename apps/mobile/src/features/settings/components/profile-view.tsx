@@ -26,7 +26,15 @@ export function ProfileView({
       </CardHeader>
       <CardContent className="gap-3">
         <form.Field name="name">
-          {(field) => <SettingsField field={field} label={t("profile.nameLabel")} />}
+          {(field) => (
+            <SettingsField
+              field={field}
+              label={t("profile.nameLabel")}
+              description={t("profile.nameDescription")}
+              placeholder={t("profile.namePlaceholder")}
+              maxLength={50}
+            />
+          )}
         </form.Field>
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
           {([canSubmit, pending]) => (
@@ -37,7 +45,9 @@ export function ProfileView({
         </form.Subscribe>
         <SettingsFeedback
           error={model.error}
+          errorTitle={t("profile.errorTitle")}
           success={model.success ? t("profile.successMessage") : undefined}
+          successTitle={t("profile.successTitle")}
         />
       </CardContent>
     </Card>

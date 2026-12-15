@@ -83,6 +83,8 @@ export function useStatementsWorkspace() {
   }
 
   function prepareExport(period: { currency: string; from: string; to: string }): void {
+    setValidationError(null);
+    setNotice(null);
     form.setFieldValue("currency", period.currency);
     form.setFieldValue("from", toDateInput(new Date(period.from)));
     form.setFieldValue("to", toDateInput(new Date(period.to)));

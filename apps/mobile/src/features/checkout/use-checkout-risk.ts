@@ -21,6 +21,8 @@ export function useCheckoutRisk() {
     challengeId: stepUp.intent?.challengeId ?? null,
     demoCode: stepUp.intent?.otpCode ?? null,
     challenge,
+    pending: stepUp.pending,
+    failed: stepUp.failed,
     start: (target: CheckoutRiskTarget) =>
       stepUp.start({
         action: "checkout",

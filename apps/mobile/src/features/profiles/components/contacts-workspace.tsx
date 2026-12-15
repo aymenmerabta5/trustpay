@@ -1,6 +1,7 @@
 "use client";
 import type * as React from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -35,11 +36,15 @@ export function ContactsWorkspaceView({
 }: ContactsWorkspace): React.JSX.Element {
   const { locale } = usePlatformI18n();
   const t = createProfilesTranslate(locale);
+  const insets = useSafeAreaInsets();
   return (
     <ScrollView
       className="flex-1 bg-background"
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
     >
       <View className="gap-4 p-5">
         <Card>
@@ -61,6 +66,7 @@ export function ContactsWorkspaceView({
             ) : null}
             <Text className="text-sm font-medium">{t("identifierLabel")}</Text>
             <Input
+              accessibilityLabel={t("identifierLabel")}
               value={identifier}
               onChangeText={setIdentifier}
               placeholder={t("identifierPlaceholder")}
@@ -70,16 +76,23 @@ export function ContactsWorkspaceView({
               editable={!pending}
             />
             <Text className="text-sm font-medium">{t("contactLabelLabel")}</Text>
-            <Input value={label} onChangeText={setLabel} maxLength={120} editable={!pending} />
+            <Input
+              accessibilityLabel={t("contactLabelLabel")}
+              value={label}
+              onChangeText={setLabel}
+              maxLength={120}
+              editable={!pending}
+            />
             <Button
               variant={isTrusted ? "default" : "outline"}
+              accessibilityState={{ selected: isTrusted }}
               disabled={pending}
               onPress={() => setIsTrusted(!isTrusted)}
             >
               {isTrusted ? t("trusted") : t("trustedLabel")}
             </Button>
             <Button disabled={pending || !identifier.trim()} isLoading={pending} onPress={add}>
-              {t("addContact")}
+              {pending ? t("addingContact") : t("addContact")}
             </Button>
           </CardContent>
         </Card>

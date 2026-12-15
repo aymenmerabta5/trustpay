@@ -1,5 +1,6 @@
 "use client";
 import { usePlatformI18n } from "@/lib/i18n";
+import { useMerchantSession } from "./queries";
 import { useMerchantData } from "./use-merchant-data";
 import { useMerchantInvoices } from "./use-merchant-invoices";
 import { useMerchantPayouts } from "./use-merchant-payouts";
@@ -14,6 +15,7 @@ import { useMerchantT } from "./use-merchant-translations";
 export function useMerchantWorkspace() {
   const t = useMerchantT();
   const { locale } = usePlatformI18n();
+  const session = useMerchantSession();
   const data = useMerchantData();
   const profile = useMerchantProfile();
   const products = useMerchantProducts();
@@ -26,6 +28,8 @@ export function useMerchantWorkspace() {
   return {
     t,
     locale,
+    signedIn: Boolean(session.data?.user),
+    sessionPending: session.isPending,
     merchant: data.merchant,
     currentUserId: data.currentUserId,
     productList: data.products,

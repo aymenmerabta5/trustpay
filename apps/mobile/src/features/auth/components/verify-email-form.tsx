@@ -6,19 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AuthFrame } from "./auth-frame";
+import { AuthTextField } from "./auth-text-field";
 import type { EmailFlowFormState } from "../types";
 
-export function VerifyEmailNotice({
-  state,
-  email,
-}: {
-  state: EmailFlowFormState;
-  email?: string;
-}): React.JSX.Element {
+export function EmailFlowForm({ state }: { state: EmailFlowFormState }): React.JSX.Element {
   const t = useSurfaceTranslations("auth");
   const { form } = state;
   return (
     <AuthFrame
+      kicker={t("emailFlow.kicker")}
       title={t("emailFlow.verifyEmail.title")}
       description={t("emailFlow.verifyEmail.description")}
       footer={
@@ -29,11 +25,6 @@ export function VerifyEmailNotice({
         </Link>
       }
     >
-      {email ? (
-        <Text className="text-sm text-muted-foreground">
-          {t("emailFlow.emailLabel")}: <Text className="font-medium text-foreground">{email}</Text>
-        </Text>
-      ) : null}
       {state.error ? (
         <Alert variant="destructive" accessibilityRole="alert">
           <AlertTitle>{t("emailFlow.requestErrorTitle")}</AlertTitle>
@@ -46,21 +37,36 @@ export function VerifyEmailNotice({
           <AlertDescription>{t("emailFlow.verifyEmailSuccess")}</AlertDescription>
         </Alert>
       ) : null}
-      {email ? (
-        <form.Subscribe selector={(value) => value.isSubmitting}>
-          {(pending) => (
-            <View className="gap-4">
-              <Button
-                disabled={pending}
-                isLoading={pending}
-                onPress={() => void form.handleSubmit()}
-              >
-                <Text>{pending ? t("emailFlow.sending") : t("emailFlow.sendLink")}</Text>
-              </Button>
-            </View>
-          )}
-        </form.Subscribe>
-      ) : null}
+      <form.Subscribe selector={(value) => value.isSubmitting}>
+        {(pending) => (
+          <View className="gap-4">
+            <form.Field name="email">
+              {(field) => (
+                <AuthTextField
+                  label={t("emailFlow.emailLabel")}
+                  placeholder={t("emailFlow.emailPlaceholder")}
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                  errors={field.state.meta.errors}
+                  disabled={pending}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  returnKeyType="send"
+                  onSubmitEditing={() => {
+                    if (!pending) void form.handleSubmit();
+                  }}
+                />
+              )}
+            </form.Field>
+            <Button disabled={pending} isLoading={pending} onPress={() => void form.handleSubmit()}>
+              <Text>{pending ? t("emailFlow.sending") : t("emailFlow.sendLink")}</Text>
+            </Button>
+          </View>
+        )}
+      </form.Subscribe>
     </AuthFrame>
   );
 }

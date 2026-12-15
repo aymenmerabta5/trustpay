@@ -43,10 +43,6 @@ export function useMerchantProducts() {
   const [formError, setFormError] = React.useState<string | null>(null);
   const [copiedSlug, setCopiedSlug] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (!copy.copied) setCopiedSlug(null);
-  }, [copy.copied]);
-
   const productForm = useForm({
     defaultValues: {
       name: "",
@@ -144,6 +140,11 @@ export function useMerchantProducts() {
     setEditingProduct(product);
   }
 
+  function openCreateProduct(): void {
+    setFormError(null);
+    setProductOpen(true);
+  }
+
   async function copyPaymentLink(slug: string): Promise<void> {
     const copied = await copy.copy(paymentLinkUrl(slug));
     setCopiedSlug(copied ? slug : null);
@@ -162,7 +163,8 @@ export function useMerchantProducts() {
     setEditingProduct,
     formError,
     pending: mutation.isPending,
-    copiedSlug,
+    copiedSlug: copy.copied ? copiedSlug : null,
+    openCreateProduct,
     openEditProduct,
     copyPaymentLink: (slug: string) => void copyPaymentLink(slug),
     openPaymentLink,

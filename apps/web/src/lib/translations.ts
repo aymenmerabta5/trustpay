@@ -103,7 +103,9 @@ export interface SurfaceMessageKeys {
     | "retry"
     | "title"
     | "titleLabel"
-    | "unavailable";
+    | "unavailable"
+    | "unread"
+    | "viewAll";
   featureFlags:
     | "description"
     | "error"

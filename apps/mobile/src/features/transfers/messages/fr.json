@@ -1,5 +1,10 @@
 {
   "transfers": {
+    "auth": {
+      "title": "Connectez-vous pour continuer",
+      "description": "Connectez-vous pour envoyer de l'argent ou demander des paiements.",
+      "signIn": "Se connecter"
+    },
     "send": {
       "title": "Envoyer de l'argent",
       "description": "Envoyez de l'argent simulé à un autre compte TrustPay par nom d'utilisateur, e-mail ou téléphone.",

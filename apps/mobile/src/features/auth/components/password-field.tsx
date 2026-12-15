@@ -1,72 +1,41 @@
 import * as React from "react";
-import { Pressable, View } from "react-native";
-import { Input } from "@/components/ui/input";
+import { Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
-import { firstError } from "../form-errors";
+import { AuthTextField, type AuthTextFieldProps } from "./auth-text-field";
 
+/**
+ * Secure auth input with a visibility toggle. Autofill hints are supplied by
+ * the caller so sign-in ("current-password") and creation flows
+ * ("new-password") stay distinguishable to the platform credential manager.
+ */
 export function PasswordField({
-  label,
   description,
-  value,
-  onChange,
-  onBlur,
-  errors,
-  disabled,
-  returnKeyType,
-  onSubmitEditing,
-}: {
-  label: string;
-  description: string;
-  value: string;
-  onChange(value: string): void;
-  onBlur(): void;
-  errors: readonly unknown[];
-  disabled: boolean;
-  returnKeyType?: "next" | "done";
-  onSubmitEditing?: () => void;
-}): React.JSX.Element {
+  maxLength = 64,
+  ...props
+}: Omit<AuthTextFieldProps, "secureTextEntry" | "labelAccessory">): React.JSX.Element {
   const t = useSurfaceTranslations("common");
   const [visible, setVisible] = React.useState(false);
-  const error = firstError(errors);
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-sm font-medium">{label}</Text>
+    <AuthTextField
+      {...props}
+      maxLength={maxLength}
+      description={description}
+      secureTextEntry={!visible}
+      labelAccessory={
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t(visible ? "hidePassword" : "showPassword")}
-          accessibilityState={{ disabled }}
+          accessibilityState={{ disabled: props.disabled, selected: visible }}
           className="min-h-11 justify-center px-1"
-          disabled={disabled}
+          disabled={props.disabled}
           onPress={() => setVisible((current) => !current)}
         >
           <Text className="text-xs font-medium text-muted-foreground">
             {t(visible ? "hidePassword" : "showPassword")}
           </Text>
         </Pressable>
-      </View>
-      <Input
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChange}
-        onBlur={onBlur}
-        secureTextEntry={!visible}
-        editable={!disabled}
-        maxLength={64}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="new-password"
-        textContentType="newPassword"
-        returnKeyType={returnKeyType}
-        onSubmitEditing={onSubmitEditing}
-      />
-      <Text className="text-xs text-muted-foreground">{description}</Text>
-      {error ? (
-        <Text accessibilityRole="alert" className="text-sm text-destructive">
-          {error}
-        </Text>
-      ) : null}
-    </View>
+      }
+    />
   );
 }

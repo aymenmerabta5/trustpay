@@ -5,14 +5,17 @@ import { createEmailSchema } from "@/lib/auth-validation";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { requestMagicLink, requestEmailVerification } from "./mutations";
 import { useAuthIntent } from "./use-auth-intent";
+import type { EmailFlowKind } from "./model";
+import { markEmailRequestPending, useEmailCallback } from "./use-email-callback";
 
-export function useEmailFlowForm(kind: "magic-link" | "verify-email", initialEmail = "") {
+export function useEmailFlowForm(kind: EmailFlowKind) {
   const t = useSurfaceTranslations("auth");
   const intent = useAuthIntent();
+  const callbackError = useEmailCallback(kind);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const form = useForm({
-    defaultValues: { email: initialEmail },
+    defaultValues: { email: "" },
     validators: { onSubmit: createEmailSchema(t("validation.invalidEmail")) },
     onSubmit: async ({ value }) => {
       const ticket = intent.begin();
@@ -28,7 +31,8 @@ export function useEmailFlowForm(kind: "magic-link" | "verify-email", initialEma
           setError(t("emailFlow.sendError"));
           return;
         }
-        setSent(true);
+        await markEmailRequestPending(kind);
+        if (ticket.isCurrent()) setSent(true);
       } catch {
         if (ticket.isCurrent()) setError(t("emailFlow.sendError"));
       } finally {
@@ -36,5 +40,5 @@ export function useEmailFlowForm(kind: "magic-link" | "verify-email", initialEma
       }
     },
   });
-  return { form, error, sent };
+  return { form, error: error ?? callbackError, sent };
 }

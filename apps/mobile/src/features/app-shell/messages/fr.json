@@ -10,6 +10,18 @@
       "invalidDescription": "Il manque le code de paiement à ce lien ou le code n'est pas valide. Demandez un nouveau lien.",
       "continueToDashboard": "Aller au tableau de bord",
       "shellNote": "Ce lien a ouvert le shell TrustPay. L'écran complet est branché par son module propriétaire."
+    },
+    "menu": {
+      "open": "Ouvrir le menu",
+      "close": "Fermer le menu",
+      "title": "Menu",
+      "account": "Compte",
+      "theme": "Thème"
+    },
+    "routes": {
+      "contacts": "Contacts",
+      "scan": "Scanner pour payer",
+      "invoice": "Facture"
     }
   }
 }

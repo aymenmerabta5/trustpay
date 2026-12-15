@@ -1,5 +1,10 @@
 {
   "transfers": {
+    "auth": {
+      "title": "Sign in to continue",
+      "description": "Sign in to send money or request payments.",
+      "signIn": "Sign in"
+    },
     "send": {
       "title": "Send money",
       "description": "Send simulated money to another TrustPay account by username, email, or phone.",

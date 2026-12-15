@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { Pressable, View } from "react-native";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -23,6 +24,15 @@ export function StatementListCard({
             <Skeleton className="h-16 w-full" />
             <Skeleton className="h-16 w-full" />
           </>
+        ) : model.list.error ? (
+          <View className="gap-2">
+            <Text accessibilityRole="alert" className="text-sm text-destructive">
+              {model.list.error}
+            </Text>
+            <Button size="sm" variant="outline" onPress={model.list.retry}>
+              <Text>{t("statements.retry")}</Text>
+            </Button>
+          </View>
         ) : model.list.items.length === 0 ? (
           <Text className="text-sm text-muted-foreground">{t("statements.noStatements")}</Text>
         ) : (

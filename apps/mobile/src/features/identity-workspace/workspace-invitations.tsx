@@ -15,7 +15,9 @@ export function WorkspaceInvitations({
       <InvitationsCard
         model={model}
         loading={
-          Boolean(selection.queries.organizationId) && selection.queries.invitations.isPending
+          Boolean(selection.queries.organizationId) &&
+          selection.queries.permissions.canReadInvitations &&
+          selection.queries.invitations.isPending
         }
       />
       <WorkspaceError error={model.error} />

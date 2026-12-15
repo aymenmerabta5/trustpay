@@ -11,10 +11,12 @@ import { useRefundRequest, type RefundTarget } from "./use-refund-request";
  */
 export function RefundAction({
   target,
+  label,
   t,
 }: {
   target: RefundTarget;
+  label?: string;
   t: (key: string) => string;
 }): React.JSX.Element {
-  return <RefundActionView model={useRefundRequest(target)} t={t} />;
+  return <RefundActionView model={useRefundRequest(target)} t={t} {...(label ? { label } : {})} />;
 }

@@ -1,18 +1,11 @@
 "use client";
 import type * as React from "react";
-import { Compass, Send, Store, ShieldAlert } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSurfaceTranslations } from "@/lib/translations";
-import { AGENT_STARTER_TOPICS, type AgentStarterId } from "../models";
+import { AGENT_STARTER_TOPICS } from "../models";
 
-const STARTER_ICONS: Record<AgentStarterId, React.ComponentType<{ className?: string }>> = {
-  tour: Compass,
-  walletTransfers: Send,
-  merchantLinks: Store,
-  disputesRisk: ShieldAlert,
-};
-
-/** Suggested questions that fill the composer with a ready-made prompt. */
+/** Suggested questions laid out as a numbered index instead of cards. */
 export function AgentStarters({
   busy,
   onSelectPrompt,
@@ -25,12 +18,11 @@ export function AgentStarters({
   const t = useSurfaceTranslations("agent");
   return (
     <div className="flex w-full flex-col gap-2.5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground sm:text-[11px]">
         {t("startersLabel")}
       </p>
-      <div className={cn("grid gap-2", compact ? "grid-cols-1" : "grid-cols-2")}>
-        {AGENT_STARTER_TOPICS.map(({ id }) => {
-          const Icon = STARTER_ICONS[id];
+      <div className="flex flex-col border-y border-border">
+        {AGENT_STARTER_TOPICS.map(({ id }, index) => {
           const prompt = t(`starters.${id}.prompt`);
           return (
             <button
@@ -38,15 +30,16 @@ export function AgentStarters({
               type="button"
               disabled={busy}
               onClick={() => onSelectPrompt(prompt)}
-              className="group flex items-start gap-2.5 rounded-xl border border-border/70 bg-card px-3 py-2.5 text-start transition-colors hover:border-brand/30 hover:bg-brand-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-50 sm:gap-3"
+              className={cn(
+                "group grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-start gap-3 border-b border-border py-3 text-start transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
+                compact && "py-2.5",
+              )}
             >
               <span
-                className={cn(
-                  "mt-0.5 size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-brand-soft group-hover:text-brand",
-                  compact ? "flex" : "hidden sm:flex",
-                )}
+                aria-hidden
+                className="pt-0.5 font-mono text-[10px] tabular-nums text-muted-foreground/70"
               >
-                <Icon className="size-4" aria-hidden />
+                {String(index + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-medium leading-5 text-foreground">
@@ -54,13 +47,17 @@ export function AgentStarters({
                 </span>
                 <span
                   className={cn(
-                    "mt-0.5 text-xs leading-5 text-muted-foreground",
-                    compact ? "block" : "hidden sm:block",
+                    "mt-0.5 block text-xs leading-5 text-muted-foreground",
+                    !compact && "max-w-[46ch]",
                   )}
                 >
                   {t(`starters.${id}.description`)}
                 </span>
               </span>
+              <ArrowRight
+                aria-hidden
+                className="mt-0.5 size-3.5 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+              />
             </button>
           );
         })}

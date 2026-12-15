@@ -9,6 +9,7 @@
     "activity": {
       "title": "Mouvements d'argent",
       "description": "Entrées et sorties quotidiennes sur la période sélectionnée.",
+      "currency": "Devise",
       "inflow": "Entrées",
       "outflow": "Sorties",
       "range7": "7 jours",

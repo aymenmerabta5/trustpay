@@ -17,7 +17,11 @@
     "recentActivityDescription": "أحدث معاملاتكم المحاكاة.",
     "noActivity": "لا نشاط بعد",
     "noActivityDescription": "اشحنوا محفظتكم لرؤية أول معاملة هنا.",
-    "viewAll": "عرض كل المعاملات"
+    "viewAll": "عرض كل المعاملات",
+    "signInRequired": "سجّلوا الدخول لفتح محفظتكم",
+    "signInRequiredDescription": "أرصدتكم وحساباتكم البنكية ومعاملاتكم خاصة بحسابكم.",
+    "signIn": "تسجيل الدخول",
+    "createAccount": "إنشاء حساب"
   },
   "topup": {
     "title": "شحن المحفظة",
@@ -75,7 +79,8 @@
     "loadMore": "تحميل المزيد",
     "loadingMore": "جارٍ التحميل…",
     "unavailable": "المعاملات غير متاحة",
-    "invalidDate": "استخدموا تاريخاً صالحاً (YYYY-MM-DD)."
+    "invalidDate": "استخدموا تاريخاً صالحاً (YYYY-MM-DD).",
+    "clearFilters": "مسح عوامل التصفية"
   },
   "detail": {
     "back": "عودة إلى المعاملات",
@@ -93,7 +98,8 @@
     "unavailableDescription": "تعذّر تحميل هذه المعاملة. قد تنتمي إلى حساب آخر.",
     "transactionId": "معرّف المعاملة",
     "copy": "نسخ",
-    "copied": "تم النسخ"
+    "copied": "تم النسخ",
+    "share": "مشاركة"
   },
   "dashboard": {
     "title": "رصيد المحفظة",

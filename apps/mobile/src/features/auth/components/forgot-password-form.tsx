@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AuthFrame } from "./auth-frame";
-import { NativeFormField as AuthTextField } from "@/components/form-fields/native-field";
+import { AuthTextField } from "./auth-text-field";
 import type { ForgotPasswordFormState } from "../types";
 
 export function ForgotPasswordForm({
@@ -21,22 +21,24 @@ export function ForgotPasswordForm({
       title={t("forgotPassword.title")}
       description={t("forgotPassword.description")}
       footer={
-        <View className="flex-row flex-wrap justify-between gap-2">
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Link href="/" asChild>
             <Button variant="ghost">
               <Text>{t("forgotPassword.backHome")}</Text>
             </Button>
           </Link>
-          <Link href="/auth/sign-in" asChild>
-            <Button variant="ghost">
-              <Text>{t("forgotPassword.backSignIn")}</Text>
-            </Button>
-          </Link>
-          <Link href="/auth/sign-up" asChild>
-            <Button variant="ghost">
-              <Text>{t("forgotPassword.createAccount")}</Text>
-            </Button>
-          </Link>
+          <View className="flex-row flex-wrap items-center gap-1">
+            <Link href="/auth/sign-in" asChild>
+              <Button variant="ghost">
+                <Text>{t("forgotPassword.backSignIn")}</Text>
+              </Button>
+            </Link>
+            <Link href="/auth/sign-up" asChild>
+              <Button variant="ghost">
+                <Text>{t("forgotPassword.createAccount")}</Text>
+              </Button>
+            </Link>
+          </View>
         </View>
       }
     >
@@ -68,6 +70,12 @@ export function ForgotPasswordForm({
                   disabled={pending}
                   keyboardType="email-address"
                   autoCapitalize="none"
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  returnKeyType="send"
+                  onSubmitEditing={() => {
+                    if (!pending) void form.handleSubmit();
+                  }}
                 />
               )}
             </form.Field>

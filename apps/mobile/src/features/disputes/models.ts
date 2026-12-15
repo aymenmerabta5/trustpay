@@ -73,9 +73,9 @@ export function parseAmountToMinor(value: string, currency: string): number | nu
   return Number.isSafeInteger(minor) && minor > 0 ? minor : null;
 }
 
-export function formatMinor(amountMinor: number, currency: string): string {
+export function formatMinor(amountMinor: number, currency: string, locale?: string): string {
   const exponent = exponentForCurrency(currency);
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: currency.toUpperCase(),
   }).format(amountMinor / 10 ** exponent);

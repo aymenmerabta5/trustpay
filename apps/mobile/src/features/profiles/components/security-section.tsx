@@ -54,8 +54,11 @@ export function SecuritySectionView({
               <Text className="text-sm text-muted-foreground">{t("noSessions")}</Text>
             ) : (
               sessions.map((session) => (
-                <View key={session.id} className="flex-row flex-wrap items-center gap-2">
-                  <Text className="flex-1 text-sm">
+                <View
+                  key={session.id}
+                  className="flex-row flex-wrap items-center gap-2 rounded-lg border border-border px-3 py-2"
+                >
+                  <Text className="min-w-0 flex-1 text-sm" numberOfLines={1}>
                     {session.userAgent ?? session.ipAddress ?? session.id}
                   </Text>
                   {session.ipAddress ? (

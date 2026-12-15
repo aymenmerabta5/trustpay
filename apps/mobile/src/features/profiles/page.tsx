@@ -1,6 +1,14 @@
 "use client";
 import type * as React from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { usePlatformI18n } from "@/lib/i18n";
+import { useSurfaceTranslations } from "@/lib/translations";
 import { KycSectionView } from "./components/kyc-section";
 import { ProfileIdentityView } from "./components/profile-workspace";
 import { SecuritySectionView } from "./components/security-section";
@@ -45,7 +54,7 @@ export function ProfilesProfilePage(): React.JSX.Element {
       </View>
     );
   }
-  if (profileQuery.error || !profileQuery.data) {
+  if (!profileQuery.data) {
     return (
       <View className="flex-1 items-center justify-center gap-3 p-6">
         <Alert accessibilityRole="alert" variant="destructive">
@@ -62,29 +71,41 @@ export function ProfilesProfilePage(): React.JSX.Element {
 function ProfilePanels({ profile }: { profile: UserProfile }): React.JSX.Element {
   const { locale } = usePlatformI18n();
   const t = createProfilesTranslate(locale);
+  const settingsT = useSurfaceTranslations("settings");
+  const insets = useSafeAreaInsets();
   const { refreshing, refresh } = useRefreshTrustpayProfiles();
   return (
-    <ScrollView
+    <KeyboardAvoidingView
       className="flex-1 bg-background"
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View className="w-full max-w-[760px] self-center gap-5 p-5">
-        <Text accessibilityRole="header" className="text-3xl font-bold">
-          {t("identityTitle")}
-        </Text>
-        <AccountSummary />
-        <IdentitySection profile={profile} />
-        <KycSection />
-        <SecuritySection />
-        <Link href="/contacts" asChild>
-          <Button variant="outline">
-            <Text>{t("contactsTitle")}</Text>
-          </Button>
-        </Link>
-      </View>
-    </ScrollView>
+      <ScrollView
+        className="flex-1 bg-background"
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingBottom: insets.bottom }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+      >
+        <View className="w-full max-w-[760px] self-center gap-5 p-5">
+          <View className="gap-1">
+            <Text accessibilityRole="header" className="text-3xl font-bold">
+              {settingsT("profileTitle")}
+            </Text>
+            <Text className="text-sm text-muted-foreground">{settingsT("profileDescription")}</Text>
+          </View>
+          <AccountSummary />
+          <IdentitySection profile={profile} />
+          <KycSection />
+          <SecuritySection />
+          <Link href="/contacts" asChild>
+            <Button variant="outline">
+              <Text>{t("contactsTitle")}</Text>
+            </Button>
+          </Link>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 

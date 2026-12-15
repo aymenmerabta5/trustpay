@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
+import { usePlatformI18n } from "@/lib/i18n";
 import { cancelRecurring, createRecurring, pauseRecurring, resumeRecurring } from "./mutations";
 import { useLifecycleT } from "./use-lifecycle-translations";
 import {
@@ -35,6 +36,7 @@ type RecurringAction =
 
 export function useRecurring() {
   const t = useLifecycleT();
+  const { locale } = usePlatformI18n();
   const invalidate = useInvalidateLifecycle();
   const list = useMyRecurring();
   const [amountInvalid, setAmountInvalid] = useState(false);
@@ -111,7 +113,8 @@ export function useRecurring() {
       interval: values.interval,
       setInterval: (value: RecurringIntervalValue) => form.setFieldValue("interval", value),
       intervalOptions: RECURRING_INTERVALS,
-      formattedAmount: amountMinor !== null ? formatMinor(amountMinor, values.currency) : null,
+      formattedAmount:
+        amountMinor !== null ? formatMinor(amountMinor, values.currency, locale) : null,
     },
     flow: {
       pending: mutation.isPending,

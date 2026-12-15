@@ -5,6 +5,9 @@
     "unavailable": "Espace marchand indisponible",
     "unavailableDescription": "Vos données marchand n'ont pas pu être chargées. Veuillez réessayer.",
     "retry": "Réessayer",
+    "signInRequired": "Connexion requise",
+    "signInRequiredDescription": "Connectez-vous pour gérer votre profil marchand, vos produits, vos factures et vos versements.",
+    "signIn": "Se connecter",
     "onboarding": {
       "title": "Devenir marchand",
       "description": "Créez votre profil d'entreprise pour vendre des produits, émettre des factures et recevoir des versements.",

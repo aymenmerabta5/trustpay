@@ -1,5 +1,5 @@
 import { createAuthClient } from "better-auth/react";
-import { expoClient } from "@better-auth/expo/client";
+import { expoClient, getSetCookie, storageAdapter } from "@better-auth/expo/client";
 import * as SecureStore from "expo-secure-store";
 import { adminClient, twoFactorClient, magicLinkClient } from "better-auth/client/plugins";
 import { env } from "@repo/config/expo";
@@ -35,6 +35,30 @@ export const authClient = createAuthClient({
     }),
   ],
 });
+
+// The Expo client stores its cookie jar under `${storagePrefix}_cookie`.
+const EXPO_COOKIE_STORAGE_KEY = "trustpay_cookie";
+
+/**
+ * Complete the Expo cookie handoff from a magic-link / email-verification
+ * callback: merge the callback `Set-Cookie` value into the same secure cookie
+ * jar the auth client reads, then ask it to refetch the session. Features must
+ * use this instead of touching the SecureStore key or the client store.
+ * Returns whether a cookie was stored.
+ */
+export async function consumeExpoCallbackCookie(
+  setCookie: string | null | undefined,
+): Promise<boolean> {
+  if (!setCookie) return false;
+  const storage = storageAdapter(SecureStore);
+  const previous = await storage.getItemAsync(EXPO_COOKIE_STORAGE_KEY);
+  await storage.setItemAsync(
+    EXPO_COOKIE_STORAGE_KEY,
+    getSetCookie(setCookie, previous ?? undefined),
+  );
+  authClient.$store.notify("$sessionSignal");
+  return true;
+}
 
 import {
   IDENTITY_OAUTH_PROVIDERS,

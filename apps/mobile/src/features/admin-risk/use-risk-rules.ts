@@ -21,6 +21,7 @@ export function useRiskRules() {
   const [values, setValues] = useState<RuleEditorValues>(EMPTY_EDITOR);
   const [saving, setSaving] = useState(false);
   const [numberError, setNumberError] = useState<string | null>(null);
+  const [lastAction, setLastAction] = useState<"toggle" | "save" | null>(null);
 
   const items = query.data?.items ?? [];
   const selected = items.find((item) => item.id === selectedId) ?? null;
@@ -50,6 +51,7 @@ export function useRiskRules() {
   }
 
   async function toggleRule(rule: RiskRule): Promise<void> {
+    setLastAction("toggle");
     await update.mutateAsync({ ruleId: rule.id, enabled: !rule.enabled }).catch(() => undefined);
   }
 
@@ -57,14 +59,17 @@ export function useRiskRules() {
     if (!selected) return;
     const score = parseWholeNumber(values.scoreContribution);
     const priority = parseWholeNumber(values.priority);
-    const fieldsValid = Object.values(values.fields).every(
-      (raw) => raw.trim() === "" || parseWholeNumber(raw) !== null,
-    );
+    const fieldsValid = Object.values(values.fields).every((raw) => {
+      if (raw.trim() === "") return true;
+      const parsed = parseWholeNumber(raw);
+      return parsed !== null && parsed >= 0;
+    });
     if (score === null || score < 0 || priority === null || !fieldsValid) {
       setNumberError(t("rules.invalidNumber"));
       return;
     }
     setNumberError(null);
+    setLastAction("save");
     setSaving(true);
     try {
       await update.mutateAsync({
@@ -115,9 +120,10 @@ export function useRiskRules() {
       saving,
     },
     error: {
-      save: riskErrorMessage(update.error, t("rules.saveErrorTitle")),
+      save:
+        lastAction === "save" ? riskErrorMessage(update.error, t("rules.saveErrorTitle")) : null,
       toggle:
-        !selected && update.error
+        lastAction === "toggle"
           ? riskErrorMessage(update.error, t("rules.toggleErrorTitle"))
           : null,
     },

@@ -47,7 +47,7 @@ export function UsersSection({
         </Button>
       </View>
 
-      {operations.error ? (
+      {operations.error && !createOpen ? (
         <InlineError
           message={operations.error}
           dismissLabel={t("list.dismiss")}

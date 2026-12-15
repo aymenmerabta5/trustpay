@@ -87,6 +87,7 @@ export function SendForm({
             onChangeText={form.setAmount}
             placeholder="50.00"
             keyboardType="decimal-pad"
+            textAlign="left"
             accessibilityLabel={t("send.amountLabel")}
           />
         </View>

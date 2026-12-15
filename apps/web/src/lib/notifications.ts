@@ -56,22 +56,68 @@ export interface NotificationLink {
 // };
 const NOTIFICATION_TITLES: Record<string, string> = {};
 
+function asRecord(payload: unknown): Record<string, unknown> | null {
+  return payload && typeof payload === "object" && !Array.isArray(payload)
+    ? (payload as Record<string, unknown>)
+    : null;
+}
+
+function readText(record: Record<string, unknown> | null, key: string): string | null {
+  const value = record?.[key];
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+}
+
 function humanize(type: string): string {
   return type
     .replaceAll("_", " ")
     .replaceAll("-", " ")
+    .replaceAll(".", " ")
+    .replace(/\s+/g, " ")
+    .trim()
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export function formatNotification(type: string, payload: unknown): FormattedNotification {
-  const title = NOTIFICATION_TITLES[type] ?? humanize(type);
-  let message: string | null = null;
-  if (payload && typeof payload === "object") {
-    const rec = payload as Record<string, unknown>;
-    if (typeof rec.message === "string") message = rec.message;
-    else if (typeof rec.title === "string") message = String(rec.title);
-  }
+  const record = asRecord(payload);
+  const storedTitle = readText(record, "title");
+  const title = storedTitle ?? NOTIFICATION_TITLES[type] ?? humanize(type);
+  const message = readText(record, "message") ?? readText(record, "body");
   return { title, message };
+}
+
+const RELATIVE_TIME_UNITS: ReadonlyArray<readonly [Intl.RelativeTimeFormatUnit, number]> = [
+  ["year", 60 * 60 * 24 * 365],
+  ["month", 60 * 60 * 24 * 30],
+  ["week", 60 * 60 * 24 * 7],
+  ["day", 60 * 60 * 24],
+  ["hour", 60 * 60],
+  ["minute", 60],
+];
+
+export function formatRelativeTime(
+  value: string | Date,
+  locale: string,
+  now: Date = new Date(),
+): string | null {
+  const date = value instanceof Date ? value : new Date(value);
+  const timestamp = date.getTime();
+  if (Number.isNaN(timestamp)) return null;
+  const deltaSeconds = Math.round((timestamp - now.getTime()) / 1000);
+  const magnitude = Math.abs(deltaSeconds);
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+  for (const [unit, unitSeconds] of RELATIVE_TIME_UNITS) {
+    if (magnitude >= unitSeconds) {
+      const amount = Math.sign(deltaSeconds) * Math.round(magnitude / unitSeconds);
+      return formatter.format(amount, unit);
+    }
+  }
+  return formatter.format(0, "second");
+}
+
+export function formatAbsoluteTime(value: string | Date, locale: string): string | null {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 export function getNotificationHref(_type: string, payload: unknown): NotificationLink | null {

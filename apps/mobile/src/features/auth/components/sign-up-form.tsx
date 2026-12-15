@@ -1,34 +1,41 @@
 import type * as React from "react";
-import { View } from "react-native";
+import { useRef } from "react";
+import { View, type TextInput } from "react-native";
 import { Link } from "expo-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AuthDivider, AuthFrame } from "./auth-frame";
-import { NativeFormField as AuthTextField } from "@/components/form-fields/native-field";
+import { AuthTextField } from "./auth-text-field";
+import { PasswordField } from "./password-field";
 import type { SignUpFormState } from "../types";
 
 export function SignUpForm({ state }: { state: SignUpFormState }): React.JSX.Element {
   const t = useSurfaceTranslations("auth");
   const { methods, form } = state;
   const error = state.error ?? methods.error;
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
   return (
     <AuthFrame
       title={t("signUp.title")}
       description={t("signUp.description")}
       footer={
-        <View className="flex-row flex-wrap justify-between gap-2">
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Link href="/" asChild>
             <Button variant="ghost">
               <Text>{t("signUp.backHome")}</Text>
             </Button>
           </Link>
-          <Link href="/auth/sign-in" asChild>
-            <Button variant="ghost">
-              <Text>{t("signUp.signInLink")}</Text>
-            </Button>
-          </Link>
+          <View className="flex-row flex-wrap items-center gap-1">
+            <Text className="text-sm text-muted-foreground">{t("signUp.signInPrompt")}</Text>
+            <Link href="/auth/sign-in" asChild>
+              <Button variant="ghost">
+                <Text>{t("signUp.signInLink")}</Text>
+              </Button>
+            </Link>
+          </View>
         </View>
       }
     >
@@ -68,7 +75,12 @@ export function SignUpForm({ state }: { state: SignUpFormState }): React.JSX.Ele
                   onBlur={input.handleBlur}
                   errors={input.state.meta.errors}
                   disabled={pending || methods.pending}
+                  autoCapitalize="words"
+                  autoComplete="name"
+                  textContentType="name"
+                  returnKeyType="next"
                   maxLength={50}
+                  onSubmitEditing={() => emailRef.current?.focus()}
                 />
               )}
             </form.Field>
@@ -84,12 +96,17 @@ export function SignUpForm({ state }: { state: SignUpFormState }): React.JSX.Ele
                   disabled={pending || methods.pending}
                   keyboardType="email-address"
                   autoCapitalize="none"
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  returnKeyType="next"
+                  inputRef={emailRef}
+                  onSubmitEditing={() => passwordRef.current?.focus()}
                 />
               )}
             </form.Field>
             <form.Field name="password">
               {(input) => (
-                <AuthTextField
+                <PasswordField
                   label={t("signUp.passwordLabel")}
                   description={t("signUp.passwordDescription")}
                   value={input.state.value}
@@ -97,8 +114,13 @@ export function SignUpForm({ state }: { state: SignUpFormState }): React.JSX.Ele
                   onBlur={input.handleBlur}
                   errors={input.state.meta.errors}
                   disabled={pending || methods.pending}
-                  secureTextEntry
-                  maxLength={64}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                  returnKeyType="done"
+                  inputRef={passwordRef}
+                  onSubmitEditing={() => {
+                    if (!pending && !methods.pending) void form.handleSubmit();
+                  }}
                 />
               )}
             </form.Field>
@@ -109,9 +131,7 @@ export function SignUpForm({ state }: { state: SignUpFormState }): React.JSX.Ele
             >
               <Text>{pending ? t("signUp.submitting") : t("signUp.submit")}</Text>
             </Button>
-            <Text className="text-xs text-muted-foreground">
-              {t("signUp.termsPrefix")} {t("signUp.securityNote")}
-            </Text>
+            <Text className="text-xs text-muted-foreground">{t("signUp.termsPrefix")}</Text>
           </View>
         )}
       </form.Subscribe>

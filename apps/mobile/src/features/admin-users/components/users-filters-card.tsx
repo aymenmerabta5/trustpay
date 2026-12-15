@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n";
+import { ADMIN_SEARCH_MAX_LENGTH } from "../model";
 import type { useAdminFilters } from "../use-admin-forms";
 
 export function UsersFiltersCard({
@@ -18,13 +19,16 @@ export function UsersFiltersCard({
     <Card>
       <CardHeader>
         <CardTitle>{t("filters.label")}</CardTitle>
+        <Text className="text-sm text-muted-foreground">{t("filters.description")}</Text>
       </CardHeader>
       <CardContent className="gap-3">
         <filters.form.Field
           name="search"
           validators={{
             onChange: ({ value }) =>
-              value.trim().length > 120 ? t("validation.searchTooLong") : undefined,
+              value.trim().length > ADMIN_SEARCH_MAX_LENGTH
+                ? t("validation.searchTooLong")
+                : undefined,
           }}
         >
           {(field) => (

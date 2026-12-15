@@ -12,7 +12,9 @@ export function PayDetailRow({
   return (
     <View className="flex-row items-start justify-between gap-3">
       <Text className="text-sm text-muted-foreground">{label}</Text>
-      <Text className="flex-1 text-end text-sm">{value}</Text>
+      <Text className="flex-1 text-end text-sm" selectable>
+        {value}
+      </Text>
     </View>
   );
 }

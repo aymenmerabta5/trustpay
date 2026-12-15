@@ -53,6 +53,7 @@ export function useAnalystCase(selectedId: string | null) {
 
   async function run(queueId: string, action: () => Promise<unknown>): Promise<boolean> {
     setActionError(null);
+    for (const mutation of mutations) mutation.reset();
     try {
       await action();
       return true;

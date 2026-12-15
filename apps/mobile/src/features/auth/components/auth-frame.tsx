@@ -3,13 +3,16 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Separator } from "@/components/ui/separator";
 import { Text } from "@/components/ui/text";
+import { LocaleSwitcher } from "@/lib/i18n";
 
 export function AuthFrame({
+  kicker,
   title,
   description,
   children,
   footer,
 }: {
+  kicker?: string;
   title: string;
   description: string;
   children: React.ReactNode;
@@ -33,7 +36,13 @@ export function AuthFrame({
           showsVerticalScrollIndicator={false}
         >
           <View className="w-full max-w-[32rem] self-center gap-5">
+            <View className="flex-row justify-end">
+              <LocaleSwitcher />
+            </View>
             <View className="gap-1">
+              {kicker ? (
+                <Text className="text-sm font-medium text-muted-foreground">{kicker}</Text>
+              ) : null}
               <Text accessibilityRole="header" className="text-2xl font-bold tracking-tight">
                 {title}
               </Text>

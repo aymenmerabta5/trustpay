@@ -29,7 +29,7 @@ export function useSettingsIdentityQuery() {
     twoFactorEnabled: session.data?.user
       ? Reflect.get(session.data.user, "twoFactorEnabled") === true
       : false,
-    retry: async () => {
+    refresh: async () => {
       await Promise.all([session.refetch(), application.refetch()]);
     },
   };

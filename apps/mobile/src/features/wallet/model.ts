@@ -1,3 +1,5 @@
+import { exponentForCurrency, parseMoney } from "@repo/kernel";
+
 export const SIMULATED_CURRENCIES = ["DZD", "USD", "EUR", "MAD"] as const;
 export type SimulatedCurrency = (typeof SIMULATED_CURRENCIES)[number];
 
@@ -11,20 +13,10 @@ export const HISTORY_KINDS = [
   "payout",
 ] as const;
 
-function exponentFor(currency: string): number {
-  try {
-    return (
-      new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
-        .maximumFractionDigits ?? 2
-    );
-  } catch {
-    return 2;
-  }
-}
-
 export function formatWalletAmount(amountMinor: number, currency: string, locale: string): string {
+  const exponent = exponentForCurrency(currency);
   return new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-    amountMinor / 10 ** exponentFor(currency),
+    amountMinor / 10 ** exponent,
   );
 }
 
@@ -33,6 +25,23 @@ export function formatWalletDate(iso: string, locale: string): string {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(iso));
+}
+
+/** Translation key for a ledger kind, or the raw kind when it is unknown. */
+export function historyKindLabelKey(kind: string): string {
+  return (HISTORY_KINDS as readonly string[]).includes(kind) ? `kinds.${kind}` : kind;
+}
+
+/**
+ * Keeps the date filter fields to a `YYYY-MM-DD` shape while typing on a
+ * numeric keypad: digits only, dashes inserted after the year and month.
+ */
+export function normalizeDateInput(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  const year = digits.slice(0, 4);
+  const month = digits.slice(4, 6);
+  const day = digits.slice(6, 8);
+  return [year, month, day].filter((part) => part.length > 0).join("-");
 }
 
 /**
@@ -55,16 +64,14 @@ export function dateFilterToIso(value: string, bound: "start" | "end"): string |
   return date.toISOString();
 }
 
+/** Parses a user-typed decimal amount into integer minor units, or null. */
 export function parseWalletAmountMinor(text: string, currency: string): number | null {
-  const match = /^(\d+)(?:[.,](\d+))?$/.exec(text.trim());
-  if (!match) return null;
-  const exponent = exponentFor(currency);
-  const fraction = match[2] ?? "";
-  if (fraction.length > exponent) return null;
-  const minor =
-    Number.parseInt(match[1]!, 10) * 10 ** exponent +
-    (fraction ? Number.parseInt(fraction.padEnd(exponent, "0"), 10) : 0);
-  return minor > 0 && Number.isSafeInteger(minor) ? minor : null;
+  try {
+    const money = parseMoney(text.trim().replace(",", "."), currency);
+    return money.amountMinor > 0 ? money.amountMinor : null;
+  } catch {
+    return null;
+  }
 }
 
 export function newIdempotencyKey(): string {

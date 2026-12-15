@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
@@ -11,13 +12,17 @@ import { WorkspaceInvitations } from "./workspace-invitations";
 import { useTranslations } from "@/lib/i18n";
 export function WorkspaceScreen(): React.JSX.Element {
   const t = useTranslations("workspace");
+  const insets = useSafeAreaInsets();
   const selection = useWorkspaceSelection();
   const { organizationId, teamId, permissions } = selection.queries;
   return (
     <ScrollView
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
       refreshControl={
         <RefreshControl
           refreshing={selection.refreshing}
@@ -30,7 +35,9 @@ export function WorkspaceScreen(): React.JSX.Element {
           <Text className="text-xs font-semibold uppercase tracking-widest text-primary">
             {t("kicker")}
           </Text>
-          <Text className="text-3xl font-bold tracking-tight">{t("title")}</Text>
+          <Text accessibilityRole="header" className="text-3xl font-bold tracking-tight">
+            {t("title")}
+          </Text>
           <Text className="text-sm text-muted-foreground">{t("mobileDescription")}</Text>
         </View>
         {permissions.isPending ? (

@@ -35,5 +35,8 @@ export function useNotificationBell() {
     onActivate: (item: NotificationItem) => {
       void mutation.run(item);
     },
+    onViewAll: () => {
+      router.push("/notifications");
+    },
   };
 }

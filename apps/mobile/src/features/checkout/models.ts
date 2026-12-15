@@ -237,3 +237,8 @@ export function parseCheckoutToken(raw: unknown): string | null {
 export function isLinkExpired(link: PaymentLinkItem, at: Date = new Date()): boolean {
   return link.expiresAt !== null && new Date(link.expiresAt).getTime() <= at.getTime();
 }
+
+/** Expo Router can deliver a repeated dynamic segment as an array; take the head. */
+export function routeParamValue(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}

@@ -40,10 +40,16 @@ export function DangerZoneView({ model }: { model: AccountDeletion }): React.JSX
               <DialogTitle>{t("danger.dialogTitle")}</DialogTitle>
               <DialogDescription>{t("danger.dialogDescription")}</DialogDescription>
             </DialogHeader>
-            <SettingsFeedback error={model.error} />
+            <SettingsFeedback error={model.error} errorTitle={t("danger.errorTitle")} />
             <form.Field name="password">
               {(field) => (
-                <SettingsField field={field} label={t("danger.passwordLabel")} secureTextEntry />
+                <SettingsField
+                  field={field}
+                  label={t("danger.passwordLabel")}
+                  description={t("danger.passwordDescription")}
+                  placeholder={t("danger.passwordPlaceholder")}
+                  secureTextEntry
+                />
               )}
             </form.Field>
             <DialogFooter>

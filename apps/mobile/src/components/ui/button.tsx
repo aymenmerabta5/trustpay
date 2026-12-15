@@ -9,8 +9,8 @@ const buttonVariants = tv({
   variants: {
     variant: {
       default: "bg-primary active:bg-primary/90",
-      destructive: "border border-destructive/50 bg-background active:bg-destructive",
-      outline: "border border-input bg-background active:bg-accent",
+      destructive: "border border-destructive/50 bg-card active:bg-destructive",
+      outline: "border border-input bg-card active:bg-accent",
       secondary: "bg-secondary active:bg-secondary/80",
       ghost: "active:bg-accent",
       link: "bg-transparent",
@@ -62,6 +62,7 @@ export function Button({
   children,
   isLoading,
   disabled,
+  accessibilityRole = "button",
   accessibilityState,
   ...props
 }: ButtonProps): React.JSX.Element {
@@ -70,7 +71,7 @@ export function Button({
     <TextClassContext.Provider value={cn(buttonTextVariants({ variant, size }), textClassName)}>
       <Pressable
         {...props}
-        accessibilityRole="button"
+        accessibilityRole={accessibilityRole}
         accessibilityState={{
           ...accessibilityState,
           busy: Boolean(isLoading),

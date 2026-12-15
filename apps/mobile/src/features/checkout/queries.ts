@@ -96,11 +96,11 @@ function scopedKey(queryClient: QueryClient, parts: readonly string[]) {
 }
 
 export function paymentLinkQueryOptions(queryClient: QueryClient, token: string) {
-  const scope = currentQueryAuthScope(queryClient);
   return {
     queryKey: scopedKey(queryClient, ["checkout", "link", token]),
     queryFn: () => fetchPaymentLink(token),
-    enabled: scope !== null && token.length > 0,
+    // Link reads by token work for guests as well as signed-in payers.
+    enabled: token.length > 0,
   };
 }
 

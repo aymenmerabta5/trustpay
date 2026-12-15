@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { usePlatformI18n } from "@/lib/i18n";
 import { formatMinor, type DisputeListView } from "../models";
 
 const STATUS_FILTERS = ["open", "under_review", "resolved", "withdrawn"] as const;
@@ -20,6 +21,7 @@ export function DisputeList({
   list: DisputeListView;
   t: (key: string) => string;
 }): React.JSX.Element {
+  const { locale } = usePlatformI18n();
   const [status, setStatus] = useState<string>("");
   const visible = status ? list.items.filter((item) => item.status === status) : list.items;
 
@@ -78,13 +80,13 @@ export function DisputeList({
             <Pressable
               key={dispute.id}
               accessibilityRole="button"
-              accessibilityLabel={`${formatMinor(dispute.amountMinor, dispute.currency)}, ${t(`status.${dispute.status}`)}, ${t(`reasons.${dispute.reasonCode}`)}, ${new Date(dispute.createdAt).toLocaleDateString()}`}
+              accessibilityLabel={`${formatMinor(dispute.amountMinor, dispute.currency, locale)}, ${t(`status.${dispute.status}`)}, ${t(`reasons.${dispute.reasonCode}`)}, ${new Date(dispute.createdAt).toLocaleDateString()}`}
               onPress={() => list.openDispute(dispute.id)}
               className="min-h-11 gap-1 rounded-lg border border-border p-3 active:bg-accent"
             >
               <View className="flex-row flex-wrap items-center gap-2">
-                <Text className="font-medium">
-                  {formatMinor(dispute.amountMinor, dispute.currency)}
+                <Text className="font-medium" style={{ writingDirection: "ltr" }}>
+                  {formatMinor(dispute.amountMinor, dispute.currency, locale)}
                 </Text>
                 <Badge variant="outline">{t(`status.${dispute.status}`)}</Badge>
                 <Text className="ms-auto text-xs text-muted-foreground">

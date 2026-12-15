@@ -1,33 +1,31 @@
 import type * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import { cn } from "@/lib/utils";
 import { useTranslations } from "@/lib/i18n";
 import { formatWalletAmount } from "@/features/wallet/model";
-import {
-  DASHBOARD_RANGES,
-  rangeTranslationKey,
-  type ActivityChunk,
-  type DashboardRange,
-} from "../model";
+import type { ActivityChunk, DashboardRange } from "../model";
 import type { DashboardActivity } from "../queries";
 import type { DashboardTranslator } from "../use-dashboard-translations";
 import { ActivityChart } from "./activity-chart";
+import { ActivityControls } from "./activity-controls";
 
 export function ActivityCard({
   activity,
   pending,
   error,
   currency,
+  selectedCurrency,
+  currencies,
   range,
   chunks,
   selectedChunk,
   locale,
   t,
   onRangeChange,
+  onCurrencyChange,
   onSelectChunk,
   onRetry,
 }: {
@@ -35,12 +33,15 @@ export function ActivityCard({
   pending: boolean;
   error: boolean;
   currency: string;
+  selectedCurrency: string;
+  currencies: readonly string[];
   range: DashboardRange;
   chunks: ActivityChunk[];
   selectedChunk: ActivityChunk | null;
   locale: string;
   t: DashboardTranslator;
   onRangeChange(range: DashboardRange): void;
+  onCurrencyChange(currency: string): void;
   onSelectChunk(key: string): void;
   onRetry(): void;
 }): React.JSX.Element {
@@ -51,29 +52,14 @@ export function ActivityCard({
       <CardHeader className="gap-3">
         <CardTitle>{t("activity.title")}</CardTitle>
         <CardDescription>{t("activity.description")}</CardDescription>
-        <View accessibilityRole="radiogroup" className="flex-row gap-2 pt-1">
-          {DASHBOARD_RANGES.map((option) => (
-            <Pressable
-              key={option}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: range === option }}
-              onPress={() => onRangeChange(option)}
-              className={cn(
-                "min-h-11 flex-1 items-center justify-center rounded-md border px-2",
-                range === option ? "border-primary bg-primary" : "border-border bg-background",
-              )}
-            >
-              <Text
-                className={cn(
-                  "text-xs font-medium",
-                  range === option ? "text-primary-foreground" : "text-muted-foreground",
-                )}
-              >
-                {t(rangeTranslationKey(option))}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <ActivityControls
+          range={range}
+          currencies={currencies}
+          selectedCurrency={selectedCurrency}
+          onRangeChange={onRangeChange}
+          onCurrencyChange={onCurrencyChange}
+          t={t}
+        />
       </CardHeader>
       <CardContent className="gap-3">
         {activity ? (

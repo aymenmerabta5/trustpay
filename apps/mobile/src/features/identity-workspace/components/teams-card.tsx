@@ -1,8 +1,8 @@
 import type * as React from "react";
-import { ActivityIndicator, ScrollView, View } from "react-native";
+import { ActivityIndicator, ScrollView } from "react-native";
+import { NativeFormField } from "@/components/form-fields/native-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import type { WorkspaceTeams } from "../use-workspace-teams";
 import { useTranslations } from "@/lib/i18n";
@@ -49,17 +49,16 @@ export function TeamsCard({
           <>
             <form.Field name="name">
               {(field) => (
-                <View className="gap-1">
-                  <Text>{t("teamName")}</Text>
-                  <Input
-                    accessibilityLabel={t("teamName")}
-                    value={field.state.value}
-                    onChangeText={field.handleChange}
-                    onBlur={field.handleBlur}
-                    placeholder={t("teamNamePlaceholder")}
-                    maxLength={100}
-                  />
-                </View>
+                <NativeFormField
+                  label={t("teamName")}
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                  errors={field.state.meta.errors}
+                  disabled={model.pending}
+                  placeholder={t("teamNamePlaceholder")}
+                  maxLength={100}
+                />
               )}
             </form.Field>
             <form.Subscribe selector={(state) => state.errors.length}>

@@ -108,6 +108,16 @@ export function formatDisputeDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
+/** Only http(s) evidence links may be opened from the timeline. */
+export function safeExternalUrl(value: string): string | null {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Parse a major-unit amount into integer minor units for the dispute currency. */
 export function parseAmountToMinor(raw: string, currency: string): number | null {
   const normalized = raw.trim().replace(",", ".");

@@ -106,13 +106,13 @@ export function WalletPreviewCard({
                 </View>
                 <View className="min-w-0 flex-1">
                   <Text className="text-xs font-medium" numberOfLines={1}>
-                    {t(row.id)}
+                    {t(`walletPreview.${row.id}`)}
                   </Text>
                   <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
                     {row.name}
                     {" · "}
                     <Text className={row.status === "pending" ? "text-warning" : undefined}>
-                      {t(row.status)}
+                      {t(`walletPreview.${row.status}`)}
                     </Text>
                   </Text>
                 </View>

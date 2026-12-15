@@ -32,6 +32,11 @@ export function shortId(id: string): string {
   return id.length > 10 ? id.slice(0, 8) : id;
 }
 
+export function percentOf(value: number, total: number): string {
+  if (total <= 0) return "0%";
+  return `${Math.round((value / total) * 100)}%`;
+}
+
 export function riskDecisionLabelKey(decision: string): AdminNativeKey {
   switch (decision) {
     case "challenge":
@@ -51,4 +56,19 @@ export function decisionVariant(
   if (decision === "allow") return "secondary";
   if (decision === "block") return "destructive";
   return "outline";
+}
+
+export function systemWalletKindKey(kind: string): AdminNativeKey {
+  switch (kind) {
+    case "clearing":
+      return "metrics.systemWallets.kinds.clearing";
+    case "fee_revenue":
+      return "metrics.systemWallets.kinds.fee_revenue";
+    case "escrow":
+      return "metrics.systemWallets.kinds.escrow";
+    case "lab_funding":
+      return "metrics.systemWallets.kinds.lab_funding";
+    default:
+      return "metrics.systemWallets.kinds.system";
+  }
 }

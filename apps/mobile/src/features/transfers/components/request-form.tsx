@@ -58,6 +58,7 @@ export function RequestForm({
             onChangeText={form.setAmount}
             placeholder="20.00"
             keyboardType="decimal-pad"
+            textAlign="left"
             accessibilityLabel={t("request.amountLabel")}
           />
         </View>
@@ -75,6 +76,7 @@ export function RequestForm({
             value={form.expiryDays}
             onChangeText={form.setExpiryDays}
             keyboardType="number-pad"
+            textAlign="left"
             accessibilityLabel={t("request.expiryLabel")}
           />
         </View>

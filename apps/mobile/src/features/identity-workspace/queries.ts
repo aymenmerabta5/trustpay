@@ -94,7 +94,10 @@ export function useIdentityWorkspaceQueries(
   const permissions = useWorkspacePermissions(organizationId);
   const invitationsOptions = orpc.identity.invitations.list.queryOptions({
     input: { organizationId: organizationId ?? "" },
-    initialData: isInitialOrganization ? effectiveInitialData?.invitations : undefined,
+    initialData:
+      isInitialOrganization && permissions.canReadInvitations
+        ? effectiveInitialData?.invitations
+        : undefined,
   });
   const invitations = useQuery({
     ...invitationsOptions,

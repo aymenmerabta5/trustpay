@@ -133,6 +133,7 @@ export function usePayToken(rawToken: string) {
   const errorKey = errorCode ? CHECKOUT_ERROR_KEYS[errorCode] : undefined;
   const link = linkQuery.data ?? null;
   const amountMinor = link ? parseAmountToMinor(values.amount, link.currency) : null;
+  const needsAmount = link !== null && link.amountMinor === null;
   const pending = mutation.isPending;
   const displayedError = amountInvalid
     ? t("errors.invalidAmount")
@@ -171,7 +172,7 @@ export function usePayToken(rawToken: string) {
         form.setFieldValue("amount", value);
       },
       minor: amountMinor,
-      needsInput: link !== null && link.amountMinor === null,
+      needsInput: needsAmount,
       error: amountInvalid ? t("errors.invalidAmount") : null,
     },
     email: {
@@ -181,6 +182,7 @@ export function usePayToken(rawToken: string) {
     },
     flow: {
       pending,
+      canPay: !pending && emailValid && (!needsAmount || values.amount.trim().length > 0),
       challengeOpen,
       result,
       displayedError,
@@ -201,6 +203,12 @@ export function usePayToken(rawToken: string) {
       challengeId: risk.challengeId,
       demoCode: risk.demoCode,
       challenge: risk.challenge,
+      pending: risk.pending,
+      failed: risk.failed,
+      retry: () => {
+        const session = sessionRef.current;
+        if (session) risk.start(session);
+      },
     },
     qr: qr.view,
     nav,

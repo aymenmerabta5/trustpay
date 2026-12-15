@@ -60,7 +60,7 @@ export function StatementExportCard({
           isLoading={model.flow.pending}
           onPress={model.form.submit}
         >
-          <Text>{t("statements.export")}</Text>
+          <Text>{model.flow.pending ? t("statements.exporting") : t("statements.export")}</Text>
         </Button>
       </CardContent>
     </Card>

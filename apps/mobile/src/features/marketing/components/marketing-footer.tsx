@@ -35,7 +35,7 @@ export function MarketingFooter({ t }: { t: MarketingTranslator }): React.JSX.El
     { href: "/wallet", label: trustpayT("nav.wallet") },
     { href: "/send", label: trustpayT("nav.send") },
     { href: "/request", label: trustpayT("nav.request") },
-    { href: "/pay/scan", label: trustpayT("nav.pay") },
+    { href: "/pay", label: trustpayT("nav.pay") },
     { href: "/merchant", label: trustpayT("nav.merchant") },
   ] as const;
   const accountLinks = [
@@ -46,7 +46,15 @@ export function MarketingFooter({ t }: { t: MarketingTranslator }): React.JSX.El
   return (
     <View className="gap-6 border-t border-border pb-4 pt-6">
       <View className="gap-1">
-        <BrandWordmark />
+        <Link href="/" asChild>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="TrustPay"
+            className="min-h-11 justify-center self-start"
+          >
+            <BrandWordmark />
+          </Pressable>
+        </Link>
         <Text className="text-sm leading-6 text-muted-foreground">{t("footerTagline")}</Text>
       </View>
 

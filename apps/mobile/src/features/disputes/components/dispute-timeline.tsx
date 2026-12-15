@@ -58,7 +58,12 @@ export function DisputeTimeline({
                   }}
                   className="min-h-11 flex-row items-center"
                 >
-                  <Text className="text-sm text-primary underline">{t("detail.evidenceLink")}</Text>
+                  <Text
+                    className="text-sm text-primary underline"
+                    style={{ writingDirection: "ltr" }}
+                  >
+                    {t("detail.evidenceLink")}
+                  </Text>
                 </Pressable>
               ) : null}
             </View>

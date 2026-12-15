@@ -1,9 +1,13 @@
 import * as React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Localization from "expo-localization";
-import { I18nManager, View } from "react-native";
+import { View } from "react-native";
+import { LayoutDirection } from "uniwind";
 import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
+import { applyLocaleDirection, directionRestartPending } from "./i18n-direction";
 import {
+  directionRestartHint,
   isLocale,
   locales,
   localeDirection,
@@ -37,12 +41,6 @@ function deviceLocale(): Locale {
   return isLocale(language) ? language : "en";
 }
 
-function applyNativeDirection(locale: Locale): void {
-  const rtl = localeDirection[locale] === "rtl";
-  I18nManager.allowRTL(true);
-  if (I18nManager.isRTL !== rtl) I18nManager.forceRTL(rtl);
-}
-
 export function PlatformI18nProvider({
   children,
 }: {
@@ -56,7 +54,6 @@ export function PlatformI18nProvider({
     void AsyncStorage.getItem(STORAGE_KEY)
       .then((stored) => {
         if (!active || userSelected.current || !isLocale(stored)) return;
-        applyNativeDirection(stored);
         setLocaleState(stored);
       })
       .catch(() => undefined);
@@ -65,9 +62,13 @@ export function PlatformI18nProvider({
     };
   }, []);
 
+  // Keep platform direction and the document in sync with the active locale.
+  React.useEffect(() => {
+    applyLocaleDirection(locale);
+  }, [locale]);
+
   const setLocale = React.useCallback(async (nextLocale: Locale): Promise<void> => {
     userSelected.current = true;
-    applyNativeDirection(nextLocale);
     setLocaleState(nextLocale);
     await AsyncStorage.setItem(STORAGE_KEY, nextLocale).catch(() => undefined);
   }, []);
@@ -83,7 +84,9 @@ export function PlatformI18nProvider({
   );
   return (
     <I18nContext.Provider value={value}>
-      <View style={{ flex: 1, direction }}>{children}</View>
+      <View style={{ flex: 1, direction }}>
+        <LayoutDirection rtl={direction === "rtl"}>{children}</LayoutDirection>
+      </View>
     </I18nContext.Provider>
   );
 }
@@ -106,23 +109,35 @@ export function useTranslations<Namespace extends TranslationNamespace>(
 }
 
 export function LocaleSwitcher(): React.JSX.Element {
-  const { locale, setLocale } = usePlatformI18n();
+  const { locale, direction, setLocale } = usePlatformI18n();
   const t = useTranslations("localeSwitcher");
+  const restartPending = directionRestartPending(direction);
   return (
-    <View accessibilityRole="radiogroup" className="flex-row items-center gap-1">
-      {locales.map((candidate) => (
-        <Button
-          key={candidate}
-          accessibilityRole="radio"
-          accessibilityLabel={t(candidate)}
-          accessibilityState={{ selected: locale === candidate }}
-          size="sm"
-          variant={locale === candidate ? "default" : "outline"}
-          onPress={() => void setLocale(candidate)}
-        >
-          {candidate.toUpperCase()}
-        </Button>
-      ))}
+    <View className="gap-1">
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t("label")}
+        className="flex-row items-center gap-1"
+      >
+        {locales.map((candidate) => (
+          <Button
+            key={candidate}
+            accessibilityRole="radio"
+            accessibilityLabel={t(candidate)}
+            accessibilityState={{ selected: locale === candidate }}
+            size="sm"
+            variant={locale === candidate ? "default" : "outline"}
+            onPress={() => void setLocale(candidate)}
+          >
+            {candidate.toUpperCase()}
+          </Button>
+        ))}
+      </View>
+      {restartPending ? (
+        <Text accessibilityRole="alert" className="text-xs text-muted-foreground">
+          {directionRestartHint(locale)}
+        </Text>
+      ) : null}
     </View>
   );
 }
