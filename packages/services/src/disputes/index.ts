@@ -32,6 +32,15 @@ export type {
   ResolutionPlan,
   ResolutionPlanInput,
 } from "./pure";
+export {
+  DISPUTE_METRICS_DEFAULT_WINDOW_DAYS,
+  DISPUTE_METRICS_MIN_WINDOW_DAYS,
+  DISPUTE_METRICS_MAX_WINDOW_DAYS,
+  clampDisputeMetricsWindowDays,
+  disputeMetricsWindowStart,
+  summarizeDisputeMetrics,
+} from "./metrics";
+export type { DisputeMetricRow, DisputeMetrics, DisputeMetricsOptions } from "./metrics";
 export type {
   DisputeActor,
   DisputeRecord,

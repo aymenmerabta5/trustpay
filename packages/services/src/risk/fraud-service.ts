@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
-import { and, asc, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import {
   analystDecisions,
   analystQueue,
@@ -19,7 +19,14 @@ import {
 import type { AuditPort } from "../ledger/ports";
 import type { RiskActor } from "../ledger/contracts";
 import { RiskError } from "./errors";
-import { summarizeDispositions } from "./fraud/metrics";
+import {
+  assessmentRates,
+  maturityCutoff,
+  maturitySummary,
+  mergeMoneyByCurrency,
+  summarizeDispositions,
+} from "./fraud/metrics";
+import { DEFAULT_LABEL_MATURITY_DAYS } from "./labels/label-governance";
 import {
   FRAUD_MODEL_BUNDLE,
   FRAUD_MODEL_VERSION,
@@ -2303,7 +2310,10 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
     async getMetrics(actor: RiskActor, input: { days?: number } = {}): Promise<FraudMetrics> {
       requireAdmin(actor);
       const windowDays = Math.min(Math.max(input.days ?? 30, METRICS_MIN_DAYS), METRICS_MAX_DAYS);
-      const from = new Date(now().getTime() - windowDays * 24 * HOUR_MS);
+      const nowAt = now();
+      const from = new Date(nowAt.getTime() - windowDays * 24 * HOUR_MS);
+      const maturityDays = DEFAULT_LABEL_MATURITY_DAYS;
+      const matureBefore = maturityCutoff(nowAt, maturityDays);
 
       const [assessmentRow] = await database
         .select({
@@ -2311,9 +2321,19 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           approve: sql<number>`count(*) filter (where ${fraudAssessments.decision} = 'approve')::int`,
           review: sql<number>`count(*) filter (where ${fraudAssessments.decision} = 'review')::int`,
           block: sql<number>`count(*) filter (where ${fraudAssessments.decision} = 'block')::int`,
+          challenge: sql<number>`count(*) filter (where ${fraudAssessments.action} = 'challenge')::int`,
+          hold: sql<number>`count(*) filter (where ${fraudAssessments.action} = 'hold')::int`,
         })
         .from(fraudAssessments)
         .where(gte(fraudAssessments.createdAt, from));
+      const assessmentCounts = {
+        total: assessmentRow?.total ?? 0,
+        approve: assessmentRow?.approve ?? 0,
+        review: assessmentRow?.review ?? 0,
+        block: assessmentRow?.block ?? 0,
+        challenge: assessmentRow?.challenge ?? 0,
+        hold: assessmentRow?.hold ?? 0,
+      };
 
       const [openRow] = await database
         .select({
@@ -2329,7 +2349,15 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       // flagged; legacy rows without decidedAt fall back to flaggedAt.
       const decidedWindow = sql`coalesce(${analystQueue.decidedAt}, ${analystQueue.flaggedAt}) >= ${from}`;
       const [decidedRow] = await database
-        .select({ decided: sql<number>`count(*)::int` })
+        .select({
+          decided: sql<number>`count(*)::int`,
+          avgDecisionHours: sql<
+            number | null
+          >`avg(extract(epoch from ${analystQueue.decidedAt} - ${analystQueue.flaggedAt}) / 3600)::double precision`,
+          avgFraudConfirmationHours: sql<
+            number | null
+          >`(avg(extract(epoch from ${analystQueue.decidedAt} - ${analystQueue.flaggedAt}) / 3600) filter (where ${analystQueue.disposition} = 'confirmed_fraud' and ${analystQueue.dispositionSource} = 'analyst'))::double precision`,
+        })
         .from(analystQueue)
         .where(and(eq(analystQueue.status, "decided"), decidedWindow));
 
@@ -2343,29 +2371,92 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         .where(and(decidedWindow, inArray(analystQueue.disposition, [...DISPOSITIONS])))
         .groupBy(analystQueue.disposition, analystQueue.dispositionSource);
 
+      // Maturity only applies to decided human training labels; the boundary
+      // is inclusive, so a label decided exactly maturityDays ago is mature.
+      const [maturityRow] = await database
+        .select({
+          mature: sql<number>`count(*) filter (where ${analystQueue.decidedAt} <= ${matureBefore})::int`,
+          immature: sql<number>`count(*) filter (where ${analystQueue.decidedAt} > ${matureBefore})::int`,
+        })
+        .from(analystQueue)
+        .where(
+          and(
+            decidedWindow,
+            eq(analystQueue.dispositionSource, "analyst"),
+            inArray(analystQueue.disposition, ["confirmed_fraud", "legitimate"]),
+          ),
+        );
+
+      // Money is aggregated in two separate queries and merged in TypeScript:
+      // joining queue rows into the assessment sums would fan them out. Every
+      // amount stays an integer minor unit and currencies are never summed.
+      const assessmentMoneyRows = await database
+        .select({
+          currency: fraudAssessments.currency,
+          assessedVolumeMinor: sql<number>`coalesce(sum(${fraudAssessments.amountMinor}), 0)::bigint`,
+          blockedVolumeMinor: sql<number>`coalesce(sum(${fraudAssessments.amountMinor}) filter (where ${fraudAssessments.decision} = 'block'), 0)::bigint`,
+          expectedLossMinor: sql<number>`coalesce(sum(${fraudAssessments.expectedLossMinor}), 0)::bigint`,
+        })
+        .from(fraudAssessments)
+        .where(and(gte(fraudAssessments.createdAt, from), isNotNull(fraudAssessments.currency)))
+        .groupBy(fraudAssessments.currency);
+
+      const dispositionMoneyRows = await database
+        .select({
+          currency: fraudAssessments.currency,
+          confirmedFraudMinor: sql<number>`coalesce(sum(${fraudAssessments.amountMinor}) filter (where ${analystQueue.disposition} = 'confirmed_fraud'), 0)::bigint`,
+          blockedLegitimateMinor: sql<number>`coalesce(sum(${fraudAssessments.amountMinor}) filter (where ${fraudAssessments.decision} = 'block' and ${analystQueue.disposition} = 'legitimate'), 0)::bigint`,
+        })
+        .from(analystQueue)
+        .innerJoin(fraudAssessments, eq(analystQueue.assessmentId, fraudAssessments.id))
+        .where(
+          and(
+            gte(fraudAssessments.createdAt, from),
+            inArray(analystQueue.disposition, ["confirmed_fraud", "legitimate"]),
+          ),
+        )
+        .groupBy(fraudAssessments.currency);
+
       const dispositions = summarizeDispositions(dispositionRows);
       const oldest = openRow?.oldest ? new Date(openRow.oldest) : null;
 
       return {
         windowDays,
-        assessments: {
-          total: assessmentRow?.total ?? 0,
-          approve: assessmentRow?.approve ?? 0,
-          review: assessmentRow?.review ?? 0,
-          block: assessmentRow?.block ?? 0,
-        },
+        assessments: { ...assessmentCounts, ...assessmentRates(assessmentCounts) },
         queue: {
           open: openRow?.open ?? 0,
           decided: decidedRow?.decided ?? 0,
           escalated: openRow?.escalated ?? 0,
           oldestOpenAgeHours: oldest
-            ? Math.round(((now().getTime() - oldest.getTime()) / HOUR_MS) * 10) / 10
+            ? Math.round(((nowAt.getTime() - oldest.getTime()) / HOUR_MS) * 10) / 10
             : null,
+          avgDecisionHours: decidedRow?.avgDecisionHours ?? null,
+          avgFraudConfirmationHours: decidedRow?.avgFraudConfirmationHours ?? null,
         },
         human: {
           ...dispositions.human,
           precisionAtReview: dispositions.precisionAtReview,
           confirmationRate: dispositions.confirmationRate,
+          falsePositiveRate: dispositions.falsePositiveRate,
+        },
+        labelMaturity: maturitySummary(
+          { mature: maturityRow?.mature ?? 0, immature: maturityRow?.immature ?? 0 },
+          maturityDays,
+        ),
+        money: {
+          byCurrency: mergeMoneyByCurrency(
+            assessmentMoneyRows.map((row) => ({
+              currency: row.currency,
+              assessedVolumeMinor: Number(row.assessedVolumeMinor),
+              blockedVolumeMinor: Number(row.blockedVolumeMinor),
+              expectedLossMinor: Number(row.expectedLossMinor),
+            })),
+            dispositionMoneyRows.map((row) => ({
+              currency: row.currency,
+              confirmedFraudMinor: Number(row.confirmedFraudMinor),
+              blockedLegitimateMinor: Number(row.blockedLegitimateMinor),
+            })),
+          ),
         },
         simulated: dispositions.simulated,
         falseAlarms: dispositions.falseAlarms,

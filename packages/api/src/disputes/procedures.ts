@@ -16,6 +16,7 @@ export function createDisputesProcedures<TContext extends DisputesTransportConte
     withdrawDispute: implementer.withdrawDispute.handler(actions.withdrawDispute),
     resolveDispute: implementer.resolveDispute.handler(actions.resolveDispute),
     listDisputeEvents: implementer.listDisputeEvents.handler(actions.listDisputeEvents),
+    getDisputeMetrics: implementer.getDisputeMetrics.handler(actions.getDisputeMetrics),
     exportDisputeAudit: implementer.exportDisputeAudit.handler(actions.exportDisputeAudit),
   };
 }

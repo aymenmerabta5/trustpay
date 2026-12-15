@@ -20,6 +20,8 @@ import {
   resolveDisputeOutputSchema,
   listDisputeEventsInputSchema,
   listDisputeEventsOutputSchema,
+  disputeMetricsInputSchema,
+  disputeMetricsOutputSchema,
 } from "./schemas";
 
 const disputesContractErrors = {
@@ -43,6 +45,12 @@ export const disputesContract = {
     .errors(disputesContractErrors)
     .input(listDisputesInputSchema)
     .output(listDisputesOutputSchema),
+  /** Admin KPI analytics; declared before the `{disputeId}` route it shadows. */
+  getDisputeMetrics: oc
+    .route({ method: "GET", path: "/payments/disputes/metrics" })
+    .errors(disputesContractErrors)
+    .input(disputeMetricsInputSchema)
+    .output(disputeMetricsOutputSchema),
   getDispute: oc
     .route({ method: "GET", path: "/payments/disputes/{disputeId}" })
     .errors(disputesContractErrors)

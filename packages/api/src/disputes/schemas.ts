@@ -132,3 +132,39 @@ export const listDisputeEventsInputSchema = paginationInputSchema.extend({
   disputeId: idInputSchema,
 });
 export const listDisputeEventsOutputSchema = pageSchema(disputeEventDtoSchema);
+export const disputeMetricsInputSchema = z.object({
+  days: z.number().int().min(1).max(365).optional(),
+});
+export const disputeMetricsOutputSchema = z.object({
+  windowDays: z.number().int().min(1).max(365),
+  totals: z.object({
+    total: z.number().int(),
+    open: z.number().int(),
+    underReview: z.number().int(),
+    resolved: z.number().int(),
+    withdrawn: z.number().int(),
+    overdue: z.number().int(),
+  }),
+  resolutions: z.object({
+    resolvedBuyer: z.number().int(),
+    resolvedSeller: z.number().int(),
+    split: z.number().int(),
+    decided: z.number().int(),
+    buyerWinRate: z.number().nullable(),
+  }),
+  reasonMix: z.array(
+    z.object({
+      reasonCode: z.string(),
+      count: z.number().int(),
+    }),
+  ),
+  byCurrency: z.array(
+    z.object({
+      currency: currencyValueSchema,
+      disputedAmountMinor: amountMinorValueSchema,
+      openAmountMinor: amountMinorValueSchema,
+      resolvedAmountMinor: amountMinorValueSchema,
+    }),
+  ),
+  avgResolutionHours: z.number().nullable(),
+});

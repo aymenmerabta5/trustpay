@@ -48,6 +48,15 @@ function requireActor(context: DisputesTransportContext): DisputeActor {
   return { userId: actor.userId, role: actor.role ?? null };
 }
 
+/** Procedure-level admin gate; the service re-checks the same role. */
+function requireAdminActor(context: DisputesTransportContext): DisputeActor {
+  const actor = requireActor(context);
+  if (actor.role !== "admin" && actor.role !== "superAdmin") {
+    throw new ORPCError("FORBIDDEN", { message: "Administrator role is required" });
+  }
+  return actor;
+}
+
 function toDisputeDto(record: DisputeRecord) {
   return {
     id: record.id,
@@ -227,6 +236,15 @@ export function createDisputesActions<TContext extends DisputesTransportContext>
           ...(input.cursor ? { cursor: input.cursor } : {}),
         });
         return { items: page.items.map(toDisputeEventDto), nextCursor: page.nextCursor };
+      }),
+    getDisputeMetrics: async ({ context, input }: Call<TContext, { days?: number }>) =>
+      await invokeDispute(async () => {
+        const actor = requireAdminActor(context);
+        const service = createDisputesServiceForRequest();
+        return await service.getMetrics(
+          actor,
+          input.days !== undefined ? { days: input.days } : {},
+        );
       }),
     exportDisputeAudit: async ({ context, input }: Call<TContext, { disputeId: string }>) =>
       await invokeDispute(async () => {

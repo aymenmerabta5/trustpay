@@ -557,6 +557,8 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
           totals: analytics.totals,
           series: analytics.series,
           topRules: analytics.topRules,
+          challengeOutcomes: analytics.challengeOutcomes,
+          topReasons: analytics.topReasons,
           recent: analytics.recent.map(eventDto),
         };
       }),

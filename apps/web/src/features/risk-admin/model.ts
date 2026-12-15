@@ -79,8 +79,23 @@ export function eventAmount(event: RiskEvent): RiskAmountSnapshot | null {
   return { amountMinor, currency };
 }
 
+/** Currency-aware formatting for an integer minor-unit amount of one currency. */
+export function formatRiskMoney(amountMinor: number, currency: string, locale: string): string {
+  return formatAmountMinor(amountMinor, currency, locale);
+}
+
 export function formatRiskAmount(snapshot: RiskAmountSnapshot, locale: string): string {
-  return formatAmountMinor(snapshot.amountMinor, snapshot.currency, locale);
+  return formatRiskMoney(snapshot.amountMinor, snapshot.currency, locale);
+}
+
+/** A 0..1 fraction as a one-decimal percentage; "—" when the sample is empty. */
+export function formatRatePercent(value: number | null): string {
+  return value === null ? "—" : `${(value * 100).toFixed(1)}%`;
+}
+
+/** Hours with one decimal; "—" when there is nothing to average. */
+export function formatHours(value: number | null): string {
+  return value === null ? "—" : value.toFixed(1);
 }
 
 export function decisionMessageKey(decision: string): RiskMessageKey {

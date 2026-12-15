@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DisputeMetricsPanel } from "./components/dispute-metrics";
 import { FraudInsights } from "./components/fraud-insights";
 import { FraudMetricsView } from "./components/fraud-metrics";
 import { FraudQueue } from "./components/fraud-queue";
@@ -13,6 +14,7 @@ import { PaymentScorer } from "./components/payment-scorer";
 import { ReviewPanel } from "./components/review-panel";
 import { useAccountLock } from "./use-account-lock";
 import { useAnalystQueue } from "./use-analyst-queue";
+import { useDisputeMetrics } from "./use-dispute-metrics";
 import { useFraudAnalytics } from "./use-fraud-analytics";
 import { useFraudMetrics } from "./use-fraud-metrics";
 import { useFraudQueue } from "./use-fraud-queue";
@@ -30,6 +32,7 @@ export function FraudScreen(): React.JSX.Element {
   const scorer = useFraudScorer();
   const analyst = useAnalystQueue();
   const metrics = useFraudMetrics();
+  const disputeMetrics = useDisputeMetrics();
   const monitoringOverview = useRiskMonitoringOverviewQuery();
   const fraudModels = useFraudModelsQuery();
   const monitoringActions = useMonitoringActions();
@@ -96,8 +99,9 @@ export function FraudScreen(): React.JSX.Element {
           />
           <ModelReviewPanel {...analyst} />
         </TabsContent>
-        <TabsContent value="metrics">
+        <TabsContent value="metrics" className="flex flex-col gap-6">
           <FraudMetricsView {...metrics} />
+          <DisputeMetricsPanel {...disputeMetrics} />
         </TabsContent>
         <TabsContent value="monitoring">
           <MonitoringDashboard

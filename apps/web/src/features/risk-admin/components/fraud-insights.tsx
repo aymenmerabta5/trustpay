@@ -6,6 +6,8 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { FraudAnalyticsModel } from "../use-fraud-analytics";
+import { FraudInsightsSignals } from "./fraud-insights-signals";
+import { FraudInsightsSummary } from "./fraud-insights-summary";
 import { FraudTrendTooltip } from "./fraud-trend-tooltip";
 
 const SERIES = [
@@ -73,23 +75,11 @@ export function FraudInsights({
           <p className="py-8 text-center text-sm text-muted-foreground">{errorText}</p>
         ) : (
           <>
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                ["evaluations", data?.totals.total ?? 0],
-                ["blocked", data?.totals.block ?? 0],
-                ["held", data?.totals.hold ?? 0],
-                ["pendingReview", data?.totals.pendingReview ?? 0],
-              ].map(([key, value]) => (
-                <div key={String(key)} className="rounded-lg border border-border bg-muted/30 p-3">
-                  <dt className="text-xs text-muted-foreground">
-                    {t(`fraud.analytics.${String(key)}`)}
-                  </dt>
-                  <dd className="mt-1 text-xl font-semibold tabular-nums">
-                    {new Intl.NumberFormat(locale).format(Number(value))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <FraudInsightsSummary totals={data?.totals} />
+            <FraudInsightsSignals
+              challengeOutcomes={data?.challengeOutcomes}
+              topReasons={data?.topReasons}
+            />
             {!hasActivity || !data ? (
               <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-border text-center text-sm text-muted-foreground">
                 {t("fraud.analytics.empty")}

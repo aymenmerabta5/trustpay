@@ -92,6 +92,18 @@ export function useFraudMetricsQuery(days = 30) {
   return useQuery(fraudMetricsQueryOptions(days));
 }
 
+export function disputeMetricsQueryOptions(days = 30) {
+  return orpc.payments.disputes.getDisputeMetrics.queryOptions({ input: { days } });
+}
+
+export function disputeMetricsQueryKey() {
+  return orpc.payments.disputes.getDisputeMetrics.key({ type: "query" });
+}
+
+export function useDisputeMetricsQuery(days = 30) {
+  return useQuery(disputeMetricsQueryOptions(days));
+}
+
 export function analystDecisionsQueryOptions(queueId: string | null) {
   return orpc.payments.risk.listAnalystDecisions.queryOptions({
     input: { limit: 50, ...(queueId ? { queueId } : {}) },

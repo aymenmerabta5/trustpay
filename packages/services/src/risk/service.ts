@@ -28,9 +28,11 @@ import type {
   ReviewDecision,
   RiskAnalytics,
   RiskAnalyticsPoint,
+  RiskChallengeOutcomes,
   RiskEvaluationResult,
   RiskEventRecord,
   RiskPage,
+  RiskReasonInsight,
   RiskRuleInsight,
   RiskRuleRecord,
   UpdateRuleInput,
@@ -1336,6 +1338,45 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
             hold: Number(row.hold),
           }));
 
+        // Challenge intent outcomes: missing/unknown statuses count as pending.
+        const [challengeRow] = await database
+          .select({
+            pending: sql<string>`count(*) filter (where coalesce(nullif(${riskEvents.meta} ->> 'status', ''), 'pending') not in ('consumed', 'expired', 'locked'))`,
+            consumed: sql<string>`count(*) filter (where ${riskEvents.meta} ->> 'status' = 'consumed')`,
+            expired: sql<string>`count(*) filter (where ${riskEvents.meta} ->> 'status' = 'expired')`,
+            locked: sql<string>`count(*) filter (where ${riskEvents.meta} ->> 'status' = 'locked')`,
+          })
+          .from(riskEvents)
+          .where(
+            and(
+              gte(riskEvents.createdAt, from),
+              eq(riskEvents.subjectType, CHALLENGE_SUBJECT_TYPE),
+            ),
+          );
+        const challengeOutcomes: RiskChallengeOutcomes = {
+          pending: Number(challengeRow?.pending ?? 0),
+          consumed: Number(challengeRow?.consumed ?? 0),
+          expired: Number(challengeRow?.expired ?? 0),
+          locked: Number(challengeRow?.locked ?? 0),
+        };
+
+        const reasonRows = await database
+          .select({ reason: riskEvents.reason, count: sql<string>`count(*)` })
+          .from(riskEvents)
+          .where(
+            and(
+              gte(riskEvents.createdAt, from),
+              sql`${riskEvents.reason} is not null`,
+              sql`${riskEvents.reason} <> ''`,
+            ),
+          )
+          .groupBy(riskEvents.reason)
+          .orderBy(sql`count(*) desc`, asc(riskEvents.reason))
+          .limit(5);
+        const topReasons: RiskReasonInsight[] = reasonRows
+          .filter((row): row is { reason: string; count: string } => Boolean(row.reason))
+          .map((row) => ({ reason: row.reason, count: Number(row.count) }));
+
         const recentRows = await database
           .select()
           .from(riskEvents)
@@ -1361,6 +1402,8 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
           totals,
           series,
           topRules,
+          challengeOutcomes,
+          topReasons,
           recent: recentRows.map(toEventRecord),
         };
       });

@@ -178,6 +178,16 @@ export const riskAnalyticsPointDtoSchema = z.object({
   hold: z.number().int(),
   block: z.number().int(),
 });
+export const riskChallengeOutcomesDtoSchema = z.object({
+  pending: z.number().int(),
+  consumed: z.number().int(),
+  expired: z.number().int(),
+  locked: z.number().int(),
+});
+export const riskReasonInsightDtoSchema = z.object({
+  reason: z.string(),
+  count: z.number().int(),
+});
 export const riskAnalyticsOutputSchema = z.object({
   days: z.number().int(),
   totals: z.object({
@@ -197,6 +207,8 @@ export const riskAnalyticsOutputSchema = z.object({
       hold: z.number().int(),
     }),
   ),
+  challengeOutcomes: riskChallengeOutcomesDtoSchema,
+  topReasons: z.array(riskReasonInsightDtoSchema),
   recent: z.array(riskEventDtoSchema),
 });
 
@@ -596,12 +608,20 @@ export const getFraudMetricsOutputSchema = z.object({
     approve: z.number().int(),
     review: z.number().int(),
     block: z.number().int(),
+    approveRate: z.number().nullable(),
+    reviewRate: z.number().nullable(),
+    blockRate: z.number().nullable(),
+    challenge: z.number().int(),
+    hold: z.number().int(),
+    frictionRate: z.number().nullable(),
   }),
   queue: z.object({
     open: z.number().int(),
     decided: z.number().int(),
     escalated: z.number().int(),
     oldestOpenAgeHours: z.number().nullable(),
+    avgDecisionHours: z.number().nullable(),
+    avgFraudConfirmationHours: z.number().nullable(),
   }),
   human: z.object({
     confirmedFraud: z.number().int(),
@@ -609,6 +629,25 @@ export const getFraudMetricsOutputSchema = z.object({
     escalated: z.number().int(),
     precisionAtReview: z.number().nullable(),
     confirmationRate: z.number().nullable(),
+    falsePositiveRate: z.number().nullable(),
+  }),
+  labelMaturity: z.object({
+    maturityDays: z.number().int(),
+    mature: z.number().int(),
+    immature: z.number().int(),
+    maturityRate: z.number().nullable(),
+  }),
+  money: z.object({
+    byCurrency: z.array(
+      z.object({
+        currency: z.string(),
+        assessedVolumeMinor: z.number().int(),
+        blockedVolumeMinor: z.number().int(),
+        blockedLegitimateMinor: z.number().int(),
+        confirmedFraudMinor: z.number().int(),
+        expectedLossMinor: z.number().int(),
+      }),
+    ),
   }),
   simulated: z.object({
     confirmedFraud: z.number().int(),

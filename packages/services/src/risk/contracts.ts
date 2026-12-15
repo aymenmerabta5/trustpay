@@ -77,11 +77,27 @@ export interface RiskRuleInsight {
   hold: number;
 }
 
+/** Step-up OTP challenge intents by lifecycle status in the analytics window. */
+export interface RiskChallengeOutcomes {
+  pending: number;
+  consumed: number;
+  expired: number;
+  locked: number;
+}
+
+/** Most frequent decline reasons recorded on risk events in the window. */
+export interface RiskReasonInsight {
+  reason: string;
+  count: number;
+}
+
 export interface RiskAnalytics {
   days: number;
   totals: RiskAnalyticsTotals;
   series: RiskAnalyticsPoint[];
   topRules: RiskRuleInsight[];
+  challengeOutcomes: RiskChallengeOutcomes;
+  topReasons: RiskReasonInsight[];
   recent: RiskEventRecord[];
 }
 

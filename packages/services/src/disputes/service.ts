@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, ne, or, sql } from "drizzle-orm";
 import {
   checkoutSessions,
   db as defaultDb,
@@ -26,6 +26,12 @@ import type {
   ResolveDisputeInput,
 } from "./contracts";
 import { DisputeError, isDisputeError } from "./errors";
+import {
+  clampDisputeMetricsWindowDays,
+  disputeMetricsWindowStart,
+  summarizeDisputeMetrics,
+  type DisputeMetrics,
+} from "./metrics";
 import type { DisputeDirectoryPort, DisputeLedgerPort, DisputeNotifierPort } from "./ports";
 import {
   assertDisputeAmountWithinPayment,
@@ -638,6 +644,38 @@ export function createDisputesService(deps: DisputesServiceDependencies = {}) {
     });
   }
 
+  /**
+   * Admin KPI summary over disputes opened in the trailing window. Amounts
+   * are grouped per currency; the window defaults to 30 days and is clamped
+   * to 1..365.
+   */
+  async function getMetrics(
+    actor: DisputeActor,
+    input: { days?: number } = {},
+  ): Promise<DisputeMetrics> {
+    return await persist(async () => {
+      if (!isAdminActor(actor)) {
+        throw new DisputeError("DISPUTE_FORBIDDEN", "Only administrators can read dispute metrics");
+      }
+      const days = clampDisputeMetricsWindowDays(input.days);
+      const at = now();
+      const rows = await database
+        .select({
+          currency: disputes.currency,
+          amountMinor: disputes.amountMinor,
+          status: disputes.status,
+          resolution: disputes.resolution,
+          reasonCode: disputes.reasonCode,
+          dueAt: disputes.dueAt,
+          resolvedAt: disputes.resolvedAt,
+          createdAt: disputes.createdAt,
+        })
+        .from(disputes)
+        .where(gte(disputes.createdAt, disputeMetricsWindowStart(at, days)));
+      return summarizeDisputeMetrics(rows, { days, now: at });
+    });
+  }
+
   // ---- Evidence & messages ----------------------------------------------
 
   async function appendPartyEvent(
@@ -1090,6 +1128,7 @@ export function createDisputesService(deps: DisputesServiceDependencies = {}) {
     withdrawDispute,
     resolveDispute,
     listDisputeEvents,
+    getMetrics,
   };
 }
 

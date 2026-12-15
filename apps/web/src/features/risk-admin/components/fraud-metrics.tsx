@@ -3,33 +3,18 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatRatePercent } from "../model";
+import { FraudMetricsHuman } from "./fraud-metrics-human";
+import { FraudMetricsMaturity } from "./fraud-metrics-maturity";
+import { FraudMetricsMoney } from "./fraud-metrics-money";
+import { FraudMetricsQueue } from "./fraud-metrics-queue";
 import { FraudMetricsSkeleton } from "./fraud-loading";
+import { MetricTile } from "./metric-tile";
 import type { FraudMetricsViewProps } from "../use-fraud-metrics";
-
-function Tile({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string | number;
-  hint?: string;
-}): React.JSX.Element {
-  return (
-    <div className="rounded-lg border border-border bg-muted/30 p-3">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
-}
-
-function rate(value: number | null): string {
-  return value === null ? "—" : `${(value * 100).toFixed(1)}%`;
-}
 
 export function FraudMetricsView({
   translate,
+  locale,
   metrics,
   isLoading,
   errorText,
@@ -59,68 +44,86 @@ export function FraudMetricsView({
             <section className="flex flex-col gap-2">
               <h3 className="text-sm font-medium">{translate("metrics.assessments")}</h3>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Tile label={translate("metrics.assessments")} value={metrics.assessments.total} />
-                <Tile label={translate("metrics.approve")} value={metrics.assessments.approve} />
-                <Tile label={translate("metrics.review")} value={metrics.assessments.review} />
-                <Tile label={translate("metrics.block")} value={metrics.assessments.block} />
-              </dl>
-            </section>
-
-            <section className="flex flex-col gap-2">
-              <h3 className="text-sm font-medium">{translate("queue.title")}</h3>
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Tile label={translate("metrics.openQueue")} value={metrics.queue.open} />
-                <Tile label={translate("metrics.pendingReview")} value={metrics.pendingReview} />
-                <Tile label={translate("metrics.decided")} value={metrics.queue.decided} />
-                <Tile label={translate("metrics.escalated")} value={metrics.queue.escalated} />
-                <Tile
-                  label={translate("metrics.oldestOpen")}
-                  value={metrics.queue.oldestOpenAgeHours ?? "—"}
-                  hint={translate("metrics.hoursHint")}
+                <MetricTile
+                  label={translate("metrics.assessments")}
+                  value={metrics.assessments.total}
+                />
+                <MetricTile
+                  label={translate("metrics.approve")}
+                  value={metrics.assessments.approve}
+                />
+                <MetricTile
+                  label={translate("metrics.review")}
+                  value={metrics.assessments.review}
+                />
+                <MetricTile label={translate("metrics.block")} value={metrics.assessments.block} />
+                <MetricTile
+                  label={translate("metrics.approveRate")}
+                  value={formatRatePercent(metrics.assessments.approveRate)}
+                />
+                <MetricTile
+                  label={translate("metrics.reviewRate")}
+                  value={formatRatePercent(metrics.assessments.reviewRate)}
+                />
+                <MetricTile
+                  label={translate("metrics.blockRate")}
+                  value={formatRatePercent(metrics.assessments.blockRate)}
                 />
               </dl>
             </section>
 
             <section className="flex flex-col gap-2">
-              <h3 className="text-sm font-medium">{translate("metrics.humanOnly")}</h3>
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                <Tile
-                  label={translate("metrics.confirmedFraud")}
-                  value={metrics.human.confirmedFraud}
+              <h3 className="text-sm font-medium">{translate("metrics.frictionTitle")}</h3>
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <MetricTile
+                  label={translate("metrics.challenge")}
+                  value={metrics.assessments.challenge}
                 />
-                <Tile label={translate("metrics.legitimate")} value={metrics.human.legitimate} />
-                <Tile label={translate("metrics.falseAlarms")} value={metrics.falseAlarms} />
-                <Tile
-                  label={translate("metrics.precision")}
-                  value={rate(metrics.human.precisionAtReview)}
-                />
-                <Tile
-                  label={translate("metrics.confirmationRate")}
-                  value={rate(metrics.human.confirmationRate)}
+                <MetricTile label={translate("metrics.hold")} value={metrics.assessments.hold} />
+                <MetricTile
+                  label={translate("metrics.frictionRate")}
+                  value={formatRatePercent(metrics.assessments.frictionRate)}
                 />
               </dl>
-              <p className="text-xs text-muted-foreground">
-                {translate("metrics.simulatedOnly")}: {metrics.simulated.confirmedFraud} /{" "}
-                {metrics.simulated.legitimate} / {metrics.simulated.escalated}
-              </p>
             </section>
+
+            <FraudMetricsQueue
+              translate={translate}
+              queue={metrics.queue}
+              pendingReview={metrics.pendingReview}
+            />
+
+            <FraudMetricsHuman
+              translate={translate}
+              human={metrics.human}
+              simulated={metrics.simulated}
+              falseAlarms={metrics.falseAlarms}
+            />
+
+            <FraudMetricsMaturity translate={translate} labelMaturity={metrics.labelMaturity} />
+
+            <FraudMetricsMoney
+              translate={translate}
+              locale={locale}
+              rows={metrics.money.byCurrency}
+            />
 
             <section className="flex flex-col gap-2">
               <h3 className="text-sm font-medium">{translate("metrics.benchmarkTitle")}</h3>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Tile
+                <MetricTile
                   label={translate("metrics.prAuc")}
                   value={metrics.modelBenchmark.publishedTestPrAuc.toFixed(5)}
                 />
-                <Tile
+                <MetricTile
                   label={translate("metrics.rocAuc")}
                   value={metrics.modelBenchmark.publishedTestAuc.toFixed(5)}
                 />
-                <Tile
+                <MetricTile
                   label={translate("metrics.refitPrAuc")}
                   value={metrics.modelBenchmark.refitTestPrAuc.toFixed(5)}
                 />
-                <Tile
+                <MetricTile
                   label={translate("metrics.noScenarioPrAuc")}
                   value={metrics.modelBenchmark.noScenarioTestPrAuc.toFixed(5)}
                 />

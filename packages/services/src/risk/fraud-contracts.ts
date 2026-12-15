@@ -163,20 +163,61 @@ export interface AnalystDecisionRecord {
 
 export interface FraudMetrics {
   windowDays: number;
-  assessments: { total: number; approve: number; review: number; block: number };
+  assessments: {
+    total: number;
+    approve: number;
+    review: number;
+    block: number;
+    approveRate: number | null;
+    reviewRate: number | null;
+    blockRate: number | null;
+    challenge: number;
+    hold: number;
+    /** (challenge + hold) / total. */
+    frictionRate: number | null;
+  };
   queue: {
     open: number;
     decided: number;
     escalated: number;
     oldestOpenAgeHours: number | null;
+    /** Mean (decidedAt - flaggedAt) in hours over decided rows in the window. */
+    avgDecisionHours: number | null;
+    /** Same, restricted to human confirmed_fraud dispositions. */
+    avgFraudConfirmationHours: number | null;
   };
   /** Human analyst dispositions only. */
   human: {
     confirmedFraud: number;
     legitimate: number;
     escalated: number;
+    /** confirmed_fraud / (confirmed_fraud + legitimate). */
     precisionAtReview: number | null;
+    /** confirmed_fraud / (confirmed_fraud + legitimate + escalated). */
     confirmationRate: number | null;
+    /** legitimate / (confirmed_fraud + legitimate). */
+    falsePositiveRate: number | null;
+  };
+  /** How much of the window's human label set has passed the maturity delay. */
+  labelMaturity: {
+    maturityDays: number;
+    mature: number;
+    immature: number;
+    maturityRate: number | null;
+  };
+  /**
+   * Money-weighted KPIs per currency, in integer minor units. Currencies are
+   * never summed together.
+   */
+  money: {
+    byCurrency: Array<{
+      currency: string;
+      assessedVolumeMinor: number;
+      blockedVolumeMinor: number;
+      blockedLegitimateMinor: number;
+      confirmedFraudMinor: number;
+      expectedLossMinor: number;
+    }>;
   };
   /** Clearly-labelled simulated dispositions; never counted as ground truth. */
   simulated: { confirmedFraud: number; legitimate: number; escalated: number };
