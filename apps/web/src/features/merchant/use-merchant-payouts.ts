@@ -18,7 +18,7 @@ export function useMerchantPayouts() {
   const payoutKeyRef = React.useRef(newIdempotencyKey());
 
   const payoutForm = useAppForm({
-    defaultValues: { amount: "", currency: "USD" } satisfies PayoutValues,
+    defaultValues: { amount: "", currency: "DZD" } satisfies PayoutValues,
     onSubmit: async ({ value }) => {
       setFormError(null);
       void mutation.run({ values: value });

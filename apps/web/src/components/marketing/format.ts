@@ -1,4 +1,4 @@
-export type MarketingCurrency = "USD" | "EUR" | "MAD";
+export type MarketingCurrency = "DZD" | "USD" | "EUR" | "MAD";
 
 /** Formats simulated marketing amounts for the active locale. */
 export function formatMarketingAmount(

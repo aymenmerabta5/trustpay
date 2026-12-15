@@ -1,4 +1,4 @@
-export type MarketingCurrency = "USD" | "EUR" | "MAD";
+export type MarketingCurrency = "DZD" | "USD" | "EUR" | "MAD";
 
 /** Formats the simulated amounts shown in the marketing previews for the active locale. */
 export function formatMarketingAmount(
@@ -15,7 +15,7 @@ export function formatMarketingAmount(
 }
 
 export const previewBalances = [
-  { currency: "USD", value: 4280.65 },
+  { currency: "DZD", value: 4280.65 },
   { currency: "EUR", value: 1940.2 },
   { currency: "MAD", value: 2150 },
 ] as const satisfies readonly { currency: MarketingCurrency; value: number }[];

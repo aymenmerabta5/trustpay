@@ -47,7 +47,12 @@ export const SEED_USERS = [
   },
 ] as const;
 
-export const SEED_CURRENCIES = ["USD", "EUR", "MAD"] as const;
+/**
+ * Demo wallet currencies. DZD is first because the QR fraud detector, its
+ * cost matrix and the C1 demo are DZD-native; the other currencies keep the
+ * multi-currency platform visible.
+ */
+export const SEED_CURRENCIES = ["DZD", "USD", "EUR", "MAD"] as const;
 export const SYSTEM_WALLET_KINDS = ["clearing", "fee_revenue", "escrow", "lab_funding"] as const;
 
 /**

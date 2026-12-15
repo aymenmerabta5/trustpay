@@ -51,7 +51,7 @@ export interface RecurringItem {
   runs?: RecurringRunItem[];
 }
 
-export const SUPPORTED_CURRENCIES = ["USD", "EUR", "MAD"] as const;
+export const SUPPORTED_CURRENCIES = ["DZD", "USD", "EUR", "MAD"] as const;
 
 export const RECURRING_INTERVALS = ["day", "week", "month", "year"] as const;
 export type RecurringIntervalValue = (typeof RECURRING_INTERVALS)[number];

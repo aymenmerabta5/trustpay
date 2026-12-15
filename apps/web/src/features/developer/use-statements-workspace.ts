@@ -16,7 +16,7 @@ export function useStatementsWorkspace() {
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const form = useAppForm({
     defaultValues: {
-      currency: "USD",
+      currency: "DZD",
       from: monthStart.toISOString().slice(0, 10),
       to: now.toISOString().slice(0, 10),
     },

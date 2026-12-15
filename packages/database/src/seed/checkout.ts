@@ -4,12 +4,13 @@ import type { SeedContext } from "./index";
 
 /**
  * A05 demo data (idempotent): the seeded merchant persona gets an active
- * merchant row at the frozen default fee (290 bps + 30), a reusable $50
- * hoodie payment link, and a one-time $25 gift-card link. Link mode is
- * encoded in the slug suffix (`-reusable` / `-once`); the slug is the
- * shareable token behind `/pay/<token>` and QR codes. A06 owns the
- * merchant service and may seed the same merchant row — conflicts are
- * skipped, never duplicated.
+ * merchant row at the frozen default fee (290 bps + 30), a reusable DZD
+ * hoodie payment link, and a one-time DZD gift-card link. DZD is the
+ * primary demo currency because the QR fraud detector is DZD-native.
+ * Link mode is encoded in the slug suffix (`-reusable` / `-once`); the
+ * slug is the shareable token behind `/pay/<token>` and QR codes. A06
+ * owns the merchant service and may seed the same merchant row —
+ * conflicts are skipped, never duplicated.
  */
 export async function seedCheckout(ctx: SeedContext): Promise<void> {
   const { db } = ctx;
@@ -21,7 +22,7 @@ export async function seedCheckout(ctx: SeedContext): Promise<void> {
     .where(
       and(
         eq(wallets.ownerUserId, merchantUserId),
-        eq(wallets.currency, "USD"),
+        eq(wallets.currency, "DZD"),
         eq(wallets.kind, "user"),
       ),
     )
@@ -34,7 +35,7 @@ export async function seedCheckout(ctx: SeedContext): Promise<void> {
       businessName: "Meridian Store",
       slug: "meridian-store",
       email: "merchant@trustpay.test",
-      currency: "USD",
+      currency: "DZD",
       status: "active",
       feeBps: 290,
       feeFixedMinor: 30,
@@ -49,10 +50,10 @@ export async function seedCheckout(ctx: SeedContext): Promise<void> {
     .limit(1);
   if (!merchant) return;
 
-  if (!merchant.payoutWalletId && merchantWallet) {
+  if (merchantWallet) {
     await db
       .update(merchants)
-      .set({ payoutWalletId: merchantWallet.id })
+      .set({ currency: "DZD", payoutWalletId: merchantWallet.id })
       .where(eq(merchants.id, merchant.id));
   }
 
@@ -60,14 +61,14 @@ export async function seedCheckout(ctx: SeedContext): Promise<void> {
     {
       slug: "meridian-hoodie-reusable",
       title: "Meridian Hoodie",
-      description: "Reusable demo payment link ($50.00, simulated).",
-      amountMinor: 5000,
+      description: "Reusable demo payment link (5,000.00 DZD, simulated).",
+      amountMinor: 500_000,
     },
     {
       slug: "meridian-gift-card-once",
       title: "Meridian Gift Card",
-      description: "One-time demo payment link ($25.00, simulated).",
-      amountMinor: 2500,
+      description: "One-time demo payment link (2,500.00 DZD, simulated).",
+      amountMinor: 250_000,
     },
   ] as const;
 
@@ -80,11 +81,19 @@ export async function seedCheckout(ctx: SeedContext): Promise<void> {
         slug: link.slug,
         title: link.title,
         description: link.description,
-        currency: "USD",
+        currency: "DZD",
         amountMinor: link.amountMinor,
         status: "active",
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       })
-      .onConflictDoNothing({ target: paymentLinks.slug });
+      .onConflictDoUpdate({
+        target: paymentLinks.slug,
+        set: {
+          currency: "DZD",
+          amountMinor: link.amountMinor,
+          description: link.description,
+          updatedAt: new Date(),
+        },
+      });
   }
 }

@@ -52,7 +52,7 @@ export function useMerchantProducts() {
       name: "",
       description: "",
       sku: "",
-      currency: "USD",
+      currency: "DZD",
       price: "",
     } satisfies ProductValues,
     onSubmit: async ({ value }) => {

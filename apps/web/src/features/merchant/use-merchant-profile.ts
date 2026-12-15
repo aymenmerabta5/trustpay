@@ -26,7 +26,7 @@ export function useMerchantProfile() {
       businessName: "",
       slug: "",
       email: "",
-      currency: "USD",
+      currency: "DZD",
     } satisfies OnboardingValues,
     onSubmit: async ({ value }) => {
       setFormError(null);

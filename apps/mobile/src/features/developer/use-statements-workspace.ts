@@ -31,7 +31,7 @@ export function useStatementsWorkspace() {
   const now = new Date();
   const form = useForm({
     defaultValues: {
-      currency: "USD",
+      currency: "DZD",
       from: toDateInput(monthStart(now)),
       to: toDateInput(now),
     },

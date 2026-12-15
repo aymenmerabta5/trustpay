@@ -61,7 +61,7 @@ export interface InvoiceItem {
   createdAt: string;
 }
 
-export const SUPPORTED_CURRENCIES = ["USD", "EUR", "MAD"] as const;
+export const SUPPORTED_CURRENCIES = ["DZD", "USD", "EUR", "MAD"] as const;
 
 const CURRENCY_EXPONENTS: Record<string, number> = { USD: 2, EUR: 2, MAD: 2 };
 

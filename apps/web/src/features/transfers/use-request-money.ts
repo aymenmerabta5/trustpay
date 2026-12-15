@@ -52,7 +52,7 @@ export function useRequestMoney() {
     defaultValues: {
       payerIdentifier: "",
       amount: "",
-      currency: "USD",
+      currency: "DZD",
       note: "",
       expiryDays: "7",
     },

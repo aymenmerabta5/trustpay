@@ -5,7 +5,7 @@ import { formatMarketingAmount } from "./format";
 import { WalletActivity } from "./wallet-activity";
 
 const balances = [
-  { currency: "USD", value: 4280.65 },
+  { currency: "DZD", value: 4280.65 },
   { currency: "EUR", value: 1940.2 },
   { currency: "MAD", value: 2150 },
 ] as const;

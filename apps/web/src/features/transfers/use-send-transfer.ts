@@ -44,7 +44,7 @@ export function useSendTransfer() {
     defaultValues: {
       recipientIdentifier: "",
       amount: "",
-      currency: "USD",
+      currency: "DZD",
       recipientCurrency: "same",
       note: "",
       escrowHold: false,

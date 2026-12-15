@@ -106,18 +106,18 @@ export function useWalletWorkspace() {
   }
 
   const topupForm = useForm({
-    defaultValues: { amount: "", currency: "USD", bankAccountId: "" } satisfies MoneyFormValues,
+    defaultValues: { amount: "", currency: "DZD", bankAccountId: "" } satisfies MoneyFormValues,
     onSubmit: async ({ value }) => submitMoney("topup", value),
   });
   const withdrawalForm = useForm({
-    defaultValues: { amount: "", currency: "USD", bankAccountId: "" } satisfies MoneyFormValues,
+    defaultValues: { amount: "", currency: "DZD", bankAccountId: "" } satisfies MoneyFormValues,
     onSubmit: async ({ value }) => submitMoney("withdrawal", value),
   });
   const bankForm = useForm({
     defaultValues: {
       label: "",
       accountNumberMasked: "",
-      currency: "USD",
+      currency: "DZD",
     } satisfies BankFormValues,
     onSubmit: async ({ value }) => {
       if (!value.label.trim() || value.accountNumberMasked.trim().length < 4) {

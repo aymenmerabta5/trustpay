@@ -35,7 +35,7 @@ export function useCheckoutLinks() {
       title: "",
       description: "",
       amount: "",
-      currency: "USD",
+      currency: "DZD",
       oneTime: false,
       fixedAmount: true,
     },

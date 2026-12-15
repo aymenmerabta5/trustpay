@@ -44,7 +44,7 @@ export function useRecurring() {
     defaultValues: {
       merchantId: "",
       amount: "",
-      currency: "USD",
+      currency: "DZD",
       interval: "month" as RecurringIntervalValue,
     },
     onSubmit: async () => undefined,
