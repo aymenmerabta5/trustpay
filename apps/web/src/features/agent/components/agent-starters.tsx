@@ -49,14 +49,11 @@ export function AgentStarters({
                 <span className="block text-sm font-medium leading-5 text-foreground">
                   {t(`starters.${id}.title`)}
                 </span>
-                <span
-                  className={cn(
-                    "mt-0.5 text-xs leading-5 text-muted-foreground",
-                    compact ? "line-clamp-1" : "block max-w-[46ch]",
-                  )}
-                >
-                  {t(`starters.${id}.description`)}
-                </span>
+                {compact ? null : (
+                  <span className="mt-0.5 block max-w-[46ch] text-xs leading-5 text-muted-foreground">
+                    {t(`starters.${id}.description`)}
+                  </span>
+                )}
               </span>
               <ArrowRight
                 aria-hidden

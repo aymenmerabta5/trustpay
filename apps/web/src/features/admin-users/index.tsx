@@ -9,6 +9,7 @@ import { useCreateAdminUser } from "./use-create-admin-user";
 import { useAdminUserFilters } from "./use-admin-user-filters";
 import { useAdminUsersTranslations } from "./use-admin-users-translations";
 import { formatAdminUsersAccountCount } from "./translations";
+import { hasActiveAdminUserFilters } from "./models";
 import type { AdminUsersInitialData } from "./types";
 
 export interface AdminUsersFeatureProps {
@@ -18,8 +19,13 @@ export interface AdminUsersFeatureProps {
 export function AdminUsersFeature({ initialData }: AdminUsersFeatureProps): React.JSX.Element {
   const translate = useAdminUsersTranslations();
   const admin = useAdminUsers(initialData);
+  const hasActiveFilters = hasActiveAdminUserFilters(admin.filters);
   const filters = useAdminUserFilters({
     search: admin.filters.search,
+    role: admin.filters.role ?? "",
+    status: admin.filters.status ?? "",
+    riskLevel: admin.filters.riskLevel ?? "",
+    hasActiveFilters,
     isFetching: admin.isFetching,
     onApply: admin.applyFilters,
     onClear: admin.clearFilters,
@@ -47,7 +53,7 @@ export function AdminUsersFeature({ initialData }: AdminUsersFeatureProps): Reac
       </header>
 
       <AdminUserFilters {...filters} />
-      <AdminUsersResults admin={admin} translate={translate} />
+      <AdminUsersResults admin={admin} translate={translate} onClearFilters={filters.clear} />
     </main>
   );
 }

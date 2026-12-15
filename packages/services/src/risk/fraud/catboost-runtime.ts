@@ -1,11 +1,13 @@
 // Dependency-free CatBoost inference for the TrustPay QR fraud detector.
 //
-// The model is a CatBoost classifier exported from the trained
-// `best_model.cbm` and serialised as plain tables (see
-// `tooling/models/catboost/export_serving_bundle.py`). This runtime mirrors
-// CatBoost's own Python export (`apply_catboost_model`) exactly: float feature
-// binarisation, one-hot categorical splits, CTR (target-statistics) features
-// and oblivious tree evaluation.
+// The model is a CatBoost classifier exported from the trained model and
+// serialised as plain tables (see
+// `tooling/models/catboost/export_serving_bundle.py`). The current improved
+// model uses CatBoost's JSON export format for non-symmetric Depthwise trees;
+// the runtime also keeps the legacy oblivious-tree path for hand-computed
+// explanation fixtures. Both paths mirror CatBoost's own inference semantics:
+// float feature binarisation, one-hot categorical splits, CTR
+// (target-statistics) features and tree evaluation.
 //
 // Pure module: no `server-only`, DB or network imports, so it is directly
 // `bun test`-able.
@@ -58,7 +60,8 @@ export interface CtrTable {
   ctrMeanHistory: CtrMeanHistory[];
 }
 
-export interface CatBoostModel {
+export interface CatBoostObliviousModel {
+  treeFormat?: "oblivious";
   treeCount: number;
   scale: number;
   biases: number[];
@@ -73,6 +76,57 @@ export interface CatBoostModel {
   compressedModelCtrs: CompressedCtr[];
   ctrData: Record<string, CtrTable>;
   trees: CatBoostTree[];
+}
+
+export interface BinaryCtrDefinition {
+  identifier: string;
+  ctrType: string;
+  /** Indices into the categorical feature vector, in hash-combine order. */
+  catFeatureIndexes: number[];
+  priorNumerator: number;
+  priorDenominator: number;
+  shift: number;
+  scale: number;
+  targetBorderIndex: number;
+}
+
+export interface BinaryCtrTable {
+  counterDenominator: number;
+  /** Decimal uint64 hash -> row: [negative, positive] for Borders, [count] for Counter. */
+  rows: Record<string, number[]>;
+}
+
+/**
+ * Compact converted CatBoost JSON tree node.
+ *
+ * A leaf is a plain number (the margin delta). A split is a five-element tuple
+ * `[splitType, featureIndex, borderOrHash, falseChild, trueChild]`, where
+ * splitType 0 = FloatFeature, 1 = OneHotFeature (featureIndex is the
+ * categorical feature index and borderOrHash is the signed int32 category
+ * hash), and 2 = OnlineCtr (featureIndex is the CTR definition index).
+ */
+export type CatBoostBinaryTreeNode =
+  | number
+  | [0 | 1 | 2, number, number, CatBoostBinaryTreeNode, CatBoostBinaryTreeNode];
+
+export interface CatBoostBinaryModel {
+  treeFormat: "binary-json";
+  treeCount: number;
+  scale: number;
+  bias: number;
+  floatFeatureCount: number;
+  catFeatureCount: number;
+  catFeaturesHashes: Record<string, number>;
+  unknownCatHash: number;
+  ctrs: BinaryCtrDefinition[];
+  ctrData: Record<string, BinaryCtrTable>;
+  trees: CatBoostBinaryTreeNode[];
+}
+
+export type CatBoostModel = CatBoostObliviousModel | CatBoostBinaryModel;
+
+export function isBinaryCatBoostModel(model: CatBoostModel): model is CatBoostBinaryModel {
+  return model.treeFormat === "binary-json";
 }
 
 const HASH_MASK = 0xffffffffffffffffn;
@@ -119,7 +173,7 @@ function calcCtrHashes(
 }
 
 function resolveCtrValues(
-  model: CatBoostModel,
+  model: CatBoostObliviousModel,
   binaryFeatures: readonly number[],
   catHashes: readonly bigint[],
   out: number[],
@@ -174,9 +228,8 @@ function resolveCtrValues(
   }
 }
 
-/** Raw CatBoost margin (logit) for one payment. */
-export function predictMargin(
-  model: CatBoostModel,
+function predictObliviousMargin(
+  model: CatBoostObliviousModel,
   floatFeatures: readonly number[],
   catFeatures: readonly string[],
 ): number {
@@ -238,6 +291,98 @@ export function predictMargin(
     result += tree.leafValues[index] ?? 0;
   }
   return model.scale * result + (model.biases[0] ?? 0);
+}
+
+/** Resolve every binary-model CTR value for one payment, matching CatBoost JSON. */
+export function resolveBinaryCtrValues(
+  model: CatBoostBinaryModel,
+  catHashes: readonly bigint[],
+): number[] {
+  const values = Array.from({ length: model.ctrs.length }, () => 0);
+  for (let index = 0; index < model.ctrs.length; index += 1) {
+    const ctr = model.ctrs[index]!;
+    let combined = 0n;
+    for (const catIndex of ctr.catFeatureIndexes) {
+      combined = calcHash(combined, catHashes[catIndex] ?? 0n);
+    }
+    const table = model.ctrData[ctr.identifier];
+    const key = combined.toString();
+    const row = table !== undefined && Object.hasOwn(table.rows, key) ? table.rows[key] : undefined;
+    let countInClass = 0;
+    let totalCount = 0;
+    if (ctr.ctrType === "Borders") {
+      const negative = row?.[0] ?? 0;
+      const positive = row?.[1] ?? 0;
+      countInClass = positive;
+      totalCount = negative + positive;
+    } else {
+      // Counter and FeatureFreq share the frequency table layout.
+      countInClass = row?.[0] ?? 0;
+      totalCount = table?.counterDenominator ?? 0;
+    }
+    const rawValue = (countInClass + ctr.priorNumerator) / (totalCount + ctr.priorDenominator);
+    values[index] = (rawValue + ctr.shift) * ctr.scale;
+  }
+  return values;
+}
+
+/** Signed int32 categorical hashes for one payment in layout order. */
+export function resolveBinaryCatHashes(
+  model: CatBoostBinaryModel,
+  catFeatures: readonly string[],
+): number[] {
+  const hashes = Array.from({ length: model.catFeatureCount }, () => 0);
+  for (let index = 0; index < model.catFeatureCount; index += 1) {
+    const raw = catFeatures[index] ?? "";
+    const hash = Object.hasOwn(model.catFeaturesHashes, raw)
+      ? model.catFeaturesHashes[raw]
+      : undefined;
+    hashes[index] = hash === undefined ? model.unknownCatHash : hash;
+  }
+  return hashes;
+}
+
+function predictBinaryMargin(
+  model: CatBoostBinaryModel,
+  floatFeatures: readonly number[],
+  catFeatures: readonly string[],
+): number {
+  const catHashesS32 = resolveBinaryCatHashes(model, catFeatures);
+  const catHashesBig = catHashesS32.map((hash) => BigInt(hash));
+  const ctrValues = resolveBinaryCtrValues(model, catHashesBig);
+
+  let result = 0;
+  for (const tree of model.trees) {
+    let current = tree;
+    while (Array.isArray(current)) {
+      const splitType = current[0];
+      const featureIndex = current[1];
+      const param = current[2];
+      let goTrue: boolean;
+      if (splitType === 0) {
+        const value = Math.fround(floatFeatures[featureIndex] ?? 0);
+        goTrue = value > Math.fround(param);
+      } else if (splitType === 1) {
+        goTrue = ((catHashesS32[featureIndex] ?? 0) | 0) === (param | 0);
+      } else {
+        goTrue = (ctrValues[featureIndex] ?? 0) > Math.fround(param);
+      }
+      current = goTrue ? current[4] : current[3];
+    }
+    result += current;
+  }
+  return model.scale * result + model.bias;
+}
+
+/** Raw CatBoost margin (logit) for one payment. */
+export function predictMargin(
+  model: CatBoostModel,
+  floatFeatures: readonly number[],
+  catFeatures: readonly string[],
+): number {
+  return isBinaryCatBoostModel(model)
+    ? predictBinaryMargin(model, floatFeatures, catFeatures)
+    : predictObliviousMargin(model, floatFeatures, catFeatures);
 }
 
 /** Probability of fraud for one payment (Logloss link). */

@@ -5,37 +5,9 @@ import { ArrowUpRight } from "lucide-react";
 import { useSurfaceTranslations } from "@/lib/translations";
 import { AGENT_QUICK_LINKS } from "../models";
 
-/**
- * Index of the features the guide talks about. The page renders a ruled list;
- * the floating panel uses a compact inline version.
- */
-export function AgentQuickLinks({ compact = false }: { compact?: boolean }): React.JSX.Element {
+/** Index of the features the guide talks about, rendered as a ruled list. */
+export function AgentQuickLinks(): React.JSX.Element {
   const t = useSurfaceTranslations("agent");
-  if (compact) {
-    return (
-      <nav aria-label={t("quickLinksTitle")} className="flex flex-col gap-2">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-          {t("quickLinksTitle")}
-        </p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
-          {AGENT_QUICK_LINKS.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className="group inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-              >
-                {t(`quickLinks.${item.key}`)}
-                <ArrowUpRight
-                  aria-hidden
-                  className="size-3 text-muted-foreground/60 rtl:-scale-x-100"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    );
-  }
   return (
     <nav aria-label={t("quickLinksTitle")} className="flex flex-col gap-3">
       <div>

@@ -1249,11 +1249,11 @@
       "dismiss": "إغلاق",
       "emptySearchTitle": "لا يوجد مستخدمون مطابقون",
       "emptyTitle": "لا يوجد مستخدمون بعد",
-      "emptyLoadedDescription": "لا يطابق أي حساب محمّل هذا البحث. ابحث في الدفعة التالية أو عدّل عبارة البحث.",
-      "emptySearchDescription": "جرّب عنوان بريد إلكتروني مختلفاً.",
+      "emptyLoadedDescription": "لا يطابق أي حساب محمّل عوامل التصفية هذه. انتقل إلى الدفعة التالية أو عدّلها.",
+      "emptySearchDescription": "جرّب عبارة بحث أو عوامل تصفية مختلفة.",
       "emptyDescription": "أنشئ الحساب الأول لبدء إدارة الوصول.",
       "searchNextBatch": "البحث في الدفعة التالية",
-      "clearSearch": "مسح البحث"
+      "clearSearch": "مسح عوامل التصفية"
     },
     "counts": {
       "accountOne": "تم تحميل {count} حساب.",
@@ -1261,11 +1261,14 @@
     },
     "filters": {
       "label": "البحث عن المستخدمين",
-      "description": "ابحث بعنوان البريد الإلكتروني.",
+      "description": "ابحث بعنوان البريد الإلكتروني أو ضيّق القائمة حسب الدور والحالة والمخاطر.",
       "placeholder": "عنوان البريد الإلكتروني",
-      "searching": "جارٍ البحث...",
-      "search": "بحث",
-      "clear": "مسح",
+      "searching": "جارٍ تطبيق عوامل التصفية...",
+      "search": "تطبيق عوامل التصفية",
+      "clear": "مسح عوامل التصفية",
+      "allRoles": "كل الأدوار",
+      "allStatuses": "كل الحالات",
+      "allRiskLevels": "كل مستويات المخاطر",
       "updating": "جارٍ تحديث النتائج..."
     },
     "pagination": {
@@ -1278,6 +1281,7 @@
       "account": "الحساب",
       "role": "الدور",
       "status": "الحالة",
+      "risk": "المخاطر",
       "actions": "الإجراءات",
       "loading": "جارٍ تحميل المستخدمين..."
     },
@@ -1289,7 +1293,41 @@
       "suspended": "موقوف",
       "active": "نشط"
     },
+    "risk": {
+      "normal": "عادي",
+      "lowSuspicion": "اشتباه منخفض",
+      "highSuspicion": "اشتباه مرتفع"
+    },
+    "about": {
+      "title": "مخاطر الاحتيال للمستخدم",
+      "description": "مؤشر استدلالي مبني على المبالغ الشهرية المصرّح بها وإشارات الحساب. يساعد على المراجعة ولا يُثبت حدوث احتيال.",
+      "riskLabel": "مستوى المخاطر",
+      "riskNormal": "المستوى 1 · عادي",
+      "riskLowSuspicion": "المستوى 2 · اشتباه منخفض",
+      "riskHighSuspicion": "المستوى 3 · اشتباه مرتفع",
+      "riskNormalDescription": "لا تبرز إشارة احتيال قوية. تبقى الفحوص الروتينية مطلوبة.",
+      "riskLowSuspicionDescription": "بعض الإشارات تستدعي تدقيقاً قبل منح ثقة أكبر.",
+      "riskHighSuspicionDescription": "عدة إشارات توحي بارتفاع خطر الاحتيال. راجع الحساب قبل التصرف.",
+      "suspicionLabel": "مؤشر الاشتباه",
+      "suspicionScore": "{score} من 100",
+      "suspicionDescription": "إشارات مرجّحة مستمدة من بيانات الحساب المتاحة للمسؤولين. الدرجة المرتفعة تستدعي المراجعة لا إجراءً تلقائياً.",
+      "factorsTitle": "الإشارات المساهمة",
+      "factorSpendIncomeRatio": "الإنفاق يتجاوز الدخل المصرّح به",
+      "factorSpendWithoutIncome": "إنفاق مصرّح به دون دخل",
+      "factorAccountSuspended": "الحساب موقوف",
+      "factorEmailUnverified": "البريد الإلكتروني غير موثّق",
+      "factorNewAccount": "عمر الحساب أقل من 7 أيام",
+      "factorNone": "لم تُكتشف إشارات اشتباه",
+      "points": "+{points} نقطة",
+      "income": "الدخل الشهري",
+      "spend": "الإنفاق الشهري",
+      "ratio": "نسبة الإنفاق إلى الدخل",
+      "ratioNoIncome": "لا يوجد دخل مصرّح به",
+      "close": "إغلاق"
+    },
     "actions": {
+      "about": "حول",
+      "menuLabel": "إجراءات الحساب",
       "updating": "جارٍ التحديث...",
       "demote": "إزالة دور المسؤول",
       "promote": "تعيين مسؤول",

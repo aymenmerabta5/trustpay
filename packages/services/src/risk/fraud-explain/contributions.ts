@@ -1,29 +1,51 @@
-// Exact per-payment feature contributions for the served CatBoost detector.
+// Exact additive per-payment feature contributions for the served CatBoost
+// detector.
 //
-// The bundle is an oblivious-tree ensemble (all nodes at a depth share one
-// split), so each tree is a small game over the features on the payment's
-// path. Contributions are exact Shapley values of that game under a uniform
-// background over feature subsets: for a subset S of known path features the
-// tree value v(S) is the expected leaf when unknown splits take either branch
-// with probability 1/2, and
+// Two tree encodings are supported:
+//   * Legacy oblivious trees (all nodes at a depth share one split): each tree
+//     is a small game over the features on the payment's path. Contributions
+//     are exact Shapley values under a uniform background over feature
+//     subsets; for a subset S of known path features the tree value v(S) is
+//     the expected leaf when unknown splits take either branch with
+//     probability 1/2.
+//   * Current non-symmetric Depthwise binary trees from CatBoost's JSON
+//     export: each tree is a game over the split conditions on the payment's
+//     decision path (the path has at most `depth` nodes). Unknown path splits
+//     branch with probability 1/2 and off-path subtrees use their uniform
+//     expected leaf. Contributions are exact Shapley values of that path game,
+//     aggregated by the original source feature (CTR splits are shared across
+//     their input categorical features).
 //
-//   phi_f = sum over S subset of N\{f} of
-//           |S|! (k-|S|-1)! / k! * (v(S ∪ {f}) - v(S)).
+// For k path features/conditions:
 //
-// With the uniform background the empty-set value is the mean leaf, so
-// sum(phi) = leaf(x) - mean(leaf) per tree, and over the ensemble
+//   phi_i = sum over S subset of N\{i} of
+//           |S|! (k-|S|-1)! / k! * (v(S ∪ {i}) - v(S)).
+//
+// With the uniform background the empty-set value is the tree's expected
+// leaf, so sum(phi) = leaf(x) - expected leaf per tree, and over the ensemble
 // sum(contributions) = margin - expectedMargin exactly. That additivity is
-// asserted by the tests. This is the same Shapley definition as TreeSHAP
-// (Lundberg, Erion & Lee, 2018) evaluated by explicit subset enumeration,
-// which is practical because CatBoost trees here are depth 6; deeper trees
-// fall back to exact tree-path contributions (Saabas), which keeps additivity
-// but gives a coarser credit split.
+// asserted by the tests. Explicit subset enumeration is practical because
+// CatBoost trees here are depth 6; deeper trees fall back to exact tree-path
+// contributions (Saabas), which keeps additivity but gives a coarser credit
+// split.
 //
 // Pure module: no DB, network or server-only imports.
 
-import type { CatBoostModel, CatBoostTree } from "../fraud/catboost-runtime";
+import {
+  isBinaryCatBoostModel,
+  resolveBinaryCatHashes,
+  resolveBinaryCtrValues,
+  type CatBoostBinaryModel,
+  type CatBoostBinaryTreeNode,
+  type CatBoostModel,
+  type CatBoostObliviousModel,
+  type CatBoostTree,
+} from "../fraud/catboost-runtime";
 
-/** Above this many distinct path features the exact subset enumeration is skipped. */
+/**
+ * Above this many distinct path features (or path split conditions for binary
+ * trees) the exact subset enumeration is skipped.
+ */
 export const MAX_EXACT_SHAPLEY_FEATURES = 10;
 
 /** Original feature names for the model's float and categorical inputs. */
@@ -35,7 +57,7 @@ export interface ModelFeatureNames {
 export interface ModelMarginExplanation {
   /** Ensemble margin (logit) for this payment. */
   margin: number;
-  /** Mean margin under the uniform background: scale * mean(leaf) + bias. */
+  /** Mean margin under the uniform background: scale * expected leaf + bias. */
   expectedMargin: number;
   /** Signed contribution per original feature, aggregated over trees. */
   contributions: { feature: string; contribution: number }[];
@@ -81,8 +103,8 @@ interface BinaryVector {
  * remember which original feature each entry came from. The tests assert the
  * rebuilt vector reproduces the served margin, so this cannot silently drift.
  */
-export function buildBinaryVector(
-  model: CatBoostModel,
+function buildObliviousBinaryVector(
+  model: CatBoostObliviousModel,
   floatFeatures: readonly number[],
   catFeatures: readonly string[],
   names: ModelFeatureNames,
@@ -157,9 +179,28 @@ export function buildBinaryVector(
   return { values, sources };
 }
 
-/** Resolve every CTR value exactly like the serving runtime. */
-function resolveCtrValues(
+/**
+ * Legacy helper for the oblivious-tree bundle encoding. The served
+ * binary-json Depthwise model is explained directly by
+ * `explainModelMargin` (its splits do not share a per-depth binary vector).
+ */
+export function buildBinaryVector(
   model: CatBoostModel,
+  floatFeatures: readonly number[],
+  catFeatures: readonly string[],
+  names: ModelFeatureNames,
+): BinaryVector {
+  if (isBinaryCatBoostModel(model)) {
+    throw new Error(
+      "buildBinaryVector applies to legacy oblivious models only; use explainModelMargin for binary-json models",
+    );
+  }
+  return buildObliviousBinaryVector(model, floatFeatures, catFeatures, names);
+}
+
+/** Resolve every CTR value exactly like the legacy serving runtime. */
+function resolveCtrValues(
+  model: CatBoostObliviousModel,
   binaryFeatures: readonly number[],
   catHashes: readonly bigint[],
 ): number[] {
@@ -343,17 +384,205 @@ export function explainTree(tree: CatBoostTree, binary: readonly number[]): Map<
     : pathTreeContributions(tree, binary);
 }
 
-/**
- * Explain one ensemble margin. Contributions are in margin (logit) units and
- * sum to `margin - expectedMargin` up to floating-point error.
- */
-export function explainModelMargin(
-  model: CatBoostModel,
+type BinarySplitNode = [0 | 1 | 2, number, number, CatBoostBinaryTreeNode, CatBoostBinaryTreeNode];
+
+function isBinarySplit(node: CatBoostBinaryTreeNode): node is BinarySplitNode {
+  return Array.isArray(node);
+}
+
+function binarySplitGoesTrue(
+  split: BinarySplitNode,
+  floatFeatures: readonly number[],
+  catHashes: readonly number[],
+  ctrValues: readonly number[],
+): boolean {
+  const splitType = split[0];
+  const featureIndex = split[1];
+  const border = split[2];
+  if (splitType === 0) {
+    return Math.fround(floatFeatures[featureIndex] ?? 0) > Math.fround(border);
+  }
+  if (splitType === 1) {
+    return ((catHashes[featureIndex] ?? 0) | 0) === (border | 0);
+  }
+  return (ctrValues[featureIndex] ?? 0) > Math.fround(border);
+}
+
+function binarySplitSources(
+  model: CatBoostBinaryModel,
+  split: BinarySplitNode,
+  names: ModelFeatureNames,
+): string[] {
+  if (split[0] === 0) {
+    const index = split[1];
+    return [names.floatFeatureNames[index] ?? `f${index}`];
+  }
+  if (split[0] === 1) {
+    const index = split[1];
+    return [names.catFeatureNames[index] ?? `c${index}`];
+  }
+  const ctr = model.ctrs[split[1]];
+  if (ctr === undefined) return [];
+  const seen = new Set<string>();
+  const sources: string[] = [];
+  for (const catIndex of ctr.catFeatureIndexes) {
+    const name = names.catFeatureNames[catIndex] ?? `c${catIndex}`;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    sources.push(name);
+  }
+  return sources;
+}
+
+/** Expected leaf of a binary tree when every unknown split is 50/50. */
+function binaryUniformValue(
+  node: CatBoostBinaryTreeNode,
+  cache: Map<BinarySplitNode, number>,
+): number {
+  if (!isBinarySplit(node)) return node;
+  const cached = cache.get(node);
+  if (cached !== undefined) return cached;
+  const value = 0.5 * binaryUniformValue(node[3], cache) + 0.5 * binaryUniformValue(node[4], cache);
+  cache.set(node, value);
+  return value;
+}
+
+interface BinaryPathStep {
+  node: BinarySplitNode;
+  wentTrue: boolean;
+  sources: string[];
+}
+
+function binaryGameValue(
+  node: CatBoostBinaryTreeNode,
+  mask: number,
+  pathIndex: ReadonlyMap<BinarySplitNode, number>,
+  steps: readonly BinaryPathStep[],
+  uniformCache: Map<BinarySplitNode, number>,
+): number {
+  if (!isBinarySplit(node)) return node;
+  const stepIndex = pathIndex.get(node);
+  if (stepIndex === undefined) return binaryUniformValue(node, uniformCache);
+  const step = steps[stepIndex]!;
+  if ((mask & (1 << stepIndex)) !== 0) {
+    return binaryGameValue(step.wentTrue ? node[4] : node[3], mask, pathIndex, steps, uniformCache);
+  }
+  const chosen = step.wentTrue ? node[4] : node[3];
+  const other = step.wentTrue ? node[3] : node[4];
+  return (
+    0.5 * binaryGameValue(chosen, mask, pathIndex, steps, uniformCache) +
+    0.5 * binaryUniformValue(other, uniformCache)
+  );
+}
+
+function explainBinaryModelMargin(
+  model: CatBoostBinaryModel,
   floatFeatures: readonly number[],
   catFeatures: readonly string[],
   names: ModelFeatureNames,
 ): ModelMarginExplanation {
-  const binary = buildBinaryVector(model, floatFeatures, catFeatures, names);
+  const catHashes = resolveBinaryCatHashes(model, catFeatures);
+  const ctrValues = resolveBinaryCtrValues(
+    model,
+    catHashes.map((hash) => BigInt(hash)),
+  );
+  const uniformCache = new Map<BinarySplitNode, number>();
+  const perFeature = new Map<string, number>();
+  let marginWithoutBias = 0;
+  let expectedWithoutBias = 0;
+  let exactTrees = 0;
+  let pathTrees = 0;
+
+  for (const tree of model.trees) {
+    const steps: BinaryPathStep[] = [];
+    let current: CatBoostBinaryTreeNode = tree;
+    while (isBinarySplit(current)) {
+      const node = current;
+      const wentTrue = binarySplitGoesTrue(node, floatFeatures, catHashes, ctrValues);
+      steps.push({ node, wentTrue, sources: binarySplitSources(model, node, names) });
+      current = wentTrue ? node[4] : node[3];
+    }
+    const leafValue = current;
+    const k = steps.length;
+    const exact = k <= MAX_EXACT_SHAPLEY_FEATURES;
+    if (exact) exactTrees += 1;
+    else pathTrees += 1;
+
+    if (exact) {
+      const pathIndex = new Map<BinarySplitNode, number>();
+      steps.forEach((step, index) => pathIndex.set(step.node, index));
+      const size = 2 ** k;
+      const values = Array.from({ length: size }, () => 0);
+      for (let mask = 0; mask < size; mask += 1) {
+        values[mask] = binaryGameValue(tree, mask, pathIndex, steps, uniformCache);
+      }
+      const weights = Array.from({ length: Math.max(k, 1) }, () => 0);
+      for (let subsetSize = 0; subsetSize < k; subsetSize += 1) {
+        weights[subsetSize] =
+          (factorial(subsetSize) * factorial(k - subsetSize - 1)) / factorial(k);
+      }
+      for (let index = 0; index < k; index += 1) {
+        const bit = 1 << index;
+        let phi = 0;
+        for (let mask = 0; mask < size; mask += 1) {
+          if ((mask & bit) !== 0) continue;
+          phi += (weights[popcount(mask)] ?? 0) * ((values[mask | bit] ?? 0) - (values[mask] ?? 0));
+        }
+        const sources = steps[index]!.sources;
+        if (sources.length === 0) continue;
+        const share = phi / sources.length;
+        for (const feature of sources) {
+          perFeature.set(feature, (perFeature.get(feature) ?? 0) + share);
+        }
+      }
+    } else {
+      let parent = binaryUniformValue(tree, uniformCache);
+      for (const step of steps) {
+        const chosen = step.wentTrue ? step.node[4] : step.node[3];
+        const child = binaryUniformValue(chosen, uniformCache);
+        const sources = step.sources;
+        if (sources.length > 0) {
+          const share = (child - parent) / sources.length;
+          for (const feature of sources) {
+            perFeature.set(feature, (perFeature.get(feature) ?? 0) + share);
+          }
+        }
+        parent = child;
+      }
+    }
+
+    marginWithoutBias += leafValue;
+    expectedWithoutBias += binaryUniformValue(tree, uniformCache);
+  }
+
+  const scale = model.scale;
+  const margin = scale * marginWithoutBias + model.bias;
+  const expectedMargin = scale * expectedWithoutBias + model.bias;
+  const contributions = [...perFeature.entries()]
+    .map(([feature, contribution]) => ({ feature, contribution: contribution * scale }))
+    .sort(
+      (a, b) =>
+        Math.abs(b.contribution) - Math.abs(a.contribution) ||
+        (a.feature < b.feature ? -1 : a.feature > b.feature ? 1 : 0),
+    );
+  const total = contributions.reduce((sum, entry) => sum + entry.contribution, 0);
+  return {
+    margin,
+    expectedMargin,
+    contributions,
+    additivityResidual: margin - expectedMargin - total,
+    exactTrees,
+    pathTrees,
+  };
+}
+
+function explainObliviousModelMargin(
+  model: CatBoostObliviousModel,
+  floatFeatures: readonly number[],
+  catFeatures: readonly string[],
+  names: ModelFeatureNames,
+): ModelMarginExplanation {
+  const binary = buildObliviousBinaryVector(model, floatFeatures, catFeatures, names);
   const perFeature = new Map<string, number>();
   let marginWithoutBias = 0;
   let expectedWithoutBias = 0;
@@ -404,4 +633,19 @@ export function explainModelMargin(
     exactTrees,
     pathTrees,
   };
+}
+
+/**
+ * Explain one ensemble margin. Contributions are in margin (logit) units and
+ * sum to `margin - expectedMargin` up to floating-point error.
+ */
+export function explainModelMargin(
+  model: CatBoostModel,
+  floatFeatures: readonly number[],
+  catFeatures: readonly string[],
+  names: ModelFeatureNames,
+): ModelMarginExplanation {
+  return isBinaryCatBoostModel(model)
+    ? explainBinaryModelMargin(model, floatFeatures, catFeatures, names)
+    : explainObliviousModelMargin(model, floatFeatures, catFeatures, names);
 }

@@ -43,6 +43,7 @@ export function UserTable({
           <TableHead scope="col">{translate("table.account")}</TableHead>
           <TableHead scope="col">{translate("table.role")}</TableHead>
           <TableHead scope="col">{translate("table.status")}</TableHead>
+          <TableHead scope="col">{translate("table.risk")}</TableHead>
           <TableHead scope="col" className="text-end">
             {translate("table.actions")}
           </TableHead>
@@ -76,15 +77,15 @@ export function UserTableSkeleton({
       aria-busy="true"
       aria-label={translate("table.loading")}
     >
-      <div className="grid grid-cols-[minmax(12rem,1fr)_6rem_6rem_10rem] gap-4 border-b px-4 py-3">
-        {Array.from({ length: 4 }).map((_, index) => (
+      <div className="grid grid-cols-[minmax(12rem,1fr)_6rem_6rem_8rem_10rem] gap-4 border-b px-4 py-3">
+        {Array.from({ length: 5 }).map((_, index) => (
           <Skeleton key={index} className="h-4 w-full" />
         ))}
       </div>
       {Array.from({ length: 5 }).map((_, index) => (
         <div
           key={index}
-          className="grid grid-cols-[minmax(12rem,1fr)_6rem_6rem_10rem] items-center gap-4 px-4 py-4"
+          className="grid grid-cols-[minmax(12rem,1fr)_6rem_6rem_8rem_10rem] items-center gap-4 px-4 py-4"
         >
           <div className="flex min-w-0 flex-col gap-2">
             <Skeleton className="h-4 w-36" />
@@ -92,6 +93,7 @@ export function UserTableSkeleton({
           </div>
           <Skeleton className="h-5 w-14" />
           <Skeleton className="h-5 w-16" />
+          <Skeleton className="h-5 w-24" />
           <Skeleton className="h-8 w-36 justify-self-end" />
         </div>
       ))}

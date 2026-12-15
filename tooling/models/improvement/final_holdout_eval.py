@@ -454,10 +454,9 @@ def run_version(version: dict, df: pd.DataFrame, X_all: pd.DataFrame,
                 "bootstrap_test": boot,
             }
             model.save_model(str(out_dir / "model.cbm"))
-            model.save_model(
-                str(out_dir / "model_export.py"), format="python",
-                pool=Pool(X.loc[idx["train"]], y.loc[idx["train"]], cat_features=cats),
-            )
+            # JSON export works for both symmetric and Depthwise trees; the
+            # Python-export format only supports oblivious trees.
+            model.save_model(str(out_dir / "model.json"), format="json")
             rec["primary"]["model_sha256"] = sha256_file(out_dir / "model.cbm")
             save_importance(model, cols, out_dir / "feature_importance.csv")
             np.save(out_dir / "val_scores.npy", sv)
@@ -499,14 +498,7 @@ def run_version(version: dict, df: pd.DataFrame, X_all: pd.DataFrame,
                     ),
                 }
                 model_full.save_model(str(out_dir / "refit_model.cbm"))
-                model_full.save_model(
-                    str(out_dir / "refit_model_export.py"), format="python",
-                    pool=Pool(
-                        X.loc[np.concatenate([idx["train"], idx["val"]])],
-                        y.loc[np.concatenate([idx["train"], idx["val"]])],
-                        cat_features=cats,
-                    ),
-                )
+                model_full.save_model(str(out_dir / "refit_model.json"), format="json")
                 rec["primary"]["refit"]["model_sha256"] = sha256_file(
                     out_dir / "refit_model.cbm"
                 )

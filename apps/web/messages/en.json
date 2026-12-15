@@ -1249,11 +1249,11 @@
       "dismiss": "Dismiss",
       "emptySearchTitle": "No matching users",
       "emptyTitle": "No users yet",
-      "emptyLoadedDescription": "No loaded account matches this search. Search the next batch or refine the term.",
-      "emptySearchDescription": "Try a different email address.",
+      "emptyLoadedDescription": "No loaded account matches these filters. Continue to the next batch or refine them.",
+      "emptySearchDescription": "Try a different search term or filters.",
       "emptyDescription": "Create the first account to start managing access.",
       "searchNextBatch": "Search the next batch",
-      "clearSearch": "Clear search"
+      "clearSearch": "Clear filters"
     },
     "counts": {
       "accountOne": "{count} account loaded.",
@@ -1261,11 +1261,14 @@
     },
     "filters": {
       "label": "Search users",
-      "description": "Search by email address.",
+      "description": "Search by email address, or narrow the list by role, status, and risk.",
       "placeholder": "Email address",
-      "searching": "Searching...",
-      "search": "Search",
-      "clear": "Clear",
+      "searching": "Applying filters...",
+      "search": "Apply filters",
+      "clear": "Clear filters",
+      "allRoles": "All roles",
+      "allStatuses": "All statuses",
+      "allRiskLevels": "All risk levels",
       "updating": "Updating results..."
     },
     "pagination": {
@@ -1278,6 +1281,7 @@
       "account": "Account",
       "role": "Role",
       "status": "Status",
+      "risk": "Risk",
       "actions": "Actions",
       "loading": "Loading users..."
     },
@@ -1289,7 +1293,41 @@
       "suspended": "Suspended",
       "active": "Active"
     },
+    "risk": {
+      "normal": "Normal",
+      "lowSuspicion": "Low suspicion",
+      "highSuspicion": "High suspicion"
+    },
+    "about": {
+      "title": "User fraud risk",
+      "description": "Heuristic index built from declared monthly amounts and account signals. It supports review and is not proof of fraud.",
+      "riskLabel": "Risk level",
+      "riskNormal": "Level 1 · Normal",
+      "riskLowSuspicion": "Level 2 · Low suspicion",
+      "riskHighSuspicion": "Level 3 · High suspicion",
+      "riskNormalDescription": "No strong fraud signal stands out. Routine checks still apply.",
+      "riskLowSuspicionDescription": "Some signals deserve a closer look before granting more trust.",
+      "riskHighSuspicionDescription": "Several signals suggest elevated fraud risk. Review the account before acting.",
+      "suspicionLabel": "Suspicion index",
+      "suspicionScore": "{score} out of 100",
+      "suspicionDescription": "Weighted signals from the account data available to administrators. A high score calls for review, not automatic action.",
+      "factorsTitle": "Contributing signals",
+      "factorSpendIncomeRatio": "Spending exceeds declared income",
+      "factorSpendWithoutIncome": "Spending declared without income",
+      "factorAccountSuspended": "Account is suspended",
+      "factorEmailUnverified": "Email address is not verified",
+      "factorNewAccount": "Account is less than 7 days old",
+      "factorNone": "No suspicion signals detected",
+      "points": "+{points} pts",
+      "income": "Monthly income",
+      "spend": "Monthly spending",
+      "ratio": "Spending ratio",
+      "ratioNoIncome": "No declared income",
+      "close": "Close"
+    },
     "actions": {
+      "about": "About",
+      "menuLabel": "Account actions",
       "updating": "Updating...",
       "demote": "Remove administrator role",
       "promote": "Make administrator",

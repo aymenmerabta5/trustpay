@@ -3,10 +3,12 @@ import type {
   AdminActor,
   AdminAuditEvent,
   AdminUser,
+  AdminUserRisk,
   AdminUserRole,
   CreateAdminUserInput,
   ListAdminUsersInput,
   ListAdminUsersResult,
+  UserFinancialProfile,
 } from "./contracts";
 
 export interface AdminIdentityPort {
@@ -23,6 +25,11 @@ export interface AdminIdentityPort {
   setBanned(userId: string, banned: boolean, reason?: string): Promise<void>;
 }
 
+/** Reads the declared monthly DZD financial profile for the given users. */
+export interface AdminUserFinancialsPort {
+  getFinancials(userIds: readonly string[]): Promise<Map<string, UserFinancialProfile>>;
+}
+
 export interface CreateAdminUserCommand {
   actor: AdminActor;
   input: CreateAdminUserInput;
@@ -31,7 +38,7 @@ export interface CreateAdminUserCommand {
 
 /** Commits the identity, credential account, and mandatory audit as one unit. */
 export interface AdminUserCreationPort {
-  createUserWithAudit(command: CreateAdminUserCommand): Promise<AdminUser>;
+  createUserWithAudit(command: CreateAdminUserCommand): Promise<AdminUserRisk>;
 }
 
 export interface AdminAuditPort {

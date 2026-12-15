@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import type { useAdminUserFilters } from "../use-admin-user-filters";
 import type { AdminUsersTranslate } from "../translations";
@@ -9,43 +8,67 @@ import type { AdminUsersTranslate } from "../translations";
 export type AdminUserFiltersProps = ReturnType<typeof useAdminUserFilters>;
 
 export function AdminUserFilters({
-  search,
   isFetching,
   form,
   translate,
+  hasActiveFilters,
   clear,
 }: AdminUserFiltersProps): React.JSX.Element {
+  const roleOptions = [
+    { value: "", label: translate("filters.allRoles") },
+    { value: "user", label: translate("roles.user") },
+    { value: "admin", label: translate("roles.admin") },
+  ];
+  const statusOptions = [
+    { value: "", label: translate("filters.allStatuses") },
+    { value: "active", label: translate("status.active") },
+    { value: "suspended", label: translate("status.suspended") },
+  ];
+  const riskOptions = [
+    { value: "", label: translate("filters.allRiskLevels") },
+    { value: "normal", label: translate("risk.normal") },
+    { value: "low_suspicion", label: translate("risk.lowSuspicion") },
+    { value: "high_suspicion", label: translate("risk.highSuspicion") },
+  ];
   return (
     <form.AppForm>
       <Form form={form} className="w-full">
-        <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,24rem)_1fr]">
-          <FieldGroup className="contents">
-            <form.AppField name="search">
-              {(field) => (
-                <field.TextField
-                  className="row-span-3 grid grid-rows-subgrid has-[[data-slot=field-error]]:row-span-4"
-                  type="search"
-                  label={translate("filters.label")}
-                  description={translate("filters.description")}
-                  placeholder={translate("filters.placeholder")}
-                  autoComplete="off"
-                />
-              )}
-            </form.AppField>
-          </FieldGroup>
-          <div className="flex flex-wrap items-center gap-2 sm:col-start-2 sm:row-start-2 sm:self-start">
-            <form.SubmitButton variant="outline" pendingLabel={translate("filters.searching")}>
-              {translate("filters.search")}
-            </form.SubmitButton>
-            {search ? (
-              <Button type="button" variant="ghost" onClick={clear}>
-                {translate("filters.clear")}
-              </Button>
-            ) : null}
-            <span className="sr-only" role="status" aria-live="polite">
-              {isFetching ? translate("filters.updating") : ""}
-            </span>
-          </div>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          <form.AppField name="search">
+            {(field) => (
+              <field.TextField
+                type="search"
+                label={translate("filters.label")}
+                description={translate("filters.description")}
+                placeholder={translate("filters.placeholder")}
+                autoComplete="off"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="role">
+            {(field) => <field.SelectField label={translate("table.role")} options={roleOptions} />}
+          </form.AppField>
+          <form.AppField name="status">
+            {(field) => (
+              <field.SelectField label={translate("table.status")} options={statusOptions} />
+            )}
+          </form.AppField>
+          <form.AppField name="riskLevel">
+            {(field) => <field.SelectField label={translate("table.risk")} options={riskOptions} />}
+          </form.AppField>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <form.SubmitButton variant="outline" pendingLabel={translate("filters.searching")}>
+            {translate("filters.search")}
+          </form.SubmitButton>
+          {hasActiveFilters ? (
+            <Button type="button" variant="ghost" onClick={clear}>
+              {translate("filters.clear")}
+            </Button>
+          ) : null}
+          <span className="sr-only" role="status" aria-live="polite">
+            {isFetching ? translate("filters.updating") : ""}
+          </span>
         </div>
       </Form>
     </form.AppForm>

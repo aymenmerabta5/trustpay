@@ -1,0 +1,125 @@
+{
+  "version_id": "v3_grid",
+  "label": "Ratio expansion + train-fitted collusion amount lattice (48 features)",
+  "feature_spec": {
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "collusion_grid_flag",
+      "collusion_grid_resid"
+    ]
+  },
+  "params": {
+    "grow_policy": "Depthwise",
+    "learning_rate": 0.05,
+    "iterations": 3000,
+    "od_wait": 250,
+    "thread_count": 4
+  },
+  "base_config": {
+    "iterations": 1500,
+    "learning_rate": 0.08,
+    "depth": 6,
+    "scale_pos_weight": 1.0,
+    "bootstrap_type": "Bayesian",
+    "od_type": "Iter",
+    "od_wait": 150,
+    "thread_count": 4,
+    "allow_writing_files": false,
+    "verbose": 0
+  },
+  "features": [
+    "channel",
+    "amount_dzd",
+    "merchant_sector_naa",
+    "merchant_wilaya",
+    "scf_revenue_account",
+    "payer_home_wilaya",
+    "ip_wilaya",
+    "ip_mismatch",
+    "geo_mismatch",
+    "device_os",
+    "device_age_days",
+    "device_is_new",
+    "hour_of_day",
+    "is_night",
+    "failed_pins_1h",
+    "payer_txn_count_1h",
+    "payer_amount_sum_1h",
+    "device_txn_count_1h",
+    "merchant_txn_count_1h",
+    "dow",
+    "day_of_month",
+    "month_idx",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "amount_log",
+    "amount_channel_z",
+    "is_round_100",
+    "is_round_1000",
+    "payer_amt_ratio",
+    "velocity_max",
+    "night_new_device",
+    "small_amount",
+    "pins_gt0",
+    "payer_amt_per_txn_1h",
+    "amt_vs_payer_avg_1h",
+    "merchant_over_device_1h",
+    "merchant_over_payer_1h",
+    "payer_over_device_1h",
+    "velocity_sum_excess",
+    "velocity_nonpayer_max",
+    "payer_device_count_diff",
+    "merchant_device_count_diff",
+    "device_age_log",
+    "device_age_lt2",
+    "device_age_lt30",
+    "collusion_grid_flag",
+    "collusion_grid_resid"
+  ],
+  "cat_features": [
+    "channel",
+    "merchant_sector_naa",
+    "merchant_wilaya",
+    "scf_revenue_account",
+    "payer_home_wilaya",
+    "ip_wilaya",
+    "device_os"
+  ],
+  "collusion_grid_constants": {
+    "internet": {
+      "g": 0.9787550943396226,
+      "half_width": 9.433962255833706e-8,
+      "n_seed": 14
+    },
+    "mobile": {
+      "g": 0.98586375,
+      "half_width": 1.250000000008189e-6,
+      "n_seed": 16
+    },
+    "p2p": {
+      "g": 0.9969157671568627,
+      "half_width": 1.715686270831185e-8,
+      "n_seed": 17
+    },
+    "tpe": {
+      "g": 0.9984056790123457,
+      "half_width": 6.172839511764394e-8,
+      "n_seed": 3
+    }
+  },
+  "seeds": [42, 7, 13, 21, 2024],
+  "primary_seed": 42,
+  "refit": true
+}

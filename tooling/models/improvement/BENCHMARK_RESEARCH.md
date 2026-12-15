@@ -28,9 +28,10 @@ evaluation follows the protocol lessons from those benchmarks:
 
 1. **Temporal, leakage-controlled splits** — train Jan–May, validation Jun–Jul,
    held-out test Aug–Oct. All feature statistics (channel amount z-score,
-   entity frequencies if used) are fit on training rows only. Identifiers,
-   timestamps, split metadata, fraud scenario, and labels never enter features.
-   Internal expanding-month folds (`mar_apr`, `apr_may`, `jun_jul`) provide
+   entity frequencies if used) are fit on training rows only. Raw identifiers,
+   timestamps, split metadata, fraud scenario labels and labels never enter
+   features; the strict-ablation identifier-frequency features are train-window
+   counts only. Internal expanding-month folds (`mar_apr`, `apr_may`, `jun_jul`) provide
    prequential-style checks using only train/validation months; the final test
    block is scored once after validation selection.
 2. **Threshold-free ranking metrics** — PR-AUC (primary), ROC-AUC, and recall
@@ -47,16 +48,32 @@ evaluation follows the protocol lessons from those benchmarks:
 5. **Robustness and honesty checks** —
    - multi-seed validation/test variance,
    - temporal fold stability,
-   - full served model vs honest **no-scenario** ablation (dropping
-     `device_is_new`, `*_1h` velocity columns, and derived ratios),
-   - calibration (Brier, log loss, 10-bin ECE, Platt/isotonic comparison),
+   - full served model vs honest **strict no-scenario** provenance ablation
+     (dropping every scenario-descendant column via
+     `tooling/models/evaluation/scenario_provenance.py`: `device_is_new`,
+     `*_1h` velocity aggregates, pure derived functions, and raw fields the
+     generator mutates such as `amount_dzd`, `channel`, `ip_wilaya`,
+     `device_os`, `device_age_days`, hour/calendar fields, `failed_pins_1h`
+     and `device_id_freq`; the 6 strictly retained features are merchant
+     identity, payer home wilaya and payer/merchant train-window frequencies),
+     with the 37-feature partial ablation reported separately and clearly
+     labelled optimistic because it keeps scenario-mutated raw fields,
+   - calibration (Brier, log loss, 10-bin ECE, validation-only Platt/isotonic
+     selection, with the held-out test calibration caveat disclosed),
    - stratified bootstrap CIs (fraud by event, legitimate by calendar day),
    - segmented recall by fraud scenario and hard-case slices.
 6. **No test-set tuning** — every feature change, hyperparameter, threshold,
    and version decision is made on train/validation only; the final test script
-   applies frozen choices once.
+   applies frozen choices once (`configs/final_selection.json` was frozen before
+   the single final holdout evaluation).
 
 ## Result summary
 
-See `FINAL_REPORT.md` for the measured validation/test metrics and version
-history.
+See `FINAL_REPORT.md` for the measured validation/test metrics, bootstrap CIs,
+calibration caveat, strict vs partial ablation distinction and version history.
+The final served 48-feature `v3_grid` model reaches held-out test PR-AUC 0.96608
+(5-seed train-only mean 0.96548 +/- 0.00044, refit primary 0.96688), while the
+true strict no-scenario 6-feature variant is near chance (test PR-AUC 0.01032,
+5-seed mean 0.01010 +/- 0.00056; historical walk-forward strict ablation
+0.01057 with 95% CI 0.00949–0.01301). The full 48-feature score is therefore an
+optimistic simulation ceiling, not a production expectation.

@@ -2977,7 +2977,7 @@
       "rocAuc": "ROC-AUC de test",
       "refitPrAuc": "PR-AUC réajusté train+val",
       "noScenarioPrAuc": "PR-AUC ablation sans scénario",
-      "caveat": "Entraîné sur une simulation calibrée. device_is_new et les variables de vélocité *_1h sont générées par scénario, donc la PR-AUC affichée est optimiste ; citez la valeur sans scénario comme attente en production.",
+      "caveat": "Entraîné sur une simulation calibrée. Le modèle complet à 48 variables utilise des champs générés ou dérivés des scénarios, y compris un treillis de montants de collusion ajusté sur l'entraînement ; la PR-AUC affichée est donc un plafond optimiste. Citez le chiffre sans scénario de l'ablation stricte par provenance des scénarios (proche du hasard dans cette simulation) comme référence honnête, pas comme modèle déployable.",
       "oldestOpen": "Plus ancien élément ouvert",
       "hoursHint": "heures",
       "errorTitle": "Impossible de charger les métriques de fraude"

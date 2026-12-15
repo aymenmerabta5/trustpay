@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "name": "trustpay-fraud-calibration",
+    "generatedAt": "2026-12-15T17:15:55Z",
+    "model": "tooling/models/improvement/versions/v3_grid/model.cbm",
+    "modelSha256": "8294b39d3ab06d05629fb74df98efa974395709100977986f4cadc2e3820dcd2",
+    "sourceReport": "tooling/models/improvement/versions/v3_grid/report.json",
+    "fitSplit": "val",
+    "fitRows": 80168,
+    "fitInputsSha256": "f74c8eccd6d7e1b76b9428cb95604fa8157e77c8919db9058991852b65366fe0",
+    "testRowsUsedInFit": false,
+    "selectionCriterion": "validation log loss (tie-break Brier)",
+    "selected": "isotonic",
+    "note": "Calibrators are fit on the validation split only using the selected improved feature pipeline. Thresholds stay on the raw model score because every calibrator is monotone; review is the validation best-F2 threshold and block is the validation precision>=95% threshold."
+  },
+  "calibrators": {
+    "platt": {
+      "form": "sigmoid(a * logit(score) + b)",
+      "coef": 0.9417445148534205,
+      "intercept": -0.08178345875959649,
+      "regularization": {
+        "parameter": "C",
+        "value": 1000000.0
+      }
+    },
+    "isotonic": {
+      "n_knots": 36,
+      "x_thresholds": [
+        9.059111186162225e-6, 3.2581338405232654e-5, 3.2584011397485974e-5, 0.0002202940724071728,
+        0.00022029984371510952, 0.0004399902655345033, 0.0004401354164762137, 0.00102616076591422,
+        0.0010264703123040663, 0.004118717741458857, 0.00411959082362301, 0.02104211963745294,
+        0.02107067734901521, 0.05346741610879197, 0.05509573884119122, 0.06770831768660256,
+        0.06784948243418133, 0.09648811685294746, 0.10204489950650565, 0.15683098812002477,
+        0.15723755949533982, 0.32990412178212736, 0.3454163447492253, 0.4795540969750954,
+        0.48422769582095, 0.5703951694084303, 0.5795026850603182, 0.680003576482845,
+        0.6812377820842539, 0.7964995945655744, 0.8047709569171644, 0.8656388623982568,
+        0.865829712642919, 0.9274234234805462, 0.9285137106130594, 0.9999880379068885
+      ],
+      "y_thresholds": [
+        0.0, 0.0, 1.9067231056705946e-5, 1.9067231056705946e-5, 0.0014550745725718443,
+        0.0014550745725718443, 0.0014698677119059284, 0.0014698677119059284, 0.0029835902536051715,
+        0.0029835902536051715, 0.009868421052631578, 0.009868421052631578, 0.05232558139534884,
+        0.05232558139534884, 0.07142857142857142, 0.07142857142857142, 0.08571428571428572,
+        0.08571428571428572, 0.25, 0.25, 0.2857142857142857, 0.2857142857142857, 0.3333333333333333,
+        0.3333333333333333, 0.5, 0.5, 0.5454545454545454, 0.5454545454545454, 0.6111111111111112,
+        0.6111111111111112, 0.8095238095238095, 0.8095238095238095, 0.8648648648648649,
+        0.8648648648648649, 1.0, 1.0
+      ]
+    }
+  },
+  "validationMetrics": {
+    "raw": {
+      "brier": 0.0009237826906493409,
+      "log_loss": 0.00454963701251478,
+      "ece": 0.00030980170131249447
+    },
+    "platt": {
+      "brier": 0.0009205848191330579,
+      "log_loss": 0.004534235481660587,
+      "ece": 0.0001949093971819906
+    },
+    "isotonic": {
+      "brier": 0.0008841841763109104,
+      "log_loss": 0.0041281943255181515,
+      "ece": 1.876648364192771e-19
+    }
+  },
+  "prevalence": {
+    "source": 0.00950503941722383,
+    "target": 0.003,
+    "oddsWeight": 3.18915447195426,
+    "formula": "p_target = p_source / (p_source + w * (1 - p_source))"
+  },
+  "thresholds": {
+    "review": 0.10204489950650565,
+    "block": 0.2978428342191232,
+    "capacityReview": 0.9979237536063873,
+    "expectedCostReview": 0.021222595175146703,
+    "expectedCostBlock": 0.6876124457081302
+  },
+  "reconciliation": {
+    "published": {
+      "review": 0.10204489950650565,
+      "block": 0.2978428342191232
+    },
+    "capacityReview": 0.9979237536063873,
+    "expectedCostBlockAtPrevalence": 0.6876124457081302,
+    "expectedCostReviewAtPrevalence": 0.021222595175146703,
+    "keptForServing": {
+      "review": 0.10204489950650565,
+      "block": 0.2978428342191232
+    },
+    "why": [
+      "Review: the capacity-0.005 threshold is a staffing ceiling (0.5% of payments at 10 analyst minutes per case), not a recall target. On validation it only keeps the top 0.5% of scores and would miss fraud the validation F2 threshold catches; a missed fraud costs the full amount and is hard to reverse, so the recall-leaning F2-optimal validation threshold is kept as review and the capacity threshold is reported for queue planning.",
+      "Review (expected cost): the prevalence-reweighted sweep pushes review far below the validation F2 threshold because at 0.30% prevalence almost every payment is legitimate and a cheap challenge looks worthwhile. That is a cost/UX trade-off, not a calibrated risk statement, so it is reported rather than served.",
+      "Block: the expected-cost sweep is a point estimate with a wide cost uncertainty (friction, churn and residual fraud are assumptions) and it ignores the per-band multipliers and block-confidence floors that the served policy applies. Its block threshold is reported for comparison; the served block threshold keeps the 95% validation-precision rule until the cost matrix is measured on production outcomes.",
+      "Calibration is monotone, so keeping raw-score thresholds leaves every fixed-threshold decision unchanged; the calibrator only changes the probability used for expected loss and reporting."
+    ]
+  }
+}

@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrustPay home concept — Daylight</title>
+    <style>
+      /*__FONTS__*/
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Archivo", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      .opt {
+        display: block;
+        width: 100%;
+        max-width: 728px;
+        margin: 0 auto;
+        padding-top: 6px;
+        font-family: "Archivo", system-ui, sans-serif;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 2px 12px;
+        color: var(--foreground, #10201c);
+      }
+      .meta .num {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 10px;
+        line-height: 1;
+        padding: 5px 6px;
+        border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+        border-radius: 5px;
+        opacity: 0.75;
+      }
+      .meta h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        font-stretch: 108%;
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+      }
+      .meta p {
+        margin: 3px 0 0;
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: inherit;
+        opacity: 0.6;
+        max-width: 470px;
+      }
+      .meta .sw {
+        margin-inline-start: auto;
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+      .meta .sw i {
+        display: block;
+        width: 11px;
+        height: 11px;
+        border-radius: 4px;
+        border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+      }
+
+      /* ============ FRAME ============ */
+      .frame {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        border: 1px solid #cbd9d4;
+        background: #ecf2ef;
+        color: #10201c;
+        font-family: "Archivo", system-ui, sans-serif;
+        box-shadow: 0 18px 44px -28px rgba(14, 42, 37, 0.4);
+      }
+
+      /* app bar */
+      .appbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 54px;
+        padding: 0 18px;
+        background: #ffffff;
+        border-bottom: 1px solid #d8e3de;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+      }
+      .logo {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: #0d4a42;
+        display: grid;
+        place-items: center;
+        color: #f3b275;
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1;
+      }
+      .brand b {
+        font-size: 14px;
+        font-weight: 700;
+        font-stretch: 108%;
+        letter-spacing: -0.01em;
+      }
+      .brand-tag {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8.5px;
+        color: #72827c;
+        padding: 2px 5px;
+        border: 1px solid #d8e3de;
+        border-radius: 5px;
+        margin-inline-start: 2px;
+      }
+      .search {
+        flex: 1;
+        min-width: 0;
+        max-width: 240px;
+        margin-inline-start: 6px;
+        height: 32px;
+        border-radius: 9px;
+        background: #f1f6f4;
+        border: 1px solid #dce6e2;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 10px;
+        color: #77857f;
+        font-size: 10.5px;
+      }
+      .search svg {
+        width: 12px;
+        height: 12px;
+        flex: none;
+      }
+      .appbar .right {
+        margin-inline-start: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: none;
+      }
+      .icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        color: #42544e;
+        position: relative;
+      }
+      .icon-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+      .icon-btn .ping {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #f08a4b;
+        border: 1px solid #fff;
+      }
+      .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #0d4a42;
+        color: #f7f4ee;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .content {
+        padding: 18px 20px 16px;
+      }
+      .head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .head h1 {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 680;
+        font-stretch: 106%;
+        letter-spacing: -0.028em;
+        line-height: 1.05;
+        color: #0d211c;
+      }
+      .head p {
+        margin: 6px 0 0;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 9.5px;
+        color: #6d7c76;
+      }
+      .head .ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 11px;
+        border-radius: 9px;
+        background: #ffffff;
+        border: 1px solid #d3e0da;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #223832;
+        flex: none;
+      }
+      .head .ghost svg {
+        width: 12px;
+        height: 12px;
+        color: #0d4a42;
+      }
+
+      /* hero */
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
+      }
+      .ticket {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 200px;
+        border-radius: 16px;
+        background: #0d4a42;
+        color: #f6f4ee;
+        overflow: hidden;
+      }
+      .ticket-main {
+        padding: 16px 18px 14px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .t-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .t-top .lbl {
+        font-size: 10.5px;
+        font-weight: 550;
+        letter-spacing: 0.01em;
+        color: rgba(244, 246, 240, 0.72);
+      }
+      .t-top .cur {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 9px;
+        letter-spacing: 0.05em;
+        color: #f4c292;
+        border: 1px solid rgba(244, 194, 146, 0.35);
+        border-radius: 6px;
+        padding: 3px 7px;
+        line-height: 1;
+      }
+      .big {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-top: 11px;
+        font-weight: 680;
+        font-stretch: 108%;
+        letter-spacing: -0.035em;
+        line-height: 0.95;
+        font-size: 45px;
+        font-variant-numeric: tabular-nums;
+      }
+      .big small {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        color: #f4c292;
+        font-stretch: 100%;
+      }
+      .t-sub {
+        margin-top: auto;
+        padding-top: 10px;
+        font-size: 10.5px;
+        color: rgba(244, 246, 240, 0.68);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .t-sub b {
+        font-weight: 600;
+        color: rgba(244, 246, 240, 0.92);
+      }
+      .t-sub i {
+        width: 2px;
+        height: 2px;
+        border-radius: 50%;
+        background: rgba(244, 246, 240, 0.45);
+        display: inline-block;
+      }
+      .stub {
+        position: relative;
+        border-top: 1px dashed rgba(246, 244, 238, 0.28);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 9px 14px 11px;
+      }
+      .notch {
+        position: absolute;
+        top: -7px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ecf2ef;
+      }
+      .notch.l {
+        left: -7px;
+      }
+      .notch.r {
+        right: -7px;
+      }
+      .stub button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: rgba(246, 244, 238, 0.72);
+        text-align: start;
+        padding: 5px 7px;
+        border-radius: 8px;
+        font-family: inherit;
+        cursor: default;
+        min-width: 0;
+      }
+      .stub button.active {
+        background: rgba(246, 244, 238, 0.13);
+        color: #ffffff;
+      }
+      .stub button span {
+        display: block;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8px;
+        letter-spacing: 0.05em;
+        opacity: 0.72;
+        line-height: 1.2;
+      }
+      .stub button b {
+        display: block;
+        margin-top: 3px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .stub button.active b {
+        color: #ffc28f;
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 200px;
+      }
+      .btn {
+        appearance: none;
+        border: 1px solid transparent;
+        font-family: inherit;
+        cursor: default;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 12px;
+        font-weight: 650;
+        min-width: 0;
+      }
+      .btn svg {
+        width: 15px;
+        height: 15px;
+        flex: none;
+      }
+      .btn.send {
+        flex: 1.3;
+        background: #f4a55e;
+        color: #25160a;
+        font-size: 13px;
+        letter-spacing: -0.005em;
+        box-shadow: 0 8px 18px -12px rgba(196, 113, 32, 0.65);
+      }
+      .btn.request,
+      .btn.topup {
+        flex: 1;
+        background: #ffffff;
+        border-color: #d2dfd9;
+        color: #183029;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .btn-row {
+        display: flex;
+        gap: 8px;
+        flex: 1;
+      }
+      .btn.move {
+        flex: 1;
+        background: transparent;
+        border-color: #c9d9d3;
+        color: #2c433c;
+        font-size: 11px;
+        font-weight: 600;
+        border-style: solid;
+      }
+
+      /* lower */
+      .lower {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 12px;
+        margin-top: 12px;
+        align-items: start;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #d7e3de;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .list-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 13px 15px 8px;
+      }
+      .list-head h2 {
+        margin: 0;
+        font-size: 14.5px;
+        font-weight: 660;
+        letter-spacing: -0.015em;
+        color: #10241f;
+      }
+      .list-head a {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #0d4a42;
+        text-decoration: underline;
+        text-underline-offset: 2.5px;
+        text-decoration-color: #a9c4bb;
+      }
+      .day {
+        margin: 0;
+        padding: 2px 15px 6px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8.5px;
+        letter-spacing: 0.02em;
+        color: #7f8d87;
+      }
+      .activity {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .activity li {
+        display: grid;
+        grid-template-columns: 31px minmax(0, 1fr) auto;
+        gap: 9px;
+        align-items: center;
+        padding: 8px 15px;
+        border-top: 1px solid #edf3f0;
+      }
+      .glyph {
+        width: 31px;
+        height: 31px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+      }
+      .glyph svg {
+        width: 13px;
+        height: 13px;
+      }
+      .glyph.out {
+        background: #fff0e4;
+        color: #b45318;
+      }
+      .glyph.in {
+        background: #e2f2ea;
+        color: #117354;
+      }
+      .activity .what {
+        min-width: 0;
+      }
+      .activity .what b {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 620;
+        line-height: 1.3;
+        color: #162b25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .activity .what small {
+        display: block;
+        margin-top: 1px;
+        font-size: 9.5px;
+        line-height: 1.35;
+        color: #76847e;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .activity .amt {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        color: #1b302a;
+      }
+      .activity .amt.pos {
+        color: #117354;
+      }
+      .flow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 15px;
+        border-top: 1px solid #e4ede8;
+        background: #f6faf8;
+        font-size: 9.5px;
+        color: #6d7e77;
+      }
+      .flow b {
+        font-weight: 600;
+        color: #31473f;
+      }
+      .flow .nums {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 9px;
+        white-space: nowrap;
+      }
+      .flow .nums .in {
+        color: #117354;
+      }
+      .flow .nums .out {
+        color: #6b7a74;
+      }
+
+      .rail {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+      .accounts {
+        padding-bottom: 5px;
+      }
+      .acct-row {
+        display: grid;
+        grid-template-columns: 27px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 13px;
+      }
+      .cur-badge {
+        width: 27px;
+        height: 27px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 7.5px;
+        letter-spacing: 0.02em;
+        background: #eef3f1;
+        color: #52635d;
+      }
+      .cur-badge.dzd {
+        background: #ddefe7;
+        color: #0d4a42;
+      }
+      .cur-badge.usd {
+        background: #fde9d8;
+        color: #9c4717;
+      }
+      .acct-row .nm {
+        min-width: 0;
+      }
+      .acct-row .nm b {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 620;
+        color: #1a2e28;
+        line-height: 1.25;
+      }
+      .acct-row .nm small {
+        display: block;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8px;
+        color: #88958f;
+        margin-top: 1px;
+      }
+      .acct-row .bal {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 9.5px;
+        font-weight: 500;
+        color: #1b302a;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .upcoming {
+        padding: 13px 14px 12px;
+      }
+      .upcoming .u-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .upcoming h2 {
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 660;
+        color: #10241f;
+        letter-spacing: -0.01em;
+      }
+      .upcoming .u-head span {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8px;
+        color: #7f8d87;
+      }
+      .u-body {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+      }
+      .u-icon {
+        width: 28px;
+        height: 28px;
+        flex: none;
+        border-radius: 9px;
+        background: #eff5f2;
+        display: grid;
+        place-items: center;
+        color: #0d4a42;
+      }
+      .u-icon svg {
+        width: 13px;
+        height: 13px;
+      }
+      .u-body b {
+        display: block;
+        font-size: 11px;
+        font-weight: 620;
+        color: #1a2e28;
+      }
+      .u-body p {
+        margin: 2px 0 0;
+        font-size: 9.5px;
+        line-height: 1.45;
+        color: #75847d;
+      }
+      .upcoming a {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 10px;
+        font-weight: 600;
+        color: #0d4a42;
+        text-decoration: underline;
+        text-underline-offset: 2.5px;
+        text-decoration-color: #a9c4bb;
+      }
+
+      .foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 13px;
+        font-size: 9.5px;
+        color: #74837c;
+      }
+      .foot .sim {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .foot .sim svg {
+        width: 11px;
+        height: 11px;
+        flex: none;
+        color: #6e7e77;
+      }
+      .foot .links {
+        display: flex;
+        gap: 11px;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 640px) {
+        .brand-tag,
+        .search {
+          display: none;
+        }
+        .content {
+          padding: 15px 14px 14px;
+        }
+        .head h1 {
+          font-size: 22px;
+        }
+        .head .ghost {
+          display: none;
+        }
+        .hero,
+        .lower {
+          grid-template-columns: 1fr;
+        }
+        .ticket,
+        .actions {
+          min-height: 0;
+        }
+        .btn.send {
+          min-height: 52px;
+          flex: none;
+        }
+        .btn.request,
+        .btn.topup {
+          min-height: 44px;
+        }
+        .btn.move {
+          min-height: 42px;
+          flex: none;
+        }
+        .btn-row {
+          flex: none;
+        }
+        .big {
+          font-size: 38px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="opt">
+      <div class="meta">
+        <span class="num">02</span>
+        <div>
+          <h2>Daylight</h2>
+          <p>Everyday utility: a balance ticket, chunky actions and a calm, direct feed.</p>
+        </div>
+        <div class="sw" aria-hidden="true">
+          <i style="background: #ecf2ef"></i><i style="background: #0d4a42"></i
+          ><i style="background: #f4a55e"></i><i style="background: #ffffff"></i>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="appbar">
+          <div class="brand">
+            <span class="logo">T</span>
+            <b>TrustPay</b>
+            <span class="brand-tag">Personal</span>
+          </div>
+          <div class="search">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            >
+              <circle cx="7" cy="7" r="4.4" />
+              <path d="m10.4 10.4 3 3" />
+            </svg>
+            <span>Search transactions, people</span>
+          </div>
+          <div class="right">
+            <span class="icon-btn" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M8 2.2a3.8 3.8 0 0 0-3.8 3.8c0 3-1.2 4-1.4 4.4h10.4c-.2-.4-1.4-1.4-1.4-4.4A3.8 3.8 0 0 0 8 2.2Z"
+                />
+                <path d="M6.6 13a1.5 1.5 0 0 0 2.8 0" />
+              </svg>
+              <span class="ping"></span>
+            </span>
+            <span class="avatar">QU</span>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="head">
+            <div>
+              <h1>Good afternoon, QA</h1>
+              <p>Tuesday 15 December · 4 wallets</p>
+            </div>
+            <span class="ghost">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M8 2.5v7.5M5 7l3 3 3-3M2.5 13h11" />
+              </svg>
+              Statements
+            </span>
+          </div>
+
+          <div class="hero">
+            <section class="ticket" aria-label="Available balance">
+              <div class="ticket-main">
+                <div class="t-top">
+                  <span class="lbl">Available balance</span>
+                  <span class="cur">DZD</span>
+                </div>
+                <div class="big">1,500.00 <small>DZD</small></div>
+                <div class="t-sub">
+                  <b>Held 0.00</b><i></i><span>Main account</span><i></i><span>•••• 4821</span>
+                </div>
+              </div>
+              <div class="stub">
+                <span class="notch l"></span><span class="notch r"></span>
+                <button class="active" type="button"><span>DZD</span><b>1,500.00</b></button>
+                <button type="button"><span>USD</span><b>215.00</b></button>
+                <button type="button"><span>EUR</span><b>0.00</b></button>
+                <button type="button"><span>MAD</span><b>0.00</b></button>
+              </div>
+            </section>
+
+            <div class="actions">
+              <button class="btn send" type="button">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M14 2 7.5 8.5M14 2l-4 12-2.5-5.5L2 6z" />
+                </svg>
+                Send money
+              </button>
+              <div class="btn-row">
+                <button class="btn request" type="button">
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M8 13V3M4 7l4-4 4 4" />
+                  </svg>
+                  Request
+                </button>
+                <button class="btn topup" type="button">
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  >
+                    <path d="M8 3v10M3 8h10" />
+                  </svg>
+                  Top up
+                </button>
+              </div>
+              <button class="btn move" type="button">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M2.5 5.5h10.5M10 2.5l3 3-3 3M13.5 10.5H3M6 7.5l-3 3 3 3" />
+                </svg>
+                Move between wallets
+              </button>
+            </div>
+          </div>
+
+          <div class="lower">
+            <section class="card">
+              <div class="list-head">
+                <h2>Recent activity</h2>
+                <a href="#">See all</a>
+              </div>
+              <p class="day">Today, 15 December</p>
+              <ul class="activity">
+                <li>
+                  <span class="glyph out"
+                    ><svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" /></svg
+                  ></span>
+                  <div class="what">
+                    <b>Transfer to Yassine B.</b><small>USD wallet · Completed · 10:58</small>
+                  </div>
+                  <span class="amt">−$10.00</span>
+                </li>
+                <li>
+                  <span class="glyph out"
+                    ><svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" /></svg
+                  ></span>
+                  <div class="what">
+                    <b>Online checkout</b><small>USD wallet · Completed · 10:57</small>
+                  </div>
+                  <span class="amt">−$25.00</span>
+                </li>
+                <li>
+                  <span class="glyph in"
+                    ><svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M11.5 4.5 4.5 11.5M10 11.5H4.5V6" /></svg
+                  ></span>
+                  <div class="what">
+                    <b>Top up from bank account</b><small>DZD wallet · Completed · 10:55</small>
+                  </div>
+                  <span class="amt pos">+DZD 1,500.00</span>
+                </li>
+                <li>
+                  <span class="glyph in"
+                    ><svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M11.5 4.5 4.5 11.5M10 11.5H4.5V6" /></svg
+                  ></span>
+                  <div class="what">
+                    <b>Top up from bank account</b><small>USD wallet · Completed · 10:40</small>
+                  </div>
+                  <span class="amt pos">+$250.00</span>
+                </li>
+              </ul>
+              <div class="flow">
+                <span>DZD movement · <b>30 days</b></span>
+                <span class="nums"
+                  ><span class="in">+1,500.00 in</span> · <span class="out">0.00 out</span></span
+                >
+              </div>
+            </section>
+
+            <aside class="rail">
+              <section class="card accounts">
+                <div class="list-head" style="padding-bottom: 6px">
+                  <h2 style="font-size: 12.5px">Your wallets</h2>
+                  <a href="#">Manage</a>
+                </div>
+                <div class="acct-row">
+                  <span class="cur-badge dzd">DZD</span>
+                  <div class="nm"><b>DZD wallet</b><small>•••• 4821</small></div>
+                  <span class="bal">1,500.00</span>
+                </div>
+                <div class="acct-row">
+                  <span class="cur-badge usd">USD</span>
+                  <div class="nm"><b>USD wallet</b><small>•••• 7390</small></div>
+                  <span class="bal">215.00</span>
+                </div>
+                <div class="acct-row">
+                  <span class="cur-badge">EUR</span>
+                  <div class="nm"><b>EUR wallet</b><small>•••• 1126</small></div>
+                  <span class="bal">0.00</span>
+                </div>
+                <div class="acct-row" style="padding-bottom: 9px">
+                  <span class="cur-badge">MAD</span>
+                  <div class="nm"><b>MAD wallet</b><small>•••• 5584</small></div>
+                  <span class="bal">0.00</span>
+                </div>
+              </section>
+
+              <section class="card upcoming">
+                <div class="u-head">
+                  <h2>Upcoming</h2>
+                  <span>Next 7 days</span>
+                </div>
+                <div class="u-body">
+                  <span class="u-icon"
+                    ><svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="2.2" y="3.4" width="11.6" height="10" rx="2" />
+                      <path d="M2.2 6.5h11.6M5.3 2v2.6M10.7 2v2.6" /></svg
+                  ></span>
+                  <div>
+                    <b>Nothing scheduled</b>
+                    <p>
+                      Standing orders and bills will show up here before they leave your wallet.
+                    </p>
+                  </div>
+                </div>
+                <a href="#">Set up a standing order</a>
+              </section>
+            </aside>
+          </div>
+
+          <div class="foot">
+            <span class="sim">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3.2" y="7" width="9.6" height="6.5" rx="1.8" />
+                <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" />
+              </svg>
+              Simulated money — no real funds move.
+            </span>
+            <span class="links"><span>Security</span><span>Help</span><span>Privacy</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

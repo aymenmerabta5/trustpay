@@ -32,7 +32,7 @@ export function sha256Hex(value: string): string {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
 
-/** Hash of the exact feature vector (all 34 model features + policy values). */
+/** Hash of the exact feature vector (all 48 model features + policy values). */
 export function hashFeatureVector(
   features: Readonly<Record<string, number | string>>,
   policyValues?: Readonly<Record<string, number | string>>,

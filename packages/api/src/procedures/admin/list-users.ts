@@ -4,12 +4,33 @@ import { implement } from "@orpc/server";
 import { createServiceORPCError } from "../../utils/service-error";
 import type { ApiContext } from "../../context";
 
-const adminUserSchema = z.object({
+export const suspicionAssessmentSchema = z.object({
+  score: z.number().int().min(0).max(100),
+  level: z.enum(["normal", "low_suspicion", "high_suspicion"]),
+  factors: z.array(
+    z.object({
+      code: z.enum([
+        "spend_income_ratio",
+        "spend_without_income",
+        "account_suspended",
+        "email_unverified",
+        "new_account",
+      ]),
+      points: z.number().int().min(0).max(100),
+    }),
+  ),
+});
+
+export const adminUserSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
   email: z.string().email(),
   role: z.enum(["user", "admin"]),
   banned: z.boolean(),
+  incomeMinor: z.number().int().nonnegative(),
+  monthlySpendMinor: z.number().int().nonnegative(),
+  riskLevel: z.enum(["normal", "low_suspicion", "high_suspicion"]),
+  suspicion: suspicionAssessmentSchema,
 });
 
 const contract = {
@@ -25,6 +46,9 @@ const contract = {
     .input(
       z.object({
         search: z.string().trim().max(120).optional(),
+        role: z.enum(["user", "admin"]).optional(),
+        status: z.enum(["active", "suspended"]).optional(),
+        riskLevel: z.enum(["normal", "low_suspicion", "high_suspicion"]).optional(),
         page: z.number().int().min(1).default(1),
         limit: z.number().int().min(1).max(100).default(20),
       }),

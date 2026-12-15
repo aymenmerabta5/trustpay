@@ -1324,11 +1324,11 @@
       "dismiss": "Fermer",
       "emptySearchTitle": "Aucun utilisateur correspondant",
       "emptyTitle": "Aucun utilisateur pour le moment",
-      "emptyLoadedDescription": "Aucun compte chargé ne correspond à cette recherche. Recherchez dans le lot suivant ou affinez le terme.",
-      "emptySearchDescription": "Essayez une autre adresse e-mail.",
+      "emptyLoadedDescription": "Aucun compte chargé ne correspond à ces filtres. Passez au lot suivant ou affinez-les.",
+      "emptySearchDescription": "Essayez un autre terme de recherche ou d'autres filtres.",
       "emptyDescription": "Créez le premier compte pour commencer à gérer les accès.",
       "searchNextBatch": "Rechercher dans le lot suivant",
-      "clearSearch": "Effacer la recherche"
+      "clearSearch": "Effacer les filtres"
     },
     "counts": {
       "accountOne": "{count} compte chargé.",
@@ -1336,11 +1336,14 @@
     },
     "filters": {
       "label": "Rechercher des utilisateurs",
-      "description": "Recherchez par adresse e-mail.",
+      "description": "Recherchez par adresse e-mail ou affinez la liste par rôle, état et risque.",
       "placeholder": "Adresse e-mail",
-      "searching": "Recherche en cours...",
-      "search": "Rechercher",
-      "clear": "Effacer",
+      "searching": "Application des filtres...",
+      "search": "Appliquer les filtres",
+      "clear": "Effacer les filtres",
+      "allRoles": "Tous les rôles",
+      "allStatuses": "Tous les états",
+      "allRiskLevels": "Tous les niveaux de risque",
       "updating": "Actualisation des résultats..."
     },
     "pagination": {
@@ -1353,6 +1356,7 @@
       "account": "Compte",
       "role": "Rôle",
       "status": "État",
+      "risk": "Risque",
       "actions": "Actions",
       "loading": "Chargement des utilisateurs..."
     },
@@ -1364,7 +1368,41 @@
       "suspended": "Suspendu",
       "active": "Actif"
     },
+    "risk": {
+      "normal": "Normal",
+      "lowSuspicion": "Suspicion faible",
+      "highSuspicion": "Suspicion élevée"
+    },
+    "about": {
+      "title": "Risque de fraude de l'utilisateur",
+      "description": "Indice heuristique calculé à partir des montants mensuels déclarés et de signaux du compte. Il aide l'examen et ne prouve pas une fraude.",
+      "riskLabel": "Niveau de risque",
+      "riskNormal": "Niveau 1 · Normal",
+      "riskLowSuspicion": "Niveau 2 · Suspicions faibles",
+      "riskHighSuspicion": "Niveau 3 · Fortes suspicions",
+      "riskNormalDescription": "Aucun signal de fraude marquant ne ressort. Les contrôles habituels restent applicables.",
+      "riskLowSuspicionDescription": "Certains signaux méritent un examen avant d'accorder davantage de confiance.",
+      "riskHighSuspicionDescription": "Plusieurs signaux suggèrent un risque de fraude élevé. Examinez le compte avant d'agir.",
+      "suspicionLabel": "Indice de suspicion",
+      "suspicionScore": "{score} sur 100",
+      "suspicionDescription": "Signaux pondérés issus des données de compte disponibles aux administrateurs. Un score élevé demande un examen, pas une action automatique.",
+      "factorsTitle": "Signaux contributifs",
+      "factorSpendIncomeRatio": "Les dépenses dépassent le revenu déclaré",
+      "factorSpendWithoutIncome": "Dépenses déclarées sans revenu",
+      "factorAccountSuspended": "Le compte est suspendu",
+      "factorEmailUnverified": "L'adresse e-mail n'est pas vérifiée",
+      "factorNewAccount": "Le compte a moins de 7 jours",
+      "factorNone": "Aucun signal de suspicion détecté",
+      "points": "+{points} pts",
+      "income": "Revenu mensuel",
+      "spend": "Dépenses mensuelles",
+      "ratio": "Ratio dépenses/revenu",
+      "ratioNoIncome": "Aucun revenu déclaré",
+      "close": "Fermer"
+    },
     "actions": {
+      "about": "À propos",
+      "menuLabel": "Actions du compte",
       "updating": "Mise à jour...",
       "demote": "Retirer le rôle d'administrateur",
       "promote": "Nommer administrateur",

@@ -8,6 +8,8 @@ interface BetterAuthAdminUser {
   email: string;
   role?: unknown;
   banned?: boolean | null;
+  emailVerified?: boolean | null;
+  createdAt?: Date | string | null;
 }
 
 /**
@@ -52,19 +54,21 @@ function toAdminRole(role: unknown): AdminUserRole {
   return role === "admin" ? "admin" : "user";
 }
 
-function toAdminUser(user: {
-  id: string;
-  name: string;
-  email: string;
-  role?: unknown;
-  banned?: boolean | null;
-}): AdminUser {
+function toDate(value: Date | string | null | undefined): Date | null {
+  if (value === null || value === undefined) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function toAdminUser(user: BetterAuthAdminUser): AdminUser {
   return {
     id: user.id,
     name: user.name || null,
     email: user.email,
     role: toAdminRole(user.role),
     banned: user.banned === true,
+    emailVerified: user.emailVerified === true,
+    createdAt: toDate(user.createdAt),
   };
 }
 

@@ -40,7 +40,7 @@ export function AgentWorkspace({
             className="min-h-0 flex-1"
             messages={messages}
             streaming={streaming}
-            empty={<AgentWelcome busy={busy} onSelectPrompt={sendPrompt} showQuickLinks={false} />}
+            empty={<AgentWelcome busy={busy} onSelectPrompt={sendPrompt} />}
           />
           {error ? (
             <div className="border-t border-border px-3 py-2.5">

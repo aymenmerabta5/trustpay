@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrustPay home concept — Engraved</title>
+    <style>
+      /*__FONTS__*/
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Instrument Sans", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      .opt {
+        display: block;
+        width: 100%;
+        max-width: 728px;
+        margin: 0 auto;
+        padding-top: 6px;
+        font-family: "Instrument Sans", system-ui, sans-serif;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 2px 12px;
+        color: var(--foreground, #0d1210);
+      }
+      .meta .num {
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 10px;
+        line-height: 1;
+        padding: 5px 6px;
+        border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+        border-radius: 4px;
+        opacity: 0.75;
+      }
+      .meta h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        line-height: 1.1;
+      }
+      .meta p {
+        margin: 3px 0 0;
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: inherit;
+        opacity: 0.6;
+        max-width: 470px;
+      }
+      .meta .sw {
+        margin-inline-start: auto;
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+      .meta .sw i {
+        display: block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+      }
+
+      /* ============ FRAME ============ */
+      .frame {
+        position: relative;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 1px solid #25332d;
+        background: #0c1210;
+        color: #f1eee6;
+        font-family: "Instrument Sans", system-ui, sans-serif;
+        box-shadow: 0 22px 50px -26px rgba(4, 10, 8, 0.75);
+      }
+      .shell {
+        display: flex;
+        min-height: 680px;
+      }
+
+      /* rail */
+      .rail {
+        width: 50px;
+        flex: none;
+        background: #0a100e;
+        border-inline-end: 1px solid rgba(235, 228, 211, 0.09);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 14px 0 14px;
+        gap: 6px;
+      }
+      .mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 1px solid rgba(203, 169, 107, 0.55);
+        display: grid;
+        place-items: center;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 10px;
+        color: #e4c88f;
+        background: rgba(203, 169, 107, 0.07);
+        margin-bottom: 14px;
+      }
+      .nav-ico {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        color: #7f8f88;
+        position: relative;
+      }
+      .nav-ico svg {
+        width: 15px;
+        height: 15px;
+      }
+      .nav-ico.active {
+        color: #e4c88f;
+        background: rgba(203, 169, 107, 0.09);
+      }
+      .nav-ico.active::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: -9px;
+        top: 8px;
+        bottom: 8px;
+        width: 2px;
+        border-radius: 1px;
+        background: #cba96b;
+      }
+      .rail .spacer {
+        flex: 1;
+      }
+      .rail-avatar {
+        width: 27px;
+        height: 27px;
+        border-radius: 50%;
+        border: 1px solid rgba(235, 228, 211, 0.2);
+        display: grid;
+        place-items: center;
+        font-size: 8px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        color: #d9d5c9;
+      }
+
+      /* main */
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 44px;
+        padding: 0 22px;
+        border-bottom: 1px solid rgba(235, 228, 211, 0.08);
+        font-size: 10px;
+        color: #84928c;
+        font-family: "DM Mono", ui-monospace, monospace;
+      }
+      .topbar .path {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .topbar .path b {
+        font-weight: 400;
+        color: #c9c4b6;
+      }
+      .topbar .right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .topbar svg {
+        width: 13px;
+        height: 13px;
+        color: #93a19b;
+      }
+
+      .content {
+        padding: 17px 22px 15px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 17px;
+      }
+      .head h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 520;
+        letter-spacing: -0.028em;
+        line-height: 1.05;
+        color: #f4f1e8;
+      }
+      .head p {
+        margin: 6px 0 0;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 9px;
+        color: #8a9791;
+        letter-spacing: 0.01em;
+      }
+      .head .ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 29px;
+        padding: 0 11px;
+        border-radius: 8px;
+        border: 1px solid rgba(235, 228, 211, 0.16);
+        font-size: 10px;
+        font-weight: 500;
+        color: #d7d2c5;
+        flex: none;
+      }
+      .head .ghost svg {
+        width: 12px;
+        height: 12px;
+        color: #cba96b;
+      }
+
+      /* hero */
+      .hero {
+        display: grid;
+        grid-template-columns: 292px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+      .card-wrap {
+        min-width: 0;
+      }
+      .acct-card {
+        position: relative;
+        height: 180px;
+        border-radius: 12px;
+        border: 1px solid rgba(203, 169, 107, 0.38);
+        background: #10211c;
+        overflow: hidden;
+        padding: 15px 16px 13px;
+        display: flex;
+        flex-direction: column;
+        box-shadow:
+          0 18px 30px -22px rgba(0, 0, 0, 0.85),
+          inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+      .guilloche {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.24;
+        pointer-events: none;
+      }
+      .card-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .c-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .c-brand {
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #f4f0e4;
+      }
+      .c-brand small {
+        display: block;
+        margin-top: 3px;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 7px;
+        font-weight: 400;
+        letter-spacing: 0.1em;
+        color: #b9a57c;
+        text-transform: uppercase;
+      }
+      .c-cur {
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 9px;
+        color: #e4c88f;
+        border: 1px solid rgba(203, 169, 107, 0.4);
+        padding: 3px 6px;
+        border-radius: 5px;
+        line-height: 1;
+        background: rgba(12, 18, 16, 0.45);
+      }
+      .chip {
+        width: 25px;
+        height: 19px;
+        border-radius: 4px;
+        border: 1px solid rgba(203, 169, 107, 0.65);
+        background: rgba(203, 169, 107, 0.14);
+        margin-top: 14px;
+        position: relative;
+        overflow: hidden;
+      }
+      .chip::before,
+      .chip::after {
+        content: "";
+        position: absolute;
+        background: rgba(203, 169, 107, 0.5);
+      }
+      .chip::before {
+        left: 0;
+        right: 0;
+        top: 8.5px;
+        height: 1px;
+      }
+      .chip::after {
+        left: 11.5px;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+      }
+      .c-bottom {
+        margin-top: auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .c-num {
+        display: block;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 11.5px;
+        letter-spacing: 0.05em;
+        color: #f0ebdd;
+      }
+      .c-holder {
+        display: block;
+        margin-top: 6px;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 7.5px;
+        letter-spacing: 0.11em;
+        color: #afa997;
+        text-transform: uppercase;
+      }
+      .c-rings {
+        display: flex;
+        flex: none;
+      }
+      .c-rings i {
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        border: 1px solid rgba(228, 200, 143, 0.65);
+        display: block;
+        margin-inline-start: -6px;
+      }
+      .c-rings i:first-child {
+        margin-inline-start: 0;
+        background: rgba(228, 200, 143, 0.14);
+      }
+
+      .cur-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 9px;
+      }
+      .cur-tab {
+        border: 1px solid rgba(235, 228, 211, 0.1);
+        border-radius: 8px;
+        padding: 6px 8px 7px;
+        background: transparent;
+        text-align: start;
+        font-family: inherit;
+        cursor: default;
+        min-width: 0;
+      }
+      .cur-tab span {
+        display: block;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 7.5px;
+        letter-spacing: 0.05em;
+        color: #87958f;
+        line-height: 1.2;
+      }
+      .cur-tab b {
+        display: block;
+        margin-top: 3px;
+        font-size: 10px;
+        font-weight: 550;
+        letter-spacing: -0.01em;
+        color: #dad6c9;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .cur-tab.active {
+        border-color: rgba(203, 169, 107, 0.5);
+        background: rgba(203, 169, 107, 0.1);
+      }
+      .cur-tab.active span {
+        color: #d5bc8a;
+      }
+      .cur-tab.active b {
+        color: #f1d9a6;
+      }
+
+      .summary {
+        min-width: 0;
+        padding-top: 2px;
+      }
+      .s-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 9px;
+        letter-spacing: 0.03em;
+        color: #93a099;
+      }
+      .amount-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-top: 9px;
+        flex-wrap: wrap;
+      }
+      .amount-row .big {
+        font-size: 45px;
+        font-weight: 500;
+        letter-spacing: -0.038em;
+        line-height: 0.95;
+        color: #f6f2e8;
+        font-variant-numeric: tabular-nums;
+      }
+      .amount-row .ccy {
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 10.5px;
+        color: #cbb07a;
+        letter-spacing: 0.04em;
+      }
+      .meta-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 11px;
+        font-size: 10px;
+        color: #93a099;
+        flex-wrap: wrap;
+      }
+      .meta-line b {
+        font-weight: 500;
+        color: #d6d2c6;
+      }
+      .meta-line i {
+        width: 2px;
+        height: 2px;
+        border-radius: 50%;
+        background: #5d6d66;
+        display: inline-block;
+      }
+      .copy {
+        width: 19px;
+        height: 19px;
+        border: 1px solid rgba(235, 228, 211, 0.14);
+        border-radius: 5px;
+        display: inline-grid;
+        place-items: center;
+        color: #b9b4a5;
+        margin-inline-start: 2px;
+      }
+      .copy svg {
+        width: 9px;
+        height: 9px;
+      }
+      .act-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 17px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 37px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        cursor: default;
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+      .btn svg {
+        width: 12px;
+        height: 12px;
+        flex: none;
+      }
+      .btn.primary {
+        background: #d2b272;
+        color: #1a1307;
+        border-color: #d2b272;
+        font-weight: 650;
+        padding-inline: 13px;
+      }
+      .btn.ghost {
+        border-color: rgba(235, 228, 211, 0.18);
+        color: #e4dfd2;
+        background: rgba(255, 255, 255, 0.015);
+        font-weight: 500;
+      }
+      .summary .note {
+        margin: 12px 0 0;
+        font-size: 9.5px;
+        line-height: 1.5;
+        color: #7e8d86;
+        max-width: 270px;
+      }
+
+      /* lower */
+      .lower {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 204px;
+        gap: 22px;
+        align-items: start;
+        margin-top: 21px;
+      }
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 7px;
+        border-bottom: 1px solid rgba(235, 228, 211, 0.12);
+      }
+      .sec-head h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 560;
+        letter-spacing: -0.015em;
+        color: #f1ede2;
+      }
+      .sec-head a,
+      .side a {
+        font-size: 9.5px;
+        font-weight: 500;
+        color: #d8ba82;
+        text-decoration: underline;
+        text-underline-offset: 2.5px;
+        text-decoration-color: rgba(203, 169, 107, 0.45);
+        cursor: default;
+        white-space: nowrap;
+      }
+      .day-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 10px 0 2px;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 8px;
+        letter-spacing: 0.04em;
+        color: #7f8d86;
+      }
+      .events {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .ev {
+        position: relative;
+        padding: 9px 0 9px 17px;
+        border-bottom: 1px solid rgba(235, 228, 211, 0.07);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+      .ev:last-child {
+        border-bottom: 0;
+      }
+      .ev::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 1px;
+        top: 15px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #cba96b;
+        box-shadow: 0 0 0 2px #0c1210;
+      }
+      .ev.in::before {
+        background: #7bc0a0;
+      }
+      .ev:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: 3px;
+        top: 22px;
+        bottom: -10px;
+        width: 1px;
+        background: rgba(235, 228, 211, 0.13);
+      }
+      .ev .what {
+        min-width: 0;
+      }
+      .ev .what b {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 520;
+        line-height: 1.3;
+        color: #ede9dd;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ev .what small {
+        display: block;
+        margin-top: 2px;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 8px;
+        line-height: 1.4;
+        color: #7e8d86;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ev .amt {
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 10px;
+        letter-spacing: -0.01em;
+        text-align: end;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        color: #ede9dd;
+      }
+      .ev .amt.pos {
+        color: #8dcfb2;
+      }
+
+      .side {
+        display: flex;
+        flex-direction: column;
+      }
+      .side-block {
+        padding: 11px 0 12px;
+        border-top: 1px solid rgba(235, 228, 211, 0.1);
+      }
+      .side-block:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .side-block h3 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 6px;
+        font-size: 12px;
+        font-weight: 560;
+        letter-spacing: -0.01em;
+        color: #ede9dd;
+      }
+      .side-block h3 svg {
+        width: 12px;
+        height: 12px;
+        color: #cba96b;
+        flex: none;
+      }
+      .side-block p {
+        margin: 0;
+        font-size: 9.5px;
+        line-height: 1.55;
+        color: #88968f;
+      }
+      .side-block a {
+        display: inline-block;
+        margin-top: 7px;
+        font-size: 9.5px;
+      }
+      .side-label {
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 8px;
+        letter-spacing: 0.04em;
+        color: #7f8d86;
+        margin-bottom: 7px;
+      }
+      .side-kv {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 9.5px;
+        color: #93a099;
+        padding: 3px 0;
+      }
+      .side-kv b {
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 9px;
+        font-weight: 400;
+        color: #d8d3c6;
+      }
+      .side-kv b.pos {
+        color: #8dcfb2;
+      }
+
+      .foot {
+        margin-top: 18px;
+        padding-top: 11px;
+        border-top: 1px solid rgba(235, 228, 211, 0.09);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 8px;
+        letter-spacing: 0.03em;
+        color: #738079;
+      }
+      .foot .links {
+        display: flex;
+        gap: 11px;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          min-height: 0;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .acct-card {
+          max-width: 320px;
+        }
+        .lower {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .side {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+        }
+        .side-block,
+        .side-block:first-child {
+          border-top: 1px solid rgba(235, 228, 211, 0.1);
+          padding-top: 11px;
+        }
+        .side-block:nth-child(3) {
+          display: none;
+        }
+        .topbar {
+          padding: 0 14px;
+        }
+        .content {
+          padding: 15px 14px 13px;
+        }
+        .rail {
+          width: 44px;
+        }
+        .amount-row .big {
+          font-size: 38px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="opt">
+      <div class="meta">
+        <span class="num">03</span>
+        <div>
+          <h2>Engraved</h2>
+          <p>
+            Quiet, dark and tactile: the account card leads, with brass detail and a timeline
+            ledger.
+          </p>
+        </div>
+        <div class="sw" aria-hidden="true">
+          <i style="background: #0c1210"></i><i style="background: #10211c"></i
+          ><i style="background: #cba96b"></i><i style="background: #f1eee6"></i>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="shell">
+          <aside class="rail" aria-label="Primary">
+            <span class="mark">T</span>
+            <span class="nav-ico active" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2.5 7.2 8 2.5l5.5 4.7v5.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" />
+                <path d="M6.4 13.5V9.4h3.2v4.1" />
+              </svg>
+            </span>
+            <span class="nav-ico" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="3.6" width="12" height="8.8" rx="2" />
+                <path d="M2 6.7h12M10.6 9.8h1.5" />
+              </svg>
+            </span>
+            <span class="nav-ico" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14 2 7.5 8.5M14 2l-4 12-2.5-5.5L2 6z" />
+              </svg>
+            </span>
+            <span class="nav-ico" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7" />
+              </svg>
+            </span>
+            <span class="nav-ico" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12.4 6.3A4.7 4.7 0 0 0 4 4.5M3.6 9.7A4.7 4.7 0 0 0 12 11.5" />
+                <path d="M4 2.2v2.6h2.6M12 13.8v-2.6H9.4" />
+              </svg>
+            </span>
+            <span class="spacer"></span>
+            <span class="nav-ico" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M8 1.8 13 3.8v3.9c0 3-2 5-5 6.5-3-1.5-5-3.5-5-6.5V3.8z" />
+                <path d="m5.8 8 1.5 1.5 2.9-3" />
+              </svg>
+            </span>
+            <span class="rail-avatar">QU</span>
+          </aside>
+
+          <div class="main">
+            <div class="topbar">
+              <div class="path"><span>Accounts</span><span>/</span><b>Overview</b></div>
+              <div class="right">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                >
+                  <circle cx="7" cy="7" r="4.4" />
+                  <path d="m10.4 10.4 3 3" />
+                </svg>
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M8 2.2a3.8 3.8 0 0 0-3.8 3.8c0 3-1.2 4-1.4 4.4h10.4c-.2-.4-1.4-1.4-1.4-4.4A3.8 3.8 0 0 0 8 2.2Z"
+                  />
+                  <path d="M6.6 13a1.5 1.5 0 0 0 2.8 0" />
+                </svg>
+                <span>EN</span>
+              </div>
+            </div>
+
+            <div class="content">
+              <div class="head">
+                <div>
+                  <h1>Good afternoon, QA</h1>
+                  <p>Tuesday, 15 December · 4 currency accounts</p>
+                </div>
+                <span class="ghost">
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M8 2.5v7.5M5 7l3 3 3-3M2.5 13h11" />
+                  </svg>
+                  Statements
+                </span>
+              </div>
+
+              <div class="hero">
+                <div class="card-wrap">
+                  <div class="acct-card">
+                    <svg
+                      class="guilloche"
+                      viewBox="0 0 292 180"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <pattern id="engrave" width="58" height="58" patternUnits="userSpaceOnUse">
+                          <g fill="none" stroke="#D9BC84" stroke-width=".6">
+                            <ellipse cx="29" cy="29" rx="27" ry="11" />
+                            <ellipse cx="29" cy="29" rx="27" ry="11" transform="rotate(60 29 29)" />
+                            <ellipse
+                              cx="29"
+                              cy="29"
+                              rx="27"
+                              ry="11"
+                              transform="rotate(120 29 29)"
+                            />
+                            <circle cx="29" cy="29" r="5" />
+                            <circle cx="0" cy="0" r="6" />
+                            <circle cx="58" cy="0" r="6" />
+                            <circle cx="0" cy="58" r="6" />
+                            <circle cx="58" cy="58" r="6" />
+                          </g>
+                        </pattern>
+                      </defs>
+                      <rect width="292" height="180" fill="url(#engrave)" />
+                    </svg>
+                    <div class="card-inner">
+                      <div class="c-top">
+                        <span class="c-brand">TrustPay<small>DZD main account</small></span>
+                        <span class="c-cur">DZD</span>
+                      </div>
+                      <div class="chip" aria-hidden="true"></div>
+                      <div class="c-bottom">
+                        <div>
+                          <span class="c-num">•••• •••• •••• 4821</span>
+                          <span class="c-holder">QA User · Personal</span>
+                        </div>
+                        <span class="c-rings" aria-hidden="true"><i></i><i></i></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="cur-tabs" role="tablist" aria-label="Currency accounts">
+                    <button class="cur-tab active" type="button">
+                      <span>DZD</span><b>1,500.00</b>
+                    </button>
+                    <button class="cur-tab" type="button"><span>USD</span><b>215.00</b></button>
+                    <button class="cur-tab" type="button"><span>EUR</span><b>0.00</b></button>
+                    <button class="cur-tab" type="button"><span>MAD</span><b>0.00</b></button>
+                  </div>
+                </div>
+
+                <div class="summary">
+                  <div class="s-label"><span>Available balance</span><span>Held 0.00</span></div>
+                  <div class="amount-row">
+                    <span class="big">1,500.00</span><span class="ccy">DZD</span>
+                  </div>
+                  <div class="meta-line">
+                    <b>Main account</b><i></i><span>•••• 4821</span>
+                    <span class="copy" aria-hidden="true"
+                      ><svg
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect x="4" y="4" width="6" height="6" rx="1.2" />
+                        <path d="M8 4V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h1" /></svg
+                    ></span>
+                  </div>
+                  <div class="act-row">
+                    <button class="btn primary" type="button">
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M14 2 7.5 8.5M14 2l-4 12-2.5-5.5L2 6z" />
+                      </svg>
+                      Send money
+                    </button>
+                    <button class="btn ghost" type="button">
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M8 13V3M4 7l4-4 4 4" />
+                      </svg>
+                      Request
+                    </button>
+                    <button class="btn ghost" type="button">
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      >
+                        <path d="M8 3v10M3 8h10" />
+                      </svg>
+                      Top up
+                    </button>
+                  </div>
+                  <p class="note">
+                    Instant moves between your own wallets. Transfers to other TrustPay users settle
+                    straight away.
+                  </p>
+                </div>
+              </div>
+
+              <div class="lower">
+                <section>
+                  <div class="sec-head">
+                    <h2>Activity</h2>
+                    <a href="#">All transactions</a>
+                  </div>
+                  <div class="day-label"><span>Tue, 15 Dec</span></div>
+                  <ul class="events">
+                    <li class="ev">
+                      <div class="what">
+                        <b>Transfer to Yassine B.</b
+                        ><small>USD wallet · Completed · Ref 8F2A · 10:58</small>
+                      </div>
+                      <span class="amt">−$10.00</span>
+                    </li>
+                    <li class="ev">
+                      <div class="what">
+                        <b>Online checkout</b><small>Card payment · USD wallet · 10:57</small>
+                      </div>
+                      <span class="amt">−$25.00</span>
+                    </li>
+                    <li class="ev in">
+                      <div class="what">
+                        <b>Top up from bank account</b
+                        ><small>Bank transfer · DZD wallet · 10:55</small>
+                      </div>
+                      <span class="amt pos">+DZD 1,500.00</span>
+                    </li>
+                    <li class="ev in">
+                      <div class="what">
+                        <b>Top up from bank account</b
+                        ><small>Bank transfer · USD wallet · 10:40</small>
+                      </div>
+                      <span class="amt pos">+$250.00</span>
+                    </li>
+                  </ul>
+                </section>
+
+                <aside class="side">
+                  <div class="side-block">
+                    <div class="side-label">Upcoming · 7 days</div>
+                    <h3>Nothing scheduled</h3>
+                    <p>Standing orders and upcoming bills appear here before they are debited.</p>
+                    <a href="#">Create a standing order</a>
+                  </div>
+                  <div class="side-block">
+                    <div class="side-label">This period · DZD</div>
+                    <div class="side-kv"><span>Money in</span><b class="pos">+1,500.00</b></div>
+                    <div class="side-kv"><span>Money out</span><b>0.00</b></div>
+                    <div class="side-kv"><span>Net movement</span><b class="pos">+1,500.00</b></div>
+                  </div>
+                  <div class="side-block">
+                    <h3>
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M8 1.8 13 3.8v3.9c0 3-2 5-5 6.5-3-1.5-5-3.5-5-6.5V3.8z" />
+                        <path d="m5.8 8 1.5 1.5 2.9-3" />
+                      </svg>
+                      Account security
+                    </h3>
+                    <p>Password, two-factor authentication and active sessions.</p>
+                    <a href="#">Review security</a>
+                  </div>
+                </aside>
+              </div>
+
+              <div class="foot">
+                <span>Simulated environment · no real funds move</span>
+                <span class="links"><span>Help</span><span>Privacy</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

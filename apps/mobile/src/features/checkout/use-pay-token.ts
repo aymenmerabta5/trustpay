@@ -1,16 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useForm, useStore } from "@tanstack/react-form";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { usePlatformI18n } from "@/lib/i18n";
 import { useCheckoutRisk } from "./use-checkout-risk";
 import { useCheckoutNav } from "./use-checkout-nav";
 import { usePayQr } from "./use-pay-qr";
+import { usePayTokenForm } from "./use-pay-token-form";
 import { createCheckoutSession, checkPaymentAllowed, payCheckoutSession } from "./mutations";
 import {
   CHECKOUT_ERROR_KEYS,
-  isValidGuestEmail,
   machineErrorCode,
   newIdempotencyKey,
   parseAmountToMinor,
@@ -45,12 +44,7 @@ export function usePayToken(rawToken: string) {
   const createKeyRef = useRef(newIdempotencyKey("mobile-checkout-create"));
   const payKeyRef = useRef(newIdempotencyKey("mobile-checkout-pay"));
 
-  const form = useForm({
-    defaultValues: { amount: "", guestEmail: "" },
-    onSubmit: async () => undefined,
-  });
-  const values = useStore(form.store, (state) => state.values);
-  const emailValid = isValidGuestEmail(values.guestEmail);
+  const { form, values, emailValid } = usePayTokenForm();
   const qr = usePayQr({ token, amountValue: values.amount, link: linkQuery.data ?? null });
 
   function resetAttempt(): void {

@@ -511,10 +511,10 @@
       "minDecision": "review",
       "defenseProfile": ["new_device", "velocity_window"],
       "defenseOff": {
-        "description": "new-device and 1h velocity controls switched off: the same high amount is approved"
+        "description": "new-device and 1h velocity controls switched off: the explicit new-device/velocity rule codes no longer fire, though the improved model still flags the residual high amount into the block band and the high-amount confidence floor keeps the decision at review rather than block"
       },
       "legit": {
-        "description": "the owner pays the same high amount from a known device at normal velocity"
+        "description": "the owner pays the same high amount from a known device at normal velocity: the model approves below the review threshold, while the amount-aware cost layer still asks for an OTP challenge on the 120,000 DZD payment and never blocks"
       }
     },
     {
@@ -572,7 +572,7 @@
       "minDecision": "review",
       "defenseProfile": ["new_device"],
       "defenseOff": {
-        "description": "new-device condition switched off: the same merchant velocity on a known device is approved"
+        "description": "new-device condition switched off: the new-device rule no longer fires and severity falls from block to review, though the improved model still requests step-up on the high merchant velocity"
       },
       "legit": {
         "description": "a normal number of payments at the merchant from a known device"

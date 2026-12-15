@@ -1,64 +1,54 @@
-"""Export the trained CatBoost fraud model into the TypeScript serving bundle.
+"""Export a trained TrustPay CatBoost model into the TypeScript serving bundle.
 
 The web app must score QR payments in-process (Bun/Next), so the CatBoost
 model is exported as data and evaluated by a small, dependency-free runtime in
-`packages/services/src/risk/fraud/`.
+`packages/services/src/risk/fraud/catboost-runtime.ts`.
 
-The source of truth for inference semantics is CatBoost's own Python export
-(`save_model(..., format="python")`), which is generated from the exact trained
-model. This script imports that generated module, extracts its tables, and
-writes a compact JSON bundle. `catboost-runtime.ts` mirrors the generated
-`apply_catboost_model` function line for line.
+The improved validation-selected model uses CatBoost's Depthwise grow policy
+(non-symmetric binary trees). CatBoost's Python-export format only supports
+oblivious trees, so this exporter reads the model's own JSON export
+(`save_model(..., format="json")`) and writes compact binary-tree nodes plus
+the exact CTR tables, feature layout, and serving metadata. The TypeScript
+runtime still understands the legacy oblivious schema for the hand-computed
+explanation fixtures.
 
-Run from this directory (needs `catboost`, `pandas`, `scikit-learn`):
+Run from the repository root (needs `pandas` and `numpy`; CatBoost itself is
+not needed because the model JSON/CNB pair is already generated):
 
-    python export_serving_bundle.py
+    python tooling/models/catboost/export_serving_bundle.py \
+      --version-dir tooling/models/improvement/versions/v3_grid \
+      --no-scenario-report tooling/models/improvement/versions/v3_strict_noscenario/report.json
 """
 from __future__ import annotations
 
-import importlib.util
+import argparse
 import hashlib
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-MODEL = ROOT / "runs" / "best_model.cbm"
-EXPORT = ROOT / "runs" / "best_model_export.py"
-DATA = ROOT.parent / "evaluation" / "data" / "processed" / "qr_payments_algeria.parquet"
-EVAL = ROOT.parent / "evaluation" / "runs" / "eval_catboost.json"
-OUT = ROOT.parents[2] / "packages" / "services" / "src" / "risk" / "fraud" / "artifacts"
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[2]
+DEFAULT_VERSION_DIR = REPO_ROOT / "tooling" / "models" / "improvement" / "versions" / "v3_grid"
+DEFAULT_DATA = REPO_ROOT / "tooling" / "models" / "evaluation" / "data" / "processed" / "qr_payments_algeria.parquet"
+DEFAULT_CAT_HASHES = HERE / "cat_feature_hashes.json"
+DEFAULT_OUT = REPO_ROOT / "packages" / "services" / "src" / "risk" / "fraud" / "artifacts"
 
 
-def load_export():
-    if not EXPORT.exists():
-        # The reference export is a generated intermediate (gitignored); rebuild
-        # it from the trained model so this script stays reproducible.
-        from catboost import CatBoostClassifier, Pool
-        from train_catboost import build_features, load_frame, select
-
-        model = CatBoostClassifier()
-        model.load_model(str(MODEL))
-        df = load_frame()
-        x_all, groups = build_features(df)
-        x, cats = select(x_all, groups, {"core", "engineered", "scenario"})
-        train = df["split"] == "train"
-        pool = Pool(x[train], df.loc[train, "is_fraud"].astype("int8"), cat_features=cats)
-        model.save_model(str(EXPORT), format="python", pool=pool)
-        print(f"regenerated {EXPORT} from {MODEL.name}")
-    spec = importlib.util.spec_from_file_location("catboost_export", EXPORT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
-def channel_stats() -> dict[str, dict[str, float]]:
+def channel_stats(data_path: Path) -> dict[str, dict[str, float]]:
     """Train-split mean/std of log1p(amount) per channel, as used in training."""
     import numpy as np
     import pandas as pd
 
-    df = pd.read_parquet(DATA)
+    df = pd.read_parquet(data_path, columns=["split", "channel", "amount_dzd"])
     train = df[df["split"] == "train"]
-    # Same dtype as training (`load_frame` casts amount_log to float32).
     amount_log = np.log1p(train["amount_dzd"]).astype("float32")
     stats = amount_log.groupby(train["channel"]).agg(["mean", "std"])
     return {
@@ -67,192 +57,368 @@ def channel_stats() -> dict[str, dict[str, float]]:
     }
 
 
-def feature_layout():
-    """Training column order for the winning feature set (core+engineered+scenario)."""
-    from train_catboost import CAT_COLS, build_features, load_frame, select
+def categorical_values(data_path: Path, cat_names: list[str]) -> dict[str, list[str]]:
+    import pandas as pd
 
-    df = load_frame()
-    x_all, groups = build_features(df)
-    x, cats = select(x_all, groups, {"core", "engineered", "scenario"})
-    order = [str(c) for c in x.columns]
-    cat_values = {str(name): sorted(str(v) for v in df[name].unique()) for name in CAT_COLS}
-    return order, [str(c) for c in cats], len([c for c in order if c not in cats]), cat_values
-
-
-def evaluation_summary() -> dict:
-    if not EVAL.exists():
-        raise SystemExit(
-            f"missing evaluation report {EVAL}: the serving bundle must publish the "
-            "review/block thresholds, otherwise scoring crashes. Run the CatBoost "
-            "evaluation first (or restore the report)."
-        )
-    report = json.loads(EVAL.read_text(encoding="utf-8"))
-    published = report.get("published", {})
-    summary = report.get("summary", {})
-    thresholds = {
-        "review": published.get("policies", {}).get("review", {}).get("thr"),
-        "block": published.get("policies", {}).get("block", {}).get("thr"),
-    }
-    missing = [
-        name
-        for name, value in thresholds.items()
-        if not isinstance(value, (int, float)) or isinstance(value, bool)
-    ]
-    if missing:
-        raise SystemExit(
-            f"incomplete evaluation report {EVAL}: missing numeric "
-            f"{', '.join(missing)} threshold(s) under published.policies. "
-            "Refusing to write a bundle that cannot score payments."
-        )
-    if not 0 < thresholds["review"] < thresholds["block"] < 1:
-        raise SystemExit(
-            f"invalid thresholds in {EVAL}: expected 0 < review < block < 1, got "
-            f"review={thresholds['review']} block={thresholds['block']}"
-        )
+    df = pd.read_parquet(data_path, columns=cat_names)
     return {
-        "modelVersion": "trustpay-fraud-catboost/2026-12-14",
-        "seeds": report.get("seeds", []),
+        name: sorted(str(value) for value in df[name].astype(str).unique())
+        for name in cat_names
+    }
+
+
+def load_cat_hashes(path: Path) -> dict[str, int]:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    hashes = {str(key): int(value) for key, value in raw.items()}
+    if not hashes:
+        raise SystemExit(f"empty categorical hash map: {path}")
+    return hashes
+
+
+def feature_layout_from_json(
+    features_info: dict,
+    configured_features: list[str] | None,
+) -> tuple[list[str], list[str], list[str], dict[int, int], dict[int, int]]:
+    entries = []
+    for feature in features_info["float_features"]:
+        entries.append(
+            (
+                int(feature["flat_feature_index"]),
+                "float",
+                str(feature["feature_id"]),
+                int(feature["feature_index"]),
+            )
+        )
+    for feature in features_info["categorical_features"]:
+        entries.append(
+            (
+                int(feature["flat_feature_index"]),
+                "cat",
+                str(feature["feature_id"]),
+                int(feature["feature_index"]),
+            )
+        )
+    entries.sort(key=lambda row: row[0])
+    flat_positions = [row[0] for row in entries]
+    if flat_positions != list(range(len(entries))):
+        raise SystemExit(f"non-contiguous flat feature indexes in model JSON: {flat_positions}")
+    feature_order = [row[2] for row in entries]
+    if configured_features is not None and feature_order != list(configured_features):
+        raise SystemExit(
+            "model JSON feature order differs from config features:\n"
+            f"  json:   {feature_order}\n  config: {configured_features}"
+        )
+    if len(set(feature_order)) != len(feature_order):
+        raise SystemExit("duplicate feature ids in model JSON")
+
+    float_entries = sorted((row for row in entries if row[1] == "float"), key=lambda row: row[0])
+    cat_entries = sorted((row for row in entries if row[1] == "cat"), key=lambda row: row[0])
+    float_names = [row[2] for row in float_entries]
+    cat_names = [row[2] for row in cat_entries]
+    float_map = {row[3]: index for index, row in enumerate(float_entries)}
+    cat_map = {row[3]: index for index, row in enumerate(cat_entries)}
+    return feature_order, float_names, cat_names, float_map, cat_map
+
+
+def normalize_ctr_defs(
+    raw_ctrs: list[dict],
+    cat_map: dict[int, int],
+    raw_ctr_data: dict[str, dict],
+) -> list[dict]:
+    defs = []
+    for ctr in raw_ctrs:
+        elements = ctr.get("elements", [])
+        if not elements:
+            raise SystemExit(f"CTR definition has no elements: {ctr}")
+        cat_indexes = []
+        for element in elements:
+            if element.get("combination_element") != "cat_feature_value":
+                raise SystemExit(
+                    "unsupported CTR combination element in model JSON: "
+                    f"{element.get('combination_element')!r}"
+                )
+            cat_indexes.append(cat_map[int(element["cat_feature_index"])])
+        ctr_type = str(ctr["ctr_type"])
+        if ctr_type not in ("Borders", "Counter", "FeatureFreq"):
+            raise SystemExit(f"unsupported CTR type in model JSON: {ctr_type}")
+        identifier = str(ctr["identifier"])
+        if identifier not in raw_ctr_data:
+            raise SystemExit(f"missing CTR table for definition: {identifier}")
+        prior_denominator = ctr.get("prior_denomerator", ctr.get("prior_denominator", 1.0))
+        defs.append(
+            {
+                "identifier": identifier,
+                "ctrType": ctr_type,
+                "catFeatureIndexes": cat_indexes,
+                "priorNumerator": float(ctr.get("prior_numerator", 0.0)),
+                "priorDenominator": float(prior_denominator),
+                "shift": float(ctr.get("shift", 0.0)),
+                "scale": float(ctr.get("scale", 1.0)),
+                "targetBorderIndex": int(ctr.get("target_border_idx", 0)),
+            }
+        )
+    return defs
+
+
+def normalize_ctr_tables(raw_ctr_data: dict[str, dict]) -> dict[str, dict]:
+    tables: dict[str, dict] = {}
+    for identifier, table in raw_ctr_data.items():
+        stride = int(table["hash_stride"])
+        if stride not in (2, 3):
+            raise SystemExit(f"unexpected CTR hash_stride={stride} for {identifier}")
+        hash_map = table["hash_map"]
+        if len(hash_map) % stride != 0:
+            raise SystemExit(f"CTR hash_map length is not a multiple of stride for {identifier}")
+        rows: dict[str, list[int]] = {}
+        for offset in range(0, len(hash_map), stride):
+            key = str(hash_map[offset])
+            values = [int(value) for value in hash_map[offset + 1 : offset + stride]]
+            if len(values) != stride - 1:
+                raise SystemExit(f"malformed CTR row for {identifier} at offset {offset}")
+            rows[key] = values
+        tables[str(identifier)] = {
+            "counterDenominator": int(table.get("counter_denominator", 0)),
+            "rows": rows,
+        }
+    return tables
+
+
+def convert_tree(
+    node: dict,
+    float_map: dict[int, int],
+    cat_map: dict[int, int],
+    ctr_offsets: list[tuple[int, int]],
+    ctr_borders: list[list[float]],
+    ctr_base: int,
+) -> float | list:
+    if "split" not in node:
+        return float(node["value"])
+    split = node["split"]
+    split_type = split["split_type"]
+    # Tuple layout: [splitType, featureIndex, borderOrHashValue, falseChild, trueChild]
+    # splitType: 0=FloatFeature, 1=OneHotFeature, 2=OnlineCtr.
+    if split_type == "FloatFeature":
+        encoded: list = [
+            0,
+            float_map[int(split["float_feature_index"])],
+            float(split["border"]),
+        ]
+    elif split_type == "OneHotFeature":
+        encoded = [
+            1,
+            cat_map[int(split["cat_feature_index"])],
+            int(split["value"]),
+        ]
+    elif split_type == "OnlineCtr":
+        offset = int(split["split_index"]) - ctr_base
+        if offset < 0:
+            raise SystemExit(f"OnlineCtr split index below CTR base: {split}")
+        matched = None
+        for ctr_index, (start, end) in enumerate(ctr_offsets):
+            if start <= offset < end:
+                matched = (ctr_index, offset - start)
+                break
+        if matched is None:
+            raise SystemExit(
+                "OnlineCtr split index outside known CTR borders: "
+                f"split_index={split['split_index']} base={ctr_base}"
+            )
+        ctr_index, border_index = matched
+        expected_border = float(ctr_borders[ctr_index][border_index])
+        observed_border = float(split["border"])
+        if abs(expected_border - observed_border) > 1e-5 * max(1.0, abs(expected_border)):
+            raise SystemExit(
+                "OnlineCtr split border disagrees with its CTR definition border: "
+                f"split={split} expected={expected_border}"
+            )
+        encoded = [2, ctr_index, observed_border]
+    else:
+        raise SystemExit(f"unsupported split_type in model JSON: {split_type}")
+
+    left = convert_tree(node["left"], float_map, cat_map, ctr_offsets, ctr_borders, ctr_base)
+    right = convert_tree(node["right"], float_map, cat_map, ctr_offsets, ctr_borders, ctr_base)
+    return [*encoded, left, right]
+
+
+def build_evaluation_summary(
+    report: dict,
+    strict_report: dict,
+    model_version: str,
+) -> dict:
+    primary = report["primary"]["train_only"]
+    policies = primary["policies"]
+    thresholds = {
+        "review": float(policies["best_f2"]["thr"]),
+        "block": float(policies["precision_95"]["thr"]),
+    }
+    if not (0.0 < thresholds["review"] < thresholds["block"] < 1.0):
+        raise SystemExit(
+            f"invalid validation thresholds: review={thresholds['review']} block={thresholds['block']}"
+        )
+    refit = report["primary"].get("refit")
+    if refit is None:
+        raise SystemExit("primary report is missing the refit evaluation")
+    strict_mean = float(strict_report["aggregate"]["train_only"]["test_pr_auc"]["mean"])
+    return {
+        "modelVersion": model_version,
+        "seeds": [int(seed) for seed in report["seeds"]],
         "thresholds": thresholds,
         "policyNotes": {
             "review": "F2-optimal threshold on validation (favours recall over precision).",
             "block": "Smallest validation threshold reaching >=95% precision.",
         },
-        "publishedTestPrAuc": published.get("test", {}).get("ap"),
-        "publishedTestAuc": published.get("test", {}).get("auc"),
-        "refitTestPrAuc": summary.get("refit", {}).get("test_ap", {}).get("mean"),
-        "noScenarioTestPrAuc": summary.get("no_scenario", {}).get("test_ap", {}).get("mean"),
+        "publishedTestPrAuc": float(primary["test"]["pr_auc"]),
+        "publishedTestAuc": float(primary["test"]["roc_auc"]),
+        "refitTestPrAuc": float(refit["test"]["pr_auc"]),
+        "noScenarioTestPrAuc": strict_mean,
+        "fiveSeedTestPrAuc": float(report["aggregate"]["train_only"]["test_pr_auc"]["mean"]),
+        "fiveSeedRefitTestPrAuc": float(report["aggregate"]["refit"]["test_pr_auc"]["mean"]),
         "caveat": (
-            "Trained on a calibrated simulation. device_is_new and the *_1h velocity "
-            "features are scenario-generated, so PR-AUC with them enabled is optimistic; "
-            "the no-scenario number is the honest production expectation."
+            "Trained on a calibrated simulation. The full 48-feature model uses scenario-generated "
+            "and scenario-derived fields (including the train-fitted collusion amount lattice), so "
+            "its ~0.96 PR-AUC is an optimistic ceiling. The published no-scenario number is the "
+            "strict scenario-provenance ablation (near chance in this simulation), not a deployable "
+            "model; the partial ablation that drops only named scenario columns is optimistic too."
         ),
     }
 
 
-def normalize_hash_key(key: str) -> str:
-    """CatBoost's Python exporter writes non-ASCII cat values as raw UTF-8 bytes.
-
-    Importing the generated module turns 'Sétif' into the mojibake 'SÃ©tif';
-    this restores the original string so it matches the dataset values.
-    """
-    if "\\x" in key:
-        key = key.encode("latin-1", "backslashreplace").decode("unicode_escape")
-    try:
-        return key.encode("latin-1").decode("utf-8")
-    except (UnicodeEncodeError, UnicodeDecodeError):
-        return key
-
-
 def main() -> None:
-    exp = load_export()
-    model = exp.catboost_model
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version-dir", type=Path, default=DEFAULT_VERSION_DIR)
+    ap.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    ap.add_argument("--cat-hashes", type=Path, default=DEFAULT_CAT_HASHES)
+    ap.add_argument("--no-scenario-report", type=Path, default=None)
+    ap.add_argument("--model-version", default="trustpay-fraud-catboost/2026-12-15-v3-grid")
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT / "trustpay-fraud-catboost.json")
+    args = ap.parse_args()
 
-    ctr_data: dict[str, dict] = {}
-    for base_hash, table in model.model_ctrs.ctr_data.learn_ctrs.items():
-        ctr_data[str(base_hash)] = {
-            "counterDenominator": table.counter_denominator,
-            "targetClassesCount": table.target_classes_count,
-            "indexHashViewer": {str(k): int(v) for k, v in table.index_hash_viewer.items()},
-            "ctrTotal": [int(v) for v in table.ctr_total],
-            "ctrMeanHistory": [
-                {"sum": float(m.sum), "count": int(m.count)} for m in table.ctr_mean_history
-            ],
-        }
-
-    compressed = []
-    for group in model.model_ctrs.compressed_model_ctrs:
-        compressed.append(
-            {
-                "catFeatureIndexes": [int(v) for v in group.projection.transposed_cat_feature_indexes],
-                "binarizedIndexes": [
-                    {
-                        "binIndex": int(item.bin_index),
-                        "checkValueEqual": bool(item.check_value_equal),
-                        "value": float(item.value) if not item.check_value_equal else int(item.value),
-                    }
-                    for item in group.projection.binarized_indexes
-                ],
-                "ctrs": [
-                    {
-                        "baseHash": str(ctr.base_hash),
-                        "ctrType": ctr.base_ctr_type,
-                        "targetBorderIndex": int(ctr.target_border_idx),
-                        "priorNumerator": float(ctr.prior_num),
-                        "priorDenominator": float(ctr.prior_denom),
-                        "shift": float(ctr.shift),
-                        "scale": float(ctr.scale),
-                    }
-                    for ctr in group.model_ctrs
-                ],
-            }
+    version_dir = args.version_dir.resolve()
+    model_json_path = version_dir / "model.json"
+    model_cbm_path = version_dir / "model.cbm"
+    config_path = version_dir / "config.json"
+    report_path = version_dir / "report.json"
+    for path in (model_json_path, model_cbm_path, config_path, report_path):
+        if not path.exists():
+            raise SystemExit(f"missing required artifact: {path}")
+    strict_report_path = args.no_scenario_report
+    if strict_report_path is None:
+        strict_report_path = version_dir.parent / "v3_strict_noscenario" / "report.json"
+    if not strict_report_path.exists():
+        raise SystemExit(
+            f"missing strict no-scenario report {strict_report_path}; pass --no-scenario-report"
         )
 
-    trees = []
-    split_offset = 0
-    leaf_offset = 0
-    for tree_id in range(model.tree_count):
-        depth = int(model.tree_depth[tree_id])
-        leaf_count = 1 << depth
-        trees.append(
-            {
-                "depth": depth,
-                "splitBorder": [int(v) for v in model.tree_split_border[split_offset : split_offset + depth]],
-                "splitFeatureIndex": [
-                    int(v)
-                    for v in model.tree_split_feature_index[split_offset : split_offset + depth]
-                ],
-                "splitXorMask": [
-                    int(v)
-                    for v in model.tree_split_xor_mask[split_offset : split_offset + depth]
-                ],
-                "leafValues": [
-                    float(model.leaf_values[leaf_offset + i][0]) for i in range(leaf_count)
-                ],
-            }
-        )
-        split_offset += depth
-        leaf_offset += leaf_count
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    strict_report = json.loads(strict_report_path.read_text(encoding="utf-8"))
+    raw_model = json.loads(model_json_path.read_text(encoding="utf-8"))
+    features_info = raw_model["features_info"]
 
-    feature_order, cat_names, float_count, cat_values = feature_layout()
-    float_names = [name for name in feature_order if name not in cat_names]
-    cat_hashes = {normalize_hash_key(str(k)): int(v) for k, v in exp.cat_features_hashes.items()}
+    feature_order, float_names, cat_names, float_map, cat_map = feature_layout_from_json(
+        features_info, config.get("features")
+    )
+    cat_hashes = load_cat_hashes(args.cat_hashes)
+    cat_values = categorical_values(args.data, cat_names)
     missing_categories = sorted(
-        {value for values in cat_values.values() for value in values if value not in cat_hashes}
+        {
+            value
+            for values in cat_values.values()
+            for value in values
+            if value not in cat_hashes
+        }
     )
     if missing_categories:
         raise SystemExit(
             "categorical values without a CatBoost hash "
             f"(serving would silently use the unknown bucket): {missing_categories}"
         )
-    source_sha256 = hashlib.sha256(MODEL.read_bytes()).hexdigest()
+
+    raw_ctrs = features_info["ctrs"]
+    ctr_borders = [list(ctr.get("borders", [])) for ctr in raw_ctrs]
+    ctr_offsets: list[tuple[int, int]] = []
+    cursor = 0
+    for borders in ctr_borders:
+        ctr_offsets.append((cursor, cursor + len(borders)))
+        cursor += len(borders)
+    ctr_base = sum(len(feature.get("borders", [])) for feature in features_info["float_features"]) + sum(
+        len(feature.get("values", [])) for feature in features_info["categorical_features"]
+    )
+    ctr_defs = normalize_ctr_defs(raw_ctrs, cat_map, raw_model["ctr_data"])
+    ctr_tables = normalize_ctr_tables(raw_model["ctr_data"])
+    trees = [
+        convert_tree(tree, float_map, cat_map, ctr_offsets, ctr_borders, ctr_base)
+        for tree in raw_model["trees"]
+    ]
+    if len(trees) != len(raw_model["trees"]):
+        raise SystemExit("tree count mismatch during conversion")
+
+    scale_and_bias = raw_model["scale_and_bias"]
+    scale = float(scale_and_bias[0])
+    biases = scale_and_bias[1]
+    if len(biases) != 1:
+        raise SystemExit(f"expected a single binary-class bias, got {biases!r}")
+    bias = float(biases[0])
+
+    # Sanity-check the split tuples we just emitted.
+    max_float = len(float_names)
+    max_cat = len(cat_names)
+    max_ctr = len(ctr_defs)
+
+    def validate_node(node: float | list) -> None:
+        if not isinstance(node, list):
+            return
+        if len(node) != 5:
+            raise SystemExit(f"malformed converted tree node: {node}")
+        split_type, feature_index = int(node[0]), int(node[1])
+        if split_type == 0 and not 0 <= feature_index < max_float:
+            raise SystemExit(f"float split index out of range: {node[:3]}")
+        if split_type == 1 and not 0 <= feature_index < max_cat:
+            raise SystemExit(f"cat split index out of range: {node[:3]}")
+        if split_type == 2 and not 0 <= feature_index < max_ctr:
+            raise SystemExit(f"ctr split index out of range: {node[:3]}")
+        validate_node(node[3])
+        validate_node(node[4])
+
+    for tree in trees:
+        validate_node(tree)
+
+    if set(str(identifier) for identifier in raw_model["ctr_data"]) != set(
+        str(identifier) for identifier in ctr_tables
+    ):
+        raise SystemExit("CTR table identifier mismatch")
 
     bundle = {
         "metadata": {
             "name": "trustpay-fraud-catboost",
             "algorithm": "CatBoost",
-            "format": "catboost python-export tables v1",
+            "format": "catboost json-trees v2",
             "trainedOn": "simulated Algerian QR-payment dataset (qr_payments_algeria.parquet)",
-            "note": "Simulated data. Scenario-generated features make PR-AUC optimistic.",
-            "sourceModel": "runs/best_model.cbm",
-            "sourceModelSha256": source_sha256,
-            "referenceExport": "runs/best_model_export.py",
+            "note": (
+                "Simulated data. Scenario-generated features make PR-AUC optimistic; "
+                "strict and partial no-scenario ablations are reported separately."
+            ),
+            "modelVersion": args.model_version,
+            "sourceModel": f"versions/{version_dir.name}/model.cbm",
+            "sourceModelSha256": sha256_file(model_cbm_path),
+            "referenceExport": f"versions/{version_dir.name}/model.json",
+            "trainingProtocol": (
+                "Frozen validation-selected candidate evaluated once on the held-out test split; "
+                "served artifact is the primary train-only seed-42 model with validation-only "
+                "thresholds."
+            ),
         },
         "model": {
-            "treeCount": int(model.tree_count),
-            "scale": float(model.scale),
-            "biases": [float(b) for b in model.biases],
-            "floatFeaturesIndex": [int(v) for v in model.float_features_index],
-            "floatFeatureBorders": [
-                [float(b) for b in borders] for borders in model.float_feature_borders
-            ],
-            "catFeaturesIndex": [int(v) for v in model.cat_features_index],
+            "treeFormat": "binary-json",
+            "treeCount": len(trees),
+            "scale": scale,
+            "bias": bias,
+            "floatFeatureCount": len(float_names),
+            "catFeatureCount": len(cat_names),
             "catFeaturesHashes": cat_hashes,
             "unknownCatHash": 0x7FFF_FFFF,
-            "oneHotCatFeatureIndex": [int(v) for v in model.one_hot_cat_feature_index],
-            "oneHotHashValues": [[int(v) for v in row] for row in model.one_hot_hash_values],
-            "ctrFeatureBorders": [[float(b) for b in row] for row in model.ctr_feature_borders],
-            "compressedModelCtrs": compressed,
-            "ctrData": ctr_data,
+            "ctrs": ctr_defs,
+            "ctrData": ctr_tables,
             "trees": trees,
         },
         "pipeline": {
@@ -260,16 +426,19 @@ def main() -> None:
             "floatFeatureNames": float_names,
             "catFeatureNames": cat_names,
             "catFeatureValues": cat_values,
-            "channelAmountLogStats": channel_stats(),
-            **evaluation_summary(),
+            "channelAmountLogStats": channel_stats(args.data),
+            "collusionGridConstants": report.get("collusion_grid_constants", {}),
+            **build_evaluation_summary(report, strict_report, args.model_version),
         },
     }
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    target = OUT / "trustpay-fraud-catboost.json"
-    target.write_text(json.dumps(bundle, separators=(",", ":")), encoding="utf-8")
-    print(f"wrote {target} ({target.stat().st_size / 1024:.0f} KiB)")
-    print(f"trees={len(trees)} ctr groups={len(compressed)} ctr tables={len(ctr_data)}")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(bundle, separators=(",", ":")), encoding="utf-8")
+    print(f"wrote {args.out} ({args.out.stat().st_size / 1024:.0f} KiB)")
+    print(
+        f"features={len(feature_order)} floats={len(float_names)} cats={len(cat_names)} "
+        f"trees={len(trees)} ctrs={len(ctr_defs)} ctr_tables={len(ctr_tables)}"
+    )
 
 
 if __name__ == "__main__":

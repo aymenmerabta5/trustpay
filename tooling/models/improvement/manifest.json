@@ -1,0 +1,293 @@
+{
+  "name": "trustpay-fraud-catboost",
+  "modelVersion": "trustpay-fraud-catboost/2026-12-15-v3-grid",
+  "primaryVersion": "v3_grid",
+  "generatedAt": "2026-12-15T18:12:14Z",
+  "note": "Frozen artifacts and reports from the validation-only improvement protocol; test labels and .npy score arrays are not included. The strict scenario-provenance ablation (v3_strict_noscenario) is the true no-scenario result; v3_partial_noscenario is a partial operational ablation and is not the honest no-scenario baseline.",
+  "files": {
+    "tooling/models/improvement/baseline/best_model.cbm": {
+      "sha256": "162d652517ca18552caf8f3c1b230ee04305dcd9531e8fdb69e61ac57e1235e5",
+      "bytes": 2961672
+    },
+    "tooling/models/improvement/baseline/best_report.json": {
+      "sha256": "b560a70decfc3ad420a31c326ef398a7b9581e1be27e6d74a1929af9ce115124",
+      "bytes": 1081
+    },
+    "tooling/models/improvement/baseline/README.md": {
+      "sha256": "3dae456d8ac7bf278c412158ac700eb6b95ddeaa5c9f33a5103453fbd218a727",
+      "bytes": 1358
+    },
+    "tooling/models/improvement/calibration_artifact.json": {
+      "sha256": "aa11417ab90df026f1e413a332e669f478cfec588f8d6c32e1f82c357dbfaf72",
+      "bytes": 5849
+    },
+    "tooling/models/improvement/versions/summary.json": {
+      "sha256": "4413cb02bb45b23200f6cc02f4902e1ae19405a28dc085ee6d781c25897d2697",
+      "bytes": 22138
+    },
+    "tooling/models/improvement/versions/collusion_grids.json": {
+      "sha256": "60787248db66230a61603a0c04d159676459d620f69e6b40705d55df7c160ce2",
+      "bytes": 413
+    },
+    "tooling/models/improvement/versions/v2_ratios/config.json": {
+      "sha256": "e2ee85dfe2c34d67e5427c7213e2453e98f43408cab1b886ca61eaad47e8c0be",
+      "bytes": 2720
+    },
+    "tooling/models/improvement/versions/v2_ratios/feature_importance.csv": {
+      "sha256": "0cec86e3e900faf51b61cc8c9eabe249dc43861650728839f3b318ecbbe07e36",
+      "bytes": 1595
+    },
+    "tooling/models/improvement/versions/v2_ratios/model.cbm": {
+      "sha256": "4a9190f0e037e229e9e86aae496547c8340af6b0b3d17fd2c3384787de533bf2",
+      "bytes": 908500
+    },
+    "tooling/models/improvement/versions/v2_ratios/model.json": {
+      "sha256": "51358fdeb2ba9213b98c5b750275ee7a5361bb435cf88753f9c967aac002dd66",
+      "bytes": 10393320
+    },
+    "tooling/models/improvement/versions/v2_ratios/refit_feature_importance.csv": {
+      "sha256": "eef741e03014ac9329594dbc9b625486a12acdd9597a9cbc04fe479e7701558e",
+      "bytes": 1573
+    },
+    "tooling/models/improvement/versions/v2_ratios/refit_model.cbm": {
+      "sha256": "ccea3d3ad3f1b49f7bad9fd9c34e51c1cf793c4659c7faa60b0c9ffef6d4cf8d",
+      "bytes": 897588
+    },
+    "tooling/models/improvement/versions/v2_ratios/refit_model.json": {
+      "sha256": "651ed3583e71e21374f9d8e99bd85dc65d7a23f5bbf045a2e0f289bedd16e904",
+      "bytes": 10567714
+    },
+    "tooling/models/improvement/versions/v2_ratios/report.json": {
+      "sha256": "ba2397d8759a8ba648cc989a553e76dc9ad2d03c66995c09294162ee597f8d2d",
+      "bytes": 140207
+    },
+    "tooling/models/improvement/versions/v3_grid/config.json": {
+      "sha256": "935bd4fff6b034c3cae9f84876e7ca0a022b2d128d0e1cbd01094b2073d852d7",
+      "bytes": 2856
+    },
+    "tooling/models/improvement/versions/v3_grid/feature_importance.csv": {
+      "sha256": "e78c30b75a7004a4d23570930ecda4a1cb2597039fd76259a19ea948e62b21f5",
+      "bytes": 1674
+    },
+    "tooling/models/improvement/versions/v3_grid/model.cbm": {
+      "sha256": "8294b39d3ab06d05629fb74df98efa974395709100977986f4cadc2e3820dcd2",
+      "bytes": 586452
+    },
+    "tooling/models/improvement/versions/v3_grid/model.json": {
+      "sha256": "bef0d88e9f3f06b2d165fe5a0ca14067f8611fe1c71aed9d47fa6d283a43bb64",
+      "bytes": 6557687
+    },
+    "tooling/models/improvement/versions/v3_grid/refit_feature_importance.csv": {
+      "sha256": "b7fd3ea0af7c66fe0e61f88a8f703ec36758478c1ba252af81c60e086e13d826",
+      "bytes": 1663
+    },
+    "tooling/models/improvement/versions/v3_grid/refit_model.cbm": {
+      "sha256": "d6923c8e4e7e18c0c606a99e08038589b749d3f1a5e050d82162b0aa7864b839",
+      "bytes": 591868
+    },
+    "tooling/models/improvement/versions/v3_grid/refit_model.json": {
+      "sha256": "c757d2ae9fa430e9c4c1ea77e1d4312c3417b1272ebd6fccde885ac6fbbdd506",
+      "bytes": 6890490
+    },
+    "tooling/models/improvement/versions/v3_grid/report.json": {
+      "sha256": "936cc2fe04bc1c18ca2d1bc4428041f9debfd4fe61d69ad56123fc9c44a33c4e",
+      "bytes": 139163
+    },
+    "tooling/models/improvement/versions/v3_partial_noscenario/config.json": {
+      "sha256": "aab866a44e793183f43e2329f38f49cae5c9ca23823272cb3ffabc81b7c141e2",
+      "bytes": 2662
+    },
+    "tooling/models/improvement/versions/v3_partial_noscenario/feature_importance.csv": {
+      "sha256": "21f5bd9c38578b621d9eff0f00338c27fdef4e8e717a92dc8351276a7054c5a1",
+      "bytes": 1207
+    },
+    "tooling/models/improvement/versions/v3_partial_noscenario/model.cbm": {
+      "sha256": "a295aebc898c17cf0443c59249c81bea79ad9c322071e05250ae95940c2e3cb5",
+      "bytes": 177708
+    },
+    "tooling/models/improvement/versions/v3_partial_noscenario/model.json": {
+      "sha256": "c1fd85f594a40da933abb8a5d2c4c77da6e07d1781a127a0bfb7c5386ed57b37",
+      "bytes": 1777555
+    },
+    "tooling/models/improvement/versions/v3_partial_noscenario/refit_feature_importance.csv": {
+      "sha256": "8e615675028f4010e94e2f44d262afcf3de1d39e5187d17cd588a5e5bb788900",
+      "bytes": 1223
+    },
+    "tooling/models/improvement/versions/v3_partial_noscenario/refit_model.cbm": {
+      "sha256": "6aeb00b2ef4158557177a6c22c7079a7bdb9c4700096f53e3c89ce6187af9ad2",
+      "bytes": 166180
+    },
+    "tooling/models/improvement/versions/v3_partial_noscenario/refit_model.json": {
+      "sha256": "ca1f86567eb286a5318deea065ca897afde828455447228966578eec1cb6eb3a",
+      "bytes": 1768654
+    },
+    "tooling/models/improvement/versions/v3_partial_noscenario/report.json": {
+      "sha256": "0585975e35d67cb425517d91617f1946f59a6cffdd6f8c4930a987dcde850c62",
+      "bytes": 139555
+    },
+    "tooling/models/improvement/versions/v3_strict_noscenario/config.json": {
+      "sha256": "771a84db88fb48c69d0ede39e2f729265fe150b0287e2c279767a28c90c7f860",
+      "bytes": 1509
+    },
+    "tooling/models/improvement/versions/v3_strict_noscenario/feature_importance.csv": {
+      "sha256": "62e92acbdf6f4eff4e7e715882170f15614032a6adcd99723e0e187489b9afa7",
+      "bytes": 207
+    },
+    "tooling/models/improvement/versions/v3_strict_noscenario/model.cbm": {
+      "sha256": "373f120a9d539349efc1745b3887a03b1114a27681cfee34f468659bedc90407",
+      "bytes": 39120
+    },
+    "tooling/models/improvement/versions/v3_strict_noscenario/model.json": {
+      "sha256": "54eb0a87fb91034122a7a98c616814c489d707269c9c9142dc59529ce27cd063",
+      "bytes": 94808
+    },
+    "tooling/models/improvement/versions/v3_strict_noscenario/refit_feature_importance.csv": {
+      "sha256": "f7ac7e53fec7d960e5caaf14b6c1656fbdc90d031fdba5b87214320dde7be5de",
+      "bytes": 175
+    },
+    "tooling/models/improvement/versions/v3_strict_noscenario/refit_model.cbm": {
+      "sha256": "bd2b99352736ab5508e599de478de10bdeba09f3dc8dbc4c26f39c5bfb7b2695",
+      "bytes": 16440
+    },
+    "tooling/models/improvement/versions/v3_strict_noscenario/refit_model.json": {
+      "sha256": "fe55dbface52da47d1d06f7d764000a6ff8dbe8786b88288aeba65b57c8f2518",
+      "bytes": 52566
+    },
+    "tooling/models/improvement/versions/v3_strict_noscenario/report.json": {
+      "sha256": "b848f395c87fb9eb7b03110e7423d1ba5de138d4b7a4d32aacfbc862fdc3eeac",
+      "bytes": 120142
+    },
+    "tooling/models/improvement/configs/final_selection.json": {
+      "sha256": "a73296a7fee491938dfe996350f5369d43dffb7e6a1c9a445cdc0e771710fcb2",
+      "bytes": 5079
+    },
+    "tooling/models/improvement/configs/stage10_confirm.json": {
+      "sha256": "006f55b95e67dc3d62c426a15234269bd266317efe7793f92ae3e3340268fac6",
+      "bytes": 7932
+    },
+    "tooling/models/improvement/configs/stage1_features.json": {
+      "sha256": "8829c657e9075c3ccd0c6e5d856c6bed0ccda334f592844fd0416bffdb8ed336",
+      "bytes": 2420
+    },
+    "tooling/models/improvement/configs/stage2_hyperparams.json": {
+      "sha256": "f1b391e3ae85df3baa2b66bbf12a24335c36d55ae817d822ab784f515eac921a",
+      "bytes": 2136
+    },
+    "tooling/models/improvement/configs/stage3_depthwise_features.json": {
+      "sha256": "accb3d4ddf795207a29f594a290accd44cc078e9c0964bb6a14c8d0d2ff23ee9",
+      "bytes": 9041
+    },
+    "tooling/models/improvement/configs/stage4_honest.json": {
+      "sha256": "b0be7563b7c9e46dabbfd65e6f21de0f6163b9b9fa9a0a47537b3c3b9a8657c7",
+      "bytes": 7658
+    },
+    "tooling/models/improvement/configs/stage5_multiseed.json": {
+      "sha256": "fafc1f426d17153e27689cf446ee5a997f19e743ff7711546cea2fdba512f329",
+      "bytes": 9463
+    },
+    "tooling/models/improvement/configs/stage6_features.json": {
+      "sha256": "4230b80d2a2405c2b1e4ce2e5a24067289f0f96585e27d2c6bf5bdb59daa2b02",
+      "bytes": 4667
+    },
+    "tooling/models/improvement/configs/stage7_singles.json": {
+      "sha256": "ef7f939b75aa07ab8a23359208967c5c94409e71f1d7f2fcc11b6d88b38fec05",
+      "bytes": 6111
+    },
+    "tooling/models/improvement/configs/stage8_hp.json": {
+      "sha256": "3b3bb19fcfaf82186ef63abe3da452588bc9414911056ef92b085dee497c79f8",
+      "bytes": 9385
+    },
+    "tooling/models/improvement/configs/stage9_grid.json": {
+      "sha256": "202ec097c0d4a1badcbf0d02b280ff00967f11e12efa2919e920886a49ec1176",
+      "bytes": 4483
+    },
+    "tooling/models/improvement/configs/temporal_finalists.json": {
+      "sha256": "9a64df1161bf215615472d362c9afc917a9d9315b95a568ee8c097c598fcaf46",
+      "bytes": 3057
+    },
+    "tooling/models/improvement/configs/verify.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "tooling/models/catboost/export_serving_bundle.py": {
+      "sha256": "b68f101ef756f591ddda4c5436a31525ace4fc2fba32cd620d3685f0131fda55",
+      "bytes": 18957
+    },
+    "tooling/models/catboost/make_golden_fixture.py": {
+      "sha256": "4f9c6ceb0d280d24456d9b2c70e87dc3c6e9d91f20a98f6cd7c90f797ec8edba",
+      "bytes": 6381
+    },
+    "tooling/models/catboost/c1_report.py": {
+      "sha256": "899b8a1b36c23911de4c6c7b26345aa55cea9f1cc0a61b1023cf16af758e5837",
+      "bytes": 27782
+    },
+    "tooling/models/catboost/push_to_hf.py": {
+      "sha256": "d9148e6028696aac8ea605e212ab36cdce59e50ab1e59468fd4cc0926558bef7",
+      "bytes": 10990
+    },
+    "tooling/models/catboost/cat_feature_hashes.json": {
+      "sha256": "5c0332ac3d005babc6f3a5ceae5c90418ac8d930f3384c720ade695fc2e48056",
+      "bytes": 1803
+    },
+    "tooling/models/improvement/final_holdout_eval.py": {
+      "sha256": "3ac4e28174272a8265bf4d298588837c3e491ed834652069d7119c39e83ea52e",
+      "bytes": 25519
+    },
+    "tooling/models/improvement/calibrate_serving.py": {
+      "sha256": "14a16b4b79b493cb378929c5f6746d3f0ff7f1890f8614eb5fd70c9492bee938",
+      "bytes": 17517
+    },
+    "tooling/models/improvement/harness.py": {
+      "sha256": "f31bfdaa54c002cd4141efd9d1590a652f94c7e218aafb5596ff4d9d4db00d57",
+      "bytes": 25380
+    },
+    "tooling/models/improvement/run_experiments.py": {
+      "sha256": "7c3df6c048fc3dc1b0a6dd69e7fff7abaea32cca05288f0c2facc43d1506b562",
+      "bytes": 5741
+    },
+    "tooling/models/improvement/temporal_validation.py": {
+      "sha256": "7408b3adda7e53db8a6b894b714f87c7fa9dfb571ea505ac4dfc968f76a528f5",
+      "bytes": 7572
+    },
+    "tooling/models/improvement/make_manifest.py": {
+      "sha256": "5c973af0c78932616fba6c3dd482ef41dec8a396440293e6685b7cbe5124251b",
+      "bytes": 4603
+    },
+    "tooling/models/evaluation/scenario_provenance.py": {
+      "sha256": "87dc48cb6e59a5442aff5560040918c1799653dcd0602d92e0dea7660bd50c77",
+      "bytes": 6248
+    },
+    "tooling/models/improvement/FINAL_REPORT.md": {
+      "sha256": "3fd642538393b350bb1cbe5215c1b04ddbf6e92e514d2e80c288dd804c249e02",
+      "bytes": 25979
+    },
+    "tooling/models/improvement/BENCHMARK_RESEARCH.md": {
+      "sha256": "ef875b70682e346dd047e354eccbacdc010a96dc107c6afd5ea98a2824ea37bc",
+      "bytes": 9690
+    },
+    "tooling/models/improvement/README.md": {
+      "sha256": "75415e58468d9b8c7315266faec9363ad0f67b1ecfa82f05d0369b3a77ff0a45",
+      "bytes": 6945
+    },
+    "docs/trustpay/FRAUD-DETECTION.md": {
+      "sha256": "bf80012bc3f83e4863cff8f5df4c970b03ca35483972bfa4ee91660c0b290e4c",
+      "bytes": 37022
+    },
+    "docs/trustpay/fraud-evaluation.json": {
+      "sha256": "53253e12b0a76a77903f073db3f96b497d2daf7e740242eca06af20600f8bdab",
+      "bytes": 188227
+    },
+    "packages/services/src/risk/fraud/artifacts/trustpay-fraud-catboost.json": {
+      "sha256": "f26157f037c8afcc679929342cb30556579fd535f4592e6bb6b95354e5092d8c",
+      "bytes": 438585
+    },
+    "packages/services/src/risk/fraud/artifacts/trustpay-fraud-calibration.json": {
+      "sha256": "aa11417ab90df026f1e413a332e669f478cfec588f8d6c32e1f82c357dbfaf72",
+      "bytes": 5849
+    },
+    "packages/services/tests/fixtures/catboost-golden.json": {
+      "sha256": "a817b0c7126208ab23355c7178815ede6e4d3f62cd661a8e07ab09d4e1a81bd2",
+      "bytes": 37734
+    }
+  }
+}

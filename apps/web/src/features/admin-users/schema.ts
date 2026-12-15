@@ -1,11 +1,19 @@
 import { z } from "zod";
 import type { AdminUsersTranslate } from "./translations";
 
+export const ADMIN_USER_STATUSES = ["active", "suspended"] as const;
+export const ADMIN_USER_RISK_LEVELS = ["normal", "low_suspicion", "high_suspicion"] as const;
+
 export const adminUserRoleSchema = z.enum(["user", "admin"]);
+export const adminUserStatusSchema = z.enum(ADMIN_USER_STATUSES);
+export const adminUserRiskSchema = z.enum(ADMIN_USER_RISK_LEVELS);
 
 export function adminUsersFilterSchema(translate: AdminUsersTranslate) {
   return z.object({
     search: z.string().trim().max(120, translate("validation.searchTooLong")),
+    role: z.union([z.literal(""), adminUserRoleSchema]),
+    status: z.union([z.literal(""), adminUserStatusSchema]),
+    riskLevel: z.union([z.literal(""), adminUserRiskSchema]),
   });
 }
 
@@ -26,5 +34,7 @@ export function createAdminUserSchema(translate: AdminUsersTranslate) {
 }
 
 export type AdminUserRole = z.infer<typeof adminUserRoleSchema>;
+export type AdminUserStatus = z.infer<typeof adminUserStatusSchema>;
+export type AdminUserRiskLevel = z.infer<typeof adminUserRiskSchema>;
 export type AdminUsersFilterInput = z.infer<ReturnType<typeof adminUsersFilterSchema>>;
 export type CreateAdminUserInput = z.infer<ReturnType<typeof createAdminUserSchema>>;

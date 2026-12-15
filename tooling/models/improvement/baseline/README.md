@@ -1,46 +1,23 @@
----
-library_name: catboost
-tags:
-  - tabular-classification
-  - fraud-detection
-  - catboost
-  - algeria
-  - qr-payments
----
+# Archived published baseline (34-feature CatBoost)
 
-# trustpay fraud detector (CatBoost)
+This folder archives the previously published 34-feature TrustPay CatBoost
+fraud detector for comparison and reproducibility. It is superseded by the
+verified 48-feature `v3_grid` model in `../versions/v3_grid/` (see
+`../FINAL_REPORT.md`).
 
-CatBoost fraud classifier trained on the **simulated** Algerian QR-payment
-dataset (`qr_payments_algeria.parquet`, 400,000 rows, 2026-01-01 → 2026-10-31,
-0.9213% fraud). Temporal split: train Jan–May, validation Jun–Jul, test Aug–Oct.
+- Model: `best_model.cbm` (CatBoost; SHA-256
+  `162d652517ca18552caf8f3c1b230ee04305dcd9531e8fdb69e61ac57e1235e5`)
+- Report: `best_report.json` (published validation/test metrics; best
+  iteration 234, validation AP 0.93711 / AUC 0.98719, test AP 0.93137 / AUC
+  0.98739, best-F1 validation threshold 0.31185)
+- Archived HF top-level baseline companions uploaded under `baseline/`:
+  `best_feature_importance.csv`, `metrics.jsonl`, `train_catboost.py`
+- Features: 34 (channel, amount, merchant identity, payer home wilaya, IP
+  wilaya, mismatch flags, device OS/age, hour/calendar features, failed PINs,
+  backward-only 1-hour velocity aggregates). Scenario-generated/derived fields
+  inflate its metrics; its strict no-scenario ablation was near chance (5-seed
+  fixed-split test PR-AUC 0.00941 in the historical evaluation report).
 
-## Model
-
-- Algorithm: CatBoost (gradient boosting on decision trees), CPU training.
-- Target: `is_fraud`.
-- Features: channel, amount, merchant sector/wilaya, payer home wilaya, IP
-  wilaya, mismatch flags, device OS/age, hour, night flag, failed PINs, and
-  backward-only 1-hour velocity aggregates. Identifiers, timestamps and every
-  label-derived column are excluded.
-- Operating threshold is tuned on validation (best F1) and applied unchanged
-  to test.
-
-## Honest evaluation notes
-
-- The dataset is a **calibrated simulation**, not observed Algerian payments;
-  market statistics are real but the rows are not.
-- `device_is_new` and the `*_1h` velocity columns are scenario-generated, so
-  metrics with them enabled are optimistic. The no-scenario ablation is the
-  more honest variant.
-- Fraud prevalence is oversampled 3.09× vs the assumed real 0.29795%; the
-  reweighted precision metric (`p_at_cap_real_prevalence`) corrects for that.
-- Event-level recall uses the documented burst grouping (scenario + payer +
-  device, ≤ 2 h apart).
-
-## Files
-
-- `best_model.cbm` – trained CatBoost model
-- `best_report.json` – config + full val/test metrics of the best round
-- `metrics.jsonl` – every round's metrics (self-improvement loop log)
-- `best_feature_importance.csv` – feature ranking
-- `train_catboost.py` – training + self-improvement loop code
+The dataset is a calibrated simulation of Algerian QR payments; it is not
+observed transaction data. The baseline was trained with CPU CatBoost and a
+temporal train/validation/test split (Jan–May / Jun–Jul / Aug–Oct 2026).

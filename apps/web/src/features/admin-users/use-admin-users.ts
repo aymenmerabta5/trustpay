@@ -16,7 +16,10 @@ import type {
 export function useAdminUsers(initialData?: AdminUsersInitialData) {
   const translate = useAdminUsersTranslations();
   const [filters, setFilters] = React.useState<AdminUsersFilters>(DEFAULT_ADMIN_USERS_FILTERS);
-  const isDefaultRequest = filters.search.length === 0 && filters.page === 1;
+  const hasActiveFilters = Boolean(
+    filters.search || filters.role || filters.status || filters.riskLevel,
+  );
+  const isDefaultRequest = !hasActiveFilters && filters.page === 1;
   const query = useAdminUsersData(filters, isDefaultRequest ? initialData : undefined);
   const mutations = useAdminUserMutations();
   const totalPages = Math.max(
@@ -26,7 +29,14 @@ export function useAdminUsers(initialData?: AdminUsersInitialData) {
   );
 
   const applyFilters = React.useCallback((input: AdminUsersFilterInput): void => {
-    setFilters((current) => ({ ...current, search: input.search.trim(), page: 1 }));
+    setFilters((current) => ({
+      ...current,
+      search: input.search.trim(),
+      role: input.role || undefined,
+      status: input.status || undefined,
+      riskLevel: input.riskLevel || undefined,
+      page: 1,
+    }));
   }, []);
 
   const goToPage = React.useCallback(
@@ -50,7 +60,7 @@ export function useAdminUsers(initialData?: AdminUsersInitialData) {
     hasMore: query.hasMore,
     totalIsExact: query.totalIsExact,
     applyFilters,
-    clearFilters: () => applyFilters({ search: "" }),
+    clearFilters: () => setFilters(DEFAULT_ADMIN_USERS_FILTERS),
     previousPage: () => goToPage(filters.page - 1),
     nextPage: () => goToPage(filters.page + 1),
     retry: query.retry,

@@ -22,9 +22,9 @@ const BOB = "trustpay_bob";
 const MERCHANT = "trustpay_merchant";
 
 const MODEL_NAME = "trustpay-fraud-catboost";
-const MODEL_VERSION = "trustpay-fraud-catboost/2026-12-14";
-const REVIEW = 0.16305045766913562;
-const BLOCK = 0.2479373697104573;
+const MODEL_VERSION = "trustpay-fraud-catboost/2026-12-15-v3-grid";
+const REVIEW = 0.10204489950650565;
+const BLOCK = 0.2978428342191232;
 
 interface SeedCase {
   assessmentId: string;
@@ -67,7 +67,7 @@ const CASES: readonly SeedCase[] = [
     decision: "review",
     reasonCodes: ["RC_MODEL_HIGH_SCORE", "RC_NEW_DEVICE", "RC_BURST_NEW_DEVICE"],
     explanations: [
-      "Elevated fraud score: Model score 0.214 is between the review threshold 0.163 and the block threshold 0.248.",
+      "Elevated fraud score: Model score 0.214 is between the review threshold 0.102 and the block threshold 0.298.",
       "New device: Device first seen 0.0 day(s) ago (under the 7-day trust window).",
       "Small-payment burst on a new device: 8 payments in the last hour from a new device, this one 800 DZD.",
       "Sent to the analyst queue: a review flag is a candidate, not a confirmed fraud.",
@@ -115,7 +115,7 @@ const CASES: readonly SeedCase[] = [
     decision: "block",
     reasonCodes: ["RC_MODEL_HIGH_SCORE", "RC_SIM_SWAP_PATTERN", "RC_FAILED_PINS"],
     explanations: [
-      "High fraud score: Model score 0.912 is at or above the block threshold 0.248.",
+      "High fraud score: Model score 0.912 is at or above the block threshold 0.298.",
       "SIM-swap pattern: 4 failed PIN(s) in the last hour on a device first seen today.",
       "Payment blocked; the queue keeps it for post-hoc analyst review.",
     ],
@@ -229,10 +229,10 @@ const CASES: readonly SeedCase[] = [
     actorUserId: ALICE,
     amountMinor: 1_200_000,
     score: 0.302,
-    decision: "review",
+    decision: "block",
     reasonCodes: ["RC_MODEL_HIGH_SCORE", "RC_IP_MISMATCH", "RC_VELOCITY_1H"],
     explanations: [
-      "Elevated fraud score: Model score 0.302 is between the review thresholds.",
+      "High fraud score: Model score 0.302 is at or above the block threshold 0.298.",
       "IP location mismatch: Connection from Constantine but the payer usually pays from Alger.",
       "Payment burst: 6 payer / 6 device / 9 merchant payments in the last hour.",
     ],

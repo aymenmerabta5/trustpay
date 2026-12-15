@@ -54,7 +54,7 @@ export function AgentTranscript({
             aria-label={t("conversationLabel")}
             className={cn(
               "mx-auto min-h-full w-full",
-              compact ? "gap-5 p-3.5" : "max-w-3xl gap-7 px-4 py-6 sm:px-8",
+              compact ? "gap-4 p-3" : "max-w-3xl gap-7 px-4 py-6 sm:px-8",
             )}
           >
             {messages.length === 0 ? (

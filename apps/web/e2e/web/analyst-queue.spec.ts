@@ -59,7 +59,7 @@ test.describe("C1 analyst queue and decision log", () => {
     await expect(panel.getByText("Unassigned")).toBeVisible();
     await expect(panel.getByText("sandbox", { exact: true })).toBeVisible();
     await expect(panel.getByText("Open / not final")).toBeVisible();
-    await expect(panel.getByText("0.163 / 0.248")).toBeVisible();
+    await expect(panel.getByText("0.102 / 0.298")).toBeVisible();
     await expect(panel.getByText("Flagged by model", { exact: true })).toBeVisible();
     await expect(panel.getByText(/system · qr-fraud-detector/).first()).toBeVisible();
     // The log exposes the chain hash for each immutable entry.

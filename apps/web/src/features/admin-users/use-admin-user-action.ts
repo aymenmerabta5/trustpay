@@ -12,6 +12,7 @@ export interface AdminUserActionOptions {
 export function useAdminUserAction(options: AdminUserActionOptions) {
   const { user, rolePending, banPending, onToggleRole, onToggleBanned } = options;
   const [confirmation, setConfirmation] = useState<UserRowConfirmation>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const canManage = user.identityId !== null;
   const pending = confirmation === "role" ? rolePending : banPending;
   async function confirmAction(): Promise<void> {
@@ -26,9 +27,12 @@ export function useAdminUserAction(options: AdminUserActionOptions) {
     confirmation,
     canManage,
     pending,
+    aboutOpen,
     confirmAction,
     chooseRole: () => setConfirmation("role"),
     chooseBan: () => setConfirmation("ban"),
+    showAbout: () => setAboutOpen(true),
+    closeAbout: () => setAboutOpen(false),
     cancel: () => setConfirmation(null),
   };
 }

@@ -43,7 +43,7 @@ export function AgentChatPanel({
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        "fixed end-4 bottom-20 z-[var(--layer-popover)] flex h-[min(34rem,calc(100dvh-7rem))] w-[min(26rem,calc(100vw-2rem))] origin-bottom flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-popover transition-[opacity,transform] duration-200 ease-out sm:end-6 sm:bottom-24",
+        "fixed end-4 bottom-20 z-[var(--layer-popover)] flex h-[min(25rem,calc(100dvh-7rem))] w-[min(21rem,calc(100vw-2rem))] origin-bottom flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-popover transition-[opacity,transform] duration-200 ease-out sm:end-6 sm:bottom-24",
         open
           ? "translate-y-0 scale-100 opacity-100"
           : "pointer-events-none translate-y-2 scale-95 opacity-0",
@@ -69,6 +69,7 @@ export function AgentChatPanel({
         </div>
       ) : null}
       <AgentComposer
+        compact
         busy={busy}
         input={input}
         inputRef={inputRef}

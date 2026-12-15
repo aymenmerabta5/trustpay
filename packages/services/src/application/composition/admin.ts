@@ -5,8 +5,14 @@ import { auth } from "@repo/auth";
 import { accounts, adminAuditEvents, db, sessions, users } from "@repo/database";
 import { logger } from "@repo/observability";
 import * as admin from "../../admin/index";
+import { listAdminUsersWithRisk } from "./admin-users-directory";
+import {
+  isEffectivelyBanned,
+  isStoredAdminRole,
+  toAdminRole,
+  type AdminUserRow as UserRow,
+} from "./admin-user-state";
 
-type UserRow = typeof users.$inferSelect;
 type AdminDatabase = Pick<typeof db, "insert" | "select" | "update">;
 
 const MAX_ADMIN_TRANSACTION_ATTEMPTS = 3;
@@ -39,20 +45,6 @@ async function runSerializableAdminTransaction<T>(
     }
   }
   throw new Error("Serializable admin transaction exhausted its retry budget");
-}
-
-function isStoredAdminRole(role: string | null): boolean {
-  return role === "admin" || role === "superAdmin";
-}
-
-function toAdminRole(role: string | null): admin.AdminUserRole {
-  return isStoredAdminRole(role) ? "admin" : "user";
-}
-
-function isEffectivelyBanned(row: UserRow, observedAt: Date): boolean {
-  return (
-    row.banned === true && (!row.banExpires || row.banExpires.getTime() > observedAt.getTime())
-  );
 }
 
 function activeAdminPredicate(observedAt: Date) {
@@ -158,7 +150,7 @@ async function createAdminUserAtomically(
   actor: admin.AdminActor,
   input: admin.CreateAdminUserInput,
   occurredAt: Date,
-): Promise<admin.AdminUser> {
+): Promise<admin.AdminUserRisk> {
   const authContext = await auth.$context;
   if (
     input.password.length < authContext.password.config.minPasswordLength ||
@@ -189,7 +181,7 @@ async function createAdminUserAtomically(
     "account",
   );
 
-  let committed: { value: admin.AdminUser; audit: admin.AdminAuditEvent };
+  let committed: { value: admin.AdminUserRisk; audit: admin.AdminAuditEvent };
   try {
     committed = await runSerializableAdminTransaction(async (transaction) => {
       const authoritativeActor = await lockAdminActor(transaction, actor.id, occurredAt);
@@ -223,12 +215,29 @@ async function createAdminUserAtomically(
         createdAt: occurredAt,
         updatedAt: occurredAt,
       });
-      const value: admin.AdminUser = {
+      const createdBanned = isEffectivelyBanned(created, occurredAt);
+      const createdSuspicion = admin.assessSuspicion(
+        {
+          incomeMinor: created.incomeMinor,
+          monthlySpendMinor: created.monthlySpendMinor,
+          banned: createdBanned,
+          emailVerified: created.emailVerified,
+          accountCreatedAt: created.createdAt,
+        },
+        occurredAt,
+      );
+      const value: admin.AdminUserRisk = {
         id: created.id,
         name: created.name || null,
         email: created.email,
         role: toAdminRole(created.role),
-        banned: isEffectivelyBanned(created, occurredAt),
+        banned: createdBanned,
+        emailVerified: created.emailVerified,
+        createdAt: created.createdAt,
+        incomeMinor: created.incomeMinor,
+        monthlySpendMinor: created.monthlySpendMinor,
+        riskLevel: createdSuspicion.level,
+        suspicion: createdSuspicion,
       };
       const audit: admin.AdminAuditEvent = {
         action: "admin.user.created",
@@ -392,11 +401,34 @@ function createStandaloneAuditPort(): admin.AdminAuditPort {
   };
 }
 
+function createAdminFinancialsPort(): admin.AdminUserFinancialsPort {
+  return {
+    async getFinancials(userIds) {
+      if (userIds.length === 0) return new Map();
+      const rows = await db
+        .select({
+          id: users.id,
+          incomeMinor: users.incomeMinor,
+          monthlySpendMinor: users.monthlySpendMinor,
+        })
+        .from(users)
+        .where(inArray(users.id, [...userIds]));
+      return new Map(
+        rows.map((row) => [
+          row.id,
+          { incomeMinor: row.incomeMinor, monthlySpendMinor: row.monthlySpendMinor },
+        ]),
+      );
+    },
+  };
+}
+
 export function createAdminServiceForRequest(headers: Headers): admin.AdminService {
   const identity = admin.createBetterAuthAdminIdentityPort(auth, headers);
   const base = admin.createAdminService({
     identity,
     audit: createStandaloneAuditPort(),
+    financials: createAdminFinancialsPort(),
     userCreation: {
       async createUserWithAudit(command: admin.CreateAdminUserCommand) {
         const { actor, input, occurredAt } = command;
@@ -406,6 +438,10 @@ export function createAdminServiceForRequest(headers: Headers): admin.AdminServi
   });
   return {
     ...base,
+    listUsers: async (actor, input) => {
+      admin.assertAdminActor(actor);
+      return await listAdminUsersWithRisk(input);
+    },
     changeRole: changeAdminRoleAtomically,
     setBanned: setAdminBannedAtomically,
   };

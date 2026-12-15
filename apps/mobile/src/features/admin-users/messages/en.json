@@ -229,7 +229,7 @@
       "rocAuc": "Test ROC-AUC",
       "refitPrAuc": "Refit train+val PR-AUC",
       "noScenarioPrAuc": "No-scenario ablation PR-AUC",
-      "caveat": "Trained on a calibrated simulation. device_is_new and the *_1h velocity features are scenario-generated, so the headline PR-AUC is optimistic; quote the no-scenario number as the production expectation.",
+      "caveat": "Trained on a calibrated simulation. The full 48-feature model uses scenario-generated and scenario-derived fields, including a train-fitted collusion amount lattice, so the headline PR-AUC is an optimistic ceiling; quote the no-scenario number from the strict scenario-provenance ablation (near chance in this simulation) as the honest baseline, not a deployable model.",
       "oldestOpen": "Oldest open item",
       "hoursHint": "hours",
       "errorTitle": "Could not load fraud metrics"

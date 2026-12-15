@@ -1,4 +1,33 @@
-import type { AdminUserRole, AdminUsersFilterInput, CreateAdminUserInput } from "./schema";
+import type {
+  AdminUserRiskLevel,
+  AdminUserRole,
+  AdminUserStatus,
+  AdminUsersFilterInput,
+  CreateAdminUserInput,
+} from "./schema";
+
+export { ADMIN_USER_RISK_LEVELS, ADMIN_USER_STATUSES } from "./schema";
+export type { AdminUserRiskLevel, AdminUserStatus } from "./schema";
+
+export const ADMIN_USER_SUSPICION_FACTORS = [
+  "spend_income_ratio",
+  "spend_without_income",
+  "account_suspended",
+  "email_unverified",
+  "new_account",
+] as const;
+export type AdminUserSuspicionFactorCode = (typeof ADMIN_USER_SUSPICION_FACTORS)[number];
+
+export interface AdminUserSuspicionFactor {
+  code: AdminUserSuspicionFactorCode;
+  points: number;
+}
+
+export interface AdminUserSuspicion {
+  score: number;
+  level: AdminUserRiskLevel;
+  factors: AdminUserSuspicionFactor[];
+}
 
 export interface AdminUser {
   id: string;
@@ -7,10 +36,17 @@ export interface AdminUser {
   email: string;
   role: AdminUserRole;
   banned: boolean;
+  incomeMinor: number;
+  monthlySpendMinor: number;
+  riskLevel: AdminUserRiskLevel;
+  suspicion: AdminUserSuspicion;
 }
 
 export interface AdminUsersFilters {
   search: string;
+  role?: AdminUserRole;
+  status?: AdminUserStatus;
+  riskLevel?: AdminUserRiskLevel;
   page: number;
   limit: number;
 }

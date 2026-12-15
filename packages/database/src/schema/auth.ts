@@ -27,6 +27,10 @@ export const users = pgTable(
     banReason: text("ban_reason"),
     banExpires: timestamp("ban_expires", { withTimezone: true }),
     twoFactorEnabled: boolean("two_factor_enabled").default(false),
+    // Declared income in Algerian dinars (DZD), stored in minor units (centimes).
+    incomeMinor: bigint("income_minor", { mode: "number" }).default(0).notNull(),
+    // Declared monthly spending in Algerian dinars (DZD), stored in minor units (centimes).
+    monthlySpendMinor: bigint("monthly_spend_minor", { mode: "number" }).default(0).notNull(),
   },
   (table) => [uniqueIndex("users_email_idx").on(table.email)],
 );

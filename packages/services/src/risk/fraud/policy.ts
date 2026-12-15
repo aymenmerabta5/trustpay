@@ -516,7 +516,7 @@ export function describeFraudSignals(
   }
 
   // Multi-window velocity is a policy input only: it is persisted with the
-  // assessment but never enters the 34-feature CatBoost vector.
+  // assessment but never enters the 48-feature CatBoost vector.
   const payer7d = num(values, "payer_txn_count_7d");
   const device7d = num(values, "device_txn_count_7d");
   const sharedDevicePayers = num(values, "velocity_shared_device_payers");

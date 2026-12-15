@@ -2,6 +2,7 @@ import { oc } from "@orpc/contract";
 import { z } from "zod";
 import { implement } from "@orpc/server";
 import { createServiceORPCError } from "../../utils/service-error";
+import { adminUserSchema } from "./list-users";
 import type { ApiContext } from "../../context";
 
 const contract = {
@@ -22,15 +23,7 @@ const contract = {
         role: z.enum(["user", "admin"]),
       }),
     )
-    .output(
-      z.object({
-        id: z.string(),
-        name: z.string().nullable(),
-        email: z.string().email(),
-        role: z.enum(["user", "admin"]),
-        banned: z.boolean(),
-      }),
-    ),
+    .output(adminUserSchema),
 };
 
 export const adminCreateUserContract = contract.create;

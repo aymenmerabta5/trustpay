@@ -11,15 +11,22 @@ import {
 } from "@/components/ui/empty";
 import { AdminUsersPagination } from "./filters";
 import { UserTable, UserTableSkeleton } from "./user-table";
+import { hasActiveAdminUserFilters } from "../models";
 import type { useAdminUsers } from "../use-admin-users";
 import type { AdminUsersTranslate } from "../translations";
 
 export interface AdminUsersResultsProps {
   admin: ReturnType<typeof useAdminUsers>;
   translate: AdminUsersTranslate;
+  onClearFilters(): void;
 }
 
-export function AdminUsersResults({ admin, translate }: AdminUsersResultsProps): React.JSX.Element {
+export function AdminUsersResults({
+  admin,
+  translate,
+  onClearFilters,
+}: AdminUsersResultsProps): React.JSX.Element {
+  const hasActiveFilters = hasActiveAdminUserFilters(admin.filters);
   const showEmpty =
     admin.total !== undefined && !admin.isPending && !admin.queryError && admin.users.length === 0;
   return (
@@ -59,10 +66,10 @@ export function AdminUsersResults({ admin, translate }: AdminUsersResultsProps):
         <Empty className="rounded-lg border bg-card">
           <EmptyHeader>
             <EmptyTitle>
-              {translate(admin.filters.search ? "list.emptySearchTitle" : "list.emptyTitle")}
+              {translate(hasActiveFilters ? "list.emptySearchTitle" : "list.emptyTitle")}
             </EmptyTitle>
             <EmptyDescription>
-              {admin.filters.search
+              {hasActiveFilters
                 ? admin.hasMore
                   ? translate("list.emptyLoadedDescription")
                   : translate("list.emptySearchDescription")
@@ -70,13 +77,13 @@ export function AdminUsersResults({ admin, translate }: AdminUsersResultsProps):
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex justify-center gap-2">
-            {admin.filters.search ? (
+            {hasActiveFilters ? (
               admin.hasMore ? (
                 <Button type="button" variant="outline" onClick={() => admin.nextPage()}>
                   {translate("list.searchNextBatch")}
                 </Button>
               ) : (
-                <Button type="button" variant="outline" onClick={admin.clearFilters}>
+                <Button type="button" variant="outline" onClick={onClearFilters}>
                   {translate("list.clearSearch")}
                 </Button>
               )

@@ -1,10 +1,11 @@
 // Feature engineering for the TrustPay QR fraud detector.
 //
-// Reproduces, field for field, the 34 features the CatBoost model was trained
-// on (`tooling/models/catboost/train_catboost.py`, feature groups
-// core+engineered+scenario). Any change here invalidates the model, so the
-// golden test in `packages/services/tests/fraud-detection.test.ts` checks the
-// full vector against CatBoost's own predictions.
+// Reproduces, field for field, the CatBoost feature vector the served model was
+// trained on: the 34 baseline features plus the 12 velocity/device ratio
+// features and 2 collusion amount-lattice features selected in the validation
+// improvement round. Any change here invalidates the model, so the golden test
+// in `packages/services/tests/fraud-detection.test.ts` checks the full vector
+// against CatBoost's own predictions.
 //
 // Pure module: no `server-only`, DB or network imports.
 
@@ -35,11 +36,20 @@ export interface ChannelAmountLogStats {
   std: number;
 }
 
+export interface CollusionGridScale {
+  /** Per-channel amount-calibration factor fitted on train-split seed rows. */
+  g: number;
+  /** Half-width of the feasible scale interval implied by train rounding. */
+  half_width: number;
+  n_seed?: number;
+}
+
 export interface FraudFeatureLayout {
   featureOrder: readonly string[];
   floatFeatureNames: readonly string[];
   catFeatureNames: readonly string[];
   channelAmountLogStats: Record<string, ChannelAmountLogStats>;
+  collusionGridConstants?: Record<string, CollusionGridScale>;
 }
 
 export interface FraudFeatures {
@@ -102,6 +112,15 @@ function maxFinite(values: readonly number[]): number {
   return finite.length > 0 ? Math.max(...finite) : 0;
 }
 
+function roundHalfEven(value: number): number {
+  // numpy.rint (used by the Python feature builder) rounds ties to even.
+  const floor = Math.floor(value);
+  const diff = value - floor;
+  if (diff > 0.5) return floor + 1;
+  if (diff < 0.5) return floor;
+  return floor % 2 === 0 ? floor : floor + 1;
+}
+
 export function isNightHour(hour: number): boolean {
   return hour >= 22 || hour <= 5;
 }
@@ -135,6 +154,23 @@ export function buildFraudFeatures(
   const velocityMax = Math.fround(
     maxFinite([input.payerTxnCount1h, input.deviceTxnCount1h, input.merchantTxnCount1h]),
   );
+
+  const payerCount = Math.max(input.payerTxnCount1h, 1);
+  const deviceCount = Math.max(input.deviceTxnCount1h, 1);
+  const payerAmtPerTxn = Math.fround(input.payerAmountSum1h / payerCount);
+  // The Python pipeline stores `payer_amt_per_txn_1h` as float32, then adds
+  // the scalar 1.0 while still in float32 before dividing the float64 amount.
+  const payerAvgPlusOne = Math.fround(payerAmtPerTxn + 1);
+  const gridScale = layout.collusionGridConstants?.[input.channel] ?? {
+    g: 1,
+    half_width: 0,
+  };
+  const gridG = gridScale.g;
+  const gridHalfWidth = gridScale.half_width;
+  const gridK = Math.max(1, roundHalfEven(input.amountDzd / (1000 * gridG)));
+  const gridPred = 1000 * gridK * gridG;
+  const gridResid = Math.abs(input.amountDzd - gridPred);
+  const gridTol = 0.007 + 1000 * gridK * gridHalfWidth;
 
   const values: Record<string, number | string> = {
     channel: input.channel,
@@ -171,6 +207,24 @@ export function buildFraudFeatures(
     night_new_device: isNight * deviceIsNew,
     small_amount: input.amountDzd < 5000 ? 1 : 0,
     pins_gt0: input.failedPins1h > 0 ? 1 : 0,
+    payer_amt_per_txn_1h: payerAmtPerTxn,
+    amt_vs_payer_avg_1h: Math.fround(input.amountDzd / payerAvgPlusOne),
+    merchant_over_device_1h: Math.fround(input.merchantTxnCount1h / deviceCount),
+    merchant_over_payer_1h: Math.fround(input.merchantTxnCount1h / payerCount),
+    payer_over_device_1h: Math.fround(input.payerTxnCount1h / deviceCount),
+    velocity_sum_excess: Math.fround(
+      input.payerTxnCount1h + input.deviceTxnCount1h + input.merchantTxnCount1h - 3,
+    ),
+    velocity_nonpayer_max: Math.fround(
+      maxFinite([input.deviceTxnCount1h, input.merchantTxnCount1h]),
+    ),
+    payer_device_count_diff: Math.fround(input.payerTxnCount1h - input.deviceTxnCount1h),
+    merchant_device_count_diff: Math.fround(input.merchantTxnCount1h - input.deviceTxnCount1h),
+    device_age_log: Math.fround(Math.log1p(input.deviceAgeDays)),
+    device_age_lt2: input.deviceAgeDays < 2 ? 1 : 0,
+    device_age_lt30: input.deviceAgeDays < 30 ? 1 : 0,
+    collusion_grid_flag: gridResid <= gridTol ? 1 : 0,
+    collusion_grid_resid: Math.fround(Math.min(gridResid, 5)),
   };
 
   const floats = layout.floatFeatureNames.map((name) => Number(values[name] ?? 0));

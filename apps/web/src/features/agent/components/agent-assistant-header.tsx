@@ -14,10 +14,10 @@ export function AgentAssistantHeader({
 }): React.JSX.Element {
   const t = useSurfaceTranslations("agent");
   return (
-    <header className="flex items-center gap-3 border-b border-border bg-card px-3.5 py-2.5">
+    <header className="flex items-center gap-3 border-b border-border bg-card px-3 py-2">
       <span aria-hidden className="size-2 shrink-0 bg-brand" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold leading-5">{t("title")}</p>
+        <p className="truncate text-[13px] font-semibold leading-4">{t("title")}</p>
         <p
           role="status"
           className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"

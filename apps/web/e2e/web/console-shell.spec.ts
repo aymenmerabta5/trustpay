@@ -70,9 +70,9 @@ test.describe("C1 fraud console shell", () => {
     expect(falseAlarms).toBe(legitimate);
 
     // Benchmark values come from the model bundle, not the demo database.
-    expect(await metricValue(page, "Test PR-AUC")).toBe("0.93137");
-    expect(await metricValue(page, "Test ROC-AUC")).toBe("0.98739");
-    expect(await metricValue(page, "No-scenario ablation PR-AUC")).toBe("0.79855");
+    expect(await metricValue(page, "Test PR-AUC")).toBe("0.96608");
+    expect(await metricValue(page, "Test ROC-AUC")).toBe("0.99710");
+    expect(await metricValue(page, "No-scenario ablation PR-AUC")).toBe("0.01010");
     await expect(metricsCard(page).getByText(/quote the no-scenario number/)).toBeVisible();
   });
 });

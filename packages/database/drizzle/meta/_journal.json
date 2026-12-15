@@ -71,6 +71,13 @@
       "when": 1797361937797,
       "tag": "0009_fearless_molecule_man",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797367332534,
+      "tag": "0010_add_user_finances",
+      "breakpoints": true
     }
   ]
 }
