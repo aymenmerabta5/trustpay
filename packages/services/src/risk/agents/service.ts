@@ -12,6 +12,7 @@
 import { hasSafetyPermission, type SafetyPermission } from "../../safety/rbac";
 import { canonicalJson, sha256Hex } from "../fraud/reproducibility";
 import type {
+  RiskActionRiskLevel,
   RiskActionStatus,
   RiskActionType,
   RiskActor,
@@ -93,6 +94,28 @@ const SYSTEM_AGENT_ACTOR = "system:risk-agent";
 const SYSTEM_EXECUTOR_ACTOR = "system:action-executor";
 /** Plan §4.7: approvals expire (default 24 h) and never auto-execute. */
 const DEFAULT_ACTION_APPROVAL_TTL_MS = 24 * 60 * 60_000;
+/** Registry role floor order: analyst < admin < superAdmin (plan §6.3, §11.2). */
+const APPROVER_ROLE_RANK: Readonly<Record<RiskApproverRole, number>> = {
+  analyst: 1,
+  admin: 2,
+  superAdmin: 3,
+};
+/**
+ * Plan §4.2/§11.2: `action:revoke` is granted to analysts, but the permission
+ * matrix is a ceiling. Revocation follows the same risk ladder as approval:
+ * analyst up to medium, admin up to high, superAdmin all.
+ */
+const REVOKE_RISK_CEILING: Readonly<Record<RiskApproverRole, number>> = {
+  analyst: 1,
+  admin: 2,
+  superAdmin: 3,
+};
+const RISK_LEVEL_RANK: Readonly<Record<RiskActionRiskLevel, number>> = {
+  low: 0,
+  medium: 1,
+  high: 2,
+  critical: 3,
+};
 const STEP_KINDS: readonly RiskStepKind[] = [
   "model",
   "tool",
@@ -305,7 +328,7 @@ export interface RiskControlServiceDependencies {
   budgets?: Partial<Record<RiskAgentTier, RiskAgentBudget>>;
   /** Dispatch attempts before the outbox row is dead-lettered. */
   maxDispatchAttempts?: number;
-  /** Canonical payload hash; must match the one used when the action was proposed. */
+  /** Canonical target-bound approval hash; must match the one used at proposal. */
   hashPayload?: (payload: Readonly<Record<string, unknown>>) => string;
   /** Brief sent to the harness for a run. */
   messageForRun?: (run: RiskAgentRunRecord) => string;
@@ -361,6 +384,14 @@ function isAdminRole(role: string | null | undefined): boolean {
   return role === "admin" || role === "superAdmin";
 }
 
+/** Numeric rank of a Better Auth role for the registry approval floor. */
+function roleRank(role: string | null | undefined): number {
+  if (role === "superAdmin") return APPROVER_ROLE_RANK.superAdmin;
+  if (role === "admin") return APPROVER_ROLE_RANK.admin;
+  if (role === "analyst") return APPROVER_ROLE_RANK.analyst;
+  return 0;
+}
+
 function approverRoleOf(actor: RiskActor): RiskApproverRole {
   if (actor.role === "analyst" || actor.role === "admin" || actor.role === "superAdmin") {
     return actor.role;
@@ -385,6 +416,28 @@ function normalizeScope(scope: Record<string, unknown>): Record<string, unknown>
 
 function scopeHashOf(scope: Record<string, unknown>): string {
   return sha256Hex(canonicalJson(scope)).slice(0, 16);
+}
+
+/** Parse canonical JSON back into a record so every hasher sees sorted keys. */
+function canonicalRecord(value: Record<string, unknown>): Record<string, unknown> {
+  return JSON.parse(canonicalJson(value)) as Record<string, unknown>;
+}
+
+/**
+ * Bytes the approval binds to: the target type/id and the canonical payload.
+ * Hashing only the payload would let a changed target execute under an old
+ * approval (plan §11.1 "stale approval").
+ */
+function approvalEnvelope(action: {
+  targetType: RiskTargetType;
+  targetId: string;
+  payload: Record<string, unknown>;
+}): Record<string, unknown> {
+  return canonicalRecord({
+    targetType: action.targetType,
+    targetId: action.targetId,
+    payload: action.payload,
+  });
 }
 
 function nonNegativeInteger(value: number | undefined, field: string): number {
@@ -477,6 +530,15 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
   const hashPayload = dependencies.hashPayload ?? ((payload) => sha256Hex(canonicalJson(payload)));
   const messageForRun = dependencies.messageForRun ?? defaultMessageForRun;
   const maxDispatchAttempts = dependencies.maxDispatchAttempts ?? DEFAULT_MAX_DISPATCH_ATTEMPTS;
+
+  /** Target-bound approval hash shared by propose, approve and execute. */
+  function approvalHash(action: {
+    targetType: RiskTargetType;
+    targetId: string;
+    payload: Record<string, unknown>;
+  }): string {
+    return hashPayload(approvalEnvelope(action));
+  }
 
   function budgetFor(tier: RiskAgentTier): RiskAgentBudget {
     const override = dependencies.budgets?.[tier];
@@ -925,6 +987,30 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
       });
     }
 
+    // Plan §9.5: a cancelled or terminal run can no longer drive actions.
+    if (action.runId) {
+      const run = await store.getRun(action.runId);
+      if (!run) {
+        throw new RiskAgentError("RISK_ACTION_STALE", "The action run no longer exists", {
+          meta: { actionId: action.id, runId: action.runId },
+        });
+      }
+      if (run.status === "cancelled") {
+        throw new RiskAgentError(
+          "RISK_AGENT_RUN_CANCELLED",
+          "Actions from a cancelled run cannot be approved",
+          { meta: { actionId: action.id, runId: run.id } },
+        );
+      }
+      if (!isActiveRunStatus(run.status)) {
+        throw new RiskAgentError(
+          "RISK_ACTION_STALE",
+          `Actions from a ${run.status} run cannot be approved`,
+          { meta: { actionId: action.id, runId: run.id, status: run.status } },
+        );
+      }
+    }
+
     const definition = RISK_ACTION_DEFINITIONS[action.actionType];
     if (!definition) {
       throw new RiskAgentError("RISK_ACTION_NOT_ALLOWED", "Unknown action type", {
@@ -936,10 +1022,12 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
         meta: { actionId: action.id },
       });
     }
-    if (hashPayload(action.payload) !== action.payloadHash) {
-      throw new RiskAgentError("RISK_ACTION_STALE", "The action payload changed since proposal", {
-        meta: { actionId: action.id },
-      });
+    if (approvalHash(action) !== action.payloadHash) {
+      throw new RiskAgentError(
+        "RISK_ACTION_STALE",
+        "The action target or payload changed since proposal",
+        { meta: { actionId: action.id } },
+      );
     }
     if (action.approvals.some((approver) => approver.userId === actor.userId)) {
       throw new RiskAgentError("RISK_APPROVAL_FOUR_EYES", "The same human cannot be a second eye", {
@@ -955,14 +1043,21 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
     }
 
     const otherApprovers = action.approvals;
-    const fourEyesPending = requiresFourEyes({
-      riskLevel: action.riskLevel,
-      proposerType: action.proposerType,
-      proposerId: action.proposerId,
-      approverId: actor.userId,
-      approverRole: role,
-      otherApprovers,
-    });
+    // The risk matrix is the baseline; the registry can demand four eyes even
+    // for a low-risk definition (pause_mandate).
+    const fourEyesPending =
+      requiresFourEyes({
+        riskLevel: action.riskLevel,
+        proposerType: action.proposerType,
+        proposerId: action.proposerId,
+        approverId: actor.userId,
+        approverRole: role,
+        otherApprovers,
+      }) ||
+      (definition.approval.fourEyes &&
+        !action.approvals.some(
+          (approver) => approver.userId !== actor.userId && approver.userId !== action.proposerId,
+        ));
 
     if (fourEyesPending) {
       const proposerConflict =
@@ -979,6 +1074,19 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
           { meta: { actionId: action.id, riskLevel: action.riskLevel } },
         );
       }
+    }
+
+    // Plan §11.2: the permission matrix is a ceiling, not a grant. The action
+    // registry may require a stronger permission than `action:approve`.
+    if (!hasSafetyPermission(actor.role, definition.requiredPermission)) {
+      throw new RiskAgentError(
+        "RISK_AGENT_FORBIDDEN",
+        "The action registry does not grant this approver permission",
+        { meta: { actionId: action.id, permission: definition.requiredPermission } },
+      );
+    }
+
+    if (fourEyesPending) {
       // A valid partial eye: keep the action proposed until a second human
       // (or the missing role of a critical pair) completes the requirement.
       const approvals: RiskApprover[] = [...action.approvals, { userId: actor.userId, role }];
@@ -1016,6 +1124,18 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
     }
 
     const approvals: RiskApprover[] = [...action.approvals, { userId: actor.userId, role }];
+    // The collected eyes must include the registry's required role.
+    if (
+      !approvals.some(
+        (approver) => roleRank(approver.role) >= APPROVER_ROLE_RANK[definition.approval.role],
+      )
+    ) {
+      throw new RiskAgentError(
+        "RISK_AGENT_FORBIDDEN",
+        `This action requires a ${definition.approval.role} approval`,
+        { meta: { actionId: action.id, requiredRole: definition.approval.role } },
+      );
+    }
     const updated = await store.updateAction({
       id: action.id,
       expectedStatuses: ["proposed"],
@@ -1047,7 +1167,7 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
         riskLevel: action.riskLevel,
         approverId: actor.userId,
         approverRole: role,
-        fourEyes: action.riskLevel !== "low",
+        fourEyes: action.riskLevel !== "low" || definition.approval.fourEyes,
       },
     });
     return updated;
@@ -1106,6 +1226,7 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
     const actor = authorize(input.actor, "action:revoke");
     const reason = requireText(input.reason, "reason");
     const action = await requireAction(input.actionId);
+    const role = approverRoleOf(actor);
 
     if (action.status === "revoked") return action;
     if (action.status === "executed" && action.reversibility === "irreversible") {
@@ -1128,6 +1249,16 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
       );
     }
 
+    // Plan §4.2/§11.2: analysts hold `action:revoke` but only up to medium;
+    // the role is re-derived from the actor, never from a stored approval.
+    if (RISK_LEVEL_RANK[action.riskLevel] > REVOKE_RISK_CEILING[role]) {
+      throw new RiskAgentError(
+        "RISK_AGENT_FORBIDDEN",
+        `A ${role} may not revoke a ${action.riskLevel}-risk action`,
+        { meta: { actionId: action.id, riskLevel: action.riskLevel, role } },
+      );
+    }
+
     const now = clock.now();
     const executionActor: RiskExecutionActor = {
       actorType: "user",
@@ -1146,7 +1277,9 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
         revokedBy: actor.userId,
         revokeReason: reason,
         compensationActionId,
-        result: receipt,
+        // Keep the approval evidence: the receipt is merged, never replacing
+        // approvals/proposer metadata.
+        result: { ...action.result, ...receipt },
         updatedAt: now,
       },
     });
@@ -1362,8 +1495,14 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
       );
     }
     // Canonical bytes: key order never changes the approval hash.
-    const canonicalPayload = JSON.parse(canonicalJson(payload)) as Record<string, unknown>;
-    const payloadHash = payloadHasher(canonicalPayload);
+    const canonicalPayload = canonicalRecord(payload);
+    const payloadHash = payloadHasher(
+      approvalEnvelope({
+        targetType: input.targetType,
+        targetId,
+        payload: canonicalPayload,
+      }),
+    );
     const idempotencyKey = sha256Hex(
       canonicalJson({
         runId: run.id,
@@ -1864,7 +2003,7 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
         }
       }
 
-      if (hashPayload(action.payload) !== action.payloadHash) {
+      if (approvalHash(action) !== action.payloadHash) {
         await store.updateAction({
           id: action.id,
           expectedStatuses: ["approved"],
@@ -1878,7 +2017,7 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
           runId: action.runId,
           actionId: action.id,
           title: "Risk action superseded",
-          summary: `${action.actionType} not executed: payload changed after approval.`,
+          summary: `${action.actionType} not executed: target or payload changed after approval.`,
           payload: { actionId: action.id },
         });
         result.skipped += 1;
@@ -1912,7 +2051,8 @@ export function createRiskControlService(dependencies: RiskControlServiceDepende
           patch: {
             status: "executed",
             executedAt: now,
-            result: receipt,
+            // Merge so the approval eyes and proposer evidence survive.
+            result: { ...claimed.result, ...receipt },
             updatedAt: now,
           },
         });

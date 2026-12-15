@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
+import { useQueryAuthSession } from "@/components/query-auth-boundary";
 import type { ControlsViewProps } from "../use-controls";
 
 const SWITCHES = [
@@ -19,6 +20,11 @@ const SWITCHES = [
 export function ControlStateForm({ controls }: { controls: ControlsViewProps }): React.JSX.Element {
   const t = controls.translate;
   const form = controls.form;
+  // `updateState` requires control:kill-switch (admin/superAdmin). Read the
+  // role the app boundary already resolved instead of offering a save the
+  // server will reject; the server stays authoritative.
+  const role = useQueryAuthSession()?.currentRequest?.user?.role ?? null;
+  const canManage = role === null || role === "admin" || role === "superAdmin";
   return (
     <form.AppForm>
       <Form form={form} className="flex flex-col gap-5">
@@ -90,7 +96,7 @@ export function ControlStateForm({ controls }: { controls: ControlsViewProps }):
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" disabled={controls.pending}>
+          <Button type="submit" disabled={controls.pending || !canManage}>
             {controls.pending ? t("control.saving") : t("control.save")}
           </Button>
           {controls.updateErrorText ? (
@@ -99,6 +105,9 @@ export function ControlStateForm({ controls }: { controls: ControlsViewProps }):
             </Button>
           ) : null}
         </div>
+        {!canManage ? (
+          <p className="text-sm text-muted-foreground">{t("approvals.noRoleHint")}</p>
+        ) : null}
       </Form>
     </form.AppForm>
   );

@@ -49,6 +49,9 @@ export function LiveFeedToolbar({
           type="button"
           size="sm"
           variant="outline"
+          // Pausing is a reader action: with no working transport there is
+          // nothing to pause (and Resume must stay available while paused).
+          disabled={status === "offline"}
           onClick={status === "paused" ? onResume : onPause}
         >
           {status === "paused" ? translate("feed.resume") : translate("feed.pause")}
@@ -74,7 +77,7 @@ export function LiveFeedToolbar({
           </ToneBadge>
         ) : null}
         {lastEventId !== null ? (
-          <span className="font-mono text-xs">
+          <span dir="ltr" className="font-mono text-xs">
             {translate("events.seq")} #{lastEventId}
           </span>
         ) : null}

@@ -8,6 +8,7 @@ import type { RiskControlTab } from "../types";
 import type { LiveFeedViewProps } from "../use-live-feed";
 import type { MissionControlViewProps } from "../use-mission-control";
 import { EventRow } from "./event-row";
+import { feedEmptyText } from "./feed-status-text";
 import { ToneBadge } from "./shared";
 
 function feedTone(status: LiveFeedViewProps["status"]) {
@@ -110,7 +111,9 @@ export function OverviewHealth({
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {recentEvents.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("feed.empty")}</p>
+            <p className="text-sm text-muted-foreground">
+              {feedEmptyText(feed.status, feed.bufferedCount, t)}
+            </p>
           ) : (
             <ul aria-label={t("feed.title")} className="flex flex-col gap-2">
               {recentEvents.map((event) => (

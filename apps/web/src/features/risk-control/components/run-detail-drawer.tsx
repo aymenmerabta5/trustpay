@@ -36,7 +36,8 @@ const ACTIVE_RUN_STATUSES: readonly RiskAgentRunStatus[] = [
 export interface RunDetailDrawerProps {
   agents: AgentRunViewProps;
   locale: string;
-  onOpenApprovals: () => void;
+  /** Opens the approvals inbox on one action (the screen owns the selection). */
+  onOpenApprovals: (actionId: string) => void;
 }
 
 export function RunDetailDrawer({
@@ -46,6 +47,8 @@ export function RunDetailDrawer({
 }: RunDetailDrawerProps): React.JSX.Element {
   const { translate: t, selectedRun, steps, actions } = agents;
   const cancellable = selectedRun !== null && ACTIVE_RUN_STATUSES.includes(selectedRun.status);
+  const approvalActionId =
+    actions.find((action) => action.status === "proposed")?.id ?? actions[0]?.id ?? null;
 
   return (
     <Sheet
@@ -108,6 +111,7 @@ export function RunDetailDrawer({
               <RunDetailNextStep
                 run={selectedRun}
                 actionCount={actions.length}
+                approvalActionId={approvalActionId}
                 agents={agents}
                 onOpenApprovals={onOpenApprovals}
               />

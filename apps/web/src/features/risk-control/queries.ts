@@ -1,7 +1,11 @@
 "use client";
 
+import * as React from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "@/lib/orpc";
 import { resolveRpcError } from "@/lib/query-client";
+import { parseRiskControlEvent } from "./model";
+import type { RiskControlEvent } from "./types";
 import type {
   RiskActionStatus,
   RiskAgentRunStatus,
@@ -10,9 +14,10 @@ import type {
 } from "./types";
 
 /**
- * Remote reads for Mission Control (`payments.risk.control.*`). Options and
- * keys only; the workflow hooks own TanStack Query usage and the live feed
- * switches to `RISK_CONTROL_REFETCH_INTERVAL_MS` polling when SSE is down.
+ * Remote reads for Mission Control (`payments.risk.control.*`): query
+ * options/keys, the semantic query hooks the workflows compose, and the SSE
+ * transport for the live feed. The feature workflows never import TanStack
+ * Query directly.
  */
 
 /** Polling fallback when the SSE stream is unavailable or keeps failing. */
@@ -30,6 +35,10 @@ export function controlStateQueryOptions() {
 
 export function controlStateQueryKey() {
   return orpc.payments.risk.control.getState.key({ type: "query" });
+}
+
+export function useControlStateQuery() {
+  return useQuery(controlStateQueryOptions());
 }
 
 // --- Event feed ----------------------------------------------------------
@@ -57,6 +66,25 @@ export function eventsQueryKey(after?: number) {
       });
 }
 
+export interface RiskEventsQueryOptions {
+  after?: number;
+  enabled?: boolean;
+  /** Polling cadence for the feed's fallback transport; false disables it. */
+  refetchInterval?: number | false;
+}
+
+export function useRiskEventsQuery({
+  after,
+  enabled = true,
+  refetchInterval = false,
+}: RiskEventsQueryOptions = {}) {
+  return useQuery({
+    ...eventsQueryOptions({ after }),
+    enabled,
+    refetchInterval,
+  });
+}
+
 // --- Agent runs ----------------------------------------------------------
 
 export interface RiskRunFilters {
@@ -76,6 +104,10 @@ export function runsQueryKey() {
   return orpc.payments.risk.control.listRuns.key({ type: "query" });
 }
 
+export function useRiskRunsQuery(filters: RiskRunFilters = {}) {
+  return useQuery(runsQueryOptions(filters));
+}
+
 export function runDetailQueryOptions(runId: string) {
   return orpc.payments.risk.control.getRun.queryOptions({ input: { runId } });
 }
@@ -87,6 +119,13 @@ export function runDetailQueryKey(runId: string) {
 /** Prefix key for every run-detail query (used when the run id is unknown). */
 export function runDetailCollectionQueryKey() {
   return orpc.payments.risk.control.getRun.key({ type: "query" });
+}
+
+export function useRiskRunDetailQuery(runId: string | null) {
+  return useQuery({
+    ...runDetailQueryOptions(runId ?? ""),
+    enabled: runId !== null,
+  });
 }
 
 // --- Approvals -----------------------------------------------------------
@@ -105,6 +144,10 @@ export function approvalsQueryKey() {
   return orpc.payments.risk.control.listApprovals.key({ type: "query" });
 }
 
+export function useRiskApprovalsQuery(filters: RiskApprovalFilters = {}) {
+  return useQuery(approvalsQueryOptions(filters));
+}
+
 // --- Next actions --------------------------------------------------------
 
 export function nextActionsQueryOptions() {
@@ -113,6 +156,178 @@ export function nextActionsQueryOptions() {
 
 export function nextActionsQueryKey() {
   return orpc.payments.risk.control.listNextActions.key({ type: "query" });
+}
+
+export function useRiskNextActionsQuery() {
+  return useQuery(nextActionsQueryOptions());
+}
+
+// --- Live stream ---------------------------------------------------------
+
+/** Same-origin SSE endpoint served by `apps/web/src/app/api/risk/stream`. */
+export const RISK_STREAM_PATH = "/api/risk/stream";
+
+/** Closed stream failures tolerated before switching to polling. */
+export const RISK_STREAM_MAX_FAILURES = 3;
+
+/**
+ * How long a connection may stay unopened before it counts as a failure.
+ * Once open, an idle stream is healthy: heartbeats are comments and are not
+ * observable from `EventSource`, so silence is never treated as an error.
+ */
+export const RISK_STREAM_HEARTBEAT_TOLERANCE_MS = 45_000;
+
+export interface RiskEventStreamOptions {
+  /** Initial cursor (`?after=`); accepted events advance it internally. */
+  after?: number;
+  enabled?: boolean;
+  /** Called for every parsed event delivered by the stream. */
+  onEvent: (event: RiskControlEvent) => void;
+  /** Called when the server asks for a snapshot resync. */
+  onResync: () => void;
+}
+
+export interface RiskEventStreamResult {
+  transport: "sse" | "polling";
+  connected: boolean;
+  /** Drop the cursor, invalidate the snapshot and reopen the stream. */
+  resync: () => void;
+}
+
+/**
+ * SSE transport for the live feed: connection lifecycle, the connect
+ * watchdog, the closed-failure budget, resync generations and snapshot
+ * invalidation. It only moves events and connection state; the feed hook owns
+ * the event buffer and pause semantics.
+ */
+export function useRiskEventStream({
+  after,
+  enabled = true,
+  onEvent,
+  onResync,
+}: RiskEventStreamOptions): RiskEventStreamResult {
+  const queryClient = useQueryClient();
+  const [transport, setTransport] = React.useState<"sse" | "polling">("sse");
+  const [connected, setConnected] = React.useState(false);
+  const [generation, setGeneration] = React.useState(0);
+
+  const cursorRef = React.useRef<number | null>(after ?? null);
+  const failuresRef = React.useRef(0);
+  const callbacksRef = React.useRef({ onEvent, onResync });
+
+  React.useEffect(() => {
+    callbacksRef.current = { onEvent, onResync };
+  }, [onEvent, onResync]);
+
+  React.useEffect(() => {
+    if (!enabled) {
+      setConnected(false);
+      return;
+    }
+    if (typeof EventSource === "undefined") {
+      setTransport("polling");
+      return;
+    }
+
+    let disposed = false;
+    let source: EventSource | null = null;
+    let connectTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearConnectTimer = () => {
+      if (connectTimer !== null) {
+        clearTimeout(connectTimer);
+        connectTimer = null;
+      }
+    };
+
+    const fallBackToPolling = () => {
+      source?.close();
+      source = null;
+      clearConnectTimer();
+      setConnected(false);
+      setTransport("polling");
+    };
+
+    const open = () => {
+      if (disposed) return;
+      source?.close();
+      const cursor = cursorRef.current;
+      const url = cursor === null ? RISK_STREAM_PATH : `${RISK_STREAM_PATH}?after=${cursor}`;
+      const next = new EventSource(url, { withCredentials: true });
+      source = next;
+
+      connectTimer = setTimeout(() => {
+        failuresRef.current += 1;
+        if (failuresRef.current >= RISK_STREAM_MAX_FAILURES) {
+          fallBackToPolling();
+          return;
+        }
+        open();
+      }, RISK_STREAM_HEARTBEAT_TOLERANCE_MS);
+
+      next.addEventListener("open", () => {
+        if (disposed) return;
+        clearConnectTimer();
+        failuresRef.current = 0;
+        setConnected(true);
+        setTransport("sse");
+      });
+
+      next.addEventListener("risk", (message: Event) => {
+        if (disposed) return;
+        const data = (message as MessageEvent<unknown>).data;
+        if (typeof data !== "string") return;
+        const event = parseRiskControlEvent(data);
+        if (!event) return;
+        clearConnectTimer();
+        failuresRef.current = 0;
+        setConnected(true);
+        setTransport("sse");
+        cursorRef.current = event.seq;
+        callbacksRef.current.onEvent(event);
+      });
+
+      next.addEventListener("resync", () => {
+        if (disposed) return;
+        clearConnectTimer();
+        cursorRef.current = null;
+        callbacksRef.current.onResync();
+        void queryClient.invalidateQueries({ queryKey: eventsQueryKey() });
+        next.close();
+        source = null;
+        // Reopen from the latest cursor the server will now accept.
+        setGeneration((value) => value + 1);
+      });
+
+      next.addEventListener("error", () => {
+        if (disposed) return;
+        setConnected(false);
+        if (next.readyState === EventSource.CLOSED) {
+          failuresRef.current += 1;
+          if (failuresRef.current >= RISK_STREAM_MAX_FAILURES) fallBackToPolling();
+        }
+        // CONNECTING means the browser is retrying on its own; an idle but
+        // open stream is tolerated because heartbeats are invisible here.
+      });
+    };
+
+    open();
+
+    return () => {
+      disposed = true;
+      clearConnectTimer();
+      source?.close();
+    };
+  }, [enabled, generation, queryClient]);
+
+  const resync = React.useCallback(() => {
+    cursorRef.current = null;
+    failuresRef.current = 0;
+    void queryClient.invalidateQueries({ queryKey: eventsQueryKey() });
+    setGeneration((value) => value + 1);
+  }, [queryClient]);
+
+  return { transport, connected, resync };
 }
 
 // --- Errors --------------------------------------------------------------

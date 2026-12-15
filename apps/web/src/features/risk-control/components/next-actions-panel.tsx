@@ -1,17 +1,19 @@
 "use client";
 
 import type * as React from "react";
-import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 import type { RiskNextAction } from "../types";
 import type { NextActionsViewProps } from "../use-next-actions";
+import { isSameOriginHref } from "./safe-href";
 import { EmptyPanel, ErrorPanel, LoadingPanel, ToneBadge, formatTimestamp } from "./shared";
 
 /**
  * Deterministic next-action queue (plan §4.9). Ordering comes from the pure
- * model, not from an LLM; each row has one deep link or one in-page action.
+ * model, not from an LLM; every row opens through the in-page handler because
+ * the deep links the server emits (`/risk/approvals/:id`, `/risk/agents/:id`,
+ * `/risk/queue/:id`, `/risk/control`) have no routes in this app. The href is
+ * shown as plain text so the destination stays honest.
  */
 
 export interface NextActionsPanelProps {
@@ -52,60 +54,53 @@ export function NextActionsPanel({
           <EmptyPanel title={actions.translate("nextActions.empty")} />
         ) : (
           <ol className="flex flex-col gap-2">
-            {items.map((item, index) => {
-              const href = item.href?.startsWith("/") ? item.href : null;
-              return (
-                <li
-                  key={item.id}
-                  className="flex min-w-0 flex-wrap items-start gap-3 rounded-md border border-border bg-card p-3"
+            {items.map((item, index) => (
+              <li
+                key={item.id}
+                className="flex min-w-0 flex-wrap items-start gap-3 rounded-md border border-border bg-card p-3"
+              >
+                <span
+                  aria-hidden
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold tabular-nums text-muted-foreground"
                 >
-                  <span
-                    aria-hidden
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold tabular-nums text-muted-foreground"
-                  >
-                    {index + 1}
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <ToneBadge tone={item.kind === "approval" ? "warning" : "info"}>
-                        {actions.labelOf(item)}
-                      </ToneBadge>
-                      <time
-                        dateTime={item.createdAt}
-                        className="text-xs tabular-nums text-muted-foreground"
-                      >
-                        {formatTimestamp(item.createdAt, locale)}
-                      </time>
-                    </div>
-                    <span className="text-sm font-medium leading-6">{item.title}</span>
-                    {item.summary && item.summary !== item.title ? (
-                      <span className="text-sm leading-6 text-muted-foreground">
-                        {item.summary}
-                      </span>
-                    ) : null}
+                  {index + 1}
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ToneBadge tone={item.kind === "approval" ? "warning" : "info"}>
+                      {actions.labelOf(item)}
+                    </ToneBadge>
+                    <time
+                      dateTime={item.createdAt}
+                      className="text-xs tabular-nums text-muted-foreground"
+                    >
+                      {formatTimestamp(item.createdAt, locale)}
+                    </time>
                   </div>
-                  {href ? (
-                    <Link
-                      href={href}
-                      className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                  <span className="text-sm font-medium leading-6">{item.title}</span>
+                  {item.summary && item.summary !== item.title ? (
+                    <span className="text-sm leading-6 text-muted-foreground">{item.summary}</span>
+                  ) : null}
+                  {isSameOriginHref(item.href) ? (
+                    <span
+                      dir="ltr"
+                      className="min-w-0 break-all font-mono text-xs text-muted-foreground"
                     >
-                      {actions.translate("nextActions.open")}
-                      <span className="sr-only">: {item.title}</span>
-                    </Link>
-                  ) : (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => onOpen(item)}
-                      aria-label={`${actions.translate("nextActions.open")}: ${item.title}`}
-                    >
-                      {actions.translate("nextActions.open")}
-                    </Button>
-                  )}
-                </li>
-              );
-            })}
+                      {item.href}
+                    </span>
+                  ) : null}
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onOpen(item)}
+                  aria-label={`${actions.translate("nextActions.open")}: ${item.title}`}
+                >
+                  {actions.translate("nextActions.open")}
+                </Button>
+              </li>
+            ))}
           </ol>
         )}
       </CardContent>

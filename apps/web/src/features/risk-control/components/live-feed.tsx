@@ -8,8 +8,9 @@ import type { RiskControlEventSeverity } from "../types";
 import type { LiveFeedViewProps } from "../use-live-feed";
 import { EventRow } from "./event-row";
 import { FeedFilters } from "./feed-filters";
+import { LiveFeedEmpty } from "./live-feed-empty";
 import { LiveFeedToolbar } from "./live-feed-toolbar";
-import { EmptyPanel, ErrorPanel } from "./shared";
+import { ErrorPanel } from "./shared";
 
 /**
  * Live tab: connection badge, pause/resume, filters, a flat scanning feed and a
@@ -37,18 +38,31 @@ export function LiveFeed({
 }: LiveFeedProps): React.JSX.Element {
   const [severity, setSeverity] = React.useState<RiskControlEventSeverity | "all">("all");
   const [subject, setSubject] = React.useState<RiskEventSubjectType | "all">("all");
-  const endRef = React.useRef<HTMLDivElement | null>(null);
+  const listRef = React.useRef<HTMLUListElement | null>(null);
 
   const visible = events.filter(
     (event) =>
       (severity === "all" || event.severity === severity) &&
       (subject === "all" || eventSubject(event).type === subject),
   );
+  const filtersActive = severity !== "all" || subject !== "all";
+  const filteredOut = filtersActive && events.length > 0 && visible.length === 0;
 
   function jumpToLatest(): void {
     // A jump, not an animation: reduced-motion users get the same position.
-    endRef.current?.scrollIntoView({ block: "end", behavior: "auto" });
+    // The scroll container is the list itself, not a sentinel after it.
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }
+
+  function clearFilters(): void {
+    setSeverity("all");
+    setSubject("all");
+  }
+
+  const severityLabel =
+    severity === "all" ? translate("common.all") : translate(`severity.${severity}`);
+  const subjectLabel = subject === "all" ? translate("common.all") : translate(`events.${subject}`);
 
   return (
     <Card>
@@ -87,9 +101,21 @@ export function LiveFeed({
           />
         ) : null}
         {visible.length === 0 ? (
-          <EmptyPanel title={translate("feed.empty")} />
+          <LiveFeedEmpty
+            translate={translate}
+            status={status}
+            bufferedCount={bufferedCount}
+            eventCount={events.length}
+            filteredOut={filteredOut}
+            severityLabel={severityLabel}
+            subjectLabel={subjectLabel}
+            onClearFilters={clearFilters}
+            onResume={resume}
+            onResync={resync}
+          />
         ) : (
           <ul
+            ref={listRef}
             aria-label={translate("feed.title")}
             className="flex max-h-[36rem] flex-col gap-2 overflow-y-auto"
           >
@@ -105,7 +131,6 @@ export function LiveFeed({
             ))}
           </ul>
         )}
-        <div ref={endRef} aria-hidden className="h-px" />
       </CardContent>
     </Card>
   );

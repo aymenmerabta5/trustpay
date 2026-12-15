@@ -1,5 +1,14 @@
-import { and, eq } from "drizzle-orm";
-import { jobDefinitions, jobSchedules, riskControlState } from "../schema/index";
+import { createHash } from "node:crypto";
+import { and, asc, eq } from "drizzle-orm";
+import {
+  analystQueue,
+  jobDefinitions,
+  jobSchedules,
+  riskAgentActions,
+  riskAgentRuns,
+  riskControlState,
+  users,
+} from "../schema/index";
 import type { SeedContext } from "./index";
 
 /**
@@ -125,4 +134,181 @@ export async function seedRiskControl(ctx: SeedContext): Promise<void> {
       version: 1,
     })
     .onConflictDoNothing({ target: riskControlState.id });
+}
+
+// ---------------------------------------------------------------------------
+// Optional Mission Control demo fixture
+//
+// The default seed above is untouched. Set SEED_RISK_DEMO=true to also insert
+// one running Tier 2 run and two `request_human` actions (one awaiting a human,
+// one executed with two approval eyes) so the Mission Control screens have
+// data to render. Every row uses a fixed UUID/idempotency key with
+// `onConflictDoNothing`, and every jsonb field carries a `demo: true` marker.
+// No money moves and no real PII is stored.
+// ---------------------------------------------------------------------------
+
+const DEMO_RUN_ID = "d0000000-0000-4000-8000-000000000001";
+const DEMO_PROPOSED_ACTION_ID = "d0000000-0000-4000-8000-000000000002";
+const DEMO_EXECUTED_ACTION_ID = "d0000000-0000-4000-8000-000000000003";
+const DEMO_RUN_KEY = "risk-demo:tier2-run";
+const DEMO_PROPOSED_KEY = "risk-demo:action:request-human:proposed";
+const DEMO_EXECUTED_KEY = "risk-demo:action:request-human:executed";
+const DEMO_APPROVAL_TTL_MS = 24 * 60 * 60_000;
+const DEMO_PAYLOAD = { reason: "Demo: confirm the case disposition" } as const;
+
+/** Stable JSON (sorted keys) so the demo payload hash is canonical. */
+function canonicalJson(value: unknown): string {
+  if (value === undefined) return "null";
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const entries = Object.entries(value as Record<string, unknown>).sort(([left], [right]) =>
+    left < right ? -1 : left > right ? 1 : 0,
+  );
+  return `{${entries
+    .map(([key, entry]) => `${JSON.stringify(key)}:${canonicalJson(entry)}`)
+    .join(",")}}`;
+}
+
+function sha256Hex(value: string): string {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+export async function seedRiskControlDemo(ctx: SeedContext): Promise<void> {
+  if (process.env.SEED_RISK_DEMO !== "true") return;
+  const { db } = ctx;
+  const now = ctx.now();
+  const payloadHash = sha256Hex(canonicalJson(DEMO_PAYLOAD));
+
+  // The run points at a real seeded queue row. Without one there is nothing to
+  // investigate, so the run is skipped instead of inventing a subject.
+  const [queue] = await db
+    .select({ id: analystQueue.id })
+    .from(analystQueue)
+    .orderBy(asc(analystQueue.flaggedAt), asc(analystQueue.id))
+    .limit(1);
+
+  let runId: string | null = null;
+  if (queue) {
+    await db
+      .insert(riskAgentRuns)
+      .values({
+        id: DEMO_RUN_ID,
+        tier: "tier2",
+        trigger: "queue",
+        address: `risk-case:queue:${queue.id}:demo`,
+        harnessSessionId: null,
+        status: "running",
+        subjectType: "queue",
+        subjectId: queue.id,
+        scope: { demo: true, queueId: queue.id, brief: "Demo Tier 2 investigation" },
+        inputHash: sha256Hex(`risk-demo:${queue.id}`),
+        idempotencyKey: DEMO_RUN_KEY,
+        model: "demo",
+        promptVersion: "demo",
+        policyVersion: "demo",
+        budget: { maxSteps: 20, maxTokens: 60_000, maxCostMinor: 50, maxWallClockMs: 5 * 60_000 },
+        usage: { steps: 2, tokensIn: 1200, tokensOut: 400, costMinor: 7, durationMs: 45_000 },
+        outcome: null,
+        error: null,
+        createdByType: "system",
+        createdById: "system:risk-agent",
+        attempts: 0,
+        leaseUntil: null,
+        startedAt: new Date(now.getTime() - 60_000),
+        completedAt: null,
+        cancelledAt: null,
+        cancelledBy: null,
+        createdAt: new Date(now.getTime() - 120_000),
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+    const [storedRun] = await db
+      .select({ id: riskAgentRuns.id })
+      .from(riskAgentRuns)
+      .where(eq(riskAgentRuns.id, DEMO_RUN_ID))
+      .limit(1);
+    runId = storedRun?.id ?? null;
+  }
+
+  if (runId && queue) {
+    await db
+      .insert(riskAgentActions)
+      .values({
+        id: DEMO_PROPOSED_ACTION_ID,
+        runId,
+        stepId: null,
+        actionType: "request_human",
+        targetType: "task",
+        targetId: `demo-task:${runId}`,
+        payload: { ...DEMO_PAYLOAD },
+        payloadHash,
+        riskLevel: "low",
+        reversibility: "reversible",
+        status: "proposed",
+        approvalRequired: true,
+        expiresAt: new Date(now.getTime() + DEMO_APPROVAL_TTL_MS),
+        idempotencyKey: DEMO_PROPOSED_KEY,
+        result: {
+          demo: true,
+          rationale: "Demo fixture: ask a human to confirm the case disposition.",
+        },
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+  }
+
+  // Two distinct seeded humans for the executed receipt. An analyst persona is
+  // used when present; otherwise the second seeded user is recorded with their
+  // real role (the demo never invents an approval authority).
+  const seededUsers = await db
+    .select({ id: users.id, role: users.role })
+    .from(users)
+    .orderBy(asc(users.id));
+  const admin =
+    seededUsers.find((user) => user.role === "admin") ??
+    seededUsers.find((user) => user.role === "superAdmin") ??
+    null;
+  const secondEye =
+    seededUsers.find((user) => user.role === "analyst") ??
+    seededUsers.find((user) => user.id !== admin?.id) ??
+    null;
+  if (!admin || !secondEye) return;
+
+  const executedAt = new Date(now.getTime() - 5 * 60_000);
+  await db
+    .insert(riskAgentActions)
+    .values({
+      id: DEMO_EXECUTED_ACTION_ID,
+      runId,
+      stepId: null,
+      actionType: "request_human",
+      targetType: "task",
+      targetId: `demo-task:${DEMO_EXECUTED_ACTION_ID}`,
+      payload: { ...DEMO_PAYLOAD },
+      payloadHash,
+      riskLevel: "low",
+      reversibility: "reversible",
+      status: "executed",
+      approvalRequired: true,
+      approvedBy: admin.id,
+      approvedAt: executedAt,
+      executedAt,
+      executedBy: "system:action-executor",
+      expiresAt: new Date(now.getTime() + DEMO_APPROVAL_TTL_MS),
+      idempotencyKey: DEMO_EXECUTED_KEY,
+      result: {
+        demo: true,
+        kind: "human_review",
+        taskId: DEMO_EXECUTED_ACTION_ID,
+        executedAt: executedAt.toISOString(),
+        approvals: [
+          { userId: admin.id, role: admin.role, demo: true },
+          { userId: secondEye.id, role: secondEye.role, demo: true },
+        ],
+      },
+      createdAt: executedAt,
+      updatedAt: executedAt,
+    })
+    .onConflictDoNothing();
 }

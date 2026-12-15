@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
 import {
   nextActionKindLabelKey,
   relativeTimeCount,
   relativeTimeLabelKey,
   sortNextActions,
 } from "./model";
-import { nextActionsQueryOptions, resolveRiskControlError } from "./queries";
+import { resolveRiskControlError, useRiskNextActionsQuery } from "./queries";
 import { useRiskControlTranslations } from "./translations";
 import type { RiskNextAction } from "./types";
 
@@ -18,7 +17,7 @@ import type { RiskNextAction } from "./types";
  */
 export function useNextActions() {
   const translate = useRiskControlTranslations();
-  const query = useQuery(nextActionsQueryOptions());
+  const query = useRiskNextActionsQuery();
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
 
   const items = sortNextActions(query.data ?? []);

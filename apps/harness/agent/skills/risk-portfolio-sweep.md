@@ -101,4 +101,6 @@ rejected):
 - Every `clusters[].caseIds`, `slaRisks[].caseId`, and
   `recommendedCases[].caseId` must be a real case ID observed in the sweep.
 - `recommendedCases[].reason` says why this case is worth a human's time now.
+- `layerGaps[].layerId` must be a layer ID the evidence tool returned; never
+  invent or guess a layer ID.
 - `limitations` is required when data was truncated, unavailable, or ambiguous.

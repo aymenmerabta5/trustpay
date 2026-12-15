@@ -24,12 +24,12 @@ export default defineTool({
   inputSchema: z.object({
     reason: z
       .string()
-      .min(5)
-      .max(1000)
+      .min(1)
+      .max(2000)
       .describe("Why a human is needed, citing what is missing or conflicting."),
     questions: z
       .array(z.string().min(1).max(500))
-      .max(10)
+      .max(20)
       .optional()
       .describe("Concrete questions for the analyst, most important first."),
   }),

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
+import { useQueryAuthSession } from "@/components/query-auth-boundary";
 import { RISK_SWEEP_ENTITY_TYPES } from "../schema";
 import type { AgentRunViewProps } from "../use-agent-run";
 
@@ -12,6 +13,10 @@ import type { AgentRunViewProps } from "../use-agent-run";
 export function Tier3SweepForm({ agents }: { agents: AgentRunViewProps }): React.JSX.Element {
   const t = agents.translate;
   const form = agents.sweepForm;
+  // `startTier3Sweep` requires agent:control (admin/superAdmin); the server
+  // re-checks, this only hides a button it would refuse.
+  const role = useQueryAuthSession()?.currentRequest?.user?.role ?? null;
+  const canSweep = role === null || role === "admin" || role === "superAdmin";
   const entityTypeItems = [
     { value: "", label: t("runs.entityTypeAny") },
     ...RISK_SWEEP_ENTITY_TYPES.map((entity) => ({
@@ -73,9 +78,12 @@ export function Tier3SweepForm({ agents }: { agents: AgentRunViewProps }): React
                 )}
               </form.AppField>
             </FieldGroup>
-            <Button type="submit" disabled={agents.pending}>
+            <Button type="submit" disabled={agents.pending || !canSweep}>
               {t("runs.startSweep")}
             </Button>
+            {!canSweep ? (
+              <p className="text-sm text-muted-foreground">{t("approvals.noRoleHint")}</p>
+            ) : null}
           </Form>
         </form.AppForm>
       </CardContent>

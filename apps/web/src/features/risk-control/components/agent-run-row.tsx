@@ -53,14 +53,9 @@ export function AgentRunRow({
           >
             {t("common.open")}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => agents.selectRun(run.id)}
-          >
-            {t("runs.cancel")}
-          </Button>
+          {/* Cancelling is a reviewed decision with a mandatory reason: it
+              lives in the run drawer (`RunDetailCancel`), never as a one-click
+              row action that only opened the drawer. */}
           {run.subjectType === "queue" && run.subjectId ? (
             <Button
               type="button"

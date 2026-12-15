@@ -29,13 +29,13 @@ export default defineTool({
       queueId: z
         .string()
         .min(1)
-        .max(200)
+        .max(128)
         .optional()
         .describe("Analyst queue item id, used when the case is not materialized yet."),
       caseKey: z
         .string()
         .min(1)
-        .max(200)
+        .max(256)
         .optional()
         .describe("Stable case key carried by the dispatch address."),
     })

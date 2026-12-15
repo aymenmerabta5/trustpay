@@ -17,9 +17,9 @@ import type { MissionControlViewProps } from "../use-mission-control";
 import { EmptyPanel, ErrorPanel, LoadingPanel, SeverityBadge, formatTimestamp } from "./shared";
 
 /**
- * Audit tab: the append-only control event ledger as a table. Export is shown
- * disabled because the export procedure is not part of the shipped contract;
- * no client-side file is fabricated.
+ * Audit tab: the append-only control event ledger as a table. There is no
+ * export procedure in the shipped contract, so no export control is rendered
+ * (and no client-side file is fabricated).
  */
 
 export interface AuditPanelProps {
@@ -31,14 +31,9 @@ export function AuditPanel({ mission }: AuditPanelProps): React.JSX.Element {
   return (
     <Card>
       <CardHeader className="gap-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <CardTitle as="h2">{t("audit.title")}</CardTitle>
-            <CardDescription>{t("audit.description")}</CardDescription>
-          </div>
-          <Button type="button" variant="outline" disabled>
-            {t("audit.export")}
-          </Button>
+        <div className="flex flex-col gap-1">
+          <CardTitle as="h2">{t("audit.title")}</CardTitle>
+          <CardDescription>{t("audit.description")}</CardDescription>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -52,7 +47,16 @@ export function AuditPanel({ mission }: AuditPanelProps): React.JSX.Element {
         ) : mission.isLoading ? (
           <LoadingPanel label={t("common.loading")} />
         ) : mission.events.length === 0 ? (
-          <EmptyPanel title={t("events.empty")} />
+          <EmptyPanel title={t("events.empty")} description={t("feed.description")}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => mission.setActiveTab("controls")}
+            >
+              {t("tabs.controls")}
+            </Button>
+          </EmptyPanel>
         ) : (
           <Table>
             <TableCaption>{t("audit.description")}</TableCaption>

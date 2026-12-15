@@ -1,12 +1,20 @@
 "use client";
 
-import type * as React from "react";
-import { actionRiskLabelKey, reversibilityLabelKey } from "../model";
-import type { RiskAgentAction } from "../types";
+import * as React from "react";
+import { actionRiskLabelKey, actionStatusLabelKey, reversibilityLabelKey } from "../model";
+import type { RiskAgentAction, RiskActionStatus } from "../types";
 import type { ApprovalsViewProps } from "../use-approvals";
 import { PayloadDiff } from "./approval-diff";
-import { ApprovalDecisionForm } from "./approval-decision-form";
+import { ApprovalDecisionForm, type ApprovalDecision } from "./approval-decision-form";
+import { EVIDENCE_LABELS } from "./labels";
 import { JsonBlock, ToneBadge, formatTimestamp } from "./shared";
+
+/** Status the server reports once a decision succeeded. */
+const DECISION_STATUS: Record<ApprovalDecision, RiskActionStatus> = {
+  approve: "approved",
+  deny: "denied",
+  revoke: "revoked",
+};
 
 /** Expanded card: facts, exact payload, honest diff, policy hints, decision form. */
 export function ApprovalActionDetails({
@@ -20,6 +28,19 @@ export function ApprovalActionDetails({
 }): React.JSX.Element {
   const { translate } = approvals;
   const canDeny = action.status === "proposed" || action.status === "approved";
+  // Local receipt: set when a decision is submitted, shown only once the
+  // refreshed action carries the matching status. The card stays mounted while
+  // the item remains selected, so a failed decision shows no success line.
+  const [decision, setDecision] = React.useState<ApprovalDecision | null>(null);
+  const showSuccess = decision !== null && action.status === DECISION_STATUS[decision];
+
+  // The reason field lives in the shared approvals form; clear it when this
+  // details view unmounts because another action (or tab) was selected.
+  const form = approvals.form;
+  React.useEffect(() => {
+    return () => form.reset();
+  }, [form]);
+
   return (
     <div id={`action-${action.id}`} className="flex flex-col gap-5 border-t border-border p-4">
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
@@ -60,19 +81,25 @@ export function ApprovalActionDetails({
         {action.approvedBy ? (
           <>
             <dt className="text-muted-foreground">{translate("approvals.approvedBy")}</dt>
-            <dd className="font-mono text-xs">{action.approvedBy}</dd>
+            <dd className="min-w-0 break-all font-mono text-xs">
+              <span dir="ltr">{action.approvedBy}</span>
+            </dd>
           </>
         ) : null}
         {action.deniedBy ? (
           <>
             <dt className="text-muted-foreground">{translate("approvals.deniedBy")}</dt>
-            <dd className="font-mono text-xs">{action.deniedBy}</dd>
+            <dd className="min-w-0 break-all font-mono text-xs">
+              <span dir="ltr">{action.deniedBy}</span>
+            </dd>
           </>
         ) : null}
         {action.revokedBy ? (
           <>
             <dt className="text-muted-foreground">{translate("approvals.revokedBy")}</dt>
-            <dd className="font-mono text-xs">{action.revokedBy}</dd>
+            <dd className="min-w-0 break-all font-mono text-xs">
+              <span dir="ltr">{action.revokedBy}</span>
+            </dd>
           </>
         ) : null}
         {action.executedAt ? (
@@ -88,11 +115,11 @@ export function ApprovalActionDetails({
       </dl>
 
       <JsonBlock
-        label={translate("approvals.target")}
+        label={EVIDENCE_LABELS.payload}
         value={action.payload}
         emptyLabel={translate("common.none")}
       />
-      <PayloadDiff payload={action.payload} label={translate("approvals.payloadHash")} />
+      <PayloadDiff payload={action.payload} label={EVIDENCE_LABELS.diff} />
 
       <div className="flex flex-col gap-1 text-sm text-muted-foreground">
         <p>{translate("approvals.fourEyesHint")}</p>
@@ -104,7 +131,14 @@ export function ApprovalActionDetails({
         {!approvals.canRevokeSelected ? <p>{translate("approvals.cannotRevoke")}</p> : null}
       </div>
 
-      <ApprovalDecisionForm approvals={approvals} canDeny={canDeny} />
+      <ApprovalDecisionForm approvals={approvals} canDeny={canDeny} onDecision={setDecision} />
+
+      {showSuccess ? (
+        <p role="status" className="text-sm font-medium text-success">
+          <span aria-hidden>✓ </span>
+          {translate(actionStatusLabelKey(action.status))}
+        </p>
+      ) : null}
     </div>
   );
 }

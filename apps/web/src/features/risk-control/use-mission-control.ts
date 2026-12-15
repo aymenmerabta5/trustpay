@@ -2,15 +2,14 @@
 
 import * as React from "react";
 import { useLocale } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
 import { sortNextActions } from "./model";
 import {
-  approvalsQueryOptions,
-  controlStateQueryOptions,
-  eventsQueryOptions,
-  nextActionsQueryOptions,
   resolveRiskControlError,
-  runsQueryOptions,
+  useControlStateQuery,
+  useRiskApprovalsQuery,
+  useRiskEventsQuery,
+  useRiskNextActionsQuery,
+  useRiskRunsQuery,
 } from "./queries";
 import { useRiskControlTranslations } from "./translations";
 import type { RiskControlTab } from "./types";
@@ -25,11 +24,11 @@ export function useMissionControl() {
   const locale = useLocale();
   const [activeTab, setActiveTab] = React.useState<RiskControlTab>("overview");
 
-  const stateQuery = useQuery(controlStateQueryOptions());
-  const approvalsQuery = useQuery(approvalsQueryOptions({ status: "proposed" }));
-  const runsQuery = useQuery(runsQueryOptions());
-  const nextActionsQuery = useQuery(nextActionsQueryOptions());
-  const eventsQuery = useQuery(eventsQueryOptions());
+  const stateQuery = useControlStateQuery();
+  const approvalsQuery = useRiskApprovalsQuery({ status: "proposed" });
+  const runsQuery = useRiskRunsQuery();
+  const nextActionsQuery = useRiskNextActionsQuery();
+  const eventsQuery = useRiskEventsQuery();
 
   const runs = runsQuery.data?.items ?? [];
   const approvals = approvalsQuery.data?.items ?? [];

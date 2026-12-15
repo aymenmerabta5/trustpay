@@ -20,16 +20,20 @@ truth for the safety permissions:
 so `analyst` and `auditor` cannot open the admin console. The admin console
 itself is guarded separately (`packages/api/src/context.ts` `requireAdmin`).
 
-Two honest limitations follow from that guard:
+Two honest limitations remain:
 
-- the analyst/auditor case reads (`payments.profiles.safety.analyst.*`) and the
-  new admin fraud-case operations enforce the safety matrix at the action
-  level, but there is no analyst-facing web route yet: the only case screen
-  lives inside the admin console, which these roles cannot open;
-- `queue:decide` is granted to analysts in the matrix, but the only queue
-  decision transport (`payments.risk.setAnalystDisposition`) still requires an
-  administrator role in the fraud service. The permission exists; an
-  analyst-reachable decide operation does not yet.
+- Mission Control now exists for analysts and auditors: `/risk`
+  (`apps/web/src/app/risk/page.tsx`) is guarded by session + `agent:read`, and the
+  SSE feed (`/api/risk/stream`) and control procedures check the same permission.
+  It is not a case-decision screen, though: the analyst/auditor case reads
+  (`payments.profiles.safety.analyst.*`) and the admin fraud-case operations
+  enforce the safety matrix at the action level, but the only case screen still
+  lives inside the admin console (`/admin/fraud`), which these roles cannot open.
+- `queue:decide` is granted to analysts in the matrix and the queue decision
+  transport now honors it: claim, release, `payments.risk.setAnalystDisposition`,
+  escalate and reopen all check `queue:decide` (`packages/api/src/risk/actions.ts`);
+  `queue:read` gates the queue reads. Assign (`queue:assign`) and override
+  (`queue:override`) remain admin/superAdmin only.
 
 The admin fraud-case surface (`packages/api/src/admin/actions.ts`) now checks
 `hasSafetyPermission` instead of an unconditional admin check for reads,
@@ -63,10 +67,11 @@ The `agent:*`, `action:*` and `control:*` rows are control-plane permissions for
 Mission Control. The matrix grants the permission; the action registry still
 narrows what a role may do with it. In particular, analyst `action:approve` and
 `action:revoke` apply only to low/medium-risk actions, with four-eyes where the
-approval policy requires it. The analyst-facing `/risk` route and analyst-capable
-queue decide transport are tracked separately
-([`../RISK-TIERS-0-3-CONTROL-PLANE.md`](../RISK-TIERS-0-3-CONTROL-PLANE.md) §11.2);
-this matrix does not fix those gaps.
+approval policy requires it. `/risk` is now analyst-reachable and queue decisions
+honor `queue:decide`; the remaining access gap is the missing analyst
+case-decision screen, not a missing permission
+([`../RISK-CONTROL-RUNBOOK.md`](../RISK-CONTROL-RUNBOOK.md),
+[`../RISK-TIERS-0-3-CONTROL-PLANE.md`](../RISK-TIERS-0-3-CONTROL-PLANE.md) §11.2).
 
 Raw identifiers are not a permission. No role receives them from the case
 projection; see the redaction table below.
@@ -92,6 +97,11 @@ projection; see the redaction table below.
    hashed identifiers, never raw values.
 4. **Audit** (`audit-read.ts`): case reads append `privacy.sensitive_read` with
    purpose, role and field names.
+5. **Mission Control route** (`apps/web/src/app/risk/page.tsx` and
+   `apps/web/src/app/api/risk/stream/route.ts`): session + `agent:read`; the
+   page redirects and the stream answers 401/403 otherwise. Control-state
+   writes and run cancels are enforced again in the service
+   (`control:kill-switch`, `agent:control`).
 
 ## Tests
 

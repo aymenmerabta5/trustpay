@@ -28,22 +28,23 @@ export default defineTool({
     actionType: z
       .string()
       .min(1)
-      .max(100)
+      .max(64)
       .describe("Allowlisted action name, e.g. release_hold or escalate_case."),
     targetType: z
       .string()
       .min(1)
-      .max(100)
+      .max(64)
       .describe("Kind of target, e.g. wallet_hold, queue_item, fraud_case."),
-    targetId: z.string().min(1).max(200).describe("Target identifier the action would apply to."),
+    targetId: z.string().min(1).max(256).describe("Target identifier the action would apply to."),
     payload: z
-      .record(z.string(), z.unknown())
-      .describe(
-        "Plain JSON object with action-specific fields; the gateway caps its size and validates the shape.",
-      ),
+      .record(z.string().max(128), z.unknown())
+      .refine((value) => Object.keys(value).length <= 50, {
+        message: "At most 50 keys are allowed",
+      })
+      .describe("Plain JSON object with action-specific fields; at most 50 keys."),
     rationale: z
       .string()
-      .min(10)
+      .min(1)
       .max(2000)
       .describe("Why this action is justified, citing evidence and layer ids."),
   }),

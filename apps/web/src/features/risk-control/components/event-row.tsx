@@ -9,6 +9,7 @@ import type { RiskControlTranslate } from "../translations";
 import type { RiskControlEvent } from "../types";
 import { SeverityBadge, ToneBadge } from "./badges";
 import { formatTimestamp } from "./formatting";
+import { isSameOriginHref } from "./safe-href";
 
 export interface EventRowProps {
   event: RiskControlEvent;
@@ -42,7 +43,7 @@ export function EventRow({
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <SeverityBadge severity={event.severity} translate={translate} />
         <ToneBadge tone="muted">{translate(`events.${subject.type}`)}</ToneBadge>
-        <span className="font-mono text-xs text-muted-foreground">
+        <span dir="ltr" className="font-mono text-xs text-muted-foreground">
           {translate("events.seq")} #{event.seq}
         </span>
         <time
@@ -69,7 +70,7 @@ export function EventRow({
             {translate("common.open")}
           </Button>
         ) : null}
-        {event.href?.startsWith("/") ? (
+        {event.href && isSameOriginHref(event.href) ? (
           <Link
             href={event.href}
             className="rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

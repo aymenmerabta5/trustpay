@@ -1,12 +1,17 @@
 # TrustPay — Tier 0 → Tier 3 Risk Architecture & Mission Control
 
-> **Status:** PLAN ONLY. No implementation starts until the phase gates below are approved.
+> **Status:** Plan with partial implementation. Phase 0 is shipped: the control-plane
+> schema, control service, approval gateway, Mission Control UI, SSE feed and jobs exist.
+> The harness dispatcher is still a fail-closed stub, so a Tier 2/3 run cannot reach Eve.
+> The phase gates below remain design intent, not a claim of completion.
 > **Date:** 2026-12-15
 > **Audience:** risk engineering, platform engineering, security, risk operations, product.
 > **Scope:** extend the existing TrustPay fraud stack — not a greenfield rebuild.
 >
 > **Companion documents:** [`ARCHITECTURE.md`](./ARCHITECTURE.md),
 > [`FRAUD-DETECTION.md`](./FRAUD-DETECTION.md), [`PLAN-12-AGENTS.md`](./PLAN-12-AGENTS.md),
+> [`RISK-CONTROL-RUNBOOK.md`](./RISK-CONTROL-RUNBOOK.md),
+> [`RISK-CONTROL-DEMO.md`](./RISK-CONTROL-DEMO.md), [`STATUS.md`](./STATUS.md),
 > [`privacy/RBAC-MATRIX.md`](./privacy/RBAC-MATRIX.md),
 > [`privacy/RETENTION.md`](./privacy/RETENTION.md),
 > [`../HARNESS_SELF_HOSTING.md`](../HARNESS_SELF_HOSTING.md).

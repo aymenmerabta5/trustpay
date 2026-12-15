@@ -28,16 +28,15 @@ export default defineTool({
       .describe("Kind of entity the hash identifies."),
     entityHash: z
       .string()
-      .min(1)
-      .max(200)
-      .describe("Hashed entity identifier; never a raw email, phone, IBAN, or device id."),
+      .regex(/^[a-f0-9]{64}$/i, "entityHash must be a SHA-256 hex digest")
+      .describe("SHA-256 hex digest of the entity; never a raw email, phone, IBAN, or device id."),
     windowDays: z
       .number()
       .int()
       .min(1)
-      .max(365)
+      .max(90)
       .optional()
-      .describe("Lookback window in days; the gateway applies its own cap."),
+      .describe("Lookback window in days (1-90)."),
   }),
   outputSchema,
   async execute(input, ctx) {

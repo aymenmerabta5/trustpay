@@ -27,13 +27,16 @@ export function nextStepKey(run: RiskAgentRun, actionCount: number): RiskControl
 export function RunDetailNextStep({
   run,
   actionCount,
+  approvalActionId,
   agents,
   onOpenApprovals,
 }: {
   run: RiskAgentRun;
   actionCount: number;
+  /** First action the approvals inbox should select, when one exists. */
+  approvalActionId: string | null;
   agents: AgentRunViewProps;
-  onOpenApprovals: () => void;
+  onOpenApprovals: (actionId: string) => void;
 }): React.JSX.Element {
   const t = agents.translate;
   const step = nextStepKey(run, actionCount);
@@ -46,9 +49,9 @@ export function RunDetailNextStep({
       </h2>
       <div className="flex flex-wrap items-center gap-2">
         <ToneBadge tone="info">{t(step)}</ToneBadge>
-        {step === "nextActions.kind.approval" ? (
-          <Button type="button" size="sm" onClick={onOpenApprovals}>
-            {t("approvals.approve")}
+        {step === "nextActions.kind.approval" && approvalActionId ? (
+          <Button type="button" size="sm" onClick={() => onOpenApprovals(approvalActionId)}>
+            {t("nextActions.kind.approval")}
           </Button>
         ) : null}
         {canInvestigate ? (

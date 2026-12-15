@@ -1,17 +1,25 @@
 import "server-only";
 import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { RiskError, canonicalJson, sha256Hex } from "@repo/services/risk";
 import {
   RISK_ACTION_DEFINITIONS,
   RiskAgentError,
   budgetExceeded,
   canAgentProposeAction,
+  type RiskActionType,
   type RiskAgentRunRecord,
   type RiskAgentStepRecord,
   type RiskControlService,
   type RiskControlStore,
 } from "@repo/services/risk/agents";
-import { RiskToolError, assertActionTargetInScope, createRiskToolActions } from "./actions";
+import {
+  RiskToolError,
+  assertActionTargetInScope,
+  createRiskActionTargetResolver,
+  createRiskToolActions,
+  type RiskActionTargetResolver,
+} from "./actions";
 import type { RiskToolActions } from "./actions";
 import {
   isRiskAgentToolName,
@@ -41,6 +49,13 @@ const MAX_SIGNATURE_LENGTH = 128;
 const MAX_STEP_BYTES = 8 * 1024;
 
 const TOOL_CALLABLE_STATUSES = ["running", "waiting_approval"] as const;
+
+/** Explicit marker returned instead of a silently oversized payload. */
+export interface RiskToolTruncationMarker {
+  truncated: true;
+  originalBytes: number;
+  preview: string;
+}
 
 type RiskToolEnvelope =
   | { ok: true; data: Record<string, unknown> }
@@ -229,6 +244,47 @@ const ERROR_STATUS: Readonly<Record<string, number>> = {
   RISK_APPROVAL_EXPIRED: 409,
 };
 
+// A domain `RiskError` (e.g. RISK_QUEUE_NOT_FOUND) is an expected outcome, not
+// an internal failure: map it to a safe status and a fixed message, never to
+// the error's own text (it may name a row or an identifier).
+const RISK_ERROR_STATUS: Readonly<Record<string, number>> = {
+  RISK_UNAUTHENTICATED: 401,
+  RISK_FORBIDDEN: 403,
+  RISK_INVALID_INPUT: 400,
+  RISK_RULE_NOT_FOUND: 404,
+  RISK_EVENT_NOT_FOUND: 404,
+  RISK_CHALLENGE_NOT_FOUND: 404,
+  RISK_CHALLENGE_EXPIRED: 409,
+  RISK_CHALLENGE_CONSUMED: 409,
+  RISK_CHALLENGE_LOCKED: 429,
+  RISK_OTP_INVALID: 400,
+  RISK_BLOCKED: 403,
+  RISK_CONFLICT: 409,
+  RISK_ACCOUNT_NOT_FOUND: 404,
+  RISK_QUEUE_NOT_FOUND: 404,
+  RISK_QUEUE_CONFLICT: 409,
+  RISK_PERSISTENCE_FAILED: 500,
+};
+
+const RISK_ERROR_MESSAGES: Readonly<Record<string, string>> = {
+  RISK_UNAUTHENTICATED: "Authentication is required",
+  RISK_FORBIDDEN: "The risk operation is not permitted",
+  RISK_INVALID_INPUT: "The risk input is invalid",
+  RISK_RULE_NOT_FOUND: "The risk rule was not found",
+  RISK_EVENT_NOT_FOUND: "The risk event was not found",
+  RISK_CHALLENGE_NOT_FOUND: "The challenge was not found",
+  RISK_CHALLENGE_EXPIRED: "The challenge expired",
+  RISK_CHALLENGE_CONSUMED: "The challenge was already used",
+  RISK_CHALLENGE_LOCKED: "The challenge is temporarily locked",
+  RISK_OTP_INVALID: "The verification code is invalid",
+  RISK_BLOCKED: "The risk operation is blocked",
+  RISK_CONFLICT: "The risk operation conflicted; reload and retry",
+  RISK_ACCOUNT_NOT_FOUND: "The account was not found",
+  RISK_QUEUE_NOT_FOUND: "The queue item was not found",
+  RISK_QUEUE_CONFLICT: "The queue item changed; reload and retry",
+  RISK_PERSISTENCE_FAILED: "The risk operation could not be persisted",
+};
+
 function mapToolError(error: unknown): { code: string; message: string; status: number } {
   if (error instanceof RiskToolError) {
     return { code: error.code, message: error.message, status: error.status };
@@ -238,6 +294,13 @@ function mapToolError(error: unknown): { code: string; message: string; status: 
       code: error.code,
       message: SAFE_ERROR_MESSAGES[error.code] ?? "The risk agent rejected the tool call",
       status: ERROR_STATUS[error.code] ?? 400,
+    };
+  }
+  if (error instanceof RiskError) {
+    return {
+      code: error.code,
+      message: RISK_ERROR_MESSAGES[error.code] ?? "The risk operation was rejected",
+      status: RISK_ERROR_STATUS[error.code] ?? 400,
     };
   }
   if (error instanceof RangeError) {
@@ -326,24 +389,59 @@ function redactedToolInput(tool: string, input: unknown): Record<string, unknown
   }
 }
 
+/** Stable hash of the raw tool input; binds a callId replay to its arguments. */
+function toolInputHash(input: unknown): string {
+  return sha256Hex(canonicalJson(input ?? {}));
+}
+
 /** Hard 8 KB cap; the envelope is already redacted, so a preview is still safe. */
 function capForStep(value: Record<string, unknown>): Record<string, unknown> {
   const text = JSON.stringify(value) ?? "{}";
   const bytes = Buffer.byteLength(text, "utf8");
   if (bytes <= MAX_STEP_BYTES) return value;
+  return { ...truncationMarker(text, bytes) };
+}
+
+function truncateUtf8(text: string, maxBytes: number): string {
+  const bytes = Buffer.from(text, "utf8");
+  if (bytes.byteLength <= maxBytes) return text;
+  return new TextDecoder("utf-8").decode(bytes.subarray(0, maxBytes));
+}
+
+function truncationMarker(text: string, bytes: number): RiskToolTruncationMarker {
   return {
     truncated: true,
     originalBytes: bytes,
-    preview: text.slice(0, MAX_STEP_BYTES - 128),
+    preview: truncateUtf8(text, MAX_STEP_BYTES - 256),
+  };
+}
+
+/**
+ * The model sees the same 8 KB ceiling as the persisted step: an oversized
+ * success becomes an explicit typed marker instead of an unbounded reply.
+ */
+function capEnvelope(envelope: RiskToolEnvelope): RiskToolEnvelope {
+  const text = JSON.stringify(envelope) ?? "{}";
+  const bytes = Buffer.byteLength(text, "utf8");
+  if (bytes <= MAX_STEP_BYTES) return envelope;
+  if (envelope.ok) {
+    return { ok: true, data: { ...truncationMarker(text, bytes) } };
+  }
+  return {
+    ok: false,
+    error: {
+      code: envelope.error.code.slice(0, 64),
+      message: "The risk agent tool response was truncated",
+    },
   };
 }
 
 function replayStep(step: RiskAgentStepRecord): RiskToolEnvelope {
   const output = step.output;
   if (isRecord(output) && typeof output.ok === "boolean") {
-    return output as RiskToolEnvelope;
+    return capEnvelope(output as RiskToolEnvelope);
   }
-  return { ok: true, data: output ?? {} };
+  return capEnvelope({ ok: true, data: output ?? {} });
 }
 
 // --- Policy helpers -------------------------------------------------------
@@ -385,9 +483,24 @@ function tierAllowsTool(tier: RiskAgentRunRecord["tier"], tool: string): boolean
 
 // --- Runtime --------------------------------------------------------------
 
+/**
+ * Narrow ports the gateway actually uses. The real service and store satisfy
+ * them; a test double can implement exactly this surface.
+ */
+export type RiskAgentGatewayService = Pick<
+  RiskControlService,
+  "recordStep" | "proposeAction" | "completeRun" | "failRun"
+>;
+export type RiskAgentGatewayStore = Pick<
+  RiskControlStore,
+  "findActiveRunBySessionId" | "listSteps" | "getState"
+>;
+
 export interface RiskAgentGatewayRuntime {
-  service: RiskControlService;
-  store: RiskControlStore;
+  service: RiskAgentGatewayService;
+  store: RiskAgentGatewayStore;
+  /** Resolves an action target to its owning case/queue; absent = deny. */
+  resolveTargetScope?: RiskActionTargetResolver;
 }
 
 export interface RiskAgentToolGatewayDependencies {
@@ -409,6 +522,7 @@ async function loadDefaultRuntime(): Promise<RiskAgentGatewayRuntime> {
   return {
     service: createRiskControlServiceForRequest(),
     store: createRiskControlPostgresStore({ db }),
+    resolveTargetScope: createRiskActionTargetResolver(),
   };
 }
 
@@ -434,7 +548,12 @@ export function createRiskAgentToolGateway(
         callId: input.callId,
         kind: "tool",
         name: input.tool,
-        input: redactedToolInput(input.tool, input.rawInput),
+        input: {
+          ...redactedToolInput(input.tool, input.rawInput),
+          // The raw input is never stored, but its canonical hash is what a
+          // replay must match before a prior output is returned.
+          inputHash: toolInputHash(input.rawInput),
+        },
         output: capForStep(input.envelope),
         status: input.status,
         durationMs: Math.max(0, Date.now() - input.startedAt),
@@ -458,10 +577,10 @@ export function createRiskAgentToolGateway(
     message: string;
     status: number;
   }): Promise<Response> {
-    const envelope: RiskToolEnvelope = {
+    const envelope = capEnvelope({
       ok: false,
       error: { code: input.code, message: input.message },
-    };
+    } satisfies RiskToolEnvelope);
     await recordStep({
       runtime: input.runtime,
       run: input.run,
@@ -486,7 +605,7 @@ export function createRiskAgentToolGateway(
       case "risk_get_case":
         return actions.getCase(run, input as RiskAgentToolInput["risk_get_case"]);
       case "risk_get_entity_links":
-        return actions.getEntityLinks(input as RiskAgentToolInput["risk_get_entity_links"]);
+        return actions.getEntityLinks(run, input as RiskAgentToolInput["risk_get_entity_links"]);
       case "risk_get_policy":
         return actions.getPolicy(input as RiskAgentToolInput["risk_get_policy"]);
       case "risk_propose_action":
@@ -496,6 +615,25 @@ export function createRiskAgentToolGateway(
       case "risk_complete_run":
         return actions.completeRun(run, input as RiskAgentToolInput["risk_complete_run"]);
     }
+  }
+
+  /**
+   * Resolve only the targets the scope guard cannot check from the run alone.
+   * A missing resolver returns null, which the guard treats as a denial.
+   */
+  async function resolveTargetForScope(
+    runtime: RiskAgentGatewayRuntime,
+    run: RiskAgentRunRecord,
+    targetType: string,
+    targetId: string,
+  ) {
+    if (!runtime.resolveTargetScope) return null;
+    const needsResolution =
+      targetType === "wallet_hold" ||
+      (targetType === "task" && targetId !== run.subjectId && targetId !== run.id) ||
+      (run.tier === "tier3" && (targetType === "queue" || targetType === "case"));
+    if (!needsResolution) return null;
+    return await runtime.resolveTargetScope(targetType, targetId);
   }
 
   async function executeTool(
@@ -529,15 +667,34 @@ export function createRiskAgentToolGateway(
       return errorResponse(409, "RISK_ACTION_STALE", "The risk agent run is not accepting tools");
     }
 
-    // Idempotency: a replayed callId returns the recorded result and never
-    // re-executes a side effect (recordStep is keyed by (runId, callId)).
+    // Idempotency: a replayed callId returns the recorded result only when it
+    // names the same tool with the same canonical input; a mismatch is a 409
+    // and never another tool's output. recordStep is keyed by (runId, callId).
+    const inputHash = toolInputHash(request.input);
     const steps = await runtime.store.listSteps(run.id);
     const prior = steps.find((step) => step.callId === request.callId);
-    if (prior) return jsonResponse(200, replayStep(prior));
+    if (prior) {
+      const priorHash =
+        isRecord(prior.input) && typeof prior.input.inputHash === "string"
+          ? prior.input.inputHash
+          : null;
+      if (prior.name !== tool || priorHash !== inputHash) {
+        return errorResponse(
+          409,
+          "RISK_ACTION_STALE",
+          "The callId was already used with a different tool or input",
+        );
+      }
+      return jsonResponse(200, replayStep(prior));
+    }
 
     const control = await runtime.store.getState();
     if (!control.agentsEnabled) {
       return await denyFor("RISK_AGENT_DISABLED", "Risk agents are disabled", 403);
+    }
+    const tierEnabled = run.tier === "tier2" ? control.tier2Enabled : control.tier3Enabled;
+    if (!tierEnabled) {
+      return await denyFor("RISK_AGENT_DISABLED", `Risk agent ${run.tier} is disabled`, 403);
     }
     if (!tierAllowsTool(run.tier, tool)) {
       return await denyFor(
@@ -546,20 +703,25 @@ export function createRiskAgentToolGateway(
         403,
       );
     }
-    const budget = budgetExceeded({ budget: run.budget, usage: effectiveUsage(run) });
-    if (budget.exceeded) {
-      return await denyFor(
-        "RISK_AGENT_BUDGET_EXCEEDED",
-        `The run budget is exhausted (${budget.reason ?? "limit"})`,
-        429,
-      );
-    }
-    if (control.dailyBudgetMinor > 0 && control.spentTodayMinor >= control.dailyBudgetMinor) {
-      return await denyFor(
-        "RISK_AGENT_BUDGET_EXCEEDED",
-        "The daily risk agent budget is exhausted",
-        429,
-      );
+    // Wind-down calls must still land after a budget stop, so a partial
+    // outcome and the human hand-off can be stored.
+    const windDownTool = tool === "risk_complete_run" || tool === "risk_request_human";
+    if (!windDownTool) {
+      const budget = budgetExceeded({ budget: run.budget, usage: effectiveUsage(run) });
+      if (budget.exceeded) {
+        return await denyFor(
+          "RISK_AGENT_BUDGET_EXCEEDED",
+          `The run budget is exhausted (${budget.reason ?? "limit"})`,
+          429,
+        );
+      }
+      if (control.dailyBudgetMinor > 0 && control.spentTodayMinor >= control.dailyBudgetMinor) {
+        return await denyFor(
+          "RISK_AGENT_BUDGET_EXCEEDED",
+          "The daily risk agent budget is exhausted",
+          429,
+        );
+      }
     }
 
     const parsed = riskAgentToolInputSchemas[tool].safeParse(request.input ?? {});
@@ -576,8 +738,9 @@ export function createRiskAgentToolGateway(
       if (!control.actionsEnabled) {
         return await denyFor("RISK_AGENT_DISABLED", "Risk actions are disabled", 403);
       }
-      const definition =
-        RISK_ACTION_DEFINITIONS[input.actionType as keyof typeof RISK_ACTION_DEFINITIONS];
+      const definition = Object.hasOwn(RISK_ACTION_DEFINITIONS, input.actionType)
+        ? RISK_ACTION_DEFINITIONS[input.actionType as RiskActionType]
+        : undefined;
       if (!definition) {
         return await denyFor("RISK_ACTION_NOT_ALLOWED", "Unknown action type", 403);
       }
@@ -589,7 +752,13 @@ export function createRiskAgentToolGateway(
         );
       }
       try {
-        assertActionTargetInScope(run, input.targetType, input.targetId);
+        const resolved = await resolveTargetForScope(
+          runtime,
+          run,
+          input.targetType,
+          input.targetId,
+        );
+        assertActionTargetInScope(run, input.targetType, input.targetId, resolved);
       } catch (error) {
         const mapped = mapToolError(error);
         return await denyFor(mapped.code, mapped.message, mapped.status);
@@ -608,12 +777,18 @@ export function createRiskAgentToolGateway(
           403,
         );
       }
+      try {
+        assertActionTargetInScope(run, "task", run.subjectId ?? run.id);
+      } catch (error) {
+        const mapped = mapToolError(error);
+        return await denyFor(mapped.code, mapped.message, mapped.status);
+      }
     }
 
     const actions = createRiskToolActions(runtime);
     try {
       const data = await dispatch(actions, tool, run, parsed.data);
-      const envelope: RiskToolEnvelope = { ok: true, data };
+      const envelope = capEnvelope({ ok: true, data });
       await recordStep({
         runtime,
         run,
@@ -628,10 +803,10 @@ export function createRiskAgentToolGateway(
       return jsonResponse(200, envelope);
     } catch (error) {
       const mapped = mapToolError(error);
-      const envelope: RiskToolEnvelope = {
+      const envelope = capEnvelope({
         ok: false,
         error: { code: mapped.code, message: mapped.message },
-      };
+      });
       await recordStep({
         runtime,
         run,

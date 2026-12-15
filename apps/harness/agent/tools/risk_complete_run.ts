@@ -37,7 +37,13 @@ export default defineTool({
       .max(100)
       .describe("Version of the outcome schema; use 1 for the current schemas."),
     outcome: z
-      .record(z.string(), z.unknown())
+      .record(z.string().max(128), z.unknown())
+      .refine((value) => Object.keys(value).length <= 100, {
+        message: "At most 100 keys are allowed",
+      })
+      .refine((value) => JSON.stringify(value).length <= 32_000, {
+        message: "outcome is too large",
+      })
       .describe(
         "The structured outcome object (CaseRecommendation or PortfolioReport); the gateway validates it strictly and rejects unknown fields.",
       ),

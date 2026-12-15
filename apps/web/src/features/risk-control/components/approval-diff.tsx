@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { EVIDENCE_LABELS } from "./labels";
 
 export interface PayloadDiffRow {
   key: string;
@@ -41,13 +42,19 @@ export function PayloadDiff({
       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <span>{EVIDENCE_LABELS.before}</span>
+        <span>{EVIDENCE_LABELS.after}</span>
+      </div>
       <dl className="divide-y divide-border rounded-md border border-border">
         {diff.map((row) => (
           <div
             key={row.key}
             className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 p-2 text-xs"
           >
-            <dt className="col-span-2 font-mono font-medium">{row.key}</dt>
+            <dt className="col-span-2 font-mono font-medium" dir="ltr">
+              {row.key}
+            </dt>
             <dd className="min-w-0">
               <code dir="ltr" className="break-all">
                 {JSON.stringify(row.before ?? null)}

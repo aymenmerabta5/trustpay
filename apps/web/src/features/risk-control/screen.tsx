@@ -2,9 +2,11 @@
 
 import type * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { tabMessageKey } from "./model";
-import type { RiskApproverRole, RiskControlTab, RiskNextAction } from "./types";
-import { useAgentRun } from "./use-agent-run";
+import { approverRoleOf, tabMessageKey } from "./model";
+import type { RiskControlTab, RiskNextAction } from "./types";
+import type { AgentRunViewProps } from "./use-agent-run";
+import { useAgentRunCommands } from "./use-agent-run-commands";
+import { useAgentRuns } from "./use-agent-runs";
 import { useApprovals } from "./use-approvals";
 import { useControls } from "./use-controls";
 import { useLiveFeed } from "./use-live-feed";
@@ -18,21 +20,13 @@ import { LiveFeed } from "./components/live-feed";
 import { OverviewPanel } from "./components/overview-panel";
 import { RunDetailDrawer } from "./components/run-detail-drawer";
 
-/**
- * Mission Control screen (plan §4): composes the six feature hooks and hands
- * focused views their typed slices. No view state, effects, queries or forms
- * live here; the hooks own the workflows and the views own tiny disclosure
- * state.
- */
+/** Mission Control screen (plan §4): composes the feature hooks and hands
+ * focused views their typed slices. Queries, forms and view state stay in the
+ * hooks; views own tiny disclosure state. */
 
 export interface RiskControlScreenProps {
   /** Better Auth staff role resolved by the route guard. */
   role: string | null;
-}
-
-/** Only these roles may take an approval decision; the server re-checks. */
-function approverRoleOf(role: string | null): RiskApproverRole | null {
-  return role === "analyst" || role === "admin" || role === "superAdmin" ? role : null;
 }
 
 /** Plan §4.3 tabs that have an honest view in this phase. */
@@ -48,7 +42,17 @@ const VISIBLE_TABS: readonly RiskControlTab[] = [
 export function RiskControlScreen({ role }: RiskControlScreenProps): React.JSX.Element {
   const mission = useMissionControl();
   const feed = useLiveFeed();
-  const agents = useAgentRun();
+  const runReads = useAgentRuns();
+  const runCommands = useAgentRunCommands(runReads.selectedRunId);
+  const agents: AgentRunViewProps = {
+    ...runReads,
+    ...runCommands,
+    translate: mission.translate,
+    selectRun: (runId) => {
+      runCommands.resetMutationError();
+      runReads.selectRun(runId);
+    },
+  };
   const approvals = useApprovals({ role: approverRoleOf(role) });
   const controls = useControls();
   const nextActions = useNextActions();
@@ -134,7 +138,8 @@ export function RiskControlScreen({ role }: RiskControlScreenProps): React.JSX.E
       <RunDetailDrawer
         agents={agents}
         locale={mission.locale}
-        onOpenApprovals={() => {
+        onOpenApprovals={(actionId) => {
+          approvals.select(actionId);
           mission.setActiveTab("approvals");
           agents.selectRun(null);
         }}

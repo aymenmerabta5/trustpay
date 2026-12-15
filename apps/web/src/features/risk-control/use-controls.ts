@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useLocale } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
 import { useAppForm } from "@/components/ui/form";
 import {
   controlStateFormValues,
@@ -11,7 +10,7 @@ import {
   formatMinorAmount,
 } from "./model";
 import { useUpdateControlStateMutation } from "./mutations";
-import { controlStateQueryOptions, resolveRiskControlError } from "./queries";
+import { resolveRiskControlError, useControlStateQuery } from "./queries";
 import { controlStateFormSchema } from "./schema";
 import { useRiskControlTranslations } from "./translations";
 
@@ -22,7 +21,7 @@ import { useRiskControlTranslations } from "./translations";
 export function useControls() {
   const translate = useRiskControlTranslations();
   const locale = useLocale();
-  const query = useQuery(controlStateQueryOptions());
+  const query = useControlStateQuery();
   const update = useUpdateControlStateMutation();
   const state = query.data ?? null;
 

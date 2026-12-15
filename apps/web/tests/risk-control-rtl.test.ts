@@ -8,46 +8,48 @@ import type { RiskControlEvent } from "../src/features/risk-control/types";
 /**
  * RTL/accessibility test for the live feed view. There is no DOM test library
  * in this workspace, so the repo's web setup renders the view with
- * `react-dom/server` and asserts the markup a screen reader and an RTL layout
- * actually receive: text labels for severity, one polite live region, explicit
- * jump-to-latest, no auto-focus, logical CSS properties only and no motion.
+ * `react-dom/server` inside an RTL document wrapper and asserts the markup a
+ * screen reader and an RTL layout actually receive: Arabic labels from the
+ * shipped catalog, one polite live region, explicit jump-to-latest, no
+ * auto-focus, logical CSS properties only and no motion.
  */
 
-const CATALOG: Record<string, string> = {
-  "feed.title": "Live risk feed",
-  "feed.description": "Every risk action as it happens.",
-  "feed.status.live": "Live",
-  "feed.status.paused": "Paused",
-  "feed.status.polling": "Polling",
-  "feed.status.offline": "Offline",
-  "feed.status.connecting": "Connecting…",
-  "feed.pause": "Pause",
-  "feed.resume": "Resume",
-  "feed.resync": "Resync",
-  "feed.jumpToLatest": "Jump to latest",
-  "feed.buffered": "{count} new events",
-  "feed.empty": "No risk events yet.",
-  "feed.errorTitle": "Could not load the risk feed",
-  "events.title": "Control events",
-  "events.severity": "Severity",
-  "events.subject": "Subject",
-  "events.seq": "Sequence",
-  "events.run": "Run",
-  "events.case": "Case",
-  "events.queue": "Queue item",
-  "events.action": "Action",
-  "events.event": "Event",
-  "severity.info": "Info",
-  "severity.warning": "Warning",
-  "severity.critical": "Critical",
-  "common.all": "All",
-  "common.open": "Open",
-  "common.retry": "Retry",
-  "errors.streamTitle": "The live feed is unavailable",
+/** Arabic entries from the feature's own `i18n/ar.json` catalog. */
+const AR_CATALOG: Record<string, string> = {
+  "feed.title": "بث المخاطر المباشر",
+  "feed.description": "كل إجراء مخاطر من المستوى 1 و2 و3 والإجراءات البشرية فور حدوثها.",
+  "feed.status.live": "مباشر",
+  "feed.status.paused": "متوقف مؤقتًا",
+  "feed.status.polling": "استعلام دوري",
+  "feed.status.offline": "غير متصل",
+  "feed.status.connecting": "جارٍ الاتصال…",
+  "feed.pause": "إيقاف مؤقت",
+  "feed.resume": "استئناف",
+  "feed.resync": "إعادة المزامنة",
+  "feed.jumpToLatest": "الانتقال إلى الأحدث",
+  "feed.buffered": "{count} أحداث جديدة",
+  "feed.empty": "لا توجد أحداث مخاطر بعد.",
+  "feed.errorTitle": "تعذر تحميل بث المخاطر",
+  "events.title": "أحداث التحكم",
+  "events.severity": "الخطورة",
+  "events.subject": "الموضوع",
+  "events.seq": "التسلسل",
+  "events.run": "التشغيل",
+  "events.case": "الملف",
+  "events.queue": "عنصر القائمة",
+  "events.action": "الإجراء",
+  "events.event": "الحدث",
+  "severity.info": "معلومة",
+  "severity.warning": "تحذير",
+  "severity.critical": "حرج",
+  "common.all": "الكل",
+  "common.open": "فتح",
+  "common.retry": "إعادة المحاولة",
+  "errors.streamTitle": "البث المباشر غير متاح",
 };
 
 const translate = ((key: string, values?: Readonly<Record<string, string | number>>) => {
-  const template = CATALOG[key] ?? key;
+  const template = AR_CATALOG[key] ?? key;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     values && name in values ? String(values[name]) : match,
   );
@@ -74,30 +76,44 @@ function event(seq: number, overrides: Partial<RiskControlEvent> = {}): RiskCont
   };
 }
 
+/** Render the feed inside the RTL document the Arabic locale actually gets. */
 function renderFeed(overrides: Partial<ComponentProps<typeof LiveFeed>> = {}): string {
   return renderToStaticMarkup(
-    createElement(LiveFeed, {
-      translate,
-      locale: "en",
-      onOpenRun: () => undefined,
-      status: "live",
-      events: [event(1), event(2, { severity: "critical", runId: "run-1" })],
-      bufferedCount: 0,
-      lastEventId: 2,
-      resyncCount: 0,
-      pause: () => undefined,
-      resume: () => undefined,
-      resync: () => undefined,
-      ...overrides,
-    }),
+    createElement(
+      "div",
+      { dir: "rtl", lang: "ar" },
+      createElement(LiveFeed, {
+        translate,
+        locale: "ar",
+        onOpenRun: () => undefined,
+        status: "live",
+        events: [event(1), event(2, { severity: "critical", runId: "run-1" })],
+        bufferedCount: 0,
+        lastEventId: 2,
+        resyncCount: 0,
+        pause: () => undefined,
+        resume: () => undefined,
+        resync: () => undefined,
+        ...overrides,
+      }),
+    ),
   );
 }
 
-describe("Mission Control live feed accessibility", () => {
+describe("Mission Control live feed accessibility (Arabic RTL)", () => {
+  test("renders inside an RTL Arabic document", () => {
+    const markup = renderFeed();
+    expect(markup.startsWith('<div dir="rtl" lang="ar">')).toBe(true);
+    // Direction is only overridden for machine tokens, never for layout.
+    expect(markup).not.toContain("<article dir=");
+    expect(markup).not.toContain("<ul dir=");
+    expect(markup).not.toContain("<h3 dir=");
+  });
+
   test("severity is text, not color alone, and every event row has a heading", () => {
     const markup = renderFeed();
-    expect(markup).toContain(">Critical<");
-    expect(markup).toContain(">Info<");
+    expect(markup).toContain(">حرج<");
+    expect(markup).toContain(">معلومة<");
     expect(markup).toContain("risk-event-2-title");
     expect(markup).toContain("<article");
     expect(markup).toContain('aria-labelledby="risk-event-2-title"');
@@ -112,37 +128,45 @@ describe("Mission Control live feed accessibility", () => {
 
   test("pause/resume and jump-to-latest are explicit buttons", () => {
     const live = renderFeed();
-    expect(live).toContain(">Pause<");
-    expect(live).toContain(">Jump to latest<");
+    expect(live).toContain(">إيقاف مؤقت<");
+    expect(live).toContain(">الانتقال إلى الأحدث<");
     const paused = renderFeed({ status: "paused", bufferedCount: 2 });
-    expect(paused).toContain(">Resume<");
-    expect(paused).toContain("2 new events");
+    expect(paused).toContain(">استئناف<");
+    expect(paused).toContain("2 أحداث جديدة");
   });
 
   test("filters are pressed-state buttons with accessible group names", () => {
     const markup = renderFeed();
-    expect(markup).toContain('role="group" aria-label="Severity"');
-    expect(markup).toContain('role="group" aria-label="Subject"');
+    expect(markup).toContain('role="group" aria-label="الخطورة"');
+    expect(markup).toContain('role="group" aria-label="الموضوع"');
     expect(markup.match(/aria-pressed="true"/g)).toHaveLength(2);
   });
 
-  test("empty feed explains itself instead of inventing rows", () => {
-    const markup = renderFeed({ events: [], lastEventId: null });
-    expect(markup).toContain("No risk events yet.");
-    expect(markup).not.toContain("<article");
+  test("empty feed explains the connection state instead of inventing rows", () => {
+    const idle = renderFeed({ events: [], lastEventId: null });
+    expect(idle).toContain("لا توجد أحداث مخاطر بعد.");
+    expect(idle).not.toContain("<article");
+
+    const connecting = renderFeed({ events: [], status: "connecting" });
+    expect(connecting).toContain("جارٍ الاتصال…");
+
+    const paused = renderFeed({ events: [], status: "paused", bufferedCount: 3 });
+    expect(paused).toContain("متوقف مؤقتًا");
+    expect(paused).toContain("3 أحداث جديدة");
   });
 
   test("offline feed keeps a retry path", () => {
     const markup = renderFeed({ status: "offline" });
-    expect(markup).toContain("The live feed is unavailable");
-    expect(markup).toContain(">Retry<");
+    expect(markup).toContain("البث المباشر غير متاح");
+    expect(markup).toContain(">إعادة المحاولة<");
   });
 
-  test("layout uses logical properties and no motion classes", () => {
+  test("layout uses logical properties, no auto-focus and no motion classes", () => {
     const markup = renderFeed();
     expect(markup).not.toMatch(/\b(?:ml|mr|pl|pr|left|right|text-left|text-right)-/);
     expect(markup).toContain("border-s-2");
     expect(markup).toContain("ms-auto");
+    expect(markup.toLowerCase()).not.toContain("autofocus");
     expect(markup).not.toContain("animate-");
   });
 });

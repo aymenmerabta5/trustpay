@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -87,7 +88,25 @@ export function ApprovalInbox(approvals: ApprovalInboxProps): React.JSX.Element 
         ) : approvals.isLoading ? (
           <LoadingPanel label={translate("common.loading")} />
         ) : items.length === 0 ? (
-          <EmptyPanel title={translate("approvals.empty")} />
+          <EmptyPanel
+            title={translate("approvals.empty")}
+            description={translate("approvals.description")}
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                if (status !== "") {
+                  setStatus("");
+                  return;
+                }
+                approvals.retry();
+              }}
+            >
+              {status !== "" ? translate("approvals.allStatuses") : translate("common.refresh")}
+            </Button>
+          </EmptyPanel>
         ) : (
           <ul className="flex flex-col gap-3">
             {items.map((action) => (

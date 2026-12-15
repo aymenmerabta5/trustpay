@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useAppForm } from "@/components/ui/form";
 import { canApprove, canRevoke } from "./model";
 import {
@@ -9,7 +8,7 @@ import {
   useDenyActionMutation,
   useRevokeActionMutation,
 } from "./mutations";
-import { approvalsQueryOptions, resolveRiskControlError } from "./queries";
+import { resolveRiskControlError, useRiskApprovalsQuery } from "./queries";
 import { actionDecisionFormSchema, type ActionDecisionFormValues } from "./schema";
 import { useRiskControlTranslations } from "./translations";
 import type { RiskActionStatus, RiskApproverRole } from "./types";
@@ -30,7 +29,7 @@ type ApprovalDecision = "approve" | "deny" | "revoke";
 export function useApprovals(options: UseApprovalsOptions = {}) {
   const translate = useRiskControlTranslations();
   const [status, setStatus] = React.useState<RiskActionStatus | "">(options.status ?? "");
-  const query = useQuery(approvalsQueryOptions(status === "" ? {} : { status }));
+  const query = useRiskApprovalsQuery(status === "" ? {} : { status });
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const approve = useApproveActionMutation();
   const deny = useDenyActionMutation();

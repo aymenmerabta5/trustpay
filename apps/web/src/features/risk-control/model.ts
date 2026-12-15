@@ -102,6 +102,112 @@ export function groupEventsBySubject(events: readonly RiskControlEvent[]): RiskE
   return [...groups.values()].sort((left, right) => right.latestSeq - left.latestSeq);
 }
 
+// --- Live feed -----------------------------------------------------------
+
+/** In-memory cap for the flat feed and the pause buffer. */
+export const RISK_FEED_MAX_EVENTS = 200;
+
+export interface RiskFeedState {
+  events: RiskControlEvent[];
+  /** Events received while paused and not yet flushed. */
+  buffer: RiskControlEvent[];
+  /** Highest accepted seq; repeated or older events are dropped. */
+  lastSeq: number;
+  lastEventId: number | null;
+  paused: boolean;
+  resyncCount: number;
+}
+
+export type RiskFeedAction =
+  | { type: "event"; event: RiskControlEvent }
+  | { type: "pause" }
+  | { type: "resume" }
+  | { type: "resync" };
+
+export function initialRiskFeedState(after: number | null = null): RiskFeedState {
+  return {
+    events: [],
+    buffer: [],
+    lastSeq: -1,
+    lastEventId: after,
+    paused: false,
+    resyncCount: 0,
+  };
+}
+
+/**
+ * Event accumulator for the live feed: dedupe by monotonically increasing
+ * `seq`, cap both lists, buffer while paused and flush on resume. A resync
+ * drops the cursor and the accumulated window.
+ */
+export function riskFeedReducer(state: RiskFeedState, action: RiskFeedAction): RiskFeedState {
+  switch (action.type) {
+    case "event": {
+      const { event } = action;
+      if (event.seq <= state.lastSeq) return state;
+      const accepted: RiskFeedState = { ...state, lastSeq: event.seq, lastEventId: event.seq };
+      return state.paused
+        ? { ...accepted, buffer: [...state.buffer, event].slice(-RISK_FEED_MAX_EVENTS) }
+        : { ...accepted, events: [...state.events, event].slice(-RISK_FEED_MAX_EVENTS) };
+    }
+    case "pause":
+      return state.paused ? state : { ...state, paused: true };
+    case "resume":
+      return state.paused
+        ? {
+            ...state,
+            paused: false,
+            buffer: [],
+            events: [...state.events, ...state.buffer].slice(-RISK_FEED_MAX_EVENTS),
+          }
+        : state;
+    case "resync":
+      return { ...initialRiskFeedState(), resyncCount: state.resyncCount + 1 };
+    default:
+      return state;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Minimal guard over the redacted SSE wire DTO; the server owns the projection. */
+export function parseRiskControlEvent(raw: string): RiskControlEvent | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isRecord(parsed)) return null;
+  const { seq, id, type, severity, title, createdAt } = parsed;
+  if (typeof seq !== "number" || !Number.isSafeInteger(seq) || seq < 0) return null;
+  if (typeof id !== "string" || id === "") return null;
+  if (typeof type !== "string" || type === "") return null;
+  if (severity !== "info" && severity !== "warning" && severity !== "critical") return null;
+  if (typeof title !== "string" || typeof createdAt !== "string") return null;
+  return parsed as unknown as RiskControlEvent;
+}
+
+export type RiskLiveFeedStatus = "connecting" | "live" | "polling" | "offline" | "paused";
+
+export interface RiskFeedStatusInput {
+  enabled: boolean;
+  paused: boolean;
+  polling: boolean;
+  pollingError: boolean;
+  connected: boolean;
+}
+
+/** Single status projection shared by the feed hook and its badge. */
+export function riskFeedStatus(input: RiskFeedStatusInput): RiskLiveFeedStatus {
+  if (!input.enabled) return "offline";
+  if (input.paused) return "paused";
+  if (input.polling) return input.pollingError ? "offline" : "polling";
+  return input.connected ? "live" : "connecting";
+}
+
 // --- Relative time -------------------------------------------------------
 
 const MINUTE_MS = 60_000;
@@ -218,6 +324,11 @@ export function severityTone(severity: RiskControlEventSeverity): RiskControlTon
 }
 
 // --- Approval / revocation projection -----------------------------------
+
+/** Only these staff roles may take an approval decision; the server re-checks. */
+export function approverRoleOf(role: string | null): RiskApproverRole | null {
+  return role === "analyst" || role === "admin" || role === "superAdmin" ? role : null;
+}
 
 /**
  * Revoke is offered only for an executed action the registry can undo:

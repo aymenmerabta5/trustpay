@@ -403,6 +403,27 @@ describe("agent action allowlist", () => {
   });
 });
 
+describe("action registry approval requirements", () => {
+  it("declares the role and four-eyes requirements consumed by the service", () => {
+    expect(RISK_ACTION_DEFINITIONS.release_hold.approval).toEqual({
+      role: "admin",
+      fourEyes: true,
+    });
+    expect(RISK_ACTION_DEFINITIONS.pause_mandate.approval).toEqual({
+      role: "analyst",
+      fourEyes: true,
+    });
+    expect(RISK_ACTION_DEFINITIONS.assign_case.approval).toEqual({
+      role: "analyst",
+      fourEyes: false,
+    });
+    expect(RISK_ACTION_DEFINITIONS.capture_hold.approval).toEqual({
+      role: "superAdmin",
+      fourEyes: true,
+    });
+  });
+});
+
 describe("run budgets", () => {
   const budget = {
     maxSteps: 20,

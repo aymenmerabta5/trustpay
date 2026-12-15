@@ -11,6 +11,7 @@ import {
 } from "../model";
 import type { RiskControlTranslate } from "../translations";
 import type { RiskAgentAction } from "../types";
+import { EVIDENCE_LABELS } from "./labels";
 import { JsonBlock, ToneBadge, formatTimestamp } from "./shared";
 
 /** One proposed action with its decision facts and execution receipt. */
@@ -23,7 +24,7 @@ export function RunDetailActionCard({
   action: RiskAgentAction;
   translate: RiskControlTranslate;
   locale: string;
-  onOpenApprovals: () => void;
+  onOpenApprovals: (actionId: string) => void;
 }): React.JSX.Element {
   const t = translate;
   return (
@@ -66,19 +67,25 @@ export function RunDetailActionCard({
         {action.approvedBy ? (
           <>
             <dt className="text-muted-foreground">{t("approvals.approvedBy")}</dt>
-            <dd className="font-mono">{action.approvedBy}</dd>
+            <dd className="min-w-0 break-all font-mono">
+              <span dir="ltr">{action.approvedBy}</span>
+            </dd>
           </>
         ) : null}
         {action.deniedBy ? (
           <>
             <dt className="text-muted-foreground">{t("approvals.deniedBy")}</dt>
-            <dd className="font-mono">{action.deniedBy}</dd>
+            <dd className="min-w-0 break-all font-mono">
+              <span dir="ltr">{action.deniedBy}</span>
+            </dd>
           </>
         ) : null}
         {action.revokedBy ? (
           <>
             <dt className="text-muted-foreground">{t("approvals.revokedBy")}</dt>
-            <dd className="font-mono">{action.revokedBy}</dd>
+            <dd className="min-w-0 break-all font-mono">
+              <span dir="ltr">{action.revokedBy}</span>
+            </dd>
           </>
         ) : null}
         {action.executedAt ? (
@@ -94,20 +101,27 @@ export function RunDetailActionCard({
         {action.compensationActionId ? (
           <>
             <dt className="text-muted-foreground">{t("approvals.revoke")}</dt>
-            <dd className="min-w-0 break-all font-mono">{action.compensationActionId}</dd>
+            <dd className="min-w-0 break-all font-mono">
+              <span dir="ltr">{action.compensationActionId}</span>
+            </dd>
           </>
         ) : null}
       </dl>
       <JsonBlock
-        label={t("approvals.target")}
+        label={EVIDENCE_LABELS.payload}
         value={action.payload}
         emptyLabel={t("common.none")}
       />
-      {action.result ? <JsonBlock label={t("approvals.executedAt")} value={action.result} /> : null}
+      {action.result ? <JsonBlock label={EVIDENCE_LABELS.result} value={action.result} /> : null}
       {action.error ? <p className="text-xs text-destructive">{action.error}</p> : null}
       {action.status === "proposed" || action.status === "approved" ? (
-        <Button type="button" size="sm" variant="outline" onClick={onOpenApprovals}>
-          {t("approvals.approve")}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => onOpenApprovals(action.id)}
+        >
+          {t("nextActions.kind.approval")}
         </Button>
       ) : null}
     </li>

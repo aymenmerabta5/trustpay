@@ -154,3 +154,35 @@ Final state of the C1 hardening branch after the fixer swarm:
 
 See `docs/trustpay/FRAUD-DETECTION.md` for the wired-vs-advisory map and
 `docs/trustpay/FRAUD-SWARM-REPORT.md` for the item-by-item history.
+
+## Risk control plane (2026-12-15)
+
+**Phase:** Phase 0 foundation shipped; Phase 1/2 partial. The durable
+run/action/event ledger, the human approval gateway, Mission Control and the SSE
+feed exist. The harness **dispatcher is a fail-closed stub**, so a Tier 2/3 run
+cannot reach Eve yet. The phase gates in the plan remain design intent.
+
+| Area                                                   | State                | Where                                                                                                        |
+| ------------------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Control service + policy                               | Shipped              | `packages/services/src/risk/agents/`                                                                         |
+| Postgres store                                         | Shipped              | `packages/api/src/adapters/risk-agents/postgres-store.ts`                                                    |
+| oRPC control procedures                                | Shipped              | `packages/api/src/risk/control/`                                                                             |
+| Mission Control + SSE (`/risk`)                        | Shipped              | `apps/web/src/features/risk-control/`, `apps/web/src/app/risk/`                                              |
+| Action executor                                        | Shipped (partial)    | `packages/api/src/adapters/risk-agents/action-executor.ts`                                                   |
+| Harness channel/tools/skills                           | Shipped              | `apps/harness/agent/channels/risk.ts`, `apps/harness/agent/tools/risk_*`, `apps/harness/agent/skills/risk-*` |
+| Harness dispatcher                                     | **Fail-closed stub** | `packages/api/src/composition/risk-agents.ts`                                                                |
+| `risk:control` CLI, Tier 3 schedules, retention wiring | Planned              | see the runbook                                                                                              |
+
+**Migration:** `0009_fearless_molecule_man.sql` (risk agent runs/steps/actions,
+outbox, control events, control state).
+
+**Gates:** `lint:server-only` passes; `lint:architecture` reports only the
+pre-existing mobile `use-pay-token.ts` finding (being fixed separately);
+monorepo `typecheck` passes; API 94, services 107, web 61 and harness 11 tests
+pass.
+
+**Read next:** [`RISK-CONTROL-RUNBOOK.md`](./RISK-CONTROL-RUNBOOK.md) for the
+shipped/stub/planned map and emergency procedures,
+[`RISK-CONTROL-DEMO.md`](./RISK-CONTROL-DEMO.md) for the 5-minute demo, and
+[`RISK-TIERS-0-3-CONTROL-PLANE.md`](./RISK-TIERS-0-3-CONTROL-PLANE.md) for the
+design.

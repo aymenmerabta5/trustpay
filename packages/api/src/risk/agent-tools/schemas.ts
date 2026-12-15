@@ -101,6 +101,178 @@ export const riskCompleteRunInputSchema = z
   })
   .strict();
 
+// --- Structured outcomes (plan §8.5) -------------------------------------
+//
+// Tier 2 completes with a `CaseRecommendation`, Tier 3 with a
+// `PortfolioReport`. Both are strict: unknown keys are rejected and every
+// array/string is capped so one runaway model reply cannot inflate the stored
+// outcome or the event payload. The outer `outcomeSchemaVersion` is
+// authoritative; an `outcome.schemaVersion` may only agree with it.
+
+export type RiskOutcomeTier = "tier2" | "tier3";
+
+const MAX_OUTCOME_TEXT = 4000;
+const MAX_OUTCOME_LABEL = 300;
+const MAX_OUTCOME_REFERENCE = 200;
+const MAX_OUTCOME_CASE_ID = 128;
+
+const outcomeReferenceSchema = z.string().trim().min(1).max(MAX_OUTCOME_REFERENCE);
+const outcomeLabelSchema = z.string().trim().min(1).max(MAX_OUTCOME_LABEL);
+const outcomeLimitationsSchema = z.array(z.string().trim().min(1).max(500)).max(20);
+
+export const caseRecommendationDispositionSchema = z.enum([
+  "confirmed_fraud",
+  "legitimate",
+  "escalated",
+]);
+
+export const caseLayerFindingSchema = z
+  .object({
+    layerId: outcomeReferenceSchema,
+    verdict: z.enum(["catch", "warning", "clear"]),
+    evidenceId: outcomeReferenceSchema,
+  })
+  .strict();
+
+export const caseEvidenceSchema = z
+  .object({
+    id: outcomeReferenceSchema,
+    kind: z.enum(["assessment", "queue", "case", "rule", "audit"]),
+    label: outcomeLabelSchema,
+  })
+  .strict();
+
+export const caseProposedActionSchema = z
+  .object({
+    actionType: z.string().trim().min(1).max(64),
+    targetType: z.string().trim().min(1).max(64),
+    targetId: z.string().trim().min(1).max(256),
+    payload: boundedRecordSchema(50),
+    rationale: z.string().trim().min(1).max(2000),
+  })
+  .strict();
+
+/** Tier 2 outcome: one case investigation recommendation. */
+export const caseRecommendationSchema = z
+  .object({
+    schemaVersion: z.number().int().min(1).max(100),
+    summary: z.string().trim().min(1).max(MAX_OUTCOME_TEXT),
+    recommendedDisposition: caseRecommendationDispositionSchema,
+    confidence: z.number().min(0).max(1),
+    reasonCodes: z.array(z.string().trim().min(1).max(120)).max(50),
+    layerFindings: z.array(caseLayerFindingSchema).max(100),
+    evidence: z.array(caseEvidenceSchema).max(100),
+    proposedActions: z.array(caseProposedActionSchema).max(30),
+    questionsForAnalyst: z.array(z.string().trim().min(1).max(500)).max(20),
+    limitations: outcomeLimitationsSchema,
+  })
+  .strict();
+
+export const portfolioScopeSchema = z
+  .object({
+    windowStart: z.string().trim().min(1).max(64),
+    windowEnd: z.string().trim().min(1).max(64),
+    filters: boundedRecordSchema(30),
+  })
+  .strict();
+
+export const portfolioCountsSchema = z
+  .object({
+    cases: z.number().int().nonnegative(),
+    nearSla: z.number().int().nonnegative(),
+    overdue: z.number().int().nonnegative(),
+    amountMinor: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export const portfolioClusterSchema = z
+  .object({
+    entityType: riskEntityTypeSchema,
+    entityHash: riskEntityHashSchema,
+    caseIds: z.array(z.string().trim().min(1).max(MAX_OUTCOME_CASE_ID)).max(100),
+    risk: z.enum(["high", "medium", "low"]),
+  })
+  .strict();
+
+export const portfolioSlaRiskSchema = z
+  .object({
+    caseId: z.string().trim().min(1).max(MAX_OUTCOME_CASE_ID),
+    bucket: z.enum(["near", "overdue", "aged"]),
+    owner: z.string().trim().max(128),
+  })
+  .strict();
+
+export const portfolioLayerGapSchema = z
+  .object({
+    layerId: outcomeReferenceSchema,
+    count: z.number().int().nonnegative(),
+    note: z.string().trim().max(500),
+  })
+  .strict();
+
+export const portfolioRecommendedCaseSchema = z
+  .object({
+    caseId: z.string().trim().min(1).max(MAX_OUTCOME_CASE_ID),
+    reason: z.string().trim().min(1).max(500),
+    proposedAction: z.enum(["escalate", "assign", "new_case"]),
+  })
+  .strict();
+
+/** Tier 3 outcome: one portfolio sweep report. */
+export const portfolioReportSchema = z
+  .object({
+    schemaVersion: z.number().int().min(1).max(100),
+    scope: portfolioScopeSchema,
+    summary: z.string().trim().min(1).max(MAX_OUTCOME_TEXT),
+    counts: portfolioCountsSchema,
+    clusters: z.array(portfolioClusterSchema).max(50),
+    slaRisks: z.array(portfolioSlaRiskSchema).max(100),
+    layerGaps: z.array(portfolioLayerGapSchema).max(50),
+    recommendedCases: z.array(portfolioRecommendedCaseSchema).max(20),
+    limitations: outcomeLimitationsSchema,
+  })
+  .strict();
+
+/** The outcome schema is selected by the run tier, never by the model. */
+export function riskOutcomeSchemaForTier(tier: RiskOutcomeTier) {
+  return tier === "tier2" ? caseRecommendationSchema : portfolioReportSchema;
+}
+
+export type RiskOutcomeValidation =
+  | { ok: true; outcome: Record<string, unknown> }
+  | { ok: false; message: string };
+
+/**
+ * Validate one `risk_complete_run` outcome against the run tier. The outer
+ * version wins: a conflicting `outcome.schemaVersion` is rejected before the
+ * shape check (a spread must never let the model override the version).
+ */
+export function validateRiskRunOutcome(input: {
+  tier: RiskOutcomeTier;
+  outcomeSchemaVersion: number;
+  outcome: Record<string, unknown>;
+}): RiskOutcomeValidation {
+  const declared = input.outcome.schemaVersion;
+  if (declared !== undefined && declared !== input.outcomeSchemaVersion) {
+    return {
+      ok: false,
+      message: "outcome.schemaVersion must match outcomeSchemaVersion",
+    };
+  }
+  const parsed = riskOutcomeSchemaForTier(input.tier).safeParse({
+    ...input.outcome,
+    schemaVersion: input.outcomeSchemaVersion,
+  });
+  if (!parsed.success) {
+    const detail = parsed.error.issues
+      .slice(0, 5)
+      .map((issue) => `${issue.path.join(".") || "outcome"}: ${issue.message}`)
+      .join("; ");
+    return { ok: false, message: detail.slice(0, 300) || "The outcome is invalid" };
+  }
+  return { ok: true, outcome: parsed.data as Record<string, unknown> };
+}
+
 // --- Registry -------------------------------------------------------------
 
 export const riskAgentToolInputSchemas = {

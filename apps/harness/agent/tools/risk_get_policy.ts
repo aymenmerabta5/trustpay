@@ -26,7 +26,7 @@ export default defineTool({
       .number()
       .int()
       .min(0)
-      .max(Number.MAX_SAFE_INTEGER)
+      .max(1_000_000_000_000)
       .optional()
       .describe("Amount in minor units, to resolve amount-banded thresholds."),
     currency: z.literal("DZD").optional().describe("Currency for amountMinor; only DZD exists."),

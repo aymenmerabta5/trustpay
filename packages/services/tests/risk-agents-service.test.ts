@@ -28,6 +28,7 @@ const NOW = new Date("2026-12-15T10:00:00Z");
 const analyst: RiskActor = { userId: "user_analyst", role: "analyst" };
 const analyst2: RiskActor = { userId: "user_analyst_2", role: "analyst" };
 const admin: RiskActor = { userId: "user_admin", role: "admin" };
+const admin2: RiskActor = { userId: "user_admin_2", role: "admin" };
 const superAdmin: RiskActor = { userId: "user_super", role: "superAdmin" };
 const auditor: RiskActor = { userId: "user_auditor", role: "auditor" };
 
@@ -56,17 +57,32 @@ function payloadHash(payload: Record<string, unknown>): string {
   return sha256Hex(canonicalJson(payload));
 }
 
+/** The target-bound hash the service binds an approval to. */
+function approvalHash(action: {
+  targetType: RiskAgentActionRecord["targetType"];
+  targetId: string;
+  payload: Record<string, unknown>;
+}): string {
+  return payloadHash({
+    targetType: action.targetType,
+    targetId: action.targetId,
+    payload: action.payload,
+  });
+}
+
 function actionRecord(overrides: Partial<RiskAgentActionRecord> = {}): RiskAgentActionRecord {
   const payload = overrides.payload ?? ACTION_PAYLOAD;
+  const targetType = overrides.targetType ?? "wallet_hold";
+  const targetId = overrides.targetId ?? "hold_1";
   return {
     id: "act_1",
     runId: null,
     stepId: null,
     actionType: "release_hold",
-    targetType: "wallet_hold",
-    targetId: "hold_1",
+    targetType,
+    targetId,
     payload,
-    payloadHash: payloadHash(payload),
+    payloadHash: approvalHash({ targetType, targetId, payload }),
     riskLevel: "medium",
     reversibility: "compensable",
     status: "proposed",
@@ -741,23 +757,108 @@ describe("approveAction", () => {
     const h = harness();
     h.store.actions.set("act_1", actionRecord());
     const first = await h.service.approveAction({
-      actor: analyst,
+      actor: admin,
       actionId: "act_1",
       reason: "evidence reviewed",
     });
     expect(first.status).toBe("proposed");
-    expect(first.approvals.map((approver) => approver.userId)).toEqual([analyst.userId]);
+    expect(first.approvals.map((approver) => approver.userId)).toEqual([admin.userId]);
     await expectRiskError(
-      h.service.approveAction({ actor: analyst, actionId: "act_1", reason: "again" }),
+      h.service.approveAction({ actor: admin, actionId: "act_1", reason: "again" }),
       "RISK_APPROVAL_FOUR_EYES",
     );
     const second = await h.service.approveAction({
-      actor: analyst2,
+      actor: admin2,
       actionId: "act_1",
       reason: "second look",
     });
     expect(second.status).toBe("approved");
-    expect(second.approvedBy).toBe(analyst2.userId);
+    expect(second.approvedBy).toBe(admin2.userId);
+  });
+
+  it("rejects analysts on a registry action that requires an admin", async () => {
+    const h = harness();
+    h.store.actions.set("act_1", actionRecord());
+    await expectRiskError(
+      h.service.approveAction({ actor: analyst, actionId: "act_1", reason: "first" }),
+      "RISK_AGENT_FORBIDDEN",
+    );
+    await expectRiskError(
+      h.service.approveAction({ actor: analyst2, actionId: "act_1", reason: "second" }),
+      "RISK_AGENT_FORBIDDEN",
+    );
+    const stored = h.store.actions.get("act_1");
+    expect(stored?.status).toBe("proposed");
+    expect(stored?.approvals).toEqual([]);
+  });
+
+  it("requires a second human when a low-risk definition declares four eyes", async () => {
+    const h = harness();
+    h.store.actions.set(
+      "act_1",
+      actionRecord({
+        actionType: "pause_mandate",
+        targetType: "recurring_mandate",
+        targetId: "mandate_1",
+        riskLevel: "low",
+        reversibility: "reversible",
+      }),
+    );
+    const first = await h.service.approveAction({ actor: analyst, actionId: "act_1" });
+    expect(first.status).toBe("proposed");
+    expect(first.approvals.map((approver) => approver.userId)).toEqual([analyst.userId]);
+    const second = await h.service.approveAction({ actor: analyst2, actionId: "act_1" });
+    expect(second.status).toBe("approved");
+    expect(second.approvals).toHaveLength(2);
+  });
+
+  it("lets an admin approve where the registry allows it", async () => {
+    const h = harness();
+    h.store.actions.set(
+      "act_1",
+      actionRecord({
+        actionType: "assign_case",
+        targetType: "case",
+        targetId: "case_1",
+        riskLevel: "low",
+        reversibility: "reversible",
+      }),
+    );
+    const approved = await h.service.approveAction({ actor: admin, actionId: "act_1" });
+    expect(approved.status).toBe("approved");
+    expect(approved.approvals.map((approver) => approver.role)).toEqual(["admin"]);
+  });
+
+  it("rejects an action whose run is cancelled or terminal", async () => {
+    const h = harness();
+    const cancelledRun = await h.service.requestTier2({
+      actor: analyst,
+      queueId: "q_1",
+      queueVersion: "v1",
+    });
+    await h.service.cancelRun({ actor: admin, runId: cancelledRun.id, reason: "stop" });
+    h.store.actions.set("act_1", actionRecord({ runId: cancelledRun.id }));
+    await expectRiskError(
+      h.service.approveAction({ actor: admin, actionId: "act_1", reason: "late" }),
+      "RISK_AGENT_RUN_CANCELLED",
+    );
+
+    const completedRun = await h.service.requestTier2({
+      actor: analyst,
+      queueId: "q_2",
+      queueVersion: "v1",
+    });
+    await h.store.updateRun({ id: completedRun.id, patch: { status: "completed" } });
+    h.store.actions.set(
+      "act_2",
+      actionRecord({ id: "act_2", idempotencyKey: "action_key_2", runId: completedRun.id }),
+    );
+    await expectRiskError(
+      h.service.approveAction({ actor: admin, actionId: "act_2", reason: "late" }),
+      "RISK_ACTION_STALE",
+    );
+    expect(h.store.actions.get("act_1")?.status).toBe("proposed");
+    expect(h.store.actions.get("act_2")?.status).toBe("proposed");
   });
 
   it("requires superAdmin + admin for critical risk", async () => {
@@ -909,6 +1010,61 @@ describe("revokeAction", () => {
       "RISK_ACTION_NOT_ALLOWED",
     );
   });
+
+  it("caps revocation by role: an analyst cannot revoke a high-risk action", async () => {
+    const h = harness();
+    h.store.actions.set(
+      "act_1",
+      actionRecord({
+        actionType: "unlock_account",
+        targetType: "account",
+        targetId: "acct_1",
+        riskLevel: "high",
+        reversibility: "reversible",
+        status: "executed",
+        approvedBy: admin.userId,
+      }),
+    );
+    await expectRiskError(
+      h.service.revokeAction({ actor: analyst, actionId: "act_1", reason: "undo" }),
+      "RISK_AGENT_FORBIDDEN",
+    );
+    expect(h.revoked).toHaveLength(0);
+    expect(h.store.actions.get("act_1")?.status).toBe("executed");
+
+    const revoked = await h.service.revokeAction({
+      actor: admin,
+      actionId: "act_1",
+      reason: "undo",
+    });
+    expect(revoked.status).toBe("revoked");
+  });
+
+  it("keeps the approval eyes when a revocation receipt is recorded", async () => {
+    const h = harness();
+    const eyes = [{ userId: admin.userId, role: "admin" as const }];
+    h.store.actions.set(
+      "act_1",
+      actionRecord({
+        actionType: "assign_case",
+        targetType: "case",
+        targetId: "case_1",
+        riskLevel: "low",
+        reversibility: "reversible",
+        status: "executed",
+        approvedBy: admin.userId,
+        approvals: eyes,
+        result: { approvals: eyes },
+      }),
+    );
+    const revoked = await h.service.revokeAction({
+      actor: admin,
+      actionId: "act_1",
+      reason: "wrong assignee",
+    });
+    expect(revoked.result?.approvals).toEqual(eyes);
+    expect(revoked.result?.compensationActionId).toBe("act_comp");
+  });
 });
 
 describe("dispatchPending", () => {
@@ -1006,7 +1162,11 @@ describe("executeApproved", () => {
         status: "approved",
         approvedBy: admin.userId,
         payload: { holdId: "hold_2" },
-        payloadHash: payloadHash(ACTION_PAYLOAD),
+        payloadHash: approvalHash({
+          targetType: "wallet_hold",
+          targetId: "hold_1",
+          payload: ACTION_PAYLOAD,
+        }),
       }),
     );
     const result = await h.service.executeApproved();
@@ -1014,6 +1174,52 @@ describe("executeApproved", () => {
     expect(h.executed).toHaveLength(0);
     expect(h.store.actions.get("act_1")?.status).toBe("superseded");
     expect(h.store.actions.get("act_1")?.error).toBe("PAYLOAD_CHANGED");
+  });
+
+  it("supersedes an action whose target changed after approval", async () => {
+    const h = harness();
+    h.store.actions.set(
+      "act_1",
+      actionRecord({
+        status: "approved",
+        approvedBy: admin.userId,
+        targetId: "hold_2",
+        payloadHash: approvalHash({
+          targetType: "wallet_hold",
+          targetId: "hold_1",
+          payload: ACTION_PAYLOAD,
+        }),
+      }),
+    );
+    const result = await h.service.executeApproved();
+    expect(result.executed).toBe(0);
+    expect(h.executed).toHaveLength(0);
+    expect(h.store.actions.get("act_1")?.status).toBe("superseded");
+  });
+
+  it("keeps the approval eyes when the execution receipt is recorded", async () => {
+    const h = harness();
+    const eyes = [
+      { userId: admin.userId, role: "admin" as const },
+      { userId: admin2.userId, role: "admin" as const },
+    ];
+    const proposer = { type: "agent", id: "system:risk-agent" };
+    h.store.actions.set(
+      "act_1",
+      actionRecord({
+        status: "approved",
+        approvedBy: admin2.userId,
+        approvals: eyes,
+        result: { approvals: eyes, proposer },
+      }),
+    );
+    const result = await h.service.executeApproved();
+    expect(result.executed).toBe(1);
+    const stored = h.store.actions.get("act_1");
+    expect(stored?.status).toBe("executed");
+    expect(stored?.result).toMatchObject({ ok: true, executedAt: NOW.toISOString() });
+    expect(stored?.result?.approvals).toEqual(eyes);
+    expect(stored?.result?.proposer).toEqual(proposer);
   });
 });
 
@@ -1170,7 +1376,11 @@ describe("proposeAction", () => {
     expect(first.action.approvalRequired).toBe(true);
     expect(first.action.expiresAt.getTime()).toBeGreaterThan(first.action.createdAt.getTime());
     expect(first.action.payloadHash).toBe(
-      payloadHash({ note: "evidence reviewed", holdId: "hold_1" }),
+      approvalHash({
+        targetType: "case",
+        targetId: "case_1",
+        payload: { note: "evidence reviewed", holdId: "hold_1" },
+      }),
     );
     expect(Object.keys(first.action.payload)).toEqual(["holdId", "note"]);
 
@@ -1189,6 +1399,25 @@ describe("proposeAction", () => {
     expect(changedPayload.created).toBe(true);
     expect(changedPayload.action.id).not.toBe(first.action.id);
     expect(h.store.actions.size).toBe(2);
+  });
+
+  it("binds the proposal idempotency key to the target", async () => {
+    const h = harness();
+    const run = await runningRun(h);
+    const base = {
+      runId: run.id,
+      actionType: "add_note" as const,
+      targetType: "case" as const,
+      payload: { note: "same payload" },
+      rationale: "same rationale",
+    };
+    const first = await h.service.proposeAction({ ...base, targetId: "case_1" });
+    const replay = await h.service.proposeAction({ ...base, targetId: "case_1" });
+    const otherTarget = await h.service.proposeAction({ ...base, targetId: "case_2" });
+    expect(replay.action.id).toBe(first.action.id);
+    expect(replay.created).toBe(false);
+    expect(otherTarget.created).toBe(true);
+    expect(otherTarget.action.id).not.toBe(first.action.id);
   });
 
   it("fails closed on a disabled switch, a high-risk action and a tier mismatch", async () => {

@@ -9,10 +9,15 @@ import {
   eventSubjectKey,
   formatMinorAmount,
   groupEventsBySubject,
+  initialRiskFeedState,
   normalizeIsoInstant,
+  parseRiskControlEvent,
   parseWholeNumber,
   relativeTimeCount,
   relativeTimeLabelKey,
+  RISK_FEED_MAX_EVENTS,
+  riskFeedReducer,
+  riskFeedStatus,
   severityRank,
   sortNextActions,
   tabMessageKey,
@@ -265,17 +270,112 @@ describe("risk-control formatting and form mapping", () => {
   });
 });
 
-// --- SSE route helpers ----------------------------------------------------
-// The route keeps the heavy oRPC composition behind a request-time import, so
-// only `server-only` and the RBAC entry point need a mock to load its pure
-// helpers and the stream loop in a plain `bun test` process.
+// --- Live feed model ------------------------------------------------------
+// There is no React hook-render harness in this suite (bun:test only, no DOM
+// or testing library), so pause/resume/resync and the polling fallback status
+// are covered through the pure reducer and the status projection that the
+// `useLiveFeed` orchestration composes.
+
+describe("risk-control live feed reducer", () => {
+  test("accepts each seq once and drops repeated or older events", () => {
+    let state = initialRiskFeedState();
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 5 }) });
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 5 }) });
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 4 }) });
+    expect(state.events.map((event) => event.seq)).toEqual([5]);
+    expect(state.lastSeq).toBe(5);
+    expect(state.lastEventId).toBe(5);
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 6 }) });
+    expect(state.events.map((event) => event.seq)).toEqual([5, 6]);
+  });
+
+  test("caps the event window and the pause buffer", () => {
+    let state = initialRiskFeedState();
+    for (let seq = 0; seq < RISK_FEED_MAX_EVENTS + 5; seq += 1) {
+      state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq }) });
+    }
+    expect(state.events).toHaveLength(RISK_FEED_MAX_EVENTS);
+    expect(state.events[0]?.seq).toBe(5);
+    expect(state.events.at(-1)?.seq).toBe(RISK_FEED_MAX_EVENTS + 4);
+
+    let paused = riskFeedReducer(initialRiskFeedState(), { type: "pause" });
+    for (let seq = 0; seq < RISK_FEED_MAX_EVENTS + 3; seq += 1) {
+      paused = riskFeedReducer(paused, { type: "event", event: controlEvent({ seq }) });
+    }
+    expect(paused.events).toHaveLength(0);
+    expect(paused.buffer).toHaveLength(RISK_FEED_MAX_EVENTS);
+  });
+
+  test("pause buffers without dropping and resume flushes in order", () => {
+    let state = initialRiskFeedState(7);
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 8 }) });
+    state = riskFeedReducer(state, { type: "pause" });
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 9 }) });
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 10 }) });
+    expect(state.events.map((event) => event.seq)).toEqual([8]);
+    expect(state.buffer.map((event) => event.seq)).toEqual([9, 10]);
+    expect(state.lastEventId).toBe(10);
+    state = riskFeedReducer(state, { type: "resume" });
+    expect(state.events.map((event) => event.seq)).toEqual([8, 9, 10]);
+    expect(state.buffer).toHaveLength(0);
+    expect(state.paused).toBe(false);
+  });
+
+  test("resync drops the window and cursor but keeps the resync count", () => {
+    let state = initialRiskFeedState(3);
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 4 }) });
+    state = riskFeedReducer(state, { type: "pause" });
+    state = riskFeedReducer(state, { type: "event", event: controlEvent({ seq: 5 }) });
+    state = riskFeedReducer(state, { type: "resync" });
+    expect(state.events).toHaveLength(0);
+    expect(state.buffer).toHaveLength(0);
+    expect(state.lastEventId).toBeNull();
+    expect(state.lastSeq).toBe(-1);
+    expect(state.paused).toBe(false);
+    expect(state.resyncCount).toBe(1);
+  });
+});
+
+describe("risk-control live feed wire parser", () => {
+  test("accepts the redacted DTO and rejects malformed frames", () => {
+    const valid = controlEvent({ seq: 12 });
+    expect(parseRiskControlEvent(JSON.stringify(valid))?.seq).toBe(12);
+    expect(parseRiskControlEvent("not-json")).toBeNull();
+    expect(parseRiskControlEvent("[]")).toBeNull();
+    expect(parseRiskControlEvent(JSON.stringify({ ...valid, seq: -1 }))).toBeNull();
+    expect(parseRiskControlEvent(JSON.stringify({ ...valid, seq: 1.5 }))).toBeNull();
+    expect(parseRiskControlEvent(JSON.stringify({ ...valid, id: "" }))).toBeNull();
+    expect(parseRiskControlEvent(JSON.stringify({ ...valid, severity: "debug" }))).toBeNull();
+    expect(parseRiskControlEvent(JSON.stringify({ ...valid, title: undefined }))).toBeNull();
+  });
+});
+
+describe("risk-control live feed status", () => {
+  test("projects transport, pause and error into one badge status", () => {
+    const base = {
+      enabled: true,
+      paused: false,
+      polling: false,
+      pollingError: false,
+      connected: true,
+    };
+    expect(riskFeedStatus(base)).toBe("live");
+    expect(riskFeedStatus({ ...base, connected: false })).toBe("connecting");
+    expect(riskFeedStatus({ ...base, polling: true })).toBe("polling");
+    expect(riskFeedStatus({ ...base, polling: true, pollingError: true })).toBe("offline");
+    expect(riskFeedStatus({ ...base, paused: true })).toBe("paused");
+    expect(riskFeedStatus({ ...base, enabled: false })).toBe("offline");
+  });
+});
+
+// --- SSE helpers ----------------------------------------------------------
+// The pure helpers and the stream loop live beside the route (`stream.ts`),
+// not in the route module, because a Next route file may only export handlers
+// and route config. Only `server-only` needs a mock in a plain `bun test`.
 
 mock.module("server-only", () => ({}));
-mock.module("@repo/services/safety", () => ({
-  hasSafetyPermission: () => true,
-}));
 
-const route = await import("../src/app/api/risk/stream/route");
+const route = await import("../src/app/api/risk/stream/stream");
 
 afterAll(() => {
   mock.restore();

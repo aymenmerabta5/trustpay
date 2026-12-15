@@ -246,6 +246,11 @@ export const riskAgentStepDtoSchema = z.object({
 
 // --- Actions and approvals ------------------------------------------------
 
+export const riskApproverDtoSchema = z.object({
+  userId: z.string(),
+  role: z.enum(["analyst", "admin", "superAdmin"]),
+});
+
 export const riskAgentActionDtoSchema = z.object({
   id: z.uuid(),
   runId: z.uuid().nullable(),
@@ -259,6 +264,11 @@ export const riskAgentActionDtoSchema = z.object({
   reversibility: riskActionReversibilitySchema,
   status: riskActionStatusSchema,
   approvalRequired: z.boolean(),
+  /** Every distinct human eye collected so far (the service record field). */
+  approvals: z.array(riskApproverDtoSchema),
+  /** Who proposed the action; an agent proposal never counts as an approval eye. */
+  proposerType: z.enum(["agent", "human"]),
+  proposerId: z.string().nullable(),
   approvedBy: z.string().nullable(),
   approvedAt: z.iso.datetime().nullable(),
   deniedBy: z.string().nullable(),
@@ -318,13 +328,17 @@ export const listControlEventsInputSchema = z.object({
   limit: z.number().int().min(1).max(100),
 });
 
+/**
+ * One bounded, newest-first page. The control service port has no keyset
+ * cursor, so the page contract returns `nextCursor: null` instead of accepting
+ * a cursor it cannot honor.
+ */
 export const listAgentRunsInputSchema = z.object({
   tier: riskAgentTierSchema.optional(),
   status: riskAgentRunStatusSchema.optional(),
   subjectType: riskAgentSubjectTypeSchema.optional(),
   subjectId: idInputSchema.optional(),
   limit: z.number().int().min(1).max(100),
-  cursor: z.string().trim().min(1).max(512).optional(),
 });
 
 export const agentRunIdInputSchema = z.object({ runId: z.uuid() });
@@ -334,18 +348,15 @@ export const cancelAgentRunInputSchema = z.object({
   reason: z.string().trim().min(1).max(2000),
 });
 
-/** Manual Tier 2 request; a material case change gets a new address. */
-export const requestTier2InputSchema = z
-  .object({
-    queueId: idInputSchema,
-    caseKey: z.string().trim().min(1).max(128).optional(),
-    caseVersion: z.string().trim().min(1).max(128).optional(),
-    queueVersion: z.string().trim().min(1).max(128).optional(),
-    reason: z.string().trim().max(2000).optional(),
-  })
-  .refine((value) => (value.caseKey === undefined) === (value.caseVersion === undefined), {
-    message: "caseKey and caseVersion must be provided together",
-  });
+/**
+ * Manual Tier 2 request. The queue/case snapshot versions and the case status
+ * are derived server-side from the persisted rows; callers cannot supply them.
+ */
+export const requestTier2InputSchema = z.object({
+  queueId: idInputSchema,
+  caseKey: z.string().trim().min(1).max(128).optional(),
+  reason: z.string().trim().max(2000).optional(),
+});
 
 export const riskSweepEntityTypeSchema = z.enum(["device", "merchant", "beneficiary", "payer"]);
 
@@ -368,10 +379,10 @@ export const startTier3SweepInputSchema = z
     path: ["windowEnd"],
   });
 
+/** One bounded page; see `listAgentRunsInputSchema` for the missing cursor. */
 export const listApprovalsInputSchema = z.object({
   status: riskActionStatusSchema.optional(),
   limit: z.number().int().min(1).max(100),
-  cursor: z.string().trim().min(1).max(512).optional(),
 });
 
 /** Reason is required for medium+ risk by the service; optional at the schema. */

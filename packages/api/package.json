@@ -9,6 +9,7 @@
     "./notifications": "./src/notifications/index.ts",
     "./openapi": "./src/openapi.ts",
     "./retrieval": "./src/retrieval/index.ts",
+    "./risk/agent-tools": "./src/risk/agent-tools/index.ts",
     "./workers/storage/cleanup": "./src/workers/storage/cleanup.ts"
   },
   "scripts": {
