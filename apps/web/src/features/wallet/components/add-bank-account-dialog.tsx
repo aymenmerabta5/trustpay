@@ -31,7 +31,8 @@ export function AddBankAccountDialog({
   form,
   error,
 }: AddBankAccountDialogProps): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("bank");
+  const tMoney = useTranslations("money");
   const currencyOptions = SIMULATED_CURRENCIES.map((currency) => ({
     label: currency,
     value: currency,
@@ -41,12 +42,12 @@ export function AddBankAccountDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("bank.addTitle")}</DialogTitle>
-          <DialogDescription>{t("bank.addDescription")}</DialogDescription>
+          <DialogTitle>{t("addTitle")}</DialogTitle>
+          <DialogDescription>{t("addDescription")}</DialogDescription>
         </DialogHeader>
         {error ? (
           <Alert variant="destructive">
-            <AlertTitle>{t("money.errorTitle")}</AlertTitle>
+            <AlertTitle>{tMoney("errorTitle")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
@@ -54,15 +55,13 @@ export function AddBankAccountDialog({
           <Form form={form} className="flex flex-col gap-4">
             <FieldGroup>
               <form.AppField name="label">
-                {(field) => (
-                  <field.TextField label={t("bank.labelLabel")} required maxLength={120} />
-                )}
+                {(field) => <field.TextField label={t("labelLabel")} required maxLength={120} />}
               </form.AppField>
               <form.AppField name="accountNumberMasked">
                 {(field) => (
                   <field.TextField
-                    label={t("bank.accountNumberLabel")}
-                    placeholder={t("bank.accountNumberPlaceholder")}
+                    label={t("accountNumberLabel")}
+                    placeholder={t("accountNumberPlaceholder")}
                     required
                     maxLength={64}
                     dir="ltr"
@@ -71,15 +70,15 @@ export function AddBankAccountDialog({
               </form.AppField>
               <form.AppField name="currency">
                 {(field) => (
-                  <field.SelectField label={t("money.currencyLabel")} options={currencyOptions} />
+                  <field.SelectField label={tMoney("currencyLabel")} options={currencyOptions} />
                 )}
               </form.AppField>
             </FieldGroup>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {t("money.cancel")}
+                {tMoney("cancel")}
               </Button>
-              <form.SubmitButton pendingLabel={t("bank.add")}>{t("bank.add")}</form.SubmitButton>
+              <form.SubmitButton pendingLabel={t("add")}>{t("add")}</form.SubmitButton>
             </DialogFooter>
           </Form>
         </form.AppForm>

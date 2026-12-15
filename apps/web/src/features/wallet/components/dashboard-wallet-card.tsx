@@ -9,27 +9,27 @@ import { formatWalletAmount } from "../model";
 import type { WalletSummaryModel } from "../use-wallet-summary";
 
 export function DashboardWalletCardView(model: WalletSummaryModel): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("dashboard");
   const locale = useLocale();
 
   return (
     <Card>
       <CardHeader className="flex-row items-start justify-between">
         <div className="flex flex-col gap-1.5">
-          <CardTitle as="h2">{t("dashboard.title")}</CardTitle>
-          <CardDescription>{t("dashboard.description")}</CardDescription>
+          <CardTitle as="h2">{t("title")}</CardTitle>
+          <CardDescription>{t("description")}</CardDescription>
         </div>
         <Link href="/wallet" className={buttonVariants({ size: "sm", variant: "outline" })}>
-          {t("dashboard.openWallet")}
+          {t("openWallet")}
         </Link>
       </CardHeader>
       <CardContent>
         {model.loading ? (
           <Skeleton className="h-16 w-full" aria-busy="true" />
         ) : model.loadError || !model.summary ? (
-          <p className="text-sm text-muted-foreground">{t("dashboard.unavailable")}</p>
+          <p className="text-sm text-muted-foreground">{t("unavailable")}</p>
         ) : model.summary.wallets.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("dashboard.empty")}</p>
+          <p className="text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
           <dl className="grid gap-3 sm:grid-cols-3">
             {model.summary.wallets.map((wallet) => (
@@ -39,8 +39,7 @@ export function DashboardWalletCardView(model: WalletSummaryModel): React.JSX.El
                   {formatWalletAmount(wallet.availableMinor, wallet.currency, locale)}
                 </dd>
                 <dd className="text-xs text-muted-foreground">
-                  {t("dashboard.held")}{" "}
-                  {formatWalletAmount(wallet.heldMinor, wallet.currency, locale)}
+                  {t("held")} {formatWalletAmount(wallet.heldMinor, wallet.currency, locale)}
                 </dd>
               </div>
             ))}

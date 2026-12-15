@@ -10,15 +10,14 @@ import { HistoryRow } from "./history-row";
 import { TransactionsFilters } from "./transactions-filters";
 
 export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("transactions");
+  const tWallet = useTranslations("wallet");
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{t("transactions.title")}</h1>
-        <p className="max-w-[65ch] text-sm leading-6 text-muted-foreground">
-          {t("transactions.description")}
-        </p>
+        <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="max-w-[65ch] text-sm leading-6 text-muted-foreground">{t("description")}</p>
       </header>
 
       <TransactionsFilters {...model} />
@@ -28,13 +27,13 @@ export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Eleme
           <AlertTitle>{model.loadError}</AlertTitle>
           <AlertDescription>
             <Button type="button" size="sm" variant="outline" onClick={model.refresh}>
-              {t("wallet.retry")}
+              {tWallet("retry")}
             </Button>
           </AlertDescription>
         </Alert>
       ) : null}
 
-      <section aria-label={t("transactions.title")} aria-busy={model.refreshing}>
+      <section aria-label={t("title")} aria-busy={model.refreshing}>
         {model.loading && model.items.length === 0 ? (
           <div className="flex flex-col gap-3">
             <Skeleton className="h-16 w-full" />
@@ -45,8 +44,8 @@ export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Eleme
           model.loadError ? null : (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle>{t("transactions.empty")}</EmptyTitle>
-                <EmptyDescription>{t("transactions.emptyDescription")}</EmptyDescription>
+                <EmptyTitle>{t("empty")}</EmptyTitle>
+                <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           )
@@ -65,7 +64,7 @@ export function TransactionsWorkspace(model: TransactionsModel): React.JSX.Eleme
                   disabled={model.fetchingMore}
                   onClick={model.loadMore}
                 >
-                  {model.fetchingMore ? t("transactions.loadingMore") : t("transactions.loadMore")}
+                  {model.fetchingMore ? t("loadingMore") : t("loadMore")}
                 </Button>
               </div>
             ) : null}

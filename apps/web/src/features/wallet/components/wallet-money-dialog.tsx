@@ -42,13 +42,13 @@ export function WalletMoneyDialog({
   pending,
   error,
 }: WalletMoneyDialogProps): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("money");
   const currencyOptions = SIMULATED_CURRENCIES.map((currency) => ({
     label: currency,
     value: currency,
   }));
   const bankFieldOptions = [
-    { label: t("money.defaultBank"), value: "" },
+    { label: t("defaultBank"), value: "" },
     ...bankOptions.map((account) => ({
       label: `${account.label} (${account.accountNumberMasked})`,
       value: account.id,
@@ -64,7 +64,7 @@ export function WalletMoneyDialog({
         </DialogHeader>
         {error ? (
           <Alert variant="destructive">
-            <AlertTitle>{t("money.errorTitle")}</AlertTitle>
+            <AlertTitle>{t("errorTitle")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
@@ -74,8 +74,8 @@ export function WalletMoneyDialog({
               <form.AppField name="amount">
                 {(field) => (
                   <field.TextField
-                    label={t("money.amountLabel")}
-                    placeholder={t("money.amountPlaceholder")}
+                    label={t("amountLabel")}
+                    placeholder={t("amountPlaceholder")}
                     inputMode="decimal"
                     required
                   />
@@ -83,24 +83,21 @@ export function WalletMoneyDialog({
               </form.AppField>
               <form.AppField name="currency">
                 {(field) => (
-                  <field.SelectField label={t("money.currencyLabel")} options={currencyOptions} />
+                  <field.SelectField label={t("currencyLabel")} options={currencyOptions} />
                 )}
               </form.AppField>
               <form.AppField name="bankAccountId">
                 {(field) => (
-                  <field.SelectField
-                    label={t("money.bankAccountLabel")}
-                    options={bankFieldOptions}
-                  />
+                  <field.SelectField label={t("bankAccountLabel")} options={bankFieldOptions} />
                 )}
               </form.AppField>
             </FieldGroup>
             {bankOptions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("money.noBankAccount")}</p>
+              <p className="text-sm text-muted-foreground">{t("noBankAccount")}</p>
             ) : null}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {t("money.cancel")}
+                {t("cancel")}
               </Button>
               <form.SubmitButton pendingLabel={submitLabel}>{submitLabel}</form.SubmitButton>
             </DialogFooter>

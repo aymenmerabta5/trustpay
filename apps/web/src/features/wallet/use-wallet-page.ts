@@ -48,7 +48,7 @@ const ERROR_KEYS: Record<string, string> = {
 };
 
 export function useWalletPage() {
-  const t = useTranslations("wallet");
+  const t = useTranslations("errors");
   const invalidate = useInvalidateWalletQueries();
   const summaryQuery = useWalletSummary();
   const bankQuery = useBankAccounts();
@@ -95,7 +95,7 @@ export function useWalletPage() {
       },
       onError: (error) => {
         const key = ERROR_KEYS[walletErrorCode(error)];
-        setFormError(key ? t(key as never) : t("errors.generic"));
+        setFormError(key ? t(key as never) : t("generic"));
       },
     },
   );
@@ -103,7 +103,7 @@ export function useWalletPage() {
   function submitMoney(kind: "topup" | "withdrawal", values: MoneyFormValues) {
     const amountMinor = parseWalletAmountMinor(values.amount, values.currency);
     if (amountMinor === null) {
-      setFormError(t("errors.invalidAmount"));
+      setFormError(t("invalidAmount"));
       return;
     }
     void mutation.run({
@@ -131,7 +131,7 @@ export function useWalletPage() {
     } satisfies BankFormValues,
     onSubmit: async ({ value }) => {
       if (!value.label.trim() || value.accountNumberMasked.trim().length < 4) {
-        setFormError(t("errors.invalidBankAccount"));
+        setFormError(t("invalidBankAccount"));
         return;
       }
       void mutation.run({

@@ -29,7 +29,8 @@ test.describe("C1 QR detector", () => {
   test("a mid-value ordinary payment is challenged instead of approved", async ({ page }) => {
     await openFraudTab(page, "QR detector");
     await page.getByRole("button", { name: "Ordinary payment", exact: true }).click();
-    await page.getByLabel("Amount (DZD)").fill("2500");
+    // 5,000 DZD: the amount-aware cost layer prefers a step-up over approval.
+    await page.getByLabel("Amount (DZD)").fill("5000");
     await submitScorer(page);
 
     const decision = await readDecision(page);

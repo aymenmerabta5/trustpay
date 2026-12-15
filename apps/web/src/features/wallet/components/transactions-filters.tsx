@@ -15,25 +15,25 @@ import { HISTORY_KINDS, SIMULATED_CURRENCIES } from "../model";
 import type { TransactionsModel } from "../use-transactions";
 
 export function TransactionsFilters(model: TransactionsModel): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("transactions");
   const kindOptions = [
-    { value: "all", label: t("transactions.allKinds") },
+    { value: "all", label: t("allKinds") },
     ...HISTORY_KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}` as never) })),
   ];
   const currencyOptions = [
-    { value: "all", label: t("transactions.allCurrencies") },
+    { value: "all", label: t("allCurrencies") },
     ...SIMULATED_CURRENCIES.map((currency) => ({ value: currency, label: currency })),
   ];
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">{t("transactions.filters")}</CardTitle>
+        <CardTitle as="h2">{t("filters")}</CardTitle>
       </CardHeader>
       <CardContent>
         <FieldGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field>
-            <FieldLabel htmlFor="tx-kind">{t("transactions.kindLabel")}</FieldLabel>
+            <FieldLabel htmlFor="tx-kind">{t("kindLabel")}</FieldLabel>
             <Select
               items={kindOptions}
               value={model.kind || "all"}
@@ -52,7 +52,7 @@ export function TransactionsFilters(model: TransactionsModel): React.JSX.Element
             </Select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="tx-currency">{t("transactions.currencyLabel")}</FieldLabel>
+            <FieldLabel htmlFor="tx-currency">{t("currencyLabel")}</FieldLabel>
             <Select
               items={currencyOptions}
               value={model.currency || "all"}
@@ -71,7 +71,7 @@ export function TransactionsFilters(model: TransactionsModel): React.JSX.Element
             </Select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="tx-from">{t("transactions.fromLabel")}</FieldLabel>
+            <FieldLabel htmlFor="tx-from">{t("fromLabel")}</FieldLabel>
             <Input
               id="tx-from"
               type="date"
@@ -80,7 +80,7 @@ export function TransactionsFilters(model: TransactionsModel): React.JSX.Element
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="tx-to">{t("transactions.toLabel")}</FieldLabel>
+            <FieldLabel htmlFor="tx-to">{t("toLabel")}</FieldLabel>
             <Input
               id="tx-to"
               type="date"

@@ -22,7 +22,7 @@ export function SendWorkspace({ ws }: { ws: SendTransferWorkspace }): React.JSX.
 
       {ws.flow.displayedError ? (
         <Alert variant="destructive">
-          <AlertTitle>{t("errors.generic")}</AlertTitle>
+          <AlertTitle>{t("errors.title")}</AlertTitle>
           <AlertDescription>{ws.flow.displayedError}</AlertDescription>
         </Alert>
       ) : null}

@@ -25,6 +25,15 @@ const ERROR_KEYS: Record<string, string> = {
   TRANSFER_INVALID_AMOUNT: "invalidAmount",
 };
 
+/**
+ * Errors that leave the transfer resumable with the same idempotency key
+ * (the row is pending, not failed): a step-up challenge or a risk hold.
+ * Every other machine-coded rejection failed the attempt, so the key is
+ * rotated to let the user retry after correcting the form. Ambiguous
+ * (code-less) failures keep the key so a retry can never double-send.
+ */
+const RESUMABLE_SEND_ERRORS = new Set(["TRANSFER_CHALLENGE_REQUIRED", "TRANSFER_PAYMENT_HELD"]);
+
 type SendAction =
   | { kind: "send"; stepUpCompleted?: boolean }
   | { kind: "cancel-transfer"; transferId: string }
@@ -96,6 +105,15 @@ export function useSendTransfer() {
           setChallengeOpen(false);
           setResult(outcome.transfer);
           setStep("done");
+        }
+      },
+      onError: (error, _action, isCurrent) => {
+        if (!isCurrent()) return;
+        const code = machineErrorCode(error);
+        // A failed attempt keeps its key on the server, so a corrected retry
+        // would replay the old error. Rotate only for definitive rejections.
+        if (code && !RESUMABLE_SEND_ERRORS.has(code)) {
+          idempotencyKeyRef.current = newIdempotencyKey("web-send");
         }
       },
     },

@@ -97,6 +97,22 @@ export function machineErrorCode(error: unknown): string | null {
   return typeof code === "string" ? code : null;
 }
 
+const TRANSFER_ERROR_KEYS: Record<string, string> = {
+  TRANSFER_SELF_TRANSFER: "selfTransfer",
+  TRANSFER_RECIPIENT_NOT_FOUND: "recipientNotFound",
+  TRANSFER_RECIPIENT_BLOCKED: "recipientBlocked",
+  TRANSFER_INSUFFICIENT_FUNDS: "insufficientFunds",
+  TRANSFER_RISK_BLOCKED: "riskBlocked",
+  TRANSFER_CHALLENGE_REQUIRED: "challengeRequired",
+  TRANSFER_PAYMENT_HELD: "paymentHeld",
+  TRANSFER_INVALID_AMOUNT: "invalidAmount",
+};
+
+/** Message key for a machine error code, or null when it has no specific copy. */
+export function transferErrorKey(code: string | null): string | null {
+  return code ? (TRANSFER_ERROR_KEYS[code] ?? null) : null;
+}
+
 /** Typed view contracts consumed by focused components (pure types). */
 export interface SendFormValues {
   recipientIdentifier: string;

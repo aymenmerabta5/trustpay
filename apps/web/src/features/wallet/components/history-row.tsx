@@ -6,9 +6,9 @@ import { formatWalletAmount, formatWalletDate } from "../model";
 import type { HistoryEntry } from "../queries";
 
 export function HistoryRow({ entry }: { entry: HistoryEntry }): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("kinds");
   const locale = useLocale();
-  const kindKey = `kinds.${entry.kind}` as "kinds.topup";
+  const kindKey = entry.kind as "topup";
   return (
     <li>
       <Link

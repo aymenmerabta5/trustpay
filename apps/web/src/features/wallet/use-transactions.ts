@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useHistory, type HistoryFilters } from "./queries";
 
 export function useTransactions() {
-  const t = useTranslations("wallet");
+  const t = useTranslations("transactions");
   const [kind, setKind] = React.useState("");
   const [currency, setCurrency] = React.useState("");
   const [from, setFrom] = React.useState("");
@@ -39,7 +39,7 @@ export function useTransactions() {
     loading: history.isPending,
     fetchingMore: history.isFetchingNextPage,
     refreshing: history.isFetching && !history.isFetchingNextPage,
-    loadError: history.error ? t("transactions.unavailable") : null,
+    loadError: history.error ? t("unavailable") : null,
     hasNextPage: history.hasNextPage ?? false,
     loadMore: () => {
       void history.fetchNextPage();

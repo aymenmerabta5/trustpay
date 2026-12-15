@@ -14,17 +14,16 @@ export function BalanceCard({ balance }: { balance: WalletBalance }): React.JSX.
         <CardTitle as="h2" className="text-base">
           {balance.currency}
         </CardTitle>
-        <CardDescription>{t("wallet.available")}</CardDescription>
+        <CardDescription>{t("available")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-1">
         <p className="text-2xl font-semibold tracking-tight">
           {formatWalletAmount(balance.availableMinor, balance.currency, locale)}
         </p>
         <p className="text-sm text-muted-foreground">
-          {t("wallet.balance")}:{" "}
-          {formatWalletAmount(balance.balanceMinor, balance.currency, locale)}
+          {t("balance")}: {formatWalletAmount(balance.balanceMinor, balance.currency, locale)}
           {" · "}
-          {t("wallet.held")}: {formatWalletAmount(balance.heldMinor, balance.currency, locale)}
+          {t("held")}: {formatWalletAmount(balance.heldMinor, balance.currency, locale)}
         </p>
       </CardContent>
     </Card>

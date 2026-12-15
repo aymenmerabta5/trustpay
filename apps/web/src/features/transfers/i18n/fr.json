@@ -82,6 +82,7 @@
       "unavailable": "Impossible de charger cette demande d'argent."
     },
     "errors": {
+      "title": "Paiement non envoyé",
       "generic": "Une erreur s'est produite. Veuillez réessayer.",
       "selfTransfer": "Vous ne pouvez pas vous envoyer de l'argent à vous-même.",
       "recipientNotFound": "Destinataire introuvable.",

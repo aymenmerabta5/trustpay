@@ -16,20 +16,20 @@ import { WalletMoneyDialog } from "./wallet-money-dialog";
 
 export function WalletWorkspace(model: WalletPageModel): React.JSX.Element {
   const t = useTranslations("wallet");
+  const tTopup = useTranslations("topup");
+  const tWithdraw = useTranslations("withdraw");
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{t("wallet.title")}</h1>
-        <p className="max-w-[65ch] text-sm leading-6 text-muted-foreground">
-          {t("wallet.description")}
-        </p>
+        <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="max-w-[65ch] text-sm leading-6 text-muted-foreground">{t("description")}</p>
       </header>
 
       {model.loadError ? (
         <Alert variant="destructive">
-          <AlertTitle>{t("wallet.unavailable")}</AlertTitle>
+          <AlertTitle>{t("unavailable")}</AlertTitle>
           <AlertDescription className="flex flex-col items-start gap-3">
-            <span>{t("wallet.unavailableDescription")}</span>
+            <span>{t("unavailableDescription")}</span>
             <Button
               type="button"
               size="sm"
@@ -37,7 +37,7 @@ export function WalletWorkspace(model: WalletPageModel): React.JSX.Element {
               disabled={model.refreshing}
               onClick={model.refresh}
             >
-              {t("wallet.retry")}
+              {t("retry")}
             </Button>
           </AlertDescription>
         </Alert>
@@ -45,18 +45,18 @@ export function WalletWorkspace(model: WalletPageModel): React.JSX.Element {
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => model.dialogs.setTopupOpen(true)}>
-          {t("wallet.topup")}
+          {t("topup")}
         </Button>
         <Button
           type="button"
           variant="outline"
           onClick={() => model.dialogs.setWithdrawalOpen(true)}
         >
-          {t("wallet.withdraw")}
+          {t("withdraw")}
         </Button>
       </div>
 
-      <section aria-label={t("wallet.balances")} aria-busy={model.loading}>
+      <section aria-label={t("balances")} aria-busy={model.loading}>
         {model.loading && !model.summary ? (
           <div className="grid gap-4 sm:grid-cols-3">
             <Skeleton className="h-32 w-full" />
@@ -72,8 +72,8 @@ export function WalletWorkspace(model: WalletPageModel): React.JSX.Element {
         ) : model.loadError ? null : (
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>{t("wallet.noWallets")}</EmptyTitle>
-              <EmptyDescription>{t("wallet.noWalletsDescription")}</EmptyDescription>
+              <EmptyTitle>{t("noWallets")}</EmptyTitle>
+              <EmptyDescription>{t("noWalletsDescription")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         )}
@@ -91,15 +91,15 @@ export function WalletWorkspace(model: WalletPageModel): React.JSX.Element {
 
       <Card>
         <CardHeader>
-          <CardTitle as="h2">{t("wallet.recentActivity")}</CardTitle>
-          <CardDescription>{t("wallet.recentActivityDescription")}</CardDescription>
+          <CardTitle as="h2">{t("recentActivity")}</CardTitle>
+          <CardDescription>{t("recentActivityDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           {model.recentEntries.length === 0 ? (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle>{t("wallet.noActivity")}</EmptyTitle>
-                <EmptyDescription>{t("wallet.noActivityDescription")}</EmptyDescription>
+                <EmptyTitle>{t("noActivity")}</EmptyTitle>
+                <EmptyDescription>{t("noActivityDescription")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
@@ -115,9 +115,9 @@ export function WalletWorkspace(model: WalletPageModel): React.JSX.Element {
       <WalletMoneyDialog
         open={model.dialogs.topupOpen}
         onOpenChange={model.dialogs.setTopupOpen}
-        title={t("topup.title")}
-        description={t("topup.description")}
-        submitLabel={t("topup.submit")}
+        title={tTopup("title")}
+        description={tTopup("description")}
+        submitLabel={tTopup("submit")}
         form={model.forms.topupForm}
         bankOptions={model.money.topupBankOptions}
         pending={model.pending}
@@ -126,9 +126,9 @@ export function WalletWorkspace(model: WalletPageModel): React.JSX.Element {
       <WalletMoneyDialog
         open={model.dialogs.withdrawalOpen}
         onOpenChange={model.dialogs.setWithdrawalOpen}
-        title={t("withdraw.title")}
-        description={t("withdraw.description")}
-        submitLabel={t("withdraw.submit")}
+        title={tWithdraw("title")}
+        description={tWithdraw("description")}
+        submitLabel={tWithdraw("submit")}
         form={model.forms.withdrawalForm}
         bankOptions={model.money.withdrawalBankOptions}
         pending={model.pending}

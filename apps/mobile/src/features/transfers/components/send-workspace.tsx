@@ -36,7 +36,7 @@ export function SendWorkspace({
 
         {flow.displayedError ? (
           <Alert variant="destructive" accessibilityRole="alert">
-            <AlertTitle>{t("errors.generic")}</AlertTitle>
+            <AlertTitle>{t("errors.title")}</AlertTitle>
             <AlertDescription>{flow.displayedError}</AlertDescription>
           </Alert>
         ) : null}

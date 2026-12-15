@@ -20,24 +20,24 @@ export function BankAccountsCard({
   onAdd,
   onRemove,
 }: BankAccountsCardProps): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("bank");
   return (
     <Card>
       <CardHeader className="flex-row items-start justify-between">
         <div className="flex flex-col gap-1.5">
-          <CardTitle as="h2">{t("bank.title")}</CardTitle>
-          <CardDescription>{t("bank.description")}</CardDescription>
+          <CardTitle as="h2">{t("title")}</CardTitle>
+          <CardDescription>{t("description")}</CardDescription>
         </div>
         <Button type="button" size="sm" variant="outline" onClick={onAdd}>
-          {t("bank.add")}
+          {t("add")}
         </Button>
       </CardHeader>
       <CardContent>
         {accounts.length === 0 ? (
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>{t("bank.empty")}</EmptyTitle>
-              <EmptyDescription>{t("bank.emptyDescription")}</EmptyDescription>
+              <EmptyTitle>{t("empty")}</EmptyTitle>
+              <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
@@ -50,9 +50,7 @@ export function BankAccountsCard({
                 <div className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2 font-medium">
                     <span className="truncate">{account.label}</span>
-                    {account.isDefault ? (
-                      <Badge variant="secondary">{t("bank.default")}</Badge>
-                    ) : null}
+                    {account.isDefault ? <Badge variant="secondary">{t("default")}</Badge> : null}
                   </span>
                   <span className="text-sm text-muted-foreground" dir="ltr">
                     {account.accountNumberMasked} · {account.currency}
@@ -65,7 +63,7 @@ export function BankAccountsCard({
                   disabled={pending}
                   onClick={() => onRemove(account.id)}
                 >
-                  {t("bank.remove")}
+                  {t("remove")}
                 </Button>
               </li>
             ))}

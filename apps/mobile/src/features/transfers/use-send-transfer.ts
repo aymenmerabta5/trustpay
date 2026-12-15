@@ -11,20 +11,11 @@ import {
   machineErrorCode,
   newIdempotencyKey,
   parseAmountToMinor,
+  transferErrorKey,
   type TransferItem,
 } from "./models";
 import { useInvalidateTransfers, useTransferHistory } from "./queries";
-
-const ERROR_KEYS: Record<string, string> = {
-  TRANSFER_SELF_TRANSFER: "selfTransfer",
-  TRANSFER_RECIPIENT_NOT_FOUND: "recipientNotFound",
-  TRANSFER_RECIPIENT_BLOCKED: "recipientBlocked",
-  TRANSFER_INSUFFICIENT_FUNDS: "insufficientFunds",
-  TRANSFER_RISK_BLOCKED: "riskBlocked",
-  TRANSFER_CHALLENGE_REQUIRED: "challengeRequired",
-  TRANSFER_PAYMENT_HELD: "paymentHeld",
-  TRANSFER_INVALID_AMOUNT: "invalidAmount",
-};
+import { shouldRotateSendKey } from "./send-retry";
 
 type SendAction =
   | { kind: "send"; stepUpCompleted?: boolean }
@@ -103,13 +94,17 @@ export function useSendTransfer() {
       },
       onError: (error, _action, isCurrent) => {
         if (!isCurrent()) return;
-        if (machineErrorCode(error) !== "TRANSFER_CHALLENGE_REQUIRED") setChallengeOpen(false);
+        const code = machineErrorCode(error);
+        if (code !== "TRANSFER_CHALLENGE_REQUIRED") setChallengeOpen(false);
+        if (shouldRotateSendKey(code)) {
+          idempotencyKeyRef.current = newIdempotencyKey("mobile-send");
+        }
       },
     },
   );
 
   const errorCode = mutation.error ? machineErrorCode(mutation.error) : null;
-  const errorKey = errorCode ? ERROR_KEYS[errorCode] : undefined;
+  const errorKey = transferErrorKey(errorCode);
   const displayedError = amountInvalid
     ? t("errors.invalidAmount")
     : recipientInvalid

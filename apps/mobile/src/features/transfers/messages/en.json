@@ -91,6 +91,7 @@
       "retry": "Retry"
     },
     "errors": {
+      "title": "Payment not sent",
       "generic": "Something went wrong. Please try again.",
       "selfTransfer": "You cannot send money to yourself.",
       "recipientNotFound": "Recipient was not found.",

@@ -19,18 +19,20 @@ import { formatWalletAmount, formatWalletDate } from "../model";
 import type { TransactionDetailModel } from "../use-transaction-detail";
 
 export function TransactionDetailView(model: TransactionDetailModel): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("detail");
+  const tKinds = useTranslations("kinds");
+  const tWallet = useTranslations("wallet");
   const locale = useLocale();
   const detail = model.detail;
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-      <nav aria-label={t("detail.back")}>
+      <nav aria-label={t("back")}>
         <Link
           href="/transactions"
           className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {"←"} {t("detail.back")}
+          {"←"} {t("back")}
         </Link>
       </nav>
 
@@ -41,11 +43,11 @@ export function TransactionDetailView(model: TransactionDetailModel): React.JSX.
         </div>
       ) : model.loadError || !detail ? (
         <Alert variant="destructive">
-          <AlertTitle>{t("detail.unavailable")}</AlertTitle>
+          <AlertTitle>{t("unavailable")}</AlertTitle>
           <AlertDescription className="flex flex-col items-start gap-3">
-            <span>{t("detail.unavailableDescription")}</span>
+            <span>{t("unavailableDescription")}</span>
             <Button type="button" size="sm" variant="outline" onClick={model.refresh}>
-              {t("wallet.retry")}
+              {tWallet("retry")}
             </Button>
           </AlertDescription>
         </Alert>
@@ -53,8 +55,8 @@ export function TransactionDetailView(model: TransactionDetailModel): React.JSX.
         <Card>
           <CardHeader>
             <div className="flex flex-wrap items-center gap-2">
-              <CardTitle as="h1">{t(`kinds.${detail.kind}` as never)}</CardTitle>
-              <Badge variant="secondary">{t("detail.completed")}</Badge>
+              <CardTitle as="h1">{tKinds(detail.kind as never)}</CardTitle>
+              <Badge variant="secondary">{t("completed")}</Badge>
             </div>
             <CardDescription>
               {formatWalletDate(detail.createdAt, locale)}
@@ -65,18 +67,18 @@ export function TransactionDetailView(model: TransactionDetailModel): React.JSX.
           <CardContent className="flex flex-col gap-6">
             <dl className="grid gap-4 sm:grid-cols-3">
               <div>
-                <dt className="text-sm text-muted-foreground">{t("detail.yourAmount")}</dt>
+                <dt className="text-sm text-muted-foreground">{t("yourAmount")}</dt>
                 <dd className="text-xl font-semibold" dir="ltr">
                   {detail.ownAmountMinor >= 0 ? "+" : ""}
                   {formatWalletAmount(detail.ownAmountMinor, detail.currency, locale)}
                 </dd>
               </div>
               <div>
-                <dt className="text-sm text-muted-foreground">{t("detail.currency")}</dt>
+                <dt className="text-sm text-muted-foreground">{t("currency")}</dt>
                 <dd className="text-xl font-semibold">{detail.currency}</dd>
               </div>
               <div>
-                <dt className="text-sm text-muted-foreground">{t("detail.reference")}</dt>
+                <dt className="text-sm text-muted-foreground">{t("reference")}</dt>
                 <dd className="text-sm" dir="ltr">
                   {detail.referenceType ?? "—"}
                   {detail.referenceId ? ` · ${detail.referenceId}` : ""}
@@ -84,14 +86,14 @@ export function TransactionDetailView(model: TransactionDetailModel): React.JSX.
               </div>
             </dl>
             <div>
-              <h2 className="pb-2 text-base font-semibold">{t("detail.entries")}</h2>
+              <h2 className="pb-2 text-base font-semibold">{t("entries")}</h2>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t("detail.entryKind")}</TableHead>
-                    <TableHead>{t("detail.entryWallet")}</TableHead>
-                    <TableHead className="text-end">{t("detail.entryAmount")}</TableHead>
-                    <TableHead className="text-end">{t("detail.balanceAfter")}</TableHead>
+                    <TableHead>{t("entryKind")}</TableHead>
+                    <TableHead>{t("entryWallet")}</TableHead>
+                    <TableHead className="text-end">{t("entryAmount")}</TableHead>
+                    <TableHead className="text-end">{t("balanceAfter")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -104,7 +106,7 @@ export function TransactionDetailView(model: TransactionDetailModel): React.JSX.
                         </code>
                         {entry.isOwn ? (
                           <Badge variant="outline" className="ms-2">
-                            {t("detail.yours")}
+                            {t("yours")}
                           </Badge>
                         ) : null}
                       </TableCell>

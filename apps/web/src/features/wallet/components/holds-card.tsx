@@ -7,20 +7,20 @@ import { formatWalletAmount, formatWalletDate } from "../model";
 import type { WalletHold } from "../queries";
 
 export function HoldsCard({ holds }: { holds: WalletHold[] }): React.JSX.Element {
-  const t = useTranslations("wallet");
+  const t = useTranslations("holds");
   const locale = useLocale();
   return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">{t("holds.title")}</CardTitle>
-        <CardDescription>{t("holds.description")}</CardDescription>
+        <CardTitle as="h2">{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         {holds.length === 0 ? (
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>{t("holds.empty")}</EmptyTitle>
-              <EmptyDescription>{t("holds.emptyDescription")}</EmptyDescription>
+              <EmptyTitle>{t("empty")}</EmptyTitle>
+              <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
@@ -35,7 +35,7 @@ export function HoldsCard({ holds }: { holds: WalletHold[] }): React.JSX.Element
                   <span className="text-sm text-muted-foreground">
                     {formatWalletDate(hold.createdAt, locale)}
                     {hold.expiresAt
-                      ? ` · ${t("holds.expires")} ${formatWalletDate(hold.expiresAt, locale)}`
+                      ? ` · ${t("expires")} ${formatWalletDate(hold.expiresAt, locale)}`
                       : ""}
                   </span>
                 </div>
