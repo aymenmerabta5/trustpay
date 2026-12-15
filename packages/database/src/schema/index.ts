@@ -21,6 +21,7 @@ export * from "./risk";
 export * from "./risk-monitoring";
 export * from "./risk-cases";
 export * from "./risk-labels";
+export * from "./risk-agents";
 export * from "./disputes";
 export * from "./lab";
 export * from "./developer";

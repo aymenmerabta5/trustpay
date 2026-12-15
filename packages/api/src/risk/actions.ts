@@ -10,6 +10,7 @@ import {
   type AnalystQueueItem,
   type RiskActor,
 } from "@repo/services/risk";
+import { hasSafetyPermission, type SafetyPermission } from "@repo/services/safety";
 import { createServiceORPCError } from "../utils/service-error";
 import { rateLimitGenerous, rateLimitStandard, rateLimitStrict } from "../middleware/rate-limit";
 import type { RiskTransportContext } from "./context";
@@ -61,6 +62,30 @@ function requireAdminActor<TContext extends RiskTransportContext>(context: TCont
   const actor = actorOf(context);
   if (actor.role !== "admin" && actor.role !== "superAdmin") {
     throw new ORPCError("FORBIDDEN", { message: "Administrator role is required" });
+  }
+  return actor;
+}
+
+/** Optional user/session fields carried by the richer API context. */
+interface RiskUserContext {
+  user?: { role?: string | null } | null;
+}
+
+/**
+ * Least-privilege gate for the analyst-queue procedures: the same TrustPay
+ * safety matrix the safety service uses (analyst decides, auditor reads,
+ * supervisor assigns/overrides). The fraud service re-checks the permission.
+ */
+function requirePermissionActor<TContext extends RiskTransportContext>(
+  context: TContext,
+  permission: SafetyPermission,
+): RiskActor {
+  const actor = actorOf(context);
+  const role = (context as TContext & RiskUserContext).user?.role ?? actor.role;
+  if (!hasSafetyPermission(role, permission)) {
+    throw new ORPCError("FORBIDDEN", {
+      message: `The ${permission} permission is required`,
+    });
   }
   return actor;
 }
@@ -844,18 +869,22 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
       }
     >) =>
       await invokeRisk(async () => {
-        const page = await fraud.listQueue(requireAdminActor(context), input);
+        const page = await fraud.listQueue(requirePermissionActor(context, "queue:read"), input);
         return { items: page.items.map(queueDto), nextCursor: page.nextCursor };
       }),
 
     getAnalystQueueItem: async ({ context, input }: Call<TContext, { queueId: string }>) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.getQueueItem(requireAdminActor(context), input.queueId)),
+        queueDto(
+          await fraud.getQueueItem(requirePermissionActor(context, "queue:read"), input.queueId),
+        ),
       ),
 
     claimAnalystQueueItem: async ({ context, input }: Call<TContext, { queueId: string }>) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.claimQueueItem(requireAdminActor(context), input)),
+        queueDto(
+          await fraud.claimQueueItem(requirePermissionActor(context, "queue:decide"), input),
+        ),
       ),
 
     assignAnalystQueueItem: async ({
@@ -863,12 +892,16 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
       input,
     }: Call<TContext, { queueId: string; analystId: string }>) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.assignQueueItem(requireAdminActor(context), input)),
+        queueDto(
+          await fraud.assignQueueItem(requirePermissionActor(context, "queue:assign"), input),
+        ),
       ),
 
     releaseAnalystQueueItem: async ({ context, input }: Call<TContext, { queueId: string }>) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.releaseQueueItem(requireAdminActor(context), input)),
+        queueDto(
+          await fraud.releaseQueueItem(requirePermissionActor(context, "queue:decide"), input),
+        ),
       ),
 
     setAnalystDisposition: async ({
@@ -885,7 +918,9 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
       }
     >) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.setDisposition(requireAdminActor(context), input)),
+        queueDto(
+          await fraud.setDisposition(requirePermissionActor(context, "queue:decide"), input),
+        ),
       ),
 
     escalateAnalystQueueItem: async ({
@@ -893,7 +928,9 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
       input,
     }: Call<TContext, { queueId: string; reasonCodes?: string[]; notes?: string }>) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.escalateQueueItem(requireAdminActor(context), input)),
+        queueDto(
+          await fraud.escalateQueueItem(requirePermissionActor(context, "queue:decide"), input),
+        ),
       ),
 
     reopenAnalystQueueItem: async ({
@@ -901,7 +938,9 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
       input,
     }: Call<TContext, { queueId: string; notes?: string }>) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.reopenQueueItem(requireAdminActor(context), input)),
+        queueDto(
+          await fraud.reopenQueueItem(requirePermissionActor(context, "queue:decide"), input),
+        ),
       ),
 
     overrideAnalystDisposition: async ({
@@ -917,12 +956,16 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
       }
     >) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.overrideDisposition(requireAdminActor(context), input)),
+        queueDto(
+          await fraud.overrideDisposition(requirePermissionActor(context, "queue:override"), input),
+        ),
       ),
 
     expireAnalystQueueItem: async ({ context, input }: Call<TContext, { queueId: string }>) =>
       await invokeRisk(async () =>
-        queueDto(await fraud.expireQueueItem(requireAdminActor(context), input)),
+        queueDto(
+          await fraud.expireQueueItem(requirePermissionActor(context, "queue:override"), input),
+        ),
       ),
 
     listAnalystDecisions: async ({

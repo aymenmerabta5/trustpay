@@ -18,6 +18,7 @@ import {
 } from "@repo/database";
 import type { AuditPort } from "../ledger/ports";
 import type { RiskActor } from "../ledger/contracts";
+import type { SafetyPermission } from "../safety/rbac";
 import { RiskError } from "./errors";
 import {
   assessmentRates,
@@ -223,12 +224,62 @@ function requireAdmin(actor: RiskActor | null | undefined): RiskActor {
   return checked;
 }
 
-function requireSupervisor(actor: RiskActor | null | undefined): RiskActor {
+/**
+ * Queue permissions mirrored from `SAFETY_ROLE_MATRIX` in `../safety/rbac.ts`.
+ *
+ * The oRPC transport checks the permission first; the `requireQueue*` helpers
+ * below are defense-in-depth for callers that reach the service directly.
+ * `packages/services/tests/risk-queue-access.test.ts` compares both matrices
+ * so the accepted role sets cannot drift silently.
+ */
+export type QueuePermission = Extract<
+  SafetyPermission,
+  "queue:read" | "queue:decide" | "queue:assign" | "queue:override"
+>;
+
+export const QUEUE_ROLE_MATRIX = {
+  "queue:read": ["analyst", "auditor", "admin", "superAdmin"],
+  "queue:decide": ["analyst", "admin", "superAdmin"],
+  "queue:assign": ["admin", "superAdmin"],
+  "queue:override": ["admin", "superAdmin"],
+} as const satisfies Record<QueuePermission, readonly string[]>;
+
+export function queueRoleAllows(
+  role: string | null | undefined,
+  permission: QueuePermission,
+): boolean {
+  if (typeof role !== "string") return false;
+  const roles: readonly string[] = QUEUE_ROLE_MATRIX[permission];
+  return roles.includes(role);
+}
+
+function requireQueuePermission(
+  actor: RiskActor | null | undefined,
+  permission: QueuePermission,
+): RiskActor {
   const checked = requireActor(actor);
-  if (checked.role !== "superAdmin") {
-    throw new RiskError("RISK_FORBIDDEN", "Supervisor role is required");
+  if (!queueRoleAllows(checked.role, permission)) {
+    throw new RiskError("RISK_FORBIDDEN", "The operation is not permitted for this role", {
+      meta: { permission },
+    });
   }
   return checked;
+}
+
+function requireQueueReader(actor: RiskActor | null | undefined): RiskActor {
+  return requireQueuePermission(actor, "queue:read");
+}
+
+function requireQueueDecider(actor: RiskActor | null | undefined): RiskActor {
+  return requireQueuePermission(actor, "queue:decide");
+}
+
+function requireQueueAssigner(actor: RiskActor | null | undefined): RiskActor {
+  return requireQueuePermission(actor, "queue:assign");
+}
+
+function requireQueueOverrider(actor: RiskActor | null | undefined): RiskActor {
+  return requireQueuePermission(actor, "queue:override");
 }
 
 function isUuid(value: string): boolean {
@@ -1675,7 +1726,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         source?: string;
       } = {},
     ): Promise<{ items: AnalystQueueItem[]; nextCursor: string | null }> {
-      requireAdmin(actor);
+      requireQueueReader(actor);
       const limit = Math.min(Math.max(input.limit ?? QUEUE_PAGE_LIMIT, 1), 100);
       const conditions = [];
       if (input.status) {
@@ -1722,7 +1773,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
     },
 
     async getQueueItem(actor: RiskActor, queueId: string): Promise<AnalystQueueItem> {
-      requireAdmin(actor);
+      requireQueueReader(actor);
       if (!isUuid(queueId)) {
         throw new RiskError("RISK_QUEUE_NOT_FOUND", "Analyst queue item was not found");
       }
@@ -1746,20 +1797,20 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
     },
 
     async claimQueueItem(actor: RiskActor, input: { queueId: string }): Promise<AnalystQueueItem> {
-      const admin = requireAdmin(actor);
+      const decider = requireQueueDecider(actor);
       return await database.transaction(async (tx) => {
         const row = await loadQueueRow(tx, input.queueId, true);
         if (row.status !== "pending") {
           throw new RiskError("RISK_QUEUE_CONFLICT", "Only pending items can be claimed");
         }
-        if (row.assignedAnalystId && row.assignedAnalystId !== admin.userId) {
+        if (row.assignedAnalystId && row.assignedAnalystId !== decider.userId) {
           throw new RiskError("RISK_QUEUE_CONFLICT", "This item is assigned to another analyst");
         }
         const [updated] = await tx
           .update(analystQueue)
           .set({
             status: "in_review",
-            assignedAnalystId: admin.userId,
+            assignedAnalystId: decider.userId,
             assignedAt: now(),
             updatedAt: now(),
           })
@@ -1768,8 +1819,8 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         await appendDecision(tx, {
           queueId: row.id,
           txnId: row.txnId,
-          actorType: admin.role === "superAdmin" ? "supervisor" : "analyst",
-          actorId: admin.userId,
+          actorType: decider.role === "superAdmin" ? "supervisor" : "analyst",
+          actorId: decider.userId,
           action: "claim",
           fromStatus: row.status,
           toStatus: "in_review",
@@ -1778,7 +1829,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           scoreSnapshot: row.score,
         });
         await auditRecord({
-          actorUserId: admin.userId,
+          actorUserId: decider.userId,
           action: "fraud.queue_claimed",
           entityType: "analyst_queue",
           entityId: row.id,
@@ -1791,7 +1842,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       actor: RiskActor,
       input: { queueId: string; analystId: string },
     ): Promise<AnalystQueueItem> {
-      const supervisor = requireSupervisor(actor);
+      const assigner = requireQueueAssigner(actor);
       return await database.transaction(async (tx) => {
         const row = await loadQueueRow(tx, input.queueId, true);
         if (!OPEN_STATUSES.includes(row.status as (typeof OPEN_STATUSES)[number])) {
@@ -1818,7 +1869,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           queueId: row.id,
           txnId: row.txnId,
           actorType: "supervisor",
-          actorId: supervisor.userId,
+          actorId: assigner.userId,
           action: "assign",
           fromStatus: row.status,
           toStatus: row.status,
@@ -1835,13 +1886,13 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       actor: RiskActor,
       input: { queueId: string },
     ): Promise<AnalystQueueItem> {
-      const admin = requireAdmin(actor);
+      const decider = requireQueueDecider(actor);
       return await database.transaction(async (tx) => {
         const row = await loadQueueRow(tx, input.queueId, true);
         if (row.status !== "in_review") {
           throw new RiskError("RISK_QUEUE_CONFLICT", "Only in-review items can be released");
         }
-        if (row.assignedAnalystId !== admin.userId && admin.role !== "superAdmin") {
+        if (row.assignedAnalystId !== decider.userId && decider.role !== "superAdmin") {
           throw new RiskError("RISK_FORBIDDEN", "Only the assigned analyst can release this item");
         }
         const [updated] = await tx
@@ -1853,7 +1904,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           queueId: row.id,
           txnId: row.txnId,
           actorType: "analyst",
-          actorId: admin.userId,
+          actorId: decider.userId,
           action: "release",
           fromStatus: row.status,
           toStatus: "pending",
@@ -1876,7 +1927,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         simulated?: boolean;
       },
     ): Promise<AnalystQueueItem> {
-      const admin = requireAdmin(actor);
+      const decider = requireQueueDecider(actor);
       if (!DISPOSITIONS.includes(input.disposition)) {
         throw new RiskError("RISK_INVALID_INPUT", "disposition is invalid");
       }
@@ -1888,7 +1939,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         if (row.status !== "in_review") {
           throw new RiskError("RISK_QUEUE_CONFLICT", "Claim the item before deciding it");
         }
-        if (row.assignedAnalystId !== admin.userId && admin.role !== "superAdmin") {
+        if (row.assignedAnalystId !== decider.userId && decider.role !== "superAdmin") {
           throw new RiskError("RISK_FORBIDDEN", "Only the assigned analyst can decide this item");
         }
         if (simulated && row.environment === "production") {
@@ -1905,7 +1956,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
             status,
             disposition: input.disposition,
             dispositionSource: simulated ? "simulated" : "analyst",
-            analystId: simulated ? null : admin.userId,
+            analystId: simulated ? null : decider.userId,
             dispositionReasonCodes: reasonCodes,
             decidedAt,
             finalLabel,
@@ -1919,10 +1970,10 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           txnId: row.txnId,
           actorType: simulated
             ? "simulator"
-            : admin.role === "superAdmin"
+            : decider.role === "superAdmin"
               ? "supervisor"
               : "analyst",
-          actorId: simulated ? `simulator:${admin.userId}` : admin.userId,
+          actorId: simulated ? `simulator:${decider.userId}` : decider.userId,
           action: "set_disposition",
           fromStatus: row.status,
           toStatus: status,
@@ -1933,7 +1984,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           scoreSnapshot: row.score,
         });
         await auditRecord({
-          actorUserId: admin.userId,
+          actorUserId: decider.userId,
           action: "fraud.disposition_set",
           entityType: "analyst_queue",
           entityId: row.id,
@@ -1947,7 +1998,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       actor: RiskActor,
       input: { queueId: string; reasonCodes?: string[]; notes?: string },
     ): Promise<AnalystQueueItem> {
-      const admin = requireAdmin(actor);
+      const decider = requireQueueDecider(actor);
       const reasonCodes = normalizeReasonCodes(input.reasonCodes);
       const notes = normalizeNotes(input.notes);
       return await database.transaction(async (tx) => {
@@ -1955,7 +2006,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         if (!OPEN_STATUSES.includes(row.status as (typeof OPEN_STATUSES)[number])) {
           throw new RiskError("RISK_QUEUE_CONFLICT", "Only open items can be escalated");
         }
-        if (row.assignedAnalystId !== admin.userId && admin.role !== "superAdmin") {
+        if (row.assignedAnalystId !== decider.userId && decider.role !== "superAdmin") {
           throw new RiskError("RISK_FORBIDDEN", "Only the assigned analyst can escalate this item");
         }
         const decidedAt = now();
@@ -1965,7 +2016,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
             status: "escalated",
             disposition: "escalated",
             dispositionSource: "analyst",
-            analystId: admin.userId,
+            analystId: decider.userId,
             dispositionReasonCodes: reasonCodes,
             decidedAt,
             finalLabel: null,
@@ -1977,8 +2028,8 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         await appendDecision(tx, {
           queueId: row.id,
           txnId: row.txnId,
-          actorType: admin.role === "superAdmin" ? "supervisor" : "analyst",
-          actorId: admin.userId,
+          actorType: decider.role === "superAdmin" ? "supervisor" : "analyst",
+          actorId: decider.userId,
           action: "escalate",
           fromStatus: row.status,
           toStatus: "escalated",
@@ -1996,14 +2047,14 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       actor: RiskActor,
       input: { queueId: string; notes?: string },
     ): Promise<AnalystQueueItem> {
-      const admin = requireAdmin(actor);
+      const decider = requireQueueDecider(actor);
       const notes = normalizeNotes(input.notes);
       return await database.transaction(async (tx) => {
         const row = await loadQueueRow(tx, input.queueId, true);
         if (row.status !== "decided" && row.status !== "escalated" && row.status !== "expired") {
           throw new RiskError("RISK_QUEUE_CONFLICT", "Only closed items can be reopened");
         }
-        if (row.analystId && row.analystId !== admin.userId && admin.role !== "superAdmin") {
+        if (row.analystId && row.analystId !== decider.userId && decider.role !== "superAdmin") {
           throw new RiskError(
             "RISK_FORBIDDEN",
             "Only a supervisor can reopen another analyst's item",
@@ -2036,7 +2087,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
             dispositionReasonCodes: null,
             decidedAt: null,
             finalLabel: null,
-            assignedAnalystId: admin.userId,
+            assignedAnalystId: decider.userId,
             assignedAt: now(),
             notes: notes ?? row.notes,
             updatedAt: now(),
@@ -2046,8 +2097,8 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         await appendDecision(tx, {
           queueId: row.id,
           txnId: row.txnId,
-          actorType: admin.role === "superAdmin" ? "supervisor" : "analyst",
-          actorId: admin.userId,
+          actorType: decider.role === "superAdmin" ? "supervisor" : "analyst",
+          actorId: decider.userId,
           action: "reopen",
           fromStatus: row.status,
           toStatus: "in_review",
@@ -2069,7 +2120,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         notes?: string;
       },
     ): Promise<AnalystQueueItem> {
-      const supervisor = requireSupervisor(actor);
+      const supervisor = requireQueueOverrider(actor);
       if (!DISPOSITIONS.includes(input.disposition)) {
         throw new RiskError("RISK_INVALID_INPUT", "disposition is invalid");
       }
@@ -2154,7 +2205,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       actor: RiskActor,
       input: { queueId: string; notes?: string },
     ): Promise<AnalystQueueItem> {
-      const admin = requireAdmin(actor);
+      const overrider = requireQueueOverrider(actor);
       return await database.transaction(async (tx) => {
         const row = await loadQueueRow(tx, input.queueId, true);
         if (row.status !== "pending" && row.status !== "in_review") {
@@ -2169,7 +2220,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           queueId: row.id,
           txnId: row.txnId,
           actorType: "analyst",
-          actorId: admin.userId,
+          actorId: overrider.userId,
           action: "expire",
           fromStatus: row.status,
           toStatus: "expired",
