@@ -39,6 +39,7 @@ bun run install:verified   # committed clone; fresh --no-install output uses ins
 bun run db:generate        # after schema changes
 bun run db:migrate         # or: bun run db:push for a quick local database
 bun run dev                # web (and mobile tooling) dev servers
+bun run dev:web            # web + agent harness only (Node/Turbopack dev server)
 ```
 
 Quality gates: `bun run typecheck`, `bun run lint:all`,

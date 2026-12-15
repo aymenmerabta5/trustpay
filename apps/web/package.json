@@ -3,7 +3,7 @@
   "version": "0.1.1",
   "scripts": {
     "dev": "bun scripts/start-development.mjs",
-    "dev:web": "bun --preload @react-pdf/renderer ./node_modules/next/dist/bin/next dev --webpack",
+    "dev:web": "node ./node_modules/next/dist/bin/next dev",
     "harness:dev": "node ../../scripts/harness-dev.mjs",
     "build": "bun --preload @react-pdf/renderer ./node_modules/next/dist/bin/next build --webpack",
     "start": "bun --preload @react-pdf/renderer ./node_modules/next/dist/bin/next start",

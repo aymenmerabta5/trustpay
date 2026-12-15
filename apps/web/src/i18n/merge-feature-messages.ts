@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,9 +16,11 @@ import { fileURLToPath } from "node:url";
  *
  * Discovery is filesystem-based (`features/<feature>/i18n/<locale>.json`),
  * which works for the self-hosted Bun/Next runtime where the source tree is
- * present. Nothing is cached, so a new fragment is picked up on the next
- * request in dev. `apps/web/scripts/merge-messages.ts` validates the same
- * fragments and locale key parity outside a request.
+ * present. Parsed fragments and the merged catalog are memoized and keyed by
+ * the fragment file signature (mtime + size), so an edited fragment is still
+ * picked up on the next request in dev while steady-state requests skip the
+ * synchronous reads, JSON parsing and deep merge. `apps/web/scripts/merge-messages.ts`
+ * validates the same fragments and locale key parity outside a request.
  */
 
 export type MessageCatalog = Record<string, unknown>;
@@ -28,6 +30,8 @@ export interface FeatureFragmentFile {
   locale: string;
   path: string;
   catalog: MessageCatalog;
+  /** `mtimeMs:size` marker used to invalidate memoized fragments. */
+  signature: string;
 }
 
 function isPlainObject(value: unknown): value is MessageCatalog {
@@ -85,8 +89,30 @@ export function findFeatureFragmentFiles(
   return [...files].sort();
 }
 
+interface CachedFragment {
+  signature: string;
+  catalog: MessageCatalog;
+}
+
+const fragmentCache = new Map<string, CachedFragment>();
+
+function fragmentSignature(path: string): string {
+  const stats = statSync(path);
+  return `${stats.mtimeMs}:${stats.size}`;
+}
+
 function parseFragmentFile(path: string, locale: string): FeatureFragmentFile {
   const feature = path.split(/[\\/]/).at(-3) ?? "unknown";
+  let signature = "";
+  try {
+    signature = fragmentSignature(path);
+    const cached = fragmentCache.get(path);
+    if (cached?.signature === signature) {
+      return { feature, locale, path, catalog: cached.catalog, signature };
+    }
+  } catch {
+    // Fall through to the read below so the usual contextual error is reported.
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
@@ -102,7 +128,8 @@ function parseFragmentFile(path: string, locale: string): FeatureFragmentFile {
       `Invalid i18n fragment for locale "${locale}" at ${path}: expected a JSON object at the top level.`,
     );
   }
-  return { feature, locale, path, catalog: parsed };
+  if (signature) fragmentCache.set(path, { signature, catalog: parsed });
+  return { feature, locale, path, catalog: parsed, signature };
 }
 
 /** Read and parse every feature fragment for `locale`, in merge order. */
@@ -114,14 +141,33 @@ export function loadFeatureFragments(
   return files.map((path) => parseFragmentFile(path, locale));
 }
 
+interface CachedMergedCatalog {
+  base: MessageCatalog;
+  signature: string;
+  merged: MessageCatalog;
+}
+
+const mergedCatalogCache = new Map<string, CachedMergedCatalog>();
+
 /** Deep-merge all feature fragments for `locale` onto the base catalog. */
 export function mergeCatalogWithFeatureFragments<T extends MessageCatalog>(
   base: T,
   locale: string,
 ): T {
+  const fragments = loadFeatureFragments(locale);
+  if (fragments.length === 0) return base;
+  const signature = fragments.map((fragment) => `${fragment.path}:${fragment.signature}`).join("|");
+  const cached = mergedCatalogCache.get(locale);
+  // Reuse only while the base catalog module is the same object. In dev, a
+  // recompiled `messages/<locale>.json` produces a new object and forces a
+  // fresh merge; a fragment edit changes its mtime/size signature.
+  if (cached && cached.base === base && cached.signature === signature) {
+    return cached.merged as T;
+  }
   let merged: MessageCatalog = base;
-  for (const fragment of loadFeatureFragments(locale)) {
+  for (const fragment of fragments) {
     merged = deepMergeMessages(merged, fragment.catalog);
   }
+  mergedCatalogCache.set(locale, { base, signature, merged });
   return merged as T;
 }

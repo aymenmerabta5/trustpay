@@ -19,6 +19,7 @@
     "db:migrate": "turbo run db:migrate",
     "db:push": "turbo run db:push",
     "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=web",
     "doctor:fix": "bunx --bun ghostinit@0.1.1 doctor --fix",
     "format": "turbo run format",
     "format:check": "turbo run format:check",
