@@ -41,17 +41,32 @@ reachable.
 
 Legend: yes = granted; no = denied.
 
-| Permission       | user | viewer | analyst | auditor | admin | superAdmin |
-| ---------------- | :--: | :----: | :-----: | :-----: | :---: | :--------: |
-| `safety:self`    | yes  |   no   |   yes   |   yes   |  yes  |    yes     |
-| `safety:report`  | yes  |   no   |   yes   |   yes   |  yes  |    yes     |
-| `safety:freeze`  | yes  |   no   |   yes   |   yes   |  yes  |    yes     |
-| `queue:read`     |  no  |   no   |   yes   |   yes   |  yes  |    yes     |
-| `queue:decide`   |  no  |   no   |   yes   |   no    |  yes  |    yes     |
-| `queue:assign`   |  no  |   no   |   no    |   no    |  yes  |    yes     |
-| `queue:override` |  no  |   no   |   no    |   no    |  yes  |    yes     |
-| `audit:read`     |  no  |   no   |   no    |   yes   |  yes  |    yes     |
-| `retention:run`  |  no  |   no   |   no    |   no    |  yes  |    yes     |
+| Permission            | user | viewer | analyst | auditor | admin | superAdmin |
+| --------------------- | :--: | :----: | :-----: | :-----: | :---: | :--------: |
+| `safety:self`         | yes  |   no   |   yes   |   yes   |  yes  |    yes     |
+| `safety:report`       | yes  |   no   |   yes   |   yes   |  yes  |    yes     |
+| `safety:freeze`       | yes  |   no   |   yes   |   yes   |  yes  |    yes     |
+| `queue:read`          |  no  |   no   |   yes   |   yes   |  yes  |    yes     |
+| `queue:decide`        |  no  |   no   |   yes   |   no    |  yes  |    yes     |
+| `queue:assign`        |  no  |   no   |   no    |   no    |  yes  |    yes     |
+| `queue:override`      |  no  |   no   |   no    |   no    |  yes  |    yes     |
+| `audit:read`          |  no  |   no   |   no    |   yes   |  yes  |    yes     |
+| `retention:run`       |  no  |   no   |   no    |   no    |  yes  |    yes     |
+| `agent:read`          |  no  |   no   |   yes   |   yes   |  yes  |    yes     |
+| `agent:run`           |  no  |   no   |   yes   |   no    |  yes  |    yes     |
+| `agent:control`       |  no  |   no   |   no    |   no    |  yes  |    yes     |
+| `action:approve`      |  no  |   no   |   yes   |   no    |  yes  |    yes     |
+| `action:revoke`       |  no  |   no   |   yes   |   no    |  yes  |    yes     |
+| `control:kill-switch` |  no  |   no   |   no    |   no    |  yes  |    yes     |
+
+The `agent:*`, `action:*` and `control:*` rows are control-plane permissions for
+Mission Control. The matrix grants the permission; the action registry still
+narrows what a role may do with it. In particular, analyst `action:approve` and
+`action:revoke` apply only to low/medium-risk actions, with four-eyes where the
+approval policy requires it. The analyst-facing `/risk` route and analyst-capable
+queue decide transport are tracked separately
+([`../RISK-TIERS-0-3-CONTROL-PLANE.md`](../RISK-TIERS-0-3-CONTROL-PLANE.md) §11.2);
+this matrix does not fix those gaps.
 
 Raw identifiers are not a permission. No role receives them from the case
 projection; see the redaction table below.
@@ -81,5 +96,7 @@ projection; see the redaction table below.
 ## Tests
 
 `packages/services/tests/safety-rbac.test.ts` asserts each role's grants and
-denials, including that an auditor can never decide and an analyst can never
-assign, override, audit or run retention.
+denials, including that an auditor can never decide, run agents, approve, revoke
+or control; an analyst can never assign, override, audit, run retention or
+control the kill switch; and only administrators receive every control-plane
+permission.

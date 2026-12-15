@@ -29,6 +29,14 @@ export type TrustpayShellRoute =
   | "adminMetrics"
   | "adminAudit";
 
+/**
+ * Staff Mission Control route (plan §4.2). It is intentionally absent from the
+ * navigation arrays below: `/risk` is guarded by `agent:read` (analyst,
+ * auditor, admin, superAdmin) and this pure route model has no role filtering,
+ * so a visible link would advertise a staff-only destination to customers.
+ */
+export const RISK_CONTROL_ROUTE = "/risk" as const;
+
 export type TrustpayNavLabel =
   | "wallet"
   | "send"

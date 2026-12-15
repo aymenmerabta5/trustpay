@@ -19,13 +19,25 @@ import {
   planSecondaryReviewSample,
   refreshMaturedLabels,
 } from "@repo/services/risk";
+import { isRiskAgentError } from "@repo/services/risk/agents";
 import { createRetentionService } from "@repo/services/safety";
+import { createRiskControlServiceForRequest } from "../../composition/risk-agents";
 
 /**
  * The drift and retention jobs run without an HTTP request, so they use a
  * dedicated system principal. It is a job identity, never a customer session.
  */
 const SYSTEM_JOB_ACTOR = { userId: "system:jobs", role: "superAdmin" } as const;
+
+/**
+ * Risk-control jobs act on the Mission Control ledger, not on behalf of a
+ * person: this is a job identity, never a customer or browser session.
+ */
+const SYSTEM_RISK_JOB_ACTOR = { userId: "system:jobs", role: "superAdmin" } as const;
+
+/** Batch size for the risk-control jobs, bounded so one run cannot fan out. */
+const DEFAULT_RISK_JOB_LIMIT = 20;
+const MAX_RISK_JOB_LIMIT = 100;
 
 export interface JobHandlerContext {
   runId: string;
@@ -39,6 +51,13 @@ export type JobHandler = (context: JobHandlerContext) => Promise<unknown>;
 /** Optional bounded integer from a job payload; anything else is ignored. */
 function payloadInteger(value: unknown): number | undefined {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : undefined;
+}
+
+/** Positive batch size from a payload: default 20, never above 100. */
+function riskJobLimit(value: unknown): number {
+  const limit = payloadInteger(value);
+  if (limit === undefined || limit === 0) return DEFAULT_RISK_JOB_LIMIT;
+  return Math.min(limit, MAX_RISK_JOB_LIMIT);
 }
 
 /** Add application handlers here. Missing handlers fail the run; they never report success. */
@@ -178,6 +197,44 @@ export const jobHandlers = {
       ...(minConfirmations === undefined ? {} : { minConfirmations }),
       ...(maxAgeDays === undefined ? {} : { maxAgeDays }),
     });
+  },
+  // Risk control plane: dispatch queued agent turns and execute approved
+  // actions. Both service methods are idempotent (outbox idempotency keys and
+  // the one-time action claim), so a worker retry never double-dispatches or
+  // double-executes.
+  trustpay_risk_agent_dispatch: async ({ payload, signal }: JobHandlerContext) => {
+    if (signal.aborted) throw new Error("Job execution was cancelled");
+    return await createRiskControlServiceForRequest().dispatchPending({
+      limit: riskJobLimit(payload.limit),
+    });
+  },
+  trustpay_risk_action_execute: async ({ payload, signal }: JobHandlerContext) => {
+    if (signal.aborted) throw new Error("Job execution was cancelled");
+    return await createRiskControlServiceForRequest().executeApproved({
+      limit: riskJobLimit(payload.limit),
+    });
+  },
+  // Daily budget reset is a compare-and-set, not a blind write: a version
+  // conflict is reported and left to the next scheduled run. Switches are
+  // deliberately not touched here.
+  trustpay_risk_budget_reset: async ({ signal }: JobHandlerContext) => {
+    if (signal.aborted) throw new Error("Job execution was cancelled");
+    const service = createRiskControlServiceForRequest();
+    const state = await service.getState({ actor: SYSTEM_RISK_JOB_ACTOR });
+    try {
+      const updated = await service.updateState({
+        actor: SYSTEM_RISK_JOB_ACTOR,
+        expectedVersion: state.version,
+        patch: { spentTodayMinor: 0 },
+        reason: "scheduled daily budget reset",
+      });
+      return { reset: true, version: updated.version, spentTodayMinor: updated.spentTodayMinor };
+    } catch (error) {
+      if (isRiskAgentError(error) && error.code === "RISK_ACTION_STALE") {
+        return { reset: false, reason: "version_conflict" };
+      }
+      throw error;
+    }
   },
 } satisfies Readonly<Record<string, JobHandler>>;
 

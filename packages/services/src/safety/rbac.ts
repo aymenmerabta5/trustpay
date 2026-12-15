@@ -19,6 +19,12 @@ export const SAFETY_PERMISSIONS = [
   "queue:override",
   "audit:read",
   "retention:run",
+  "agent:read",
+  "agent:run",
+  "agent:control",
+  "action:approve",
+  "action:revoke",
+  "control:kill-switch",
 ] as const;
 
 export type SafetyPermission = (typeof SAFETY_PERMISSIONS)[number];
@@ -33,12 +39,17 @@ const ANALYST_PERMISSIONS: readonly SafetyPermission[] = [
   ...CUSTOMER_PERMISSIONS,
   "queue:read",
   "queue:decide",
+  "agent:read",
+  "agent:run",
+  "action:approve",
+  "action:revoke",
 ];
 
 const AUDITOR_PERMISSIONS: readonly SafetyPermission[] = [
   ...CUSTOMER_PERMISSIONS,
   "queue:read",
   "audit:read",
+  "agent:read",
 ];
 
 const ADMIN_PERMISSIONS: readonly SafetyPermission[] = [
@@ -47,6 +58,8 @@ const ADMIN_PERMISSIONS: readonly SafetyPermission[] = [
   "queue:override",
   "audit:read",
   "retention:run",
+  "agent:control",
+  "control:kill-switch",
 ];
 
 /**

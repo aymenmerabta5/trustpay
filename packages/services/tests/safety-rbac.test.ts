@@ -4,10 +4,26 @@ import {
   hasSafetyPermission,
   requireSafetyPermission,
   safetyPermissionsForRole,
+  type SafetyPermission,
 } from "../src/safety/rbac";
 import { isSafetyError } from "../src/safety/errors";
 
+const CONTROL_PLANE_PERMISSIONS = [
+  "agent:read",
+  "agent:run",
+  "agent:control",
+  "action:approve",
+  "action:revoke",
+  "control:kill-switch",
+] as const satisfies readonly SafetyPermission[];
+
 describe("safety permission matrix", () => {
+  it("declares every control-plane permission", () => {
+    for (const permission of CONTROL_PLANE_PERMISSIONS) {
+      expect(SAFETY_PERMISSIONS).toContain(permission);
+    }
+  });
+
   it("gives customers only self-service protections", () => {
     expect(safetyPermissionsForRole("user").sort()).toEqual(
       ["safety:freeze", "safety:report", "safety:self"].sort(),
@@ -15,6 +31,9 @@ describe("safety permission matrix", () => {
     expect(hasSafetyPermission("user", "queue:read")).toBe(false);
     expect(hasSafetyPermission("user", "retention:run")).toBe(false);
     expect(hasSafetyPermission("user", "audit:read")).toBe(false);
+    for (const permission of CONTROL_PLANE_PERMISSIONS) {
+      expect(hasSafetyPermission("user", permission)).toBe(false);
+    }
   });
 
   it("lets an analyst read and decide cases but not assign, override or audit", () => {
@@ -26,11 +45,33 @@ describe("safety permission matrix", () => {
     expect(hasSafetyPermission("analyst", "retention:run")).toBe(false);
   });
 
+  it("lets an analyst read and run agents, approve and revoke actions, but not control them", () => {
+    expect(hasSafetyPermission("analyst", "agent:read")).toBe(true);
+    expect(hasSafetyPermission("analyst", "agent:run")).toBe(true);
+    expect(hasSafetyPermission("analyst", "action:approve")).toBe(true);
+    expect(hasSafetyPermission("analyst", "action:revoke")).toBe(true);
+    expect(hasSafetyPermission("analyst", "agent:control")).toBe(false);
+    expect(hasSafetyPermission("analyst", "control:kill-switch")).toBe(false);
+  });
+
   it("lets an auditor read cases and audit data but never decide", () => {
     expect(hasSafetyPermission("auditor", "queue:read")).toBe(true);
     expect(hasSafetyPermission("auditor", "audit:read")).toBe(true);
     expect(hasSafetyPermission("auditor", "queue:decide")).toBe(false);
     expect(hasSafetyPermission("auditor", "retention:run")).toBe(false);
+  });
+
+  it("lets an auditor read agent activity but never run, approve, revoke or control", () => {
+    expect(hasSafetyPermission("auditor", "agent:read")).toBe(true);
+    for (const permission of [
+      "agent:run",
+      "agent:control",
+      "action:approve",
+      "action:revoke",
+      "control:kill-switch",
+    ] as const) {
+      expect(hasSafetyPermission("auditor", permission)).toBe(false);
+    }
   });
 
   it("reserves assignment, override and retention for administrators", () => {
@@ -43,9 +84,21 @@ describe("safety permission matrix", () => {
     expect(safetyPermissionsForRole("superAdmin")).toEqual(SAFETY_PERMISSIONS);
   });
 
+  it("gives administrators every control-plane permission", () => {
+    for (const role of ["admin", "superAdmin"]) {
+      for (const permission of CONTROL_PLANE_PERMISSIONS) {
+        expect(hasSafetyPermission(role, permission)).toBe(true);
+      }
+    }
+    expect(safetyPermissionsForRole("superAdmin")).toEqual(SAFETY_PERMISSIONS);
+  });
+
   it("denies unknown and viewer roles", () => {
     for (const role of ["viewer", "mystery", "", null, undefined] as const) {
       expect(safetyPermissionsForRole(role)).toEqual([]);
+    }
+    for (const permission of CONTROL_PLANE_PERMISSIONS) {
+      expect(hasSafetyPermission("viewer", permission)).toBe(false);
     }
   });
 

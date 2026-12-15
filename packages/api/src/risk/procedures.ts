@@ -1,6 +1,7 @@
 import { implement } from "@orpc/server";
 import { createRiskActions } from "./actions";
 import { riskContract } from "./contract";
+import { createRiskControlProcedures } from "./control";
 import type { RiskTransportContext } from "./context";
 
 export function createRiskProcedures<TContext extends RiskTransportContext>() {
@@ -74,6 +75,7 @@ export function createRiskProcedures<TContext extends RiskTransportContext>() {
     verifyRiskAuditChains: implementer.verifyRiskAuditChains.handler(actions.verifyRiskAuditChains),
     setRuleKillSwitch: implementer.setRuleKillSwitch.handler(actions.setRuleKillSwitch),
     promoteRule: implementer.promoteRule.handler(actions.promoteRule),
+    control: createRiskControlProcedures<TContext>(),
   };
 }
 

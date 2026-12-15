@@ -86,6 +86,7 @@ import {
   promoteRuleInputSchema,
   promoteRuleOutputSchema,
 } from "./schemas";
+import { riskControlContract } from "./control";
 
 const riskContractErrors = {
   UNAUTHORIZED: { message: "Authentication is required" },
@@ -342,4 +343,6 @@ export const riskContract = {
     .errors(riskContractErrors)
     .input(promoteRuleInputSchema)
     .output(promoteRuleOutputSchema),
+  // Mission Control: runs, approvals, live feed and kill-switch state.
+  control: riskControlContract,
 };

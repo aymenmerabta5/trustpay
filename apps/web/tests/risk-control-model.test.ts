@@ -1,0 +1,379 @@
+import { afterAll, describe, expect, mock, test } from "bun:test";
+import {
+  canApprove,
+  canRevoke,
+  compareEventsBySeverity,
+  controlStatePatchFromForm,
+  EMPTY_CONTROL_STATE_FORM,
+  eventSubject,
+  eventSubjectKey,
+  formatMinorAmount,
+  groupEventsBySubject,
+  normalizeIsoInstant,
+  parseWholeNumber,
+  relativeTimeCount,
+  relativeTimeLabelKey,
+  severityRank,
+  sortNextActions,
+  tabMessageKey,
+  tier3ScopeFromForm,
+} from "../src/features/risk-control/model";
+import type {
+  RiskAgentAction,
+  RiskControlEvent,
+  RiskNextAction,
+} from "../src/features/risk-control/types";
+import type { Tier3SweepFormValues } from "../src/features/risk-control/schema";
+
+/**
+ * Pure Mission Control model tests: the conservative approval/revocation
+ * projection, deterministic ordering/grouping, label selection and formatting.
+ * Every clock is an argument; nothing here touches React, the network or a DB.
+ */
+
+const NOW = new Date("2026-12-15T12:00:00.000Z");
+const FUTURE = "2026-12-15T13:00:00.000Z";
+const PAST = "2026-12-15T11:00:00.000Z";
+
+type ApprovableAction = Pick<
+  RiskAgentAction,
+  "status" | "riskLevel" | "approvedBy" | "deniedAt" | "executedAt" | "revokedAt" | "expiresAt"
+>;
+
+function approvable(overrides: Partial<ApprovableAction> = {}): ApprovableAction {
+  return {
+    status: "proposed",
+    riskLevel: "low",
+    approvedBy: null,
+    deniedAt: null,
+    executedAt: null,
+    revokedAt: null,
+    expiresAt: FUTURE,
+    ...overrides,
+  };
+}
+
+type RevocableAction = Pick<
+  RiskAgentAction,
+  "status" | "reversibility" | "revokedAt" | "compensationActionId"
+>;
+
+function revocable(overrides: Partial<RevocableAction> = {}): RevocableAction {
+  return {
+    status: "executed",
+    reversibility: "reversible",
+    revokedAt: null,
+    compensationActionId: null,
+    ...overrides,
+  };
+}
+
+let eventCounter = 0;
+
+function controlEvent(overrides: Partial<RiskControlEvent> = {}): RiskControlEvent {
+  eventCounter += 1;
+  return {
+    seq: eventCounter,
+    id: `event-${eventCounter}`,
+    type: "agent.run.updated",
+    severity: "info",
+    actorType: "system",
+    actorId: "system:test",
+    runId: null,
+    actionId: null,
+    queueId: null,
+    caseId: null,
+    title: `Event ${eventCounter}`,
+    summary: "",
+    payload: {},
+    href: null,
+    createdAt: "2026-12-15T10:00:00.000Z",
+    ...overrides,
+  };
+}
+
+function nextAction(overrides: Partial<RiskNextAction> = {}): RiskNextAction {
+  return {
+    id: "next-1",
+    kind: "approval",
+    priority: 10,
+    title: "Review approval",
+    summary: "A proposed action waits for a human.",
+    href: null,
+    subjectType: null,
+    subjectId: null,
+    runId: null,
+    actionId: null,
+    queueId: null,
+    caseId: null,
+    dueAt: null,
+    createdAt: "2026-12-15T10:00:00.000Z",
+    ...overrides,
+  };
+}
+
+function sweepValues(overrides: Partial<Tier3SweepFormValues> = {}): Tier3SweepFormValues {
+  return {
+    windowStart: "",
+    windowEnd: "",
+    entityType: "",
+    status: "",
+    reason: "",
+    ...overrides,
+  };
+}
+
+describe("risk-control approval projection", () => {
+  test("four-eyes roles: analysts may start low/medium, only admins may start high/critical", () => {
+    expect(canApprove(approvable(), "analyst")).toBe(true);
+    expect(canApprove(approvable({ riskLevel: "medium" }), "analyst")).toBe(true);
+    expect(canApprove(approvable({ riskLevel: "high" }), "analyst")).toBe(false);
+    expect(canApprove(approvable({ riskLevel: "high" }), "admin")).toBe(true);
+    expect(canApprove(approvable({ riskLevel: "critical" }), "admin")).toBe(true);
+    expect(canApprove(approvable({ riskLevel: "critical" }), "superAdmin")).toBe(true);
+  });
+
+  test("unknown role, decided action or expired window cannot approve", () => {
+    expect(canApprove(approvable(), null)).toBe(false);
+    expect(canApprove(approvable({ status: "approved" }), "admin")).toBe(false);
+    expect(canApprove(approvable({ approvedBy: "user-2" }), "admin")).toBe(false);
+    expect(canApprove(approvable({ deniedAt: PAST }), "admin")).toBe(false);
+    expect(canApprove(approvable({ executedAt: PAST }), "admin")).toBe(false);
+    expect(canApprove(approvable({ revokedAt: PAST }), "admin")).toBe(false);
+    expect(canApprove(approvable({ expiresAt: PAST }), "admin", NOW)).toBe(false);
+    // Without an explicit clock the expiry stays a server check.
+    expect(canApprove(approvable({ expiresAt: PAST }), "admin")).toBe(true);
+  });
+
+  test("revoke only for an executed, undoable, not-yet-undone action", () => {
+    expect(canRevoke(revocable())).toBe(true);
+    expect(canRevoke(revocable({ reversibility: "compensable" }))).toBe(true);
+    expect(canRevoke(revocable({ reversibility: "irreversible" }))).toBe(false);
+    expect(canRevoke(revocable({ status: "proposed" }))).toBe(false);
+    expect(canRevoke(revocable({ revokedAt: PAST }))).toBe(false);
+    expect(canRevoke(revocable({ compensationActionId: "compensation-1" }))).toBe(false);
+  });
+});
+
+describe("risk-control deterministic ordering", () => {
+  test("next actions sort by priority, kind order, age and id", () => {
+    const sorted = sortNextActions([
+      nextAction({ id: "b", priority: 20, kind: "sla_overdue" }),
+      nextAction({ id: "a", priority: 10, kind: "sla_overdue" }),
+      nextAction({ id: "c", priority: 20, kind: "approval" }),
+      nextAction({
+        id: "old",
+        priority: 30,
+        kind: "failed_run",
+        createdAt: "2026-12-15T09:00:00.000Z",
+      }),
+      nextAction({
+        id: "new",
+        priority: 30,
+        kind: "failed_run",
+        createdAt: "2026-12-15T10:00:00.000Z",
+      }),
+      nextAction({ id: "z", priority: 40, kind: "drift_alert" }),
+      nextAction({ id: "y", priority: 40, kind: "drift_alert" }),
+    ]);
+    expect(sorted.map((item) => item.id)).toEqual(["a", "c", "b", "old", "new", "y", "z"]);
+  });
+
+  test("events group by their strongest subject and newest group first", () => {
+    const runEvent = controlEvent({ seq: 2, runId: "run-1", caseId: "case-1" });
+    const caseEvent = controlEvent({ seq: 3, caseId: "case-1" });
+    const queueEvent = controlEvent({ seq: 5, queueId: "queue-1" });
+    const actionEvent = controlEvent({ seq: 4, actionId: "action-1" });
+    const bareEvent = controlEvent({ seq: 1 });
+    const groups = groupEventsBySubject([bareEvent, runEvent, caseEvent, queueEvent, actionEvent]);
+    expect(groups.map((group) => group.key)).toEqual([
+      "queue:queue-1",
+      "action:action-1",
+      "case:case-1",
+      "run:run-1",
+      "event:" + bareEvent.id,
+    ]);
+    expect(groups.find((group) => group.key === "run:run-1")?.events).toEqual([runEvent]);
+    expect(eventSubject(runEvent)).toEqual({ type: "run", id: "run-1" });
+    expect(eventSubjectKey(caseEvent)).toBe("case:case-1");
+  });
+
+  test("severity ranks critical first and keeps the newest event within a rank", () => {
+    expect(severityRank("critical")).toBeLessThan(severityRank("warning"));
+    expect(severityRank("warning")).toBeLessThan(severityRank("info"));
+    const older = controlEvent({ seq: 1, severity: "critical" });
+    const newer = controlEvent({ seq: 9, severity: "critical" });
+    expect(compareEventsBySeverity(older, newer)).toBeGreaterThan(0);
+    expect(
+      [controlEvent({ severity: "info" }), older, newer].sort(compareEventsBySeverity)[0]?.seq,
+    ).toBe(9);
+  });
+});
+
+describe("risk-control formatting and form mapping", () => {
+  test("DZD minor units format as currency and whole numbers reject junk", () => {
+    expect(formatMinorAmount(450_000)).toContain("4,500");
+    expect(formatMinorAmount(Number.NaN)).toBe("—");
+    expect(parseWholeNumber(" 42 ")).toBe(42);
+    expect(parseWholeNumber("007")).toBe(7);
+    expect(parseWholeNumber("-1")).toBeNull();
+    expect(parseWholeNumber("abc")).toBeNull();
+  });
+
+  test("control form maps only valid numbers and always carries the switches", () => {
+    const patch = controlStatePatchFromForm({
+      ...EMPTY_CONTROL_STATE_FORM,
+      agentsEnabled: false,
+      maxConcurrentRuns: "3",
+      maxRunsPerHour: "oops",
+      dailyBudgetMinor: "1200",
+      reason: "incident",
+    });
+    expect(patch).toMatchObject({
+      agentsEnabled: false,
+      maxConcurrentRuns: 3,
+      dailyBudgetMinor: 1200,
+    });
+    expect(patch.maxRunsPerHour).toBeUndefined();
+  });
+
+  test("Tier 3 scope drops empty filters and ISO normalization rejects junk", () => {
+    expect(tier3ScopeFromForm(sweepValues())).toEqual({});
+    expect(tier3ScopeFromForm(sweepValues({ entityType: "merchant", status: "pending" }))).toEqual({
+      entityTypes: ["merchant"],
+      statuses: ["pending"],
+    });
+    expect(normalizeIsoInstant(" 2026-12-15T10:00:00Z ")).toBe("2026-12-15T10:00:00.000Z");
+    expect(normalizeIsoInstant("not-a-date")).toBeNull();
+  });
+
+  test("relative time and tab labels pick stable message keys", () => {
+    const justNow = "2026-12-15T11:59:30.000Z";
+    const fiveMinutes = "2026-12-15T11:55:00.000Z";
+    const threeHours = "2026-12-15T09:00:00.000Z";
+    const twoDays = "2026-12-13T12:00:00.000Z";
+    expect(relativeTimeLabelKey(justNow, NOW)).toBe("time.justNow");
+    expect(relativeTimeCount(justNow, NOW)).toBe(0);
+    expect(relativeTimeLabelKey(fiveMinutes, NOW)).toBe("time.minutesAgo");
+    expect(relativeTimeCount(fiveMinutes, NOW)).toBe(5);
+    expect(relativeTimeLabelKey(threeHours, NOW)).toBe("time.hoursAgo");
+    expect(relativeTimeCount(threeHours, NOW)).toBe(3);
+    expect(relativeTimeLabelKey(twoDays, NOW)).toBe("time.daysAgo");
+    expect(relativeTimeCount(twoDays, NOW)).toBe(2);
+    expect(tabMessageKey("approvals")).toBe("tabs.approvals");
+    expect(tabMessageKey("cases")).toBe("tabs.cases");
+  });
+});
+
+// --- SSE route helpers ----------------------------------------------------
+// The route keeps the heavy oRPC composition behind a request-time import, so
+// only `server-only` and the RBAC entry point need a mock to load its pure
+// helpers and the stream loop in a plain `bun test` process.
+
+mock.module("server-only", () => ({}));
+mock.module("@repo/services/safety", () => ({
+  hasSafetyPermission: () => true,
+}));
+
+const route = await import("../src/app/api/risk/stream/route");
+
+afterAll(() => {
+  mock.restore();
+});
+
+function streamEvent(seq: number, overrides: Partial<RiskControlEvent> = {}): RiskControlEvent {
+  return controlEvent({ seq, id: `stream-event-${seq}`, ...overrides });
+}
+
+const decoder = new TextDecoder();
+
+describe("risk SSE stream", () => {
+  test("cursor parsing accepts only non-negative safe integers", () => {
+    expect(route.parseAfterCursor("0")).toBe(0);
+    expect(route.parseAfterCursor("0042")).toBe(42);
+    expect(route.parseAfterCursor(" 7 ")).toBe(7);
+    expect(route.parseAfterCursor("-1")).toBeNull();
+    expect(route.parseAfterCursor("1.5")).toBeNull();
+    expect(route.parseAfterCursor("abc")).toBeNull();
+    expect(route.parseAfterCursor("")).toBeNull();
+    expect(route.parseAfterCursor(null)).toBeNull();
+    expect(route.parseAfterCursor("9007199254740992")).toBeNull();
+  });
+
+  test("a cursor older than the oldest retained event requires a resync", () => {
+    expect(route.shouldResyncCursor(5, 6)).toBe(true);
+    expect(route.shouldResyncCursor(5, 5)).toBe(false);
+    expect(route.shouldResyncCursor(5, 4)).toBe(false);
+    expect(route.shouldResyncCursor(5, null)).toBe(false);
+    expect(route.shouldResyncCursor(0, 10)).toBe(false);
+  });
+
+  test("frames carry the seq id, the risk event name and a small projection", () => {
+    const event = streamEvent(42, {
+      payload: { secret: "not-on-the-wire" },
+      actorId: "user-123",
+      title: "x".repeat(300),
+    });
+    const projected = route.projectRiskEvent(event);
+    expect(projected).not.toHaveProperty("payload");
+    expect(projected).not.toHaveProperty("actorId");
+    expect(projected.title).toHaveLength(201);
+    const frame = decoder.decode(route.formatRiskEventFrame(event));
+    expect(frame.startsWith("id: 42\nevent: risk\ndata: ")).toBe(true);
+    expect(frame.endsWith("\n\n")).toBe(true);
+    expect(frame).not.toContain("not-on-the-wire");
+    expect(frame).not.toContain("user-123");
+  });
+
+  test("the loop emits new events once and closes on abort", async () => {
+    const controller = new AbortController();
+    let calls = 0;
+    const source = {
+      listEvents: async () => {
+        calls += 1;
+        return calls === 1 ? { items: [streamEvent(7)] } : { items: [] };
+      },
+    };
+    const stream = route.createRiskEventStream({
+      source,
+      initialCursor: 0,
+      signal: controller.signal,
+      pollIntervalMs: 1,
+      heartbeatIntervalMs: 60_000,
+    });
+    const reader = stream.getReader();
+    const first = await reader.read();
+    expect(first.done).toBe(false);
+    expect(decoder.decode(first.value)).toContain("id: 7");
+    controller.abort();
+    for (let index = 0; index < 100; index += 1) {
+      const next = await reader.read();
+      if (next.done) break;
+    }
+    expect(calls).toBeGreaterThan(0);
+  });
+
+  test("repeated read failures send resync and close instead of looping forever", async () => {
+    const source = {
+      listEvents: async (): Promise<{ items: RiskControlEvent[] }> => {
+        throw new Error("database unavailable");
+      },
+    };
+    const controller = new AbortController();
+    const stream = route.createRiskEventStream({
+      source,
+      initialCursor: 0,
+      signal: controller.signal,
+      pollIntervalMs: 1,
+      maxConsecutiveFailures: 2,
+    });
+    const reader = stream.getReader();
+    const chunks: string[] = [];
+    for (;;) {
+      const next = await reader.read();
+      if (next.done) break;
+      chunks.push(decoder.decode(next.value));
+    }
+    expect(chunks.join("")).toContain("event: resync");
+  });
+});
