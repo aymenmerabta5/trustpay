@@ -1,0 +1,1 @@
+ALTER TABLE "merchants" ALTER COLUMN "currency" SET DEFAULT 'DZD';
