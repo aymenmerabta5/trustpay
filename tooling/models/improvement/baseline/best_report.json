@@ -1,0 +1,48 @@
+{
+  "name": "base_default",
+  "params": {
+    "iterations": 3000,
+    "od_type": "Iter",
+    "od_wait": 150,
+    "random_seed": 42,
+    "thread_count": -1,
+    "allow_writing_files": false,
+    "verbose": 300,
+    "bootstrap_type": "Bayesian",
+    "depth": 6,
+    "learning_rate": 0.08,
+    "scale_pos_weight": 1.0
+  },
+  "features": ["core", "engineered", "scenario"],
+  "n_features": 34,
+  "ts": "2026-12-14T08:32:51",
+  "val": {
+    "auc": 0.98719,
+    "ap": 0.93711,
+    "p_at_cap": 0.9975,
+    "r_at_cap": 0.52362,
+    "p_at_cap_real_prevalence": 0.99226,
+    "f1_at_val_thr": 0.92297,
+    "accuracy": 0.99859,
+    "thr": 0.31185,
+    "precision": 0.96028,
+    "recall": 0.88845,
+    "best_f1_on_val": 0.92297
+  },
+  "test": {
+    "auc": 0.98739,
+    "ap": 0.93137,
+    "p_at_cap": 1.0,
+    "r_at_cap": 0.52298,
+    "p_at_cap_real_prevalence": 1.0,
+    "f1_at_val_thr": 0.91449,
+    "accuracy": 0.99842,
+    "thr": 0.31185,
+    "precision": 0.94895,
+    "recall": 0.88244,
+    "event_recall": 0.85258,
+    "n_events": 407
+  },
+  "fit_seconds": 72.6,
+  "best_iteration": 234
+}

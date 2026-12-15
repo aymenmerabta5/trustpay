@@ -1,0 +1,334 @@
+[
+  {
+    "name": "hon4_base_dw",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "hon4_base_lg",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "params": { "grow_policy": "Lossguide", "max_leaves": 64 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_plus_dw",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs"
+    ],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "hon4_plus_lg",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs"
+    ],
+    "params": { "grow_policy": "Lossguide", "max_leaves": 64 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_plus_geo_dw",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs",
+      "payer_merchant_mismatch",
+      "geo_mismatch_count"
+    ],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "hon4_base_geo_dw",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": ["payer_merchant_mismatch", "geo_mismatch_count"],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "hon4_base_dw_d4",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "params": { "grow_policy": "Depthwise", "depth": 4 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_base_dw_d5",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "params": { "grow_policy": "Depthwise", "depth": 5 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_base_dw_d8",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "params": { "grow_policy": "Depthwise", "depth": 8 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_plus_dw_d8",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs"
+    ],
+    "params": { "grow_policy": "Depthwise", "depth": 8 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_base_dw_l2_6",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "params": { "grow_policy": "Depthwise", "l2_leaf_reg": 6 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_plus_dw_l2_10",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs"
+    ],
+    "params": { "grow_policy": "Depthwise", "l2_leaf_reg": 10 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_base_dw_oh64",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "params": { "grow_policy": "Depthwise", "one_hot_max_size": 64 },
+    "seed": 42
+  },
+  {
+    "name": "hon4_plus_dw_lr005",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 42
+  },
+  {
+    "name": "hon4_plus_sym",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs"
+    ],
+    "params": {},
+    "seed": 42
+  }
+]

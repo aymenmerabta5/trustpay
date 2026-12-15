@@ -1,0 +1,5 @@
+schema_version: 1
+mode: standard
+bare: true
+template: bare
+accelerator: cpu

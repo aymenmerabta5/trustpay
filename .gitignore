@@ -58,6 +58,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 
+# Tooling runtime state
+.ultron/
+
 # GhostInit internal state
 /.ghostinit/
 /apps/*/.ghostinit/

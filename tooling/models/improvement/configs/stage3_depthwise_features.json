@@ -1,0 +1,359 @@
+[
+  {
+    "name": "dw_ratios",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "dw_all_extra",
+    "include_extra_group": "all",
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "dw_baseline_nomonth",
+    "exclude": ["month_idx"],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_nomonth",
+    "exclude": ["month_idx"],
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "lg_ratios",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Lossguide", "max_leaves": 64 },
+    "seed": 42
+  },
+  {
+    "name": "lg_all_extra",
+    "include_extra_group": "all",
+    "params": { "grow_policy": "Lossguide", "max_leaves": 64 },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_geo",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "payer_merchant_mismatch",
+      "geo_mismatch_count"
+    ],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "sym_ratios9",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff"
+    ],
+    "seed": 42
+  },
+  {
+    "name": "sym_devage3",
+    "extra": ["device_age_log", "device_age_lt2", "device_age_lt30"],
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios9",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff"
+    ],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "dw_devage3",
+    "extra": ["device_age_log", "device_age_lt2", "device_age_lt30"],
+    "params": { "grow_policy": "Depthwise" },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_d4",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise", "depth": 4 },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_d5",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise", "depth": 5 },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_d7",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise", "depth": 7 },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_d8",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise", "depth": 8 },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_lr005",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "learning_rate": 0.05,
+      "iterations": 3000,
+      "od_wait": 250
+    },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_l2_6",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise", "l2_leaf_reg": 6 },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_rs2",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise", "random_strength": 2.0 },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_bag0",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": {
+      "grow_policy": "Depthwise",
+      "bootstrap_type": "Bayesian",
+      "bagging_temperature": 0.0
+    },
+    "seed": 42
+  },
+  {
+    "name": "dw_ratios_onehot64",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Depthwise", "one_hot_max_size": 64 },
+    "seed": 42
+  },
+  {
+    "name": "lg_ratios_leaves128",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Lossguide", "max_leaves": 128 },
+    "seed": 42
+  },
+  {
+    "name": "lg_ratios_leaves32",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": { "grow_policy": "Lossguide", "max_leaves": 32 },
+    "seed": 42
+  }
+]

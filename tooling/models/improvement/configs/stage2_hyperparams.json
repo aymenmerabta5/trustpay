@@ -1,0 +1,51 @@
+[
+  { "name": "hp_depth4", "params": { "depth": 4 }, "seed": 42 },
+  { "name": "hp_depth5", "params": { "depth": 5 }, "seed": 42 },
+  { "name": "hp_depth7", "params": { "depth": 7 }, "seed": 42 },
+  { "name": "hp_depth8", "params": { "depth": 8 }, "seed": 42 },
+  {
+    "name": "hp_lr005",
+    "params": { "learning_rate": 0.05, "iterations": 3000, "od_wait": 250 },
+    "seed": 42
+  },
+  {
+    "name": "hp_lr003",
+    "params": { "learning_rate": 0.03, "iterations": 4000, "od_wait": 300 },
+    "seed": 42
+  },
+  { "name": "hp_l2_1", "params": { "l2_leaf_reg": 1 }, "seed": 42 },
+  { "name": "hp_l2_6", "params": { "l2_leaf_reg": 6 }, "seed": 42 },
+  { "name": "hp_l2_10", "params": { "l2_leaf_reg": 10 }, "seed": 42 },
+  { "name": "hp_rs_0_5", "params": { "random_strength": 0.5 }, "seed": 42 },
+  { "name": "hp_rs_2", "params": { "random_strength": 2.0 }, "seed": 42 },
+  {
+    "name": "hp_bern_0_8",
+    "params": { "bootstrap_type": "Bernoulli", "subsample": 0.8 },
+    "seed": 42
+  },
+  {
+    "name": "hp_bern_0_66",
+    "params": { "bootstrap_type": "Bernoulli", "subsample": 0.66 },
+    "seed": 42
+  },
+  { "name": "hp_mvs_0_8", "params": { "bootstrap_type": "MVS", "subsample": 0.8 }, "seed": 42 },
+  {
+    "name": "hp_bag_temp0",
+    "params": { "bootstrap_type": "Bayesian", "bagging_temperature": 0.0 },
+    "seed": 42
+  },
+  { "name": "hp_border64", "params": { "border_count": 64 }, "seed": 42 },
+  { "name": "hp_border254", "params": { "border_count": 254 }, "seed": 42 },
+  { "name": "hp_onehot8", "params": { "one_hot_max_size": 8 }, "seed": 42 },
+  { "name": "hp_onehot64", "params": { "one_hot_max_size": 64 }, "seed": 42 },
+  { "name": "hp_ctr2", "params": { "max_ctr_complexity": 2 }, "seed": 42 },
+  { "name": "hp_auc_es", "params": { "eval_metric": "AUC" }, "seed": 42 },
+  { "name": "hp_spw2", "params": { "scale_pos_weight": 2.0 }, "seed": 42 },
+  { "name": "hp_depthwise", "params": { "grow_policy": "Depthwise" }, "seed": 42 },
+  {
+    "name": "hp_lossguide",
+    "params": { "grow_policy": "Lossguide", "max_leaves": 64 },
+    "seed": 42
+  },
+  { "name": "hp_rsm08", "params": { "rsm": 0.8 }, "seed": 42 }
+]

@@ -1,0 +1,120 @@
+[
+  {
+    "name": "b0_baseline_repro",
+    "include": null,
+    "params": {},
+    "seed": 42
+  },
+  {
+    "name": "b0_no_month_idx",
+    "exclude": ["month_idx"],
+    "params": {},
+    "seed": 42
+  },
+  {
+    "name": "b0_prune_low",
+    "exclude": [
+      "month_idx",
+      "is_round_100",
+      "is_round_1000",
+      "geo_mismatch",
+      "is_weekend",
+      "small_amount"
+    ],
+    "params": {},
+    "seed": 42
+  },
+  {
+    "name": "b0_plus_freq",
+    "include_freq": true,
+    "params": {},
+    "seed": 42
+  },
+  {
+    "name": "b0_plus_ratios",
+    "extra": [
+      "payer_amt_per_txn_1h",
+      "amt_vs_payer_avg_1h",
+      "merchant_over_device_1h",
+      "merchant_over_payer_1h",
+      "payer_over_device_1h",
+      "velocity_sum_excess",
+      "velocity_nonpayer_max",
+      "payer_device_count_diff",
+      "merchant_device_count_diff",
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30"
+    ],
+    "params": {},
+    "seed": 42
+  },
+  {
+    "name": "b0_plus_interactions",
+    "extra": [
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "is_night_payer_ratio",
+      "newdev_amount_log",
+      "newdev_small_amount",
+      "newdev_failed_pins",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs"
+    ],
+    "params": {},
+    "seed": 42
+  },
+  {
+    "name": "b0_plus_all_extra",
+    "include_extra_group": "all",
+    "params": {},
+    "seed": 42
+  },
+  {
+    "name": "honest_raw_base",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "params": {},
+    "seed": 42
+  },
+  {
+    "name": "honest_raw_plus",
+    "exclude": [
+      "device_is_new",
+      "payer_txn_count_1h",
+      "payer_amount_sum_1h",
+      "device_txn_count_1h",
+      "merchant_txn_count_1h",
+      "payer_amt_ratio",
+      "velocity_max",
+      "night_new_device",
+      "month_idx"
+    ],
+    "extra": [
+      "device_age_log",
+      "device_age_lt2",
+      "device_age_lt30",
+      "is_night_amount_z",
+      "is_night_amount_log",
+      "night_failed_pins",
+      "failed_pins_ge2",
+      "failed_pins_ge3",
+      "pins_x_amount_log",
+      "amount_channel_z_abs"
+    ],
+    "params": {},
+    "seed": 42
+  }
+]
