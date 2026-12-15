@@ -1,22 +1,17 @@
 // Executable QR adversarial scenario library.
 //
-// Every scenario in `fixtures/qr-adversarial-scenarios.json` asserts both
-// sides of the contract:
+// The fixture (`src/risk/qr/adversarial-fixtures.json`) is shared with the A10
+// lab runner. Every entry asserts both sides of the contract:
 //   - the defense fires (validator hard reject / warning, or detector decision
 //     at least review with the expected reason code), and
 //   - the legitimate-customer path with the same shape but without the attack
-//     attribute is accepted (no hard reject; the detector approves or does not
-//     raise the attack reason).
-// It also records a "defense off" comparison: the same payload passes parsing
-// when the registry check / amount binding / expected-name check is bypassed,
-// and the detector baseline without the hard rule or preScoring is less severe.
-//
-// EMVCo payloads are built programmatically (TLV helper + crc16CcittFalse);
-// the fixture only stores descriptors and expected codes.
+//     attribute is accepted.
+// Defense-off runs disable ONLY the named control through a defense profile
+// (never by removing the attack payload or by parsing only), and the attack is
+// then asserted to succeed: `ok` for the validator, `approve` for the detector.
 
 import { describe, expect, it } from "bun:test";
 
-import fixtureJson from "./fixtures/qr-adversarial-scenarios.json";
 import type { FraudFeatureInput } from "../src/risk/fraud/features";
 import { detectQrFraud } from "../src/risk/fraud/model";
 import {
@@ -28,95 +23,24 @@ import {
 import { deriveTrustSignals, trustReasonCodes } from "../src/risk/fraud/trust-signals";
 import { computePointInTimeVelocity, type PaymentEvent } from "../src/risk/fraud/velocity-windows";
 import {
-  crc16CcittFalse,
   parseEmvCoPayload,
   validateQrPayload,
-  type MerchantRegistryEntry,
-  type QrValidationInput,
   type QrValidationResult,
 } from "../src/risk/qr/qr-integrity";
+import {
+  QR_ADVERSARIAL_FIXTURE,
+  buildQrPayload,
+  qrAdversarialLabSteps,
+  qrValidatorScenarios,
+  runQrAdversarialScenario,
+  type DetectorAdversarialScenario,
+  type QrAdversarialScenario,
+} from "../src/risk/qr/qr-adversarial";
+import { velocityLinkPreScoring } from "../src/risk/qr/qr-pre-scoring";
 
 // ---------------------------------------------------------------------------
 // Fixture contract
 // ---------------------------------------------------------------------------
-
-interface EmvPayloadDescriptor {
-  type: "emv";
-  pointOfInitiation: "11" | "12";
-  merchantId: string;
-  merchantName: string;
-  merchantCity?: string;
-  mcc?: string;
-  amountDzd?: number;
-  currency?: string;
-  countryCode?: string;
-  collect?: boolean;
-}
-
-interface UrlPayloadDescriptor {
-  type: "url";
-  raw: string;
-}
-
-type PayloadDescriptor = EmvPayloadDescriptor | UrlPayloadDescriptor;
-
-interface ValidationDescriptor {
-  expectedAmountDzd?: number;
-  expectedMerchantName?: string;
-  source?: "camera" | "gallery" | "url";
-  registry?: MerchantRegistryEntry[];
-}
-
-interface QrScenarioEntry {
-  id: string;
-  scenario: string;
-  attack: string;
-  surface: "qr-validator";
-  payload: PayloadDescriptor;
-  validation?: ValidationDescriptor;
-  expectedDefense: string[];
-  expectedReasonCodes: string[];
-  expectedDefenseKind: "hard-reject" | "warning";
-  defenseOff: {
-    description: string;
-    validation?: ValidationDescriptor;
-    registry?: MerchantRegistryEntry[];
-    parseOnly?: boolean;
-  };
-  legit: { description: string; payload?: PayloadDescriptor; validation?: ValidationDescriptor };
-}
-
-interface DetectorScenarioEntry {
-  id: string;
-  scenario: string;
-  attack: string;
-  surface: "detector" | "trust";
-  expectedDefense: string[];
-  minDecision: FraudDecisionValue;
-  defenseOff: { description: string };
-  legit: { description: string };
-}
-
-interface VelocityScenarioEntry {
-  id: string;
-  scenario: string;
-  attack: string;
-  surface: "velocity";
-  expectedDefense: string[];
-  defenseOff: { description: string };
-  legit: { description: string };
-}
-
-type ScenarioEntry = QrScenarioEntry | DetectorScenarioEntry | VelocityScenarioEntry;
-
-interface QrAdversarialFixture {
-  description: string;
-  merchantRegistry: MerchantRegistryEntry[];
-  scenarios: ScenarioEntry[];
-}
-
-const fixture = fixtureJson as unknown as QrAdversarialFixture;
-const REGISTRY = fixture.merchantRegistry;
 
 const REQUIRED_SCENARIOS = [
   "sticker_swap",
@@ -131,98 +55,48 @@ const REQUIRED_SCENARIOS = [
   "phishing_payout",
 ] as const;
 
-function scenarioById(id: string): ScenarioEntry {
-  const found = fixture.scenarios.find((entry) => entry.id === id);
-  if (!found) throw new Error(`missing fixture scenario: ${id}`);
+function detectorScenario(id: string): DetectorAdversarialScenario {
+  const found = QR_ADVERSARIAL_FIXTURE.scenarios.find((entry) => entry.id === id);
+  if (!found || found.surface === "qr-validator") {
+    throw new Error(`${id} is not a detector scenario`);
+  }
   return found;
 }
 
-function detectorScenario(id: string): DetectorScenarioEntry {
-  const entry = scenarioById(id);
-  if (entry.surface !== "detector" && entry.surface !== "trust") {
-    throw new Error(`${id} is not a detector scenario`);
-  }
-  return entry;
-}
-
-function velocityScenario(id: string): VelocityScenarioEntry {
-  const entry = scenarioById(id);
-  if (entry.surface !== "velocity") throw new Error(`${id} is not a velocity scenario`);
-  return entry;
+function hasControl(entry: DetectorAdversarialScenario, control: string): boolean {
+  return (entry.defenseProfile ?? []).includes(control);
 }
 
 // ---------------------------------------------------------------------------
-// EMVCo payload builder
+// QR validator helpers
 // ---------------------------------------------------------------------------
-
-const GUI = "dz.com.trustpay";
-
-/** One EMVCo TLV field: 2-digit tag, 2-digit character length, value. */
-function tlv(tag: string, value: string): string {
-  const length = [...value].length;
-  return `${tag}${String(length).padStart(2, "0")}${value}`;
-}
-
-function buildEmvPayload(descriptor: EmvPayloadDescriptor): string {
-  const template = [
-    tlv("00", GUI),
-    tlv("01", descriptor.merchantId),
-    ...(descriptor.collect ? [tlv("05", "collect")] : []),
-  ].join("");
-  const fields = [
-    tlv("00", "01"),
-    tlv("01", descriptor.pointOfInitiation),
-    tlv("26", template),
-    tlv("52", descriptor.mcc ?? "5411"),
-    ...(descriptor.currency === undefined ? [] : [tlv("53", descriptor.currency)]),
-    ...(descriptor.amountDzd === undefined ? [] : [tlv("54", descriptor.amountDzd.toFixed(2))]),
-    tlv("58", descriptor.countryCode ?? "DZ"),
-    tlv("59", descriptor.merchantName),
-    tlv("60", descriptor.merchantCity ?? "Alger"),
-  ].join("");
-  const signed = `${fields}6304`;
-  return `${signed}${crc16CcittFalse(signed)}`;
-}
-
-function buildPayload(descriptor: PayloadDescriptor): string {
-  return descriptor.type === "url" ? descriptor.raw : buildEmvPayload(descriptor);
-}
-
-function validationInput(
-  payload: string,
-  descriptor: ValidationDescriptor = {},
-): QrValidationInput {
-  return {
-    payload,
-    registry: descriptor.registry ?? REGISTRY,
-    ...(descriptor.expectedAmountDzd === undefined
-      ? {}
-      : { expectedAmountDzd: descriptor.expectedAmountDzd }),
-    ...(descriptor.expectedMerchantName === undefined
-      ? {}
-      : { expectedMerchantName: descriptor.expectedMerchantName }),
-    ...(descriptor.source === undefined ? {} : { source: descriptor.source }),
-  };
-}
 
 function firedCodes(result: QrValidationResult): string[] {
   return [...result.hardRejects, ...result.warnings];
 }
 
-function expectQrDefense(entry: QrScenarioEntry, result: QrValidationResult): void {
+function expectQrDefense(
+  entry: QrAdversarialScenario,
+  result: QrValidationResult,
+  expected: readonly string[] = entry.expectedDefense,
+  kind: "hard-reject" | "warning" = entry.expectedDefenseKind,
+): void {
   const fired = firedCodes(result);
-  for (const code of entry.expectedDefense) expect(fired).toContain(code);
-  if (entry.expectedDefenseKind === "hard-reject") {
+  for (const code of expected) expect(fired).toContain(code);
+  if (kind === "hard-reject") {
     expect(result.ok).toBe(false);
-    for (const code of entry.expectedDefense) expect(result.hardRejects).toContain(code);
+    for (const code of expected) expect(result.hardRejects).toContain(code);
   } else {
-    for (const code of entry.expectedDefense) expect(result.warnings).toContain(code);
+    // A warning explains but must not stop the payment (ATTACKS.md: "warn").
+    expect(result.ok).toBe(true);
+    for (const code of expected) expect(fired).toContain(code);
+    for (const code of expected) expect(result.warnings).toContain(code);
   }
   const reasons = result.reasonCodes.map((reason) => reason.code);
   for (const code of entry.expectedReasonCodes) expect(reasons).toContain(code);
 }
 
-function expectNoQrDefense(entry: QrScenarioEntry, result: QrValidationResult): void {
+function expectNoQrDefense(entry: QrAdversarialScenario, result: QrValidationResult): void {
   expect(result.hardRejects).toEqual([]);
   const fired = firedCodes(result);
   for (const code of entry.expectedDefense) expect(fired).not.toContain(code);
@@ -261,31 +135,33 @@ function reasonCodesOf(result: { reasonCodes: readonly { code: string }[] }): st
 }
 
 function expectDetectorDefense(
-  entry: DetectorScenarioEntry,
+  entry: DetectorAdversarialScenario,
   result: { decision: FraudDecisionValue; reasonCodes: readonly { code: string }[] },
 ): void {
   expect(FRAUD_DECISION_SEVERITY[result.decision]).toBeGreaterThanOrEqual(
-    FRAUD_DECISION_SEVERITY[entry.minDecision],
+    FRAUD_DECISION_SEVERITY[entry.minDecision ?? "review"],
   );
   const codes = reasonCodesOf(result);
   for (const code of entry.expectedDefense) expect(codes).toContain(code);
 }
 
-function expectNoDetectorDefense(
-  entry: DetectorScenarioEntry,
-  result: { reasonCodes: readonly { code: string }[] },
-): void {
-  const codes = reasonCodesOf(result);
-  for (const code of entry.expectedDefense) expect(codes).not.toContain(code);
-}
-
-function expectLowerSeverity(
-  attack: { decision: FraudDecisionValue },
-  defenseOff: { decision: FraudDecisionValue },
-): void {
-  expect(FRAUD_DECISION_SEVERITY[defenseOff.decision]).toBeLessThan(
-    FRAUD_DECISION_SEVERITY[attack.decision],
-  );
+/** Applies a named detector defense profile to the attack features. */
+function applyDetectorDefenseProfile(
+  input: FraudFeatureInput,
+  entry: DetectorAdversarialScenario,
+): FraudFeatureInput {
+  let current = input;
+  if (hasControl(entry, "new_device")) current = { ...current, deviceAgeDays: 400 };
+  if (hasControl(entry, "velocity_window")) {
+    current = {
+      ...current,
+      payerTxnCount1h: 1,
+      deviceTxnCount1h: 1,
+      payerAmountSum1h: current.amountDzd,
+    };
+  }
+  if (hasControl(entry, "merchant_velocity")) current = { ...current, merchantTxnCount1h: 3 };
+  return current;
 }
 
 // ---------------------------------------------------------------------------
@@ -294,17 +170,42 @@ function expectLowerSeverity(
 
 describe("QR adversarial scenario library", () => {
   it("maps every required attack to at least one fixture entry", () => {
-    const covered = new Set(fixture.scenarios.map((entry) => entry.scenario));
+    const covered = new Set(QR_ADVERSARIAL_FIXTURE.scenarios.map((entry) => entry.scenario));
     for (const scenario of REQUIRED_SCENARIOS) expect(covered.has(scenario)).toBe(true);
   });
 
   it("has unique ids and a non-empty defense for every entry", () => {
-    const ids = fixture.scenarios.map((entry) => entry.id);
+    const ids = QR_ADVERSARIAL_FIXTURE.scenarios.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const entry of fixture.scenarios) {
+    for (const entry of QR_ADVERSARIAL_FIXTURE.scenarios) {
       expect(entry.expectedDefense.length).toBeGreaterThan(0);
       expect(entry.attack.length).toBeGreaterThan(0);
     }
+  });
+
+  it("every QR entry names a defense profile that actually disables a control", () => {
+    for (const entry of qrValidatorScenarios()) {
+      expect(entry.defenseOff.description.length).toBeGreaterThan(0);
+      expect(entry.defenseOff.validation?.defenseProfile?.disabled?.length ?? 0).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("QR adversarial lab drill", () => {
+  it("defended steps block attacks and undefended steps allow the same payloads", () => {
+    const defended = qrAdversarialLabSteps(true);
+    const undefended = qrAdversarialLabSteps(false);
+    expect(defended.length).toBe(qrValidatorScenarios().length);
+    expect(undefended.length).toBe(defended.length);
+    expect(defended.some((step) => step.decision === "blocked")).toBe(true);
+    for (const step of defended) {
+      if (step.decision === "blocked") expect(step.ruleCode).not.toBeNull();
+    }
+    for (const step of undefended) expect(step.decision).toBe("allowed");
+    // Same scenarios in the same order: only the defense state differs.
+    expect(undefended.map((step) => step.scenarioId)).toEqual(
+      defended.map((step) => step.scenarioId),
+    );
   });
 });
 
@@ -313,54 +214,137 @@ describe("QR adversarial scenario library", () => {
 // ---------------------------------------------------------------------------
 
 describe("QR validator adversarial scenarios", () => {
-  const entries = fixture.scenarios.filter(
-    (entry): entry is QrScenarioEntry => entry.surface === "qr-validator",
-  );
+  const entries = qrValidatorScenarios();
 
   for (const entry of entries) {
     it(`${entry.id}: ${entry.attack}`, () => {
-      const attack = validateQrPayload(
-        validationInput(buildPayload(entry.payload), entry.validation),
-      );
-      expectQrDefense(entry, attack);
+      const execution = runQrAdversarialScenario(entry.id);
+      expectQrDefense(entry, execution.attack);
+
+      // Explicit customer confirmation downgrades the sticker-swap block to a
+      // warning (never the other way around).
+      if (entry.afterConfirmation) {
+        expect(execution.confirmed).not.toBeNull();
+        expectQrDefense(
+          entry,
+          execution.confirmed!,
+          entry.afterConfirmation.expectedDefense,
+          entry.afterConfirmation.expectedDefenseKind,
+        );
+      }
 
       // Same shape, attack attribute removed: accepted.
-      const legit = validateQrPayload(
-        validationInput(buildPayload(entry.legit.payload ?? entry.payload), entry.legit.validation),
-      );
-      expectNoQrDefense(entry, legit);
+      expectNoQrDefense(entry, execution.legit);
 
-      // Defense off: the same payload must still parse / validate when the
-      // specific control is bypassed, proving the attack is stopped by the
-      // control and not by an unparseable fixture.
-      if (entry.defenseOff.parseOnly) {
-        const parsed = parseEmvCoPayload(buildPayload(entry.payload));
-        expect(parsed.kind).not.toBe("unknown");
-        if (entry.payload.type === "emv") expect(parsed.crcValid).toBe(true);
-      } else {
-        const defenseOff = validateQrPayload(
-          validationInput(buildPayload(entry.payload), {
-            ...entry.defenseOff.validation,
-            ...(entry.defenseOff.registry === undefined
-              ? {}
-              : { registry: entry.defenseOff.registry }),
-          }),
-        );
-        expect(defenseOff.ok).toBe(true);
-        for (const code of entry.expectedDefense) {
-          expect(firedCodes(defenseOff)).not.toContain(code);
-        }
-      }
+      // Defense off: the SAME attack payload with only the named control
+      // disabled must validate, proving the control stops it.
+      expect(execution.undefended.ok).toBe(true);
+      const fired = firedCodes(execution.undefended);
+      for (const code of entry.expectedDefense) expect(fired).not.toContain(code);
     });
   }
 
+  it("sticker_swap blocks by default and continues only after explicit confirmation", () => {
+    const entry = qrValidatorScenarios().find((candidate) => candidate.id === "sticker_swap");
+    expect(entry).toBeDefined();
+    const execution = runQrAdversarialScenario("sticker_swap");
+    expect(execution.attack.ok).toBe(false);
+    expect(execution.attack.hardRejects).toContain("merchant_name_mismatch");
+    expect(execution.confirmed?.ok).toBe(true);
+    expect(execution.confirmed?.warnings).toContain("merchant_name_mismatch");
+    expect(execution.confirmed?.hardRejects).not.toContain("merchant_name_mismatch");
+  });
+
+  it("unsupported_currency: a USD payload is refused instead of read as DZD", () => {
+    const attackPayload = buildQrPayload({
+      type: "emv",
+      pointOfInitiation: "12",
+      merchantId: "M-2001",
+      merchantName: "Cafe El Baraka",
+      amountDzd: 4200,
+      currency: "840",
+    });
+    const attack = validateQrPayload({
+      payload: attackPayload,
+      expectedAmountDzd: 4200,
+      registry: QR_ADVERSARIAL_FIXTURE.merchantRegistry,
+    });
+    expect(attack.ok).toBe(false);
+    expect(attack.hardRejects).toContain("unsupported_currency");
+    expect(attack.hardRejects).not.toContain("amount_missing");
+    expect(attack.boundAmountDzd).toBeNull();
+
+    // Defense profile: currency check disabled -> the same payload passes.
+    const undefended = validateQrPayload({
+      payload: attackPayload,
+      expectedAmountDzd: 4200,
+      registry: QR_ADVERSARIAL_FIXTURE.merchantRegistry,
+      defenseProfile: { disabled: ["currency"] },
+    });
+    expect(undefended.ok).toBe(true);
+
+    // Control: the same code in DZD is accepted, so the currency check is the
+    // control and the payload itself is well formed.
+    const legitPayload = buildQrPayload({
+      type: "emv",
+      pointOfInitiation: "12",
+      merchantId: "M-2001",
+      merchantName: "Cafe El Baraka",
+      amountDzd: 4200,
+      currency: "012",
+    });
+    expect(
+      validateQrPayload({
+        payload: legitPayload,
+        expectedAmountDzd: 4200,
+        registry: QR_ADVERSARIAL_FIXTURE.merchantRegistry,
+      }).ok,
+    ).toBe(true);
+  });
+
+  it("merchant_mismatch: a verified code for another merchant is blocked", () => {
+    const payload = buildQrPayload({
+      type: "emv",
+      pointOfInitiation: "12",
+      merchantId: "M-2001",
+      merchantName: "Cafe El Baraka",
+      amountDzd: 4200,
+      currency: "012",
+    });
+    const attack = validateQrPayload({
+      payload,
+      expectedAmountDzd: 4200,
+      expectedMerchantId: "M-DIFFERENT",
+      registry: QR_ADVERSARIAL_FIXTURE.merchantRegistry,
+    });
+    expect(attack.ok).toBe(false);
+    expect(attack.hardRejects).toContain("merchant_mismatch");
+    expect(attack.displayMerchantName).toBeNull();
+
+    // Defense profile: merchant binding disabled, the same payload passes.
+    const undefended = validateQrPayload({
+      payload,
+      expectedAmountDzd: 4200,
+      expectedMerchantId: "M-DIFFERENT",
+      registry: QR_ADVERSARIAL_FIXTURE.merchantRegistry,
+      defenseProfile: { disabled: ["merchant_binding"] },
+    });
+    expect(undefended.ok).toBe(true);
+    expect(undefended.displayMerchantName).toBe("Cafe El Baraka SARL");
+  });
+
   it("builds a CRC that the parser verifies on every EMV fixture payload", () => {
+    const seen: string[] = [];
     for (const entry of entries) {
-      if (entry.payload.type !== "emv") continue;
-      const parsed = parseEmvCoPayload(buildPayload(entry.payload));
-      expect(parsed.crcValid).toBe(true);
-      expect(parsed.merchantId).toBe(entry.payload.merchantId);
+      for (const descriptor of [entry.payload, entry.legit.payload ?? entry.payload]) {
+        if (descriptor.type !== "emv") continue;
+        seen.push(descriptor.merchantId);
+        const parsed = parseEmvCoPayload(buildQrPayload(descriptor));
+        expect(parsed.crcValid).toBe(true);
+        expect(parsed.merchantId).toBe(descriptor.merchantId);
+      }
     }
+    expect(seen.length).toBeGreaterThan(entries.length);
   });
 });
 
@@ -371,7 +355,7 @@ describe("QR validator adversarial scenarios", () => {
 describe("QR detector adversarial scenarios", () => {
   it("account_takeover_qr_cashout: new device + high velocity + high amount", () => {
     const entry = detectorScenario("account_takeover_qr_cashout");
-    const attack = detectQrFraud({
+    const attackInput: FraudFeatureInput = {
       ...basePayment,
       amountDzd: 120_000,
       payerAmountSum1h: 900_000,
@@ -379,7 +363,8 @@ describe("QR detector adversarial scenarios", () => {
       payerTxnCount1h: 12,
       deviceTxnCount1h: 12,
       merchantTxnCount1h: 4,
-    });
+    };
+    const attack = detectQrFraud(attackInput);
     expectDetectorDefense(entry, attack);
 
     const legit = detectQrFraud({
@@ -388,39 +373,39 @@ describe("QR detector adversarial scenarios", () => {
       payerAmountSum1h: 120_000,
     });
     expect(legit.decision).toBe("approve");
-    expectNoDetectorDefense(entry, legit);
 
-    // Defense off: the same high amount without the new-device and velocity
-    // signals is approved instead of blocked.
-    const defenseOff = detectQrFraud({
-      ...basePayment,
-      amountDzd: 120_000,
-      payerAmountSum1h: 120_000,
-    });
-    expect(reasonCodesOf(defenseOff)).not.toContain("RC_NEW_DEVICE");
-    expect(reasonCodesOf(defenseOff)).not.toContain("RC_VELOCITY_1H");
-    expectLowerSeverity(attack, defenseOff);
+    // Defense off: only the new-device and velocity controls are neutralized.
+    const undefended = detectQrFraud(applyDetectorDefenseProfile(attackInput, entry));
+    expect(undefended.decision).toBe("approve");
+    expect(reasonCodesOf(undefended)).not.toContain("RC_NEW_DEVICE");
+    expect(reasonCodesOf(undefended)).not.toContain("RC_VELOCITY_1H");
+    expect(reasonCodesOf(undefended)).not.toContain("RC_MODEL_HIGH_SCORE");
   });
 
   it("sim_swap: three failed PINs on a new device", () => {
     const entry = detectorScenario("sim_swap");
-    const attack = detectQrFraud({ ...basePayment, failedPins1h: 3, deviceAgeDays: 0 });
+    const attackInput: FraudFeatureInput = {
+      ...basePayment,
+      failedPins1h: 3,
+      deviceAgeDays: 0,
+    };
+    const attack = detectQrFraud(attackInput);
     expect(attack.decision).toBe("block");
     expectDetectorDefense(entry, attack);
 
     const legit = detectQrFraud({ ...basePayment, failedPins1h: 1 });
     expect(legit.decision).toBe("approve");
-    expectNoDetectorDefense(entry, legit);
 
-    // Defense off: the same failed PIN count on a known device no longer
-    // matches the SIM-swap shape and is approved.
-    const defenseOff = detectQrFraud({ ...basePayment, failedPins1h: 3 });
-    expectNoDetectorDefense(entry, defenseOff);
-    expectLowerSeverity(attack, defenseOff);
+    // Defense off: the new-device condition is neutralized, the failed PINs
+    // remain as a signal but the SIM-swap block no longer fires.
+    const undefended = detectQrFraud(applyDetectorDefenseProfile(attackInput, entry));
+    expect(undefended.decision).toBe("approve");
+    expect(reasonCodesOf(undefended)).not.toContain("RC_SIM_SWAP_PATTERN");
+    expect(reasonCodesOf(undefended)).toContain("RC_FAILED_PINS");
   });
 
   it("mule_cash_in: one device shared across several payers", () => {
-    const entry = velocityScenario("mule_cash_in");
+    const entry = detectorScenario("mule_cash_in");
     const asOf = new Date(Date.UTC(2026, 5, 15, 12, 0, 0));
     const minute = 60_000;
     const cashIn = (eventId: string, payerId: string, deviceId: string, minutesAgo: number) =>
@@ -432,15 +417,17 @@ describe("QR detector adversarial scenarios", () => {
         deviceId,
       }) satisfies PaymentEvent;
 
-    const attack = computePointInTimeVelocity(
-      [
-        cashIn("e1", "payer-a", "device-mule", 50),
-        cashIn("e2", "payer-b", "device-mule", 40),
-        cashIn("e3", "payer-c", "device-mule", 30),
-      ],
-      asOf,
-      { payerId: "payer-a", deviceId: "device-mule" },
+    // Four cash-ins per payer on the same device inside the link window.
+    const muleEvents = ["payer-a", "payer-b", "payer-c"].flatMap((payerId, payerIndex) =>
+      [0, 1, 2, 3].map((index) =>
+        cashIn(`mule-${payerIndex}-${index}`, payerId, "device-mule", 50 - payerIndex * 10 - index),
+      ),
     );
+
+    const attack = computePointInTimeVelocity(muleEvents, asOf, {
+      payerId: "payer-a",
+      deviceId: "device-mule",
+    });
     const attackKinds = attack.crossEntityLinks.map((link) => link.kind);
     for (const kind of entry.expectedDefense) expect(attackKinds).toContain(kind);
     expect(
@@ -448,30 +435,40 @@ describe("QR detector adversarial scenarios", () => {
     ).toBe(3);
     expect(JSON.stringify(attack)).not.toContain("device-mule");
 
+    // The cross-entity control raises the detector to review with its own code.
+    const attackDetection = detectQrFraud(basePayment, {
+      preScoring: velocityLinkPreScoring(attack),
+    });
+    expect(FRAUD_DECISION_SEVERITY[attackDetection.decision]).toBeGreaterThanOrEqual(
+      FRAUD_DECISION_SEVERITY[entry.minDecision ?? "review"],
+    );
+    for (const code of entry.expectedReasonCodes ?? []) {
+      expect(reasonCodesOf(attackDetection)).toContain(code);
+    }
+
     const legit = computePointInTimeVelocity(
-      [
-        cashIn("e1", "payer-a", "device-a", 50),
-        cashIn("e2", "payer-a", "device-a", 40),
-        cashIn("e3", "payer-a", "device-a", 30),
-      ],
+      muleEvents.filter((event) => event.payerId === "payer-a"),
       asOf,
-      { payerId: "payer-a", deviceId: "device-a" },
+      { payerId: "payer-a", deviceId: "device-mule" },
     );
     expect(legit.crossEntityLinks.map((link) => link.kind)).not.toContain("device_across_payers");
 
-    // Defense off: same cash-in pattern with a distinct device per payer.
-    const defenseOff = computePointInTimeVelocity(
-      [
-        cashIn("e1", "payer-a", "device-a", 50),
-        cashIn("e2", "payer-b", "device-b", 40),
-        cashIn("e3", "payer-c", "device-c", 30),
-      ],
+    // Defense off: the shared-device link is neutralized with a distinct
+    // device per payer; the same cash-in volume is then approved.
+    expect(hasControl(entry, "shared_device_link")).toBe(true);
+    const undefended = computePointInTimeVelocity(
+      muleEvents.map((event) => ({ ...event, deviceId: `device-${event.payerId}` })),
       asOf,
-      { payerId: "payer-a", deviceId: "device-a" },
+      { payerId: "payer-a", deviceId: "device-payer-a" },
     );
-    expect(defenseOff.crossEntityLinks.map((link) => link.kind)).not.toContain(
+    expect(undefended.crossEntityLinks.map((link) => link.kind)).not.toContain(
       "device_across_payers",
     );
+    const undefendedDetection = detectQrFraud(basePayment, {
+      preScoring: velocityLinkPreScoring(undefended),
+    });
+    expect(reasonCodesOf(undefendedDetection)).not.toContain("RC_MULE_CASH_IN");
+    expect(undefendedDetection.decision).toBe("approve");
   });
 
   it("remote_access_screen_share: first-time beneficiary + new device + high amount", () => {
@@ -504,14 +501,18 @@ describe("QR detector adversarial scenarios", () => {
       }),
     );
     expect(legitReasons.map((reason) => reason.code)).not.toContain("RC_NEW_BENEFICIARY");
-    const legit = detectQrFraud(attackFeatures, {
-      preScoring: { reasonCodes: legitReasons },
+    const legit = assessFraud({
+      score: 0.05,
+      values: attack.features,
+      policy: ISOLATION_POLICY,
+      context: { preScoring: { reasonCodes: legitReasons } },
     });
-    expectNoDetectorDefense(entry, legit);
+    expect(legit.decision).toBe("approve");
 
-    // Defense off: isolate the trust preScoring at a calm model score. With the
-    // same feature values the new-beneficiary control turns an approve into a
-    // review; the model independently blocks the new-device shape.
+    // Defense off: the beneficiary-trust control is isolated at a calm model
+    // score (the model and cost layers are held constant). With the control
+    // the same values are reviewed; without it they are approved.
+    expect(hasControl(entry, "new_beneficiary_trust")).toBe(true);
     const withTrust = assessFraud({
       score: 0.05,
       values: attack.features,
@@ -525,26 +526,26 @@ describe("QR detector adversarial scenarios", () => {
     });
     expect(withTrust.decision).toBe("review");
     expect(withoutTrust.decision).toBe("approve");
-    expectLowerSeverity(withTrust, withoutTrust);
   });
 
   it("merchant_collusion: high merchant velocity + new device", () => {
     const entry = detectorScenario("merchant_collusion");
-    const attack = detectQrFraud({
+    const attackInput: FraudFeatureInput = {
       ...basePayment,
       deviceAgeDays: 0,
       merchantTxnCount1h: 14,
-    });
+    };
+    const attack = detectQrFraud(attackInput);
     expect(attack.decision).toBe("block");
     expectDetectorDefense(entry, attack);
 
     const legit = detectQrFraud({ ...basePayment, merchantTxnCount1h: 3 });
     expect(legit.decision).toBe("approve");
-    expectNoDetectorDefense(entry, legit);
 
-    // Defense off: same merchant velocity on a known device drops to review.
-    const defenseOff = detectQrFraud({ ...basePayment, merchantTxnCount1h: 14 });
-    expectNoDetectorDefense(entry, defenseOff);
-    expectLowerSeverity(attack, defenseOff);
+    // Defense off: new-device neutralized, the same merchant velocity is
+    // approved (velocity alone is a signal, not a block).
+    const undefended = detectQrFraud(applyDetectorDefenseProfile(attackInput, entry));
+    expect(undefended.decision).toBe("approve");
+    expect(reasonCodesOf(undefended)).not.toContain("RC_MERCHANT_RISK");
   });
 });

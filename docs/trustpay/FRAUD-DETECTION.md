@@ -12,19 +12,29 @@ from false alarms.
 
 ## Where things live
 
-| Piece                                       | Path                                                                                               |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| CatBoost serving bundle                     | `packages/services/src/risk/fraud/artifacts/trustpay-fraud-catboost.json`                          |
-| TypeScript inference runtime                | `packages/services/src/risk/fraud/catboost-runtime.ts`                                             |
-| Feature pipeline (34 training features)     | `packages/services/src/risk/fraud/features.ts`                                                     |
-| Two-threshold policy + rules + reason codes | `packages/services/src/risk/fraud/policy.ts`                                                       |
-| Detector entry point                        | `packages/services/src/risk/fraud/model.ts`                                                        |
-| Scoring, queue, dispositions, metrics       | `packages/services/src/risk/fraud-service.ts`                                                      |
-| Tables                                      | `packages/database/src/schema/risk.ts` (`fraud_assessments`, `analyst_queue`, `analyst_decisions`) |
-| oRPC procedures                             | `packages/api/src/risk/{schemas,contract,actions,procedures}.ts`                                   |
-| Admin console                               | `apps/web/src/features/risk-admin/` (`/admin/fraud`)                                               |
-| Benchmark report                            | `docs/trustpay/fraud-evaluation.json`                                                              |
-| Training / export / evaluation              | `tooling/models/catboost/`                                                                         |
+| Piece                                             | Path                                                                                            |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| CatBoost serving bundle                           | `packages/services/src/risk/fraud/artifacts/trustpay-fraud-catboost.json`                       |
+| Calibration artifact                              | `packages/services/src/risk/fraud/artifacts/trustpay-fraud-calibration.json`                    |
+| TypeScript inference runtime                      | `packages/services/src/risk/fraud/catboost-runtime.ts`                                          |
+| Feature pipeline (34 training features)           | `packages/services/src/risk/fraud/features.ts`                                                  |
+| Two-threshold policy + rules + reason codes       | `packages/services/src/risk/fraud/policy.ts`                                                    |
+| Detector entry point                              | `packages/services/src/risk/fraud/model.ts`                                                     |
+| Scoring, queue, dispositions, metrics             | `packages/services/src/risk/fraud-service.ts`                                                   |
+| Velocity / trust loaders, reproducibility         | `packages/services/src/risk/fraud/`                                                             |
+| Model explanations and ranked reasons             | `packages/services/src/risk/fraud-explain/`                                                     |
+| Drift, champion/challenger, decision chain        | `packages/services/src/risk/monitoring/`                                                        |
+| Case grouping and the persisted case store        | `packages/services/src/risk/cases/`                                                             |
+| Label governance, label store, secondary review   | `packages/services/src/risk/labels/`                                                            |
+| Fail-safe, rule lifecycle and governance registry | `packages/services/src/risk/failsafe/`                                                          |
+| Redaction, retention policy, pepper, audit reads  | `packages/services/src/risk/privacy/`                                                           |
+| Customer safety capability (limits, trust, holds) | `packages/services/src/safety/`                                                                 |
+| Tables                                            | `packages/database/src/schema/{risk,risk-monitoring,risk-cases,risk-labels}.ts`                 |
+| oRPC procedures                                   | `packages/api/src/risk/` and `packages/api/src/safety/` (mounted at `payments.profiles.safety`) |
+| Admin console                                     | `apps/web/src/features/risk-admin/` (`/admin/fraud`)                                            |
+| Job handlers and schedules                        | `packages/api/src/workers/jobs/registry.ts`, `packages/database/src/seed/fraud-jobs.ts`         |
+| Benchmark report                                  | `docs/trustpay/fraud-evaluation.json`                                                           |
+| Training / export / evaluation                    | `tooling/models/catboost/`, `tooling/models/evaluation/`                                        |
 
 ## The model
 
@@ -43,7 +53,7 @@ from false alarms.
 
 | Model        | Test PR-AUC | Refit train+val PR-AUC | ROC-AUC     | Val PR-AUC  |
 | ------------ | ----------- | ---------------------- | ----------- | ----------- |
-| **CatBoost** | **0.93134** | **0.93308**            | 0.98757     | **0.93711** |
+| **CatBoost** | **0.93140** | **0.93292**            | 0.98764     | **0.93711** |
 | XGBoost      | 0.92776     | 0.93110                | **0.98826** | 0.93589     |
 | LightGBM     | 0.92478     | 0.92635                | 0.98721     | 0.93680     |
 
@@ -51,13 +61,28 @@ CatBoost wins test PR-AUC under both the standard split and the refit
 protocol, and has very low seed variance. The margin over XGBoost (~0.004 AP)
 is real but small; XGBoost keeps the best ROC-AUC by 0.0007. At the review
 operating point event-level recall is a practical tie between CatBoost
-(~0.8806) and XGBoost (0.8796), with LightGBM behind (0.8550).
+(0.8801, 5-seed mean) and XGBoost (0.8796), with LightGBM behind (0.8550).
 
-**Caveat that matters more than the ranking:** removing the
-scenario-generated features (`device_is_new`, velocity aggregates) drops
-CatBoost's test PR-AUC from 0.931 to **0.799** while ROC-AUC barely moves. The
-no-scenario number is the honest production expectation; the 0.93 is a ceiling
-that assumes those signals exist at inference time.
+**Caveat that matters more than the ranking:** the no-scenario ablation removes
+every column that descends from a scenario mutation, not only the columns named
+after a scenario. `tooling/models/evaluation/scenario_provenance.py` derives the
+list from `tooling/data_collecting/build_algeria_dataset.py`: besides
+`device_is_new`, the 1h velocity aggregates and their pure functions, it drops
+`channel`, `amount_dzd` and its transforms, `ip_wilaya` / `ip_mismatch` /
+`geo_mismatch`, `device_os`, `device_age_days`, hour- and timestamp-derived
+calendar fields, `failed_pins_1h` / `pins_gt0` and `device_id_freq`; only
+merchant identity, payer home wilaya and payer/merchant frequency survive (six
+features in the walk-forward variant). This drops CatBoost's test PR-AUC from
+0.93137 to **0.00941** (5-seed mean, fixed temporal split; ROC-AUC 0.49538) and
+the walk-forward PR-AUC from 0.92282 to **0.01057** (95% CI 0.00949-0.01301;
+ROC-AUC 0.51373). The ablation is a deliberately conservative lower bound, not
+a deployable model, and the result is blunt: once every scenario-touched
+column is gone, essentially no fraud signal remains in this simulated dataset.
+The with-scenario 0.93 is a ceiling that assumes those signals exist at
+inference time. An earlier ablation that kept `payer_amt_ratio`,
+`velocity_max`, `night_new_device`, `device_age_days` and `failed_pins_1h`
+reported a higher number; it is superseded because those columns are scenario
+descendants.
 
 ## In-app inference
 
@@ -84,8 +109,13 @@ python make_golden_fixture.py
 
 ## Decision policy
 
-Two thresholds on the model score (the CatBoost Logloss head's probability; it
-is not separately calibrated):
+Two thresholds on the raw model score (the CatBoost Logloss head's
+probability). The serving calibration artifact
+(`fraud/calibration.ts`, fitted on validation only) additionally reports a
+calibrated probability and a production-prevalence probability, and the cost
+layer uses the reweighted probability; the approve/review/block thresholds
+themselves stay on the raw score so the published operating point is
+reproducible:
 
 - `score < review` -> **approve**
 - `review <= score < block` -> **review**
@@ -205,7 +235,10 @@ expected loss.
   item with the newest assessment and appends a `rescore` entry instead of
   leaving a stale snapshot.
 - Queue reads join the assessment, so an analyst sees the amount and currency,
-  payer, merchant, device, IP and the two thresholds next to the explanations.
+  the two thresholds next to the explanations, and payer/merchant/device/IP
+  identifiers only through the redaction matrix: the admin console is a
+  `supervisor` projection, so those values are one-way hashes, never raw
+  identifiers (`privacy/analyst-dto.ts`, applied in `packages/api`).
 - `fraud.payment_scored` and queue actions are written to `audit_logs` through
   the same audit port as the general risk service.
 
@@ -214,11 +247,27 @@ API procedures under `payments.risk`:
 `claimAnalystQueueItem`, `assignAnalystQueueItem`, `releaseAnalystQueueItem`,
 `setAnalystDisposition`, `escalateAnalystQueueItem`, `reopenAnalystQueueItem`,
 `overrideAnalystDisposition`, `expireAnalystQueueItem`, `listAnalystDecisions`,
-`getFraudMetrics`.
+`getFraudMetrics`, plus the monitoring surface:
+`getRiskMonitoringOverview`, `runDriftSnapshot`, `listDriftSnapshots`,
+`listDriftAlerts`, `acknowledgeDriftAlert`, `listFraudModels`,
+`registerFraudModel`, `startModelShadow`, `activateFraudModel`,
+`retireFraudModel`, `rollbackFraudModel`, `evaluateChallenger`,
+`listDecisionAudit`, `verifyRiskAuditChains`, `setRuleKillSwitch`,
+`promoteRule`.
+
+Case/label read models live under `payments.admin`
+(`listFraudCases`, `getFraudLabelMetrics`, `getFraudRetrainingDecision`).
+Customer safety procedures are mounted as `payments.profiles.safety`
+(`getOverview`, `getDailyLimit`, `checkPayment`, `listTrustedMerchants`,
+`setMerchantTrusted`, `freezeAccount`, `reportFraud`, `listMyFraudReports`,
+`verifyReceipt`, `analyst.listCases`, `analyst.getCase`,
+`privacy.listHolds`, `privacy.runRetentionSweep`, `privacy.createLegalHold`,
+`privacy.releaseLegalHold`).
 
 Access: any authenticated user can score their own payment; queue reads and
 actions require an admin, and assign/override require a supervisor
-(`superAdmin`).
+(`superAdmin`). Safety procedures check the `safety` RBAC matrix in addition
+to authentication.
 
 ## Reporting: detection vs false alarms
 
@@ -237,7 +286,10 @@ outcome, not a negative), dispositions are windowed by `decided_at` with a
 rather than every open item.
 
 `docs/trustpay/fraud-evaluation.json` holds the offline benchmark
-(`python tooling/models/catboost/c1_report.py`):
+(`python tooling/models/catboost/c1_report.py`). Its `walkForwardEvaluation`
+block embeds a copy of the walk-forward report from before the strict
+no-scenario ablation, so the authoritative walk-forward numbers are the ones in
+`tooling/models/evaluation/runs/walkforward-report.json`:
 
 | Metric (test split, Aug–Oct)            | Value                 |
 | --------------------------------------- | --------------------- |
@@ -254,6 +306,54 @@ The simulated analyst dispositions in that report are **simulated** (a noisy
 85% / 92% analyst) and are labelled as such; they are only there to show how
 confirmed catches and false alarms are counted separately.
 
+## Beyond scoring: what is wired and what is advisory
+
+The C1 hardening added modules, tables and API surfaces around the detector.
+They are not all on the live decision path:
+
+**Wired**
+
+- Velocity snapshots and trust lookups are loaded inside `scoreQrPayment`
+  (`fraud/velocity-loader.ts`, `fraud/trust-loader.ts`), and QR pre-scoring is
+  merged into the rule context (`qr/qr-pre-scoring.ts`). The served CatBoost
+  vector is unchanged.
+- Serving calibration is applied to every assessment (`fraud/calibration.ts`);
+  the raw score still drives the two thresholds.
+- Expected-loss actions, amount bands and cost breakdowns are persisted and
+  returned by the API and the analyst console.
+- Monitoring is exposed through `payments.risk`: drift snapshots and alerts,
+  champion/challenger registry, shadow decisions, decision-input hash chain
+  verification and rule kill-switch/promotion.
+- `trustpay_drift_snapshot` runs daily at 03:15 UTC (`job_schedules`, seeded by
+  `seed/fraud-jobs.ts`) and writes one snapshot plus one alert row per breached
+  signal. `trustpay_retention_sweep` runs daily at 04:30 UTC with
+  `{ "dryRun": false }`; a manually enqueued run stays a dry run unless its
+  payload says otherwise.
+- The customer safety namespace is live under `payments.profiles.safety`, and
+  the checkout pay path now enforces the daily limit through a
+  `CheckoutSafetyPort` inside `payCheckoutSession` (the app preflight is no
+  longer the only check).
+- Legal holds are append-only audit entries; the retention sweep honours them
+  and the privacy pepper (`TRUSTPAY_PRIVACY_PEPPER`) fails closed in production.
+- The fail-safe module (latency budget, circuit breaker, bounded degradation)
+  and the rule-set guard are used by the risk service.
+
+**Advisory / not wired**
+
+- The persisted case store (`fraud_cases`, `fraud_case_items`) and label store
+  (`fraud_label_store`, `fraud_label_reviews`) are migrated and tested, but
+  the admin procedures still group cases and compute label metrics in memory
+  from `analyst_queue`. Nothing materialises cases or labels automatically.
+- Secondary review sampling, active-learning export and the retraining
+  evaluator are library functions; no job or screen drives them yet.
+- Champion/challenger promotion is an admin action; there is no automatic
+  promotion job.
+- The daily-limit check inside checkout is in-request, not serialized: two
+  concurrent payments can both read the same spent total before either posts.
+  A truly atomic limit needs a database lock around check-and-post.
+- The merchant-trust toggle is revocable on mobile and web, but there is no
+  merchant picker to trust a new merchant from the safety screen.
+
 ## Hard case
 
 The dataset contains legitimate phone-shopping bursts and fraudulent
@@ -266,12 +366,14 @@ small-burst attacks, both on brand-new devices. Measured on the test split
 | Legitimate small burst, new device | 486  | 0.0095     | 0.6%    | 0.6%    |
 
 So with the scenario-generated features the model separates this "hard case"
-almost perfectly -- it is not hard for the model as trained. The honest view
-is the no-scenario ablation (`hardCaseNoScenario`): without
-`device_is_new` and the velocity aggregates, fraud and legitimate bursts both
-have mean scores around 0.37-0.38, and **99.6% of the legitimate bursts are
-flagged** alongside 98.6% of the fraud bursts. That is the real dilemma: the
-shape alone cannot tell a shopping burst from an attack, so a human must
+almost perfectly -- it is not hard for the model as trained. The committed
+`fraud-evaluation.json` also carries a `hardCaseNoScenario` slice, but it comes
+from an earlier _partial_ no-scenario ablation that still kept scenario-touched
+columns (amount, channel, hour): there fraud and legitimate bursts both have
+mean scores around 0.37-0.38, and **99.6% of the legitimate bursts are
+flagged** alongside 98.6% of the fraud bursts. The strict ablation is blunter
+still (walk-forward PR-AUC 0.01057, near chance). That is the real dilemma:
+the shape alone cannot tell a shopping burst from an attack, so a human must
 review it, and the false-alarm cost is high when those signals are absent.
 
 The console's "Hard case" preset scores the same shape interactively. Because
@@ -284,13 +386,23 @@ queue keeps every block for post-hoc review.
 - Simulated data: the amounts, channel mix and month weights are calibrated on
   real Algerian aggregates, but the rows, fraud labels and scenarios are not
   observed payments.
-- Scenario-generated features inflate PR-AUC; quote the no-scenario ablation.
+- Scenario-generated features inflate PR-AUC; quote the strict no-scenario
+  ablation (`scenario_provenance.py`), which is near chance in this simulation.
+- Small segments are unproven, not weak: the new-customer segment has 18 fraud
+  rows, so it is marked insufficient; payer-history terciles (560-613 fraud
+  rows each) give the powered view.
 - Prevalence is oversampled (0.92% vs an assumed 0.30%); reweight for
   production expectations.
 - Rows inside a burst are correlated, so row-level precision/recall over-weight
   a few attacks; event-level recall is reported alongside.
 - The model is a decision aid. A review flag is a candidate, and only a human
   disposition confirms fraud.
+- The multi-window feature experiment report
+  (`tooling/models/evaluation/runs/multiwindow-report.json`) was regenerated
+  with the strict drop list, but its no-scenario recovery is an upper bound:
+  the multi-window features are computed from the same scenario-mutated stream
+  (timestamp, amount, device), so they can re-encode the burst shape the
+  scenario created. The clean no-scenario estimate is the walk-forward report.
 
 ## End-to-end tests
 
@@ -309,8 +421,34 @@ python export_serving_bundle.py
 python make_golden_fixture.py
 python c1_report.py
 
+# Offline evaluation (pinned env: tooling/models/evaluation/requirements.txt)
+cd ../evaluation
+python smoke_gate.py                      # cheap gate: walkforward --smoke twice + calibrate --self-test
+python -u walkforward_eval.py             # full 4-fold protocol -> runs/walkforward-report.json
+python -u eval_catboost.py                # 5-seed fixed split -> runs/eval_catboost.json
+python -u calibrate_thresholds.py         # thresholds/calibration -> runs/calibration-report.json
+python -u multiwindow_features.py         # multi-window experiment -> runs/multiwindow-report.json
+
 # App
 cd ../../..
+bun run db:generate && bun run db:migrate && bun run seed:trustpay
 bun test packages/services/tests/fraud-detection.test.ts
 bun run typecheck && bun run lint:all && bun run test
 ```
+
+### Evaluation environment and gate
+
+The committed evaluation reports were produced with Python 3.13.0b3,
+catboost 1.2.10, numpy 2.5.5, pandas 3.1.2, pyarrow 26.0.1 and
+scikit-learn 1.10.0, pinned in
+`tooling/models/evaluation/requirements.txt`; the walk-forward report records
+them in `meta.python` together with its exact command. The fixed
+train/val/test split is never modified: walk-forward ignores it and
+`eval_catboost.py` reads it as-is.
+
+`smoke_gate.py` is the documented local gate (the repository CI workflow runs
+only the Bun gates, so it is not wired there): it runs `walkforward_eval.py
+--smoke` twice and requires identical metric lines, then
+`calibrate_thresholds.py --self-test`, which proves test rows cannot enter the
+calibration fit. It writes nothing and takes about a minute on the committed
+dataset.

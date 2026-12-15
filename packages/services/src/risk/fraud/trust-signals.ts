@@ -43,6 +43,8 @@ export interface BeneficiaryHistory {
   firstSeenAt?: Date | string | null;
   txnCount?: number;
   confirmedFraudCount?: number;
+  /** Present in the payer's trusted contacts list (point-in-time). */
+  trusted?: boolean;
 }
 
 export interface MerchantReputation {
@@ -76,6 +78,8 @@ export interface TrustSignals {
   beneficiaryAgeDays: number | null;
   beneficiaryTxnCount: number;
   beneficiaryFraudRate: number | null;
+  /** The counterparty is in the payer's trusted contacts list. */
+  beneficiaryTrusted: 0 | 1;
   merchantTrustTier: MerchantTrustTier;
   merchantComplaintRate30d: number | null;
   merchantTrusted: 0 | 1;
@@ -182,6 +186,7 @@ export function deriveTrustSignals(input: TrustSignalInput): TrustSignals {
       beneficiary !== null && beneficiaryTxnCount > 0
         ? Math.min(confirmedFraudCount / beneficiaryTxnCount, 1)
         : null,
+    beneficiaryTrusted: beneficiary?.trusted === true ? 1 : 0,
     merchantTrustTier: trustTierOf(merchant?.trustTier),
     // No 30-day transaction volume means no denominator: unknown, not zero.
     merchantComplaintRate30d:
@@ -266,6 +271,15 @@ export function trustReasonCodes(signals: TrustSignals): FraudReasonCode[] {
       code: "RC_TRUSTED_MERCHANT",
       label: "Trusted merchant",
       detail: "Merchant is marked trusted; positive signal, not a risk.",
+      source: "signal",
+    });
+  }
+
+  if (signals.beneficiaryTrusted === 1) {
+    reasons.push({
+      code: "RC_TRUSTED_BENEFICIARY",
+      label: "Trusted beneficiary",
+      detail: "The beneficiary is in the payer's trusted contacts list.",
       source: "signal",
     });
   }

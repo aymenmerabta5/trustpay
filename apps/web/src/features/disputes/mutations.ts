@@ -72,3 +72,8 @@ export function resolveDispute(input: {
     ...(input.amountMinor !== undefined ? { amountMinor: input.amountMinor } : {}),
   });
 }
+
+/** Redacted audit projection; the API masks party identifiers and audits the read. */
+export function exportDisputeAudit(disputeId: string): Promise<Record<string, unknown>> {
+  return orpcClient.payments.disputes.exportDisputeAudit({ disputeId });
+}

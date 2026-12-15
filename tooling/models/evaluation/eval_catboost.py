@@ -7,7 +7,10 @@ What it measures
   1. published   - the local/HF best_model.cbm scored on val and test
   2. seeds       - the winning config retrained with 5 seeds (early stop on val)
   3. refit       - the same seeds refit on train+val at their best iteration
-  4. no-scenario - 5 seeds without the scenario-generated features (honest variant)
+  4. no-scenario - 5 seeds without any column descending from a scenario
+                   mutation (honest lower bound): the scenario columns AND
+                   every derived, proxy or mutated-source column listed in
+                   scenario_provenance.NO_SCENARIO_DROP
 
 Every model is scored under the same operating policies so the numbers are
 directly comparable with the XGBoost/LightGBM reports:
@@ -24,14 +27,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
+import catboost
 import numpy as np
 import pandas as pd
+import sklearn
 from catboost import CatBoostClassifier, Pool
 from sklearn.metrics import average_precision_score, roc_auc_score
 
+from scenario_provenance import NO_SCENARIO_DROP
 from train_catboost import (  # noqa: E402
     best_f1_threshold,
     build_features,
@@ -76,12 +83,16 @@ def threshold_policies(y_val: np.ndarray, s_val: np.ndarray) -> dict:
     if (prec >= 0.95).any():
         k_block = int(np.flatnonzero(prec >= 0.95).max())
         thr_block = float(ss[k_block])
+        val_precision_block = float(prec[k_block])
     else:  # no cut reaches 95% precision: flag only the top row
+        k_block = 0
         thr_block = float(ss[0]) + 1e-9
+        val_precision_block = float(prec[0])
     k_review = int(np.argmax(f2))
     return {
         "f1": {"thr": float(thr_f1), "val_f1": round(float(f1), 5)},
-        "block": {"thr": thr_block, "val_precision": round(float(prec[k_block]), 5)},
+        "block": {"thr": thr_block, "val_precision": round(val_precision_block, 5),
+                  "val_precision_95_reached": bool((prec >= 0.95).any())},
         "review": {"thr": float(ss[k_review]), "val_f2": round(float(f2[k_review]), 5)},
     }
 
@@ -172,7 +183,14 @@ def main() -> None:
     print(f"rows={len(df)} train={len(idx['train'])} val={len(idx['val'])} "
           f"test={len(idx['test'])} events={int(np.nanmax(event_ids_test))}", flush=True)
 
-    result: dict = {"data": {"rows": int(len(df)),
+    result: dict = {"command": "python -u tooling/models/evaluation/eval_catboost.py",
+                    "python_versions": {
+                        "python": sys.version.split()[0],
+                        "pandas": pd.__version__, "numpy": np.__version__,
+                        "catboost": catboost.__version__,
+                        "scikit-learn": sklearn.__version__,
+                    },
+                    "data": {"rows": int(len(df)),
                              "splits": {k: int(len(v)) for k, v in idx.items()}},
                     "seeds": SEEDS, "config": CONFIG, "capacity": CAPACITY,
                     "published": {}, "seed_runs": [], "refit_runs": [], "no_scenario_runs": []}
@@ -227,7 +245,22 @@ def main() -> None:
               f"ev={rec['test']['f1'].get('event_recall')} ({time.time() - t0:.0f}s)", flush=True)
 
     # 4. no-scenario ablation ---------------------------------------------
+    # Strict: every column descending from a scenario mutation is dropped
+    # (scenario_provenance.NO_SCENARIO_DROP), not only the columns named
+    # after a scenario.
     Xn, cats_n = select(X_all, groups, NO_SCENARIO_FEATURES)
+    dropped = [c for c in NO_SCENARIO_DROP if c in Xn.columns]
+    Xn = Xn.drop(columns=dropped)
+    cats_n = [c for c in cats_n if c in Xn.columns]
+    result["no_scenario_ablation"] = {
+        "features": int(Xn.shape[1]),
+        "dropped_columns": dropped,
+        "retained_columns": list(Xn.columns),
+        "note": ("Genuinely scenario-free: every column descending from a "
+                 "scenario mutation is dropped (scenario_provenance.py). A "
+                 "conservative lower bound, not a deployable model."),
+    }
+    print(f"no-scenario ablation: {Xn.shape[1]} features, dropped {dropped}", flush=True)
     tr_n = Pool(Xn.iloc[idx["train"]], y.iloc[idx["train"]], cat_features=cats_n)
     va_n = Pool(Xn.iloc[idx["val"]], y.iloc[idx["val"]], cat_features=cats_n)
     te_n = Pool(Xn.iloc[idx["test"]], y.iloc[idx["test"]], cat_features=cats_n)

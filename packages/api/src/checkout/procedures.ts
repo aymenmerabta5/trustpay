@@ -12,6 +12,7 @@ export function createCheckoutProcedures<TContext extends CheckoutTransportConte
     payCheckoutSession: implementer.payCheckoutSession.handler(actions.payCheckoutSession),
     cancelCheckoutSession: implementer.cancelCheckoutSession.handler(actions.cancelCheckoutSession),
     listCheckoutSessions: implementer.listCheckoutSessions.handler(actions.listCheckoutSessions),
+    verifyCheckoutQr: implementer.verifyCheckoutQr.handler(actions.verifyCheckoutQr),
   };
 }
 

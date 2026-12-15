@@ -242,6 +242,149 @@ const SAFETY_MESSAGES: Record<string, MessageTemplate> = {
       ar: "حظرنا دفعة بقيمة {{amount}} لحماية أموالك. تواصل مع الدعم إذا احتجت إلى مساعدة.",
     },
   },
+  RC_QR_TAMPERED: {
+    severity: "danger",
+    title: { en: "QR code altered", fr: "QR code altéré", ar: "رمز QR معدّل" },
+    body: {
+      en: "This QR code's integrity check failed. It may have been edited or damaged. Do not pay it; ask the merchant for another code.",
+      fr: "Le contrôle d'intégrité de ce QR code a échoué. Il a peut-être été modifié ou endommagé. Ne payez pas ; demandez un autre code au commerçant.",
+      ar: "فشل التحقق من سلامة رمز QR. ربما تم تعديله أو تلفه. لا تدفع؛ اطلب رمزًا آخر من التاجر.",
+    },
+  },
+  RC_QR_URL_SCHEME: {
+    severity: "danger",
+    title: {
+      en: "Link instead of payment code",
+      fr: "Lien au lieu d'un code de paiement",
+      ar: "رابط بدل رمز الدفع",
+    },
+    body: {
+      en: "This is a web link, not a merchant payment code. A link can point anywhere, so it is not accepted here.",
+      fr: "Ceci est un lien web, pas un code de paiement marchand. Un lien peut pointer n'importe où, il n'est donc pas accepté ici.",
+      ar: "هذا رابط ويب وليس رمز دفع تاجر. يمكن أن يشير الرابط إلى أي مكان، لذا لا يُقبل هنا.",
+    },
+  },
+  RC_QR_COLLECT_REQUEST: {
+    severity: "danger",
+    title: { en: "Money request", fr: "Demande d'argent", ar: "طلب مبلغ" },
+    body: {
+      en: "This code asks you to send money, it does not charge you for a purchase. Do not pay it unless you really owe this person.",
+      fr: "Ce code vous demande d'envoyer de l'argent, ce n'est pas un achat. Ne payez pas sauf si vous devez vraiment cet argent.",
+      ar: "يطلب منك هذا الرمز إرسال مال، وليس دفع ثمن مشتريات. لا تدفع إلا إذا كنت مدينًا فعلاً لهذا الشخص.",
+    },
+  },
+  RC_QR_NON_PAYMENT: {
+    severity: "warning",
+    title: { en: "Not a payment code", fr: "Pas un code de paiement", ar: "ليس رمز دفع" },
+    body: {
+      en: "This QR code is not a standard merchant payment code. Check what it opens before doing anything.",
+      fr: "Ce QR code n'est pas un code de paiement marchand standard. Vérifiez ce qu'il ouvre avant d'agir.",
+      ar: "رمز QR هذا ليس رمز دفع تجاري قياسيًا. تحقق مما يفتحه قبل أي إجراء.",
+    },
+  },
+  RC_QR_UNKNOWN_MERCHANT: {
+    severity: "danger",
+    title: { en: "Unknown merchant", fr: "Commerçant inconnu", ar: "تاجر غير معروف" },
+    body: {
+      en: "This merchant is not registered with TrustPay. Do not pay this code; report it if someone insists.",
+      fr: "Ce commerçant n'est pas enregistré chez TrustPay. Ne payez pas ce code ; signalez-le si quelqu'un insiste.",
+      ar: "هذا التاجر غير مسجل في TrustPay. لا تدفع هذا الرمز؛ أبلغ عنه إذا أصرّ أحد.",
+    },
+  },
+  RC_QR_SUSPENDED_MERCHANT: {
+    severity: "danger",
+    title: { en: "Merchant suspended", fr: "Commerçant suspendu", ar: "تاجر موقوف" },
+    body: {
+      en: "This merchant account is suspended and cannot take payments. Do not pay.",
+      fr: "Ce compte marchand est suspendu et ne peut pas encaisser. Ne payez pas.",
+      ar: "حساب التاجر هذا موقوف ولا يمكنه استلام الدفعات. لا تدفع.",
+    },
+  },
+  RC_QR_MERCHANT_MISMATCH: {
+    severity: "danger",
+    title: { en: "Different merchant", fr: "Autre commerçant", ar: "تاجر مختلف" },
+    body: {
+      en: "The QR code belongs to a different merchant than this payment. It may have been swapped; do not pay.",
+      fr: "Le QR code appartient à un autre commerçant que ce paiement. Il a peut-être été remplacé ; ne payez pas.",
+      ar: "رمز QR يخص تاجرًا مختلفًا عن هذه الدفعة. ربما تم استبداله؛ لا تدفع.",
+    },
+  },
+  RC_QR_MERCHANT_NAME_MISMATCH: {
+    severity: "danger",
+    title: { en: "Name does not match", fr: "Le nom ne correspond pas", ar: "الاسم لا يطابق" },
+    body: {
+      en: "The name printed next to the code does not match the merchant inside it. Confirm only if you are sure, otherwise cancel.",
+      fr: "Le nom affiché à côté du code ne correspond pas au commerçant qu'il contient. Confirmez seulement si vous êtes sûr, sinon annulez.",
+      ar: "الاسم المطبوع بجانب الرمز لا يطابق التاجر داخله. أكّد فقط إذا كنت متأكدًا، وإلا فألغِ.",
+    },
+  },
+  RC_QR_AMOUNT_MISMATCH: {
+    severity: "danger",
+    title: {
+      en: "Amount does not match",
+      fr: "Le montant ne correspond pas",
+      ar: "المبلغ لا يطابق",
+    },
+    body: {
+      en: "The amount in the QR code differs from {{amount}}. Do not pay it; ask the merchant to regenerate the code.",
+      fr: "Le montant du QR code diffère de {{amount}}. Ne payez pas ; demandez au commerçant de régénérer le code.",
+      ar: "المبلغ في رمز QR يختلف عن {{amount}}. لا تدفع؛ اطلب من التاجر إعادة إنشاء الرمز.",
+    },
+  },
+  RC_QR_AMOUNT_MISSING: {
+    severity: "warning",
+    title: { en: "Amount not bound", fr: "Montant non lié", ar: "المبلغ غير مرتبط" },
+    body: {
+      en: "The QR code does not bind an amount, so {{amount}} cannot be checked against it. Prefer a code that shows the amount.",
+      fr: "Le QR code ne fixe pas de montant, donc {{amount}} ne peut pas être vérifié. Préférez un code qui affiche le montant.",
+      ar: "رمز QR لا يحدد مبلغًا، لذا لا يمكن التحقق من {{amount}}. فضّل رمزًا يعرض المبلغ.",
+    },
+  },
+  RC_QR_UNSUPPORTED_CURRENCY: {
+    severity: "danger",
+    title: { en: "Unsupported currency", fr: "Devise non prise en charge", ar: "عملة غير مدعومة" },
+    body: {
+      en: "This QR code uses a currency TrustPay does not accept for QR payments. Only DZD codes can be paid.",
+      fr: "Ce QR code utilise une devise que TrustPay n'accepte pas pour les paiements QR. Seuls les codes en DZD sont payables.",
+      ar: "رمز QR يستخدم عملة لا يقبلها TrustPay لدفعات QR. فقط رموز الدينار الجزائري قابلة للدفع.",
+    },
+  },
+  RC_QR_STATIC_CODE: {
+    severity: "info",
+    title: { en: "Reusable code", fr: "Code réutilisable", ar: "رمز قابل لإعادة الاستخدام" },
+    body: {
+      en: "This is a static code: the amount is not fixed by it. Check the amount on your screen before confirming.",
+      fr: "C'est un code statique : le montant n'y est pas fixé. Vérifiez le montant affiché avant de confirmer.",
+      ar: "هذا رمز ثابت: المبلغ غير محدد فيه. تحقق من المبلغ على شاشتك قبل التأكيد.",
+    },
+  },
+  RC_QR_GALLERY_SCAN: {
+    severity: "warning",
+    title: { en: "Image from gallery", fr: "Image depuis la galerie", ar: "صورة من المعرض" },
+    body: {
+      en: "This code came from an image, not the live camera. Images can be replayed or edited; scan the merchant's code directly if you can.",
+      fr: "Ce code vient d'une image, pas de la caméra en direct. Une image peut être rejouée ou modifiée ; scannez le code du commerçant directement si possible.",
+      ar: "جاء هذا الرمز من صورة وليس من الكاميرا المباشرة. يمكن إعادة استخدام الصور أو تعديلها؛ امسح رمز التاجر مباشرة إن أمكن.",
+    },
+  },
+  RC_QR_NEW_MERCHANT: {
+    severity: "warning",
+    title: { en: "New merchant", fr: "Nouveau commerçant", ar: "تاجر جديد" },
+    body: {
+      en: "This merchant account is new. Check the shop name and the amount before paying, and pay only if you know the merchant.",
+      fr: "Ce compte marchand est récent. Vérifiez le nom de la boutique et le montant avant de payer, et payez seulement si vous connaissez le commerçant.",
+      ar: "حساب التاجر هذا جديد. تحقق من اسم المتجر والمبلغ قبل الدفع، وادفع فقط إذا كنت تعرف التاجر.",
+    },
+  },
+  RC_QR_REPORTED_ACTIVITY: {
+    severity: "danger",
+    title: { en: "Merchant reported", fr: "Commerçant signalé", ar: "تم الإبلاغ عن التاجر" },
+    body: {
+      en: "Other customers have reported disputes or complaints about this merchant. Pay only if you are sure, otherwise cancel and contact support.",
+      fr: "D'autres clients ont signalé des litiges ou des plaintes concernant ce commerçant. Payez seulement si vous êtes sûr, sinon annulez et contactez le support.",
+      ar: "أبلغ عملاء آخرون عن نزاعات أو شكاوى بخصوص هذا التاجر. ادفع فقط إذا كنت متأكدًا، وإلا فألغِ وتواصل مع الدعم.",
+    },
+  },
   RC_UNKNOWN: {
     severity: "warning",
     title: { en: "Check before you pay", fr: "Vérifiez avant de payer", ar: "تحقق قبل الدفع" },

@@ -1,5 +1,6 @@
 "use client";
 import { identityClient, identityPasskeyClient } from "@/lib/auth-client";
+import { orpcClient } from "@/lib/orpc";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import {
   requestQueryAuthScopeRefresh,
@@ -7,7 +8,7 @@ import {
   authScopedQueryKey,
 } from "@/lib/query-client";
 import { useQueryClient } from "@tanstack/react-query";
-import { identitySessionsQueryKey } from "./queries";
+import { identitySessionsQueryKey, invalidateTrustpaySafety } from "./queries";
 import {
   revokeIdentitySessionAction,
   revokeOtherIdentitySessionsAction,
@@ -99,5 +100,60 @@ export function useRevokeSessionMutation() {
           await queryClient.invalidateQueries({ queryKey: identitySessionsQueryKey(scope) });
       },
     },
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Safety capability mutations
+// ---------------------------------------------------------------------------
+
+export function useSetMerchantTrustedMutation() {
+  const queryClient = useQueryClient();
+  return useAuthOwnedMutation(
+    (input: { merchantId: string; trusted: boolean }) =>
+      orpcClient.payments.profiles.safety.setMerchantTrusted(input),
+    {
+      onSuccess: async () => {
+        await invalidateTrustpaySafety(queryClient);
+      },
+    },
+  );
+}
+
+export function useFreezeAccountMutation() {
+  const queryClient = useQueryClient();
+  return useAuthOwnedMutation(
+    (input: { reason?: string }) => orpcClient.payments.profiles.safety.freezeAccount(input),
+    {
+      onSuccess: async () => {
+        await invalidateTrustpaySafety(queryClient);
+        requestQueryAuthScopeRefresh(queryClient);
+      },
+    },
+  );
+}
+
+export function useReportFraudMutation() {
+  const queryClient = useQueryClient();
+  return useAuthOwnedMutation(
+    (input: {
+      txnId?: string;
+      checkoutSessionId?: string;
+      merchantId?: string;
+      reasonCodes?: string[];
+      details?: string;
+      receiptReference?: string;
+    }) => orpcClient.payments.profiles.safety.reportFraud(input),
+    {
+      onSuccess: async () => {
+        await invalidateTrustpaySafety(queryClient);
+      },
+    },
+  );
+}
+
+export function useVerifyReceiptMutation() {
+  return useAuthOwnedMutation((input: { reference: string }) =>
+    orpcClient.payments.profiles.safety.verifyReceipt(input),
   );
 }

@@ -45,3 +45,11 @@ export function identityErrorCode(error: unknown): string | undefined {
     ? value.code
     : undefined;
 }
+
+/** Formats integer minor units for safety copy (TrustPay currencies use 2 decimals). */
+export function formatSafetyAmount(amountMinor: number, currency: string, locale: string): string {
+  const code = currency.trim().toUpperCase() || "DZD";
+  return new Intl.NumberFormat(locale, { style: "currency", currency: code }).format(
+    amountMinor / 100,
+  );
+}

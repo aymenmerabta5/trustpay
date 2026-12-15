@@ -26,6 +26,11 @@ export function createRiskProcedures<TContext extends RiskTransportContext>() {
     setAccountLocked: implementer.setAccountLocked.handler(actions.setAccountLocked),
     // C1: QR fraud detection, analyst queue and decision log.
     scoreQrPayment: implementer.scoreQrPayment.handler(actions.scoreQrPayment),
+    getFraudAssessment: implementer.getFraudAssessment.handler(actions.getFraudAssessment),
+    getFraudPolicyConfig: implementer.getFraudPolicyConfig.handler(actions.getFraudPolicyConfig),
+    updateFraudPolicyConfig: implementer.updateFraudPolicyConfig.handler(
+      actions.updateFraudPolicyConfig,
+    ),
     listAnalystQueue: implementer.listAnalystQueue.handler(actions.listAnalystQueue),
     getAnalystQueueItem: implementer.getAnalystQueueItem.handler(actions.getAnalystQueueItem),
     claimAnalystQueueItem: implementer.claimAnalystQueueItem.handler(actions.claimAnalystQueueItem),
@@ -50,6 +55,25 @@ export function createRiskProcedures<TContext extends RiskTransportContext>() {
     ),
     listAnalystDecisions: implementer.listAnalystDecisions.handler(actions.listAnalystDecisions),
     getFraudMetrics: implementer.getFraudMetrics.handler(actions.getFraudMetrics),
+    // Monitoring, champion/challenger, provenance and rules governance.
+    getRiskMonitoringOverview: implementer.getRiskMonitoringOverview.handler(
+      actions.getRiskMonitoringOverview,
+    ),
+    runDriftSnapshot: implementer.runDriftSnapshot.handler(actions.runDriftSnapshot),
+    listDriftSnapshots: implementer.listDriftSnapshots.handler(actions.listDriftSnapshots),
+    listDriftAlerts: implementer.listDriftAlerts.handler(actions.listDriftAlerts),
+    acknowledgeDriftAlert: implementer.acknowledgeDriftAlert.handler(actions.acknowledgeDriftAlert),
+    listFraudModels: implementer.listFraudModels.handler(actions.listFraudModels),
+    registerFraudModel: implementer.registerFraudModel.handler(actions.registerFraudModel),
+    startModelShadow: implementer.startModelShadow.handler(actions.startModelShadow),
+    activateFraudModel: implementer.activateFraudModel.handler(actions.activateFraudModel),
+    retireFraudModel: implementer.retireFraudModel.handler(actions.retireFraudModel),
+    rollbackFraudModel: implementer.rollbackFraudModel.handler(actions.rollbackFraudModel),
+    evaluateChallenger: implementer.evaluateChallenger.handler(actions.evaluateChallenger),
+    listDecisionAudit: implementer.listDecisionAudit.handler(actions.listDecisionAudit),
+    verifyRiskAuditChains: implementer.verifyRiskAuditChains.handler(actions.verifyRiskAuditChains),
+    setRuleKillSwitch: implementer.setRuleKillSwitch.handler(actions.setRuleKillSwitch),
+    promoteRule: implementer.promoteRule.handler(actions.promoteRule),
   };
 }
 

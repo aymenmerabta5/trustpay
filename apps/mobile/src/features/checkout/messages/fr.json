@@ -67,6 +67,29 @@
       "back": "Retour",
       "retry": "Réessayer"
     },
+    "qr": {
+      "title": "QR code du marchand (facultatif)",
+      "description": "Scannez ou collez le QR de paiement du marchand pour vérifier le marchand et le montant avant de payer.",
+      "placeholder": "Contenu QR EMVCo…",
+      "verify": "Vérifier le QR",
+      "verified": "Vérifié",
+      "notVerified": "Non vérifié",
+      "unknownMerchant": "Marchand inconnu",
+      "merchantLine": "Marchand : {merchant}",
+      "amountLine": "Montant : {amount}",
+      "confirmMismatch": "J'ai vérifié le nom et je veux continuer",
+      "source": {
+        "camera": "Caméra",
+        "gallery": "Galerie",
+        "url": "URL"
+      },
+      "warnings": {
+        "galleryScan": "Ce code vient d'une image, pas de la caméra en direct.",
+        "merchantNameMismatch": "Le nom affiché ne correspond pas au marchand contenu dans le code.",
+        "staticCode": "Code statique : le montant n'est pas lié au QR.",
+        "generic": "Vérifiez attentivement ce QR code."
+      }
+    },
     "receipt": {
       "amount": "Montant",
       "fee": "Frais marchand",
@@ -129,6 +152,7 @@
       "slugTaken": "Cette adresse de lien est déjà prise.",
       "forbidden": "Ceci appartient à un autre marchand ou utilisateur.",
       "insufficientFunds": "Solde disponible insuffisant.",
+      "dailyLimitExceeded": "Ce paiement dépasse votre limite quotidienne restante. Elle se réinitialise à minuit (heure algérienne).",
       "riskBlocked": "Ce paiement a été bloqué par la politique de risque.",
       "paymentHeld": "Ce paiement est en cours de vérification et les fonds sont gelés.",
       "alreadyPaid": "Ce paiement a déjà été réglé.",
@@ -137,7 +161,11 @@
       "selfPayment": "Vous ne pouvez pas payer votre propre paiement.",
       "accountRequired": "Connectez-vous ou créez un compte TrustPay pour payer depuis votre portefeuille.",
       "invoiceNotFound": "Cette facture est introuvable.",
-      "invoiceForbidden": "Cette facture appartient à un autre utilisateur."
+      "invoiceForbidden": "Cette facture appartient à un autre utilisateur.",
+      "qrInvalid": "Ce QR code n'a pas pu être vérifié. Demandez un nouveau code au marchand.",
+      "qrUnsupportedCurrency": "Ce QR code utilise une devise non prise en charge pour les paiements QR. Seuls les codes en DZD sont payables.",
+      "qrMerchantMismatch": "Ce QR code n'appartient pas au marchand de ce paiement. Il a peut-être été remplacé.",
+      "qrConfirmationRequired": "Le nom affiché du marchand ne correspond pas au code. Confirmez uniquement si vous êtes sûr."
     }
   }
 }

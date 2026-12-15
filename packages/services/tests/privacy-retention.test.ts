@@ -334,4 +334,27 @@ describe("redactForRole", () => {
     expect(first.customerEmail).not.toBe(second.customerEmail);
     expect(unpeppered.paymentId).toBe(hashIdentifier(record.paymentId));
   });
+
+  it("resolves the deployment pepper for supervisor hashing when no pepper is passed", () => {
+    const fields = ["paymentId", "customerEmail"] as const;
+    const previous = process.env.TRUSTPAY_PRIVACY_PEPPER;
+    process.env.TRUSTPAY_PRIVACY_PEPPER = "deployment-pepper-0123456789";
+    try {
+      const projected = redactForRole(record, "supervisor", fields);
+      expect(projected.paymentId).toBe(
+        hashIdentifier(record.paymentId, "deployment-pepper-0123456789"),
+      );
+      expect(projected.customerEmail).toBe(
+        hashIdentifier(record.customerEmail, "deployment-pepper-0123456789"),
+      );
+      expect(projected.paymentId).not.toBe(hashIdentifier(record.paymentId));
+      // Analyst/auditor projections stay masked: the pepper only affects hashing.
+      expect(redactForRole(record, "analyst", fields).paymentId).toBe(
+        maskIdentifier(record.paymentId),
+      );
+    } finally {
+      if (previous === undefined) delete process.env.TRUSTPAY_PRIVACY_PEPPER;
+      else process.env.TRUSTPAY_PRIVACY_PEPPER = previous;
+    }
+  });
 });

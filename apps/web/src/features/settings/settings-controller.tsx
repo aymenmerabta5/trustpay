@@ -6,6 +6,7 @@ import { PasswordCard } from "./password-card";
 import { TwoFactorCard } from "./two-factor-card";
 import { SessionsCard } from "./sessions-card";
 import { PasskeyCard } from "./passkey-card";
+import { SafetyCard } from "./safety-card";
 
 export function SettingsController(): React.JSX.Element {
   return (
@@ -16,6 +17,7 @@ export function SettingsController(): React.JSX.Element {
         <TwoFactorCard />
       </div>
       <PasskeyCard />
+      <SafetyCard />
       <SessionsCard />
       <DangerZoneCard />
     </div>

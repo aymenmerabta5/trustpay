@@ -3,12 +3,17 @@ import * as React from "react";
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldGroup } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import type { EmailFlowFormState } from "../types";
 import { useSurfaceTranslations } from "@/lib/translations";
 
-export function EmailFlowView({ state }: { state: EmailFlowFormState }): React.JSX.Element {
+export function VerifyEmailNotice({
+  state,
+  email,
+}: {
+  state: EmailFlowFormState;
+  email?: string;
+}): React.JSX.Element {
   const t = useSurfaceTranslations("auth");
   const { form, error, sent } = state;
   return (
@@ -22,6 +27,12 @@ export function EmailFlowView({ state }: { state: EmailFlowFormState }): React.J
           <CardDescription>{t("emailFlow.verifyEmail.description")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6 p-0 sm:p-0">
+          {email ? (
+            <p className="text-sm text-muted-foreground">
+              {t("emailFlow.emailLabel")}:{" "}
+              <span className="font-medium text-foreground">{email}</span>
+            </p>
+          ) : null}
           {error ? (
             <Alert variant="destructive">
               <AlertTitle>{t("emailFlow.requestErrorTitle")}</AlertTitle>
@@ -34,26 +45,15 @@ export function EmailFlowView({ state }: { state: EmailFlowFormState }): React.J
               <AlertDescription>{t("emailFlow.verifyEmailSuccess")}</AlertDescription>
             </Alert>
           ) : null}
-          <form.AppForm>
-            <Form form={form} className="flex flex-col gap-5">
-              <FieldGroup>
-                <form.AppField name="email">
-                  {(field) => (
-                    <field.TextField
-                      label={t("emailFlow.emailLabel")}
-                      placeholder={t("emailFlow.emailPlaceholder")}
-                      type="email"
-                      autoComplete="email"
-                      required
-                    />
-                  )}
-                </form.AppField>
-              </FieldGroup>
-              <form.SubmitButton className="h-10 w-full" pendingLabel={t("emailFlow.sending")}>
-                {t("emailFlow.sendLink")}
-              </form.SubmitButton>
-            </Form>
-          </form.AppForm>
+          {email ? (
+            <form.AppForm>
+              <Form form={form} className="flex flex-col gap-5">
+                <form.SubmitButton className="h-10 w-full" pendingLabel={t("emailFlow.sending")}>
+                  {t("emailFlow.sendLink")}
+                </form.SubmitButton>
+              </Form>
+            </form.AppForm>
+          ) : null}
           <div className="border-t border-border/70 pt-5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             <Link href="/auth/sign-in">{t("emailFlow.backSignIn")}</Link>
           </div>

@@ -19,6 +19,32 @@ export interface PaymentLinkItem {
   token?: string;
   oneTime?: boolean;
   merchantSlug?: string | null;
+  merchantName?: string | null;
+}
+
+/** Customer-safe QR verification snapshot returned by the checkout API. */
+export interface QrVerificationItem {
+  merchantName: string | null;
+  merchantTrusted: boolean;
+  isDynamic: boolean;
+  boundAmountDzd: number | null;
+  currency: string | null;
+  hardRejects: string[];
+  warnings: string[];
+  reasonCodes: string[];
+}
+
+export interface VerifyCheckoutQrItem {
+  ok: boolean;
+  merchantName: string | null;
+  merchantTrusted: boolean;
+  amountMinor: number;
+  currency: string;
+  isDynamic: boolean;
+  boundAmountDzd: number | null;
+  warnings: string[];
+  hardRejects: string[];
+  reasonCodes: string[];
 }
 
 export interface CheckoutSessionItem {
@@ -42,6 +68,7 @@ export interface CheckoutSessionItem {
   riskDecision?: string | null;
   holdId?: string | null;
   challengeRequired?: boolean;
+  qrVerification?: QrVerificationItem | null;
 }
 
 export interface InvoiceItem {
@@ -129,6 +156,27 @@ export function machineErrorCode(error: unknown): string | null {
   return typeof code === "string" ? code : null;
 }
 
+const QR_WARNING_KEYS: Record<string, string> = {
+  gallery_scan: "galleryScan",
+  merchant_name_mismatch: "merchantNameMismatch",
+  static_code: "staticCode",
+};
+
+/** i18n key (under checkout.qr.warnings) for a QR validator warning code. */
+export function qrWarningKey(code: string): string {
+  return QR_WARNING_KEYS[code] ?? "generic";
+}
+
+/** i18n key (under checkout.errors) for a QR validator hard-reject code. */
+export function qrRejectErrorKey(code: string): string {
+  if (code === "merchant_name_mismatch") return "qrConfirmationRequired";
+  if (["unknown_merchant", "suspended_merchant", "merchant_mismatch"].includes(code)) {
+    return "qrMerchantMismatch";
+  }
+  if (code === "unsupported_currency") return "qrUnsupportedCurrency";
+  return "qrInvalid";
+}
+
 /** Checkout machine error code -> `checkout.errors.*` message key. */
 export const CHECKOUT_ERROR_KEYS: Readonly<Record<string, string>> = {
   CHECKOUT_INSUFFICIENT_FUNDS: "insufficientFunds",
@@ -141,6 +189,11 @@ export const CHECKOUT_ERROR_KEYS: Readonly<Record<string, string>> = {
   CHECKOUT_LINK_CONSUMED: "linkClosed",
   CHECKOUT_SELF_PAYMENT: "selfPayment",
   CHECKOUT_INVALID_AMOUNT: "invalidAmount",
+  CHECKOUT_QR_INVALID: "qrInvalid",
+  CHECKOUT_QR_UNSUPPORTED_CURRENCY: "qrUnsupportedCurrency",
+  CHECKOUT_QR_MERCHANT_MISMATCH: "qrMerchantMismatch",
+  CHECKOUT_QR_CONFIRMATION_REQUIRED: "qrConfirmationRequired",
+  SAFETY_DAILY_LIMIT_EXCEEDED: "dailyLimitExceeded",
   UNAUTHORIZED: "accountRequired",
 };
 

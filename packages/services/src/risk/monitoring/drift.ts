@@ -347,6 +347,56 @@ export interface ChampionChallengerConfig {
   minShadowSamples: number;
 }
 
+/**
+ * Average precision (the usual estimator of PR AUC) from labelled scores.
+ *
+ * Scores are ranked descending and tied scores are consumed as one group, so
+ * the result does not depend on the arbitrary order of equal scores. AP is the
+ * sum over groups of `recallGain * precision`; with no positive label there is
+ * no positive evidence and the result is 0 (a promotion gate then fails
+ * because it requires a strict improvement).
+ */
+export function averagePrecision(labels: readonly number[], scores: readonly number[]): number {
+  if (labels.length !== scores.length) {
+    throw new RangeError("averagePrecision requires one score per label");
+  }
+  if (labels.length === 0) return 0;
+  const points: { label: number; score: number }[] = [];
+  let positives = 0;
+  for (let index = 0; index < labels.length; index += 1) {
+    const label = labels[index] as number;
+    const score = scores[index] as number;
+    if (label !== 0 && label !== 1) {
+      throw new RangeError("averagePrecision labels must be 0 or 1");
+    }
+    if (!Number.isFinite(score)) {
+      throw new RangeError("averagePrecision scores must be finite");
+    }
+    positives += label;
+    points.push({ label, score });
+  }
+  if (positives === 0) return 0;
+  points.sort((a, b) => b.score - a.score);
+  let truePositives = 0;
+  let falsePositives = 0;
+  let index = 0;
+  let area = 0;
+  while (index < points.length) {
+    const score = points[index]!.score;
+    let groupPositives = 0;
+    while (index < points.length && points[index]!.score === score) {
+      if (points[index]!.label === 1) groupPositives += 1;
+      else falsePositives += 1;
+      index += 1;
+    }
+    if (groupPositives === 0) continue;
+    truePositives += groupPositives;
+    const precision = truePositives / (truePositives + falsePositives);
+    area += (groupPositives / positives) * precision;
+  }
+  return area;
+}
+
 function describeDelta(value: number): string {
   return `${value >= 0 ? "+" : ""}${value.toFixed(4)}`;
 }
@@ -437,4 +487,142 @@ export function shouldPromoteChallenger(input: {
         ? `${metric} improvement ${describeDelta(delta)} >= minDelta ${describeDelta(minDelta)}`
         : `${metric} improved by ${describeDelta(delta)}`,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Prediction- and operations-layer drift.
+//
+// Feature drift (above) only describes the inputs. The score distribution is
+// the model's behaviour without labels, and the review rate is the operational
+// load the policy creates; both are monitored with the same PSI/KS machinery
+// and the documented 0.1/0.25 bands.
+// ---------------------------------------------------------------------------
+
+export interface ScoreDriftReport {
+  psi: number;
+  ks: number;
+  status: DriftStatus;
+}
+
+/**
+ * Drift of the model score distribution between a baseline and a current
+ * window. Uses PSI for the binned shift and KS as a localization-sensitive
+ * effect size; "insufficient_data" below `minSamples` on either side.
+ */
+export function scoreDistributionDrift(
+  baselineScores: readonly number[],
+  currentScores: readonly number[],
+  thresholds: DriftThresholds = DEFAULT_DRIFT_THRESHOLDS,
+  minSamples: number = DEFAULT_MIN_SAMPLES,
+): ScoreDriftReport {
+  validateThresholds(thresholds);
+  const psiValue = psi(baselineScores, currentScores);
+  const ksValue = ksStatistic(baselineScores, currentScores);
+  const required = Number.isFinite(minSamples)
+    ? Math.max(0, Math.floor(minSamples))
+    : DEFAULT_MIN_SAMPLES;
+  const status: DriftStatus =
+    baselineScores.length < required ||
+    currentScores.length < required ||
+    !Number.isFinite(psiValue) ||
+    !Number.isFinite(ksValue)
+      ? "insufficient_data"
+      : driftStatus(psiValue, ksValue, thresholds);
+  return { psi: psiValue, ks: ksValue, status };
+}
+
+export interface ReviewRateThresholds {
+  /** Relative increase that triggers "watch". Defaults to 0.25. */
+  watchRelative?: number;
+  /** Relative increase that triggers "alert". Defaults to 0.5. */
+  alertRelative?: number;
+  /** Minimum observations per side before a verdict. Defaults to 30. */
+  minAssessments?: number;
+}
+
+export const DEFAULT_REVIEW_RATE_THRESHOLDS: Required<ReviewRateThresholds> = Object.freeze({
+  watchRelative: 0.25,
+  alertRelative: 0.5,
+  minAssessments: 30,
+});
+
+export interface ReviewRateSample {
+  /** Assessments that were not approved (review, block or step-up). */
+  reviewed: number;
+  total: number;
+}
+
+export interface ReviewRateDriftReport {
+  baselineRate: number;
+  currentRate: number;
+  /** Relative change; `Infinity` when the baseline is 0 and the current rate is positive. */
+  relativeChange: number;
+  delta: number;
+  status: DriftStatus;
+}
+
+function validateRateSample(sample: ReviewRateSample, label: string): void {
+  if (
+    !Number.isFinite(sample.total) ||
+    !Number.isFinite(sample.reviewed) ||
+    sample.total < 0 ||
+    sample.reviewed < 0 ||
+    sample.reviewed > sample.total
+  ) {
+    throw new RangeError(`${label}: reviewed and total must be finite with 0 <= reviewed <= total`);
+  }
+}
+
+/**
+ * Drift of the share of payments sent to review/block. A rising review rate
+ * is the cheapest operational signal that the policy or the traffic changed,
+ * even before fraud labels mature.
+ */
+export function reviewRateDrift(
+  baseline: ReviewRateSample,
+  current: ReviewRateSample,
+  thresholds: ReviewRateThresholds = DEFAULT_REVIEW_RATE_THRESHOLDS,
+): ReviewRateDriftReport {
+  validateRateSample(baseline, "baseline");
+  validateRateSample(current, "current");
+  const watch = thresholds.watchRelative ?? 0.25;
+  const alert = thresholds.alertRelative ?? 0.5;
+  const minAssessments = thresholds.minAssessments ?? 30;
+  if (!Number.isFinite(watch) || !Number.isFinite(alert) || watch < 0 || alert < watch) {
+    throw new RangeError("review-rate thresholds must be finite, >= 0 and ordered watch <= alert");
+  }
+  if (!Number.isFinite(minAssessments) || minAssessments < 0) {
+    throw new RangeError("minAssessments must be a finite number >= 0");
+  }
+  const baselineRate = baseline.total === 0 ? 0 : baseline.reviewed / baseline.total;
+  const currentRate = current.total === 0 ? 0 : current.reviewed / current.total;
+  const delta = currentRate - baselineRate;
+  const relativeChange =
+    baselineRate === 0 ? (currentRate > 0 ? Number.POSITIVE_INFINITY : 0) : delta / baselineRate;
+  // Relative rates are ratios of floats: 0.15/0.1 is 1.4999999999999998, so a
+  // strict >= would miss the documented +50% boundary. Tolerate the epsilon.
+  const boundaryEpsilon = 1e-9;
+  const status: DriftStatus =
+    baseline.total < minAssessments || current.total < minAssessments
+      ? "insufficient_data"
+      : relativeChange >= alert - boundaryEpsilon
+        ? "alert"
+        : relativeChange >= watch - boundaryEpsilon
+          ? "watch"
+          : "stable";
+  return { baselineRate, currentRate, relativeChange, delta, status };
+}
+
+/**
+ * Worst status across a set of signals. `insufficient_data` never masks a
+ * real verdict; it is returned only when every signal lacks data.
+ */
+export function worstDriftStatus(statuses: readonly DriftStatus[]): DriftStatus {
+  if (statuses.length === 0) return "stable";
+  let worst: DriftStatus | null = null;
+  for (const status of statuses) {
+    if (status === "insufficient_data") continue;
+    if (worst === null || DRIFT_SEVERITY[status] > DRIFT_SEVERITY[worst]) worst = status;
+  }
+  return worst ?? "insufficient_data";
 }

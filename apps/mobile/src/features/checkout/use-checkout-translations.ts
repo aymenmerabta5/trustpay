@@ -22,11 +22,26 @@ function lookup(catalog: unknown, key: string): string | null {
   return typeof node === "string" ? node : null;
 }
 
-export function useCheckoutT(): (key: string) => string {
+function interpolate(template: string, params?: Record<string, string | number>): string {
+  if (!params) return template;
+  return template.replace(
+    /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}|\{([a-zA-Z0-9_.-]+)\}/g,
+    (match, a, b) => {
+      const name = (a ?? b) as string;
+      const value = params[name];
+      return value === undefined || value === null ? match : String(value);
+    },
+  );
+}
+
+export function useCheckoutT(): (key: string, params?: Record<string, string | number>) => string {
   const { locale } = usePlatformI18n();
   return useCallback(
-    (key: string) =>
-      lookup(catalogs[locale], `checkout.${key}`) ?? lookup(en, `checkout.${key}`) ?? key,
+    (key: string, params?: Record<string, string | number>) =>
+      interpolate(
+        lookup(catalogs[locale], `checkout.${key}`) ?? lookup(en, `checkout.${key}`) ?? key,
+        params,
+      ),
     [locale],
   );
 }

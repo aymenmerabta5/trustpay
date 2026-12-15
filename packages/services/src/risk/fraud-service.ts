@@ -1,16 +1,18 @@
 import "server-only";
 
-import { randomUUID } from "node:crypto";
-import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
+import { createHash, randomUUID } from "node:crypto";
+import { and, asc, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import {
   analystDecisions,
   analystQueue,
   db as defaultDb,
   fraudAssessments,
+  fraudDecisionAudit,
+  fraudPolicyConfig,
+  fraudShadowDecisions,
   hashDecisionEntry,
   merchants,
   riskRules,
-  transfers,
   users,
   type FraudCostBreakdown,
 } from "@repo/database";
@@ -21,11 +23,50 @@ import { summarizeDispositions } from "./fraud/metrics";
 import {
   FRAUD_MODEL_BUNDLE,
   FRAUD_MODEL_VERSION,
+  FRAUD_THRESHOLDS,
   detectQrFraud,
   type FraudDetectionResult,
 } from "./fraud/model";
-import type { FraudAction } from "./fraud/cost-policy";
-import type { FraudPreScoringContext } from "./fraud/policy";
+import {
+  hashDecisionAuditEntry,
+  hashDecisionInput,
+  verifyDecisionInputRecord,
+  type DecisionInputEntry,
+  type DecisionInputRecord,
+} from "./monitoring/decision-chain";
+import {
+  ensureRuleSetVersion,
+  ensureThresholdVersion,
+  ruleSetVersionOf,
+  thresholdVersionOf,
+} from "./monitoring/versions";
+import {
+  DEFAULT_FRAUD_COST_MATRIX,
+  validateFraudCostMatrix,
+  type FraudAction,
+  type FraudCostMatrix,
+} from "./fraud/cost-policy";
+import { FRAUD_CALIBRATION, FRAUD_CALIBRATION_VERSION } from "./fraud/calibration";
+import { assessFraud, type FraudPreScoringContext } from "./fraud/policy";
+import { getRiskFailsafeRuntime } from "./failsafe/failsafe";
+import { loadChallengerModel } from "./monitoring/model-registry";
+import { loadServingPolicy } from "./monitoring/serving-loader";
+import {
+  challengerKindOf,
+  challengerPolicyDecision,
+  deterministicUuid,
+  type ServingPolicy,
+} from "./monitoring/serving-policy";
+import {
+  hashAggregateSnapshot,
+  hashFeatureVector,
+  verifyAssessmentReproducibility,
+  type ReproducibilityCheck,
+} from "./fraud/reproducibility";
+import { loadTrustInputs } from "./fraud/trust-loader";
+import { deriveTrustSignals, trustReasonCodes } from "./fraud/trust-signals";
+import { deriveDeviceIntegrity, integrityFailed } from "./fraud/device-integrity";
+import { loadVelocitySnapshot } from "./fraud/velocity-loader";
 import {
   parseEmvCoPayload,
   validateQrPayload,
@@ -55,6 +96,46 @@ export interface FraudServiceDependencies {
   now?: () => Date;
   /** AuditPort (`audit_logs` writer); composed by the transport alongside the risk service. */
   audit?: AuditPort;
+  /**
+   * Cost-sensitive decision matrix (DZD). Omit for the documented defaults;
+   * a partial override is merged over them and validated.
+   */
+  costMatrix?: Partial<FraudCostMatrix>;
+}
+
+/** Reproducibility view of one persisted assessment (admin audit path). */
+export interface FraudAssessmentAuditRecord {
+  id: string;
+  subjectId: string | null;
+  actorUserId: string | null;
+  beneficiaryId: string | null;
+  merchantId: string | null;
+  deviceId: string | null;
+  ipAddress: string | null;
+  eventTime: Date | null;
+  createdAt: Date;
+  decision: string;
+  action: string | null;
+  amountBand: string | null;
+  score: number;
+  calibratedScore: number | null;
+  productionProbability: number | null;
+  calibratorVersion: string | null;
+  thresholds: { review: number; block: number };
+  expectedLossMinor: number | null;
+  expectedFraudLossMinor: number | null;
+  challengeIntent: unknown;
+  windowDefinition: unknown;
+  aggregateSnapshot: unknown;
+  aggregateHash: string | null;
+  featureVectorHash: string | null;
+  policySnapshot: unknown;
+  /** Policy-only feature values the decision consumed (persisted + hashed). */
+  policyValues: Record<string, number | string> | null;
+  reasonCodes: { code: string; label: string; detail: string; source: string }[];
+  explanations: string[];
+  /** Recomputes both hashes from the stored payloads. */
+  verification: ReproducibilityCheck;
 }
 
 const HOUR_MS = 3_600_000;
@@ -66,6 +147,27 @@ const DISPOSITIONS: readonly string[] = ["confirmed_fraud", "legitimate", "escal
 const STATUSES: readonly string[] = ["pending", "in_review", "decided", "escalated", "expired"];
 const ENVIRONMENTS: readonly string[] = ["production", "sandbox", "benchmark"];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Separate advisory-lock domain from the analyst chain (741852963). */
+const DECISION_CHAIN_LOCK = 741852964;
+const SHADOW_SAMPLE_RATE_FALLBACK = 0.1;
+/** Chain verification streams in pages; the cap is explicit and reported. */
+const CHAIN_VERIFY_BATCH_SIZE = 2_000;
+const CHAIN_VERIFY_MAX_ENTRIES = 100_000;
+
+/** Deterministic uniform draw in [0, 1) for shadow sampling. */
+function shadowDraw(parts: readonly string[]): number {
+  const digest = createHash("sha256").update(parts.join("|"), "utf8").digest();
+  return digest.readUInt32BE(0) / 4_294_967_296;
+}
+
+function numericThreshold(
+  thresholds: Record<string, number>,
+  key: string,
+  fallback: number,
+): number {
+  const value = thresholds[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
 
 /** Queue urgency for the cost-sensitive action: block first, review last. */
 function queueUrgency(action: FraudAction): { priority: number; slaHours: number } {
@@ -157,6 +259,18 @@ function normalizeNotes(notes?: string): string | null {
   return value;
 }
 
+/** Reads the policy-only values persisted beside the velocity snapshot. */
+function policyValuesOf(snapshot: unknown): Record<string, number | string> | null {
+  if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return null;
+  const raw = (snapshot as Record<string, unknown>).policyValues;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const out: Record<string, number | string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === "number" || typeof value === "string") out[key] = value;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
 function normalizeReasonCodes(codes?: string[]): string[] | null {
   if (!codes?.length) return null;
   if (codes.length > 20) {
@@ -210,10 +324,32 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
   const database = deps.database ?? defaultDb;
   const now = deps.now ?? (() => new Date());
   const audit: AuditPort | null = deps.audit ?? null;
+  const costMatrix =
+    deps.costMatrix === undefined ? undefined : validateFraudCostMatrix(deps.costMatrix);
   const layout = FRAUD_MODEL_BUNDLE.pipeline;
+  /** Last governance versions written by this process (avoids a write per score). */
+  let cachedThresholdVersion: string | null = null;
+  let cachedRuleSetVersion: string | null = null;
 
   async function auditRecord(entry: Parameters<AuditPort["record"]>[0]): Promise<void> {
     if (audit) await audit.record(entry);
+  }
+
+  /**
+   * Cost matrix in force: an explicit dependency override wins, otherwise the
+   * validated runtime row, otherwise the documented defaults. Configuration is
+   * untrusted input and is validated on every read.
+   */
+  async function effectiveCostMatrix(executor: Executor): Promise<FraudCostMatrix | undefined> {
+    if (costMatrix !== undefined) return costMatrix;
+    const [row] = await executor
+      .select()
+      .from(fraudPolicyConfig)
+      .where(eq(fraudPolicyConfig.id, "default"))
+      .limit(1);
+    const stored = row?.costMatrix ?? {};
+    if (Object.keys(stored).length === 0) return undefined;
+    return validateFraudCostMatrix(stored as Partial<FraudCostMatrix>);
   }
 
   function pickCategory(feature: string, value: string | undefined, fallback: string): string {
@@ -225,13 +361,16 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
     return chosen;
   }
 
-  async function isBlacklisted(input: {
-    userId: string | null;
-    deviceId: string | null;
-    ipAddress: string | null;
-    email: string | null;
-  }): Promise<boolean> {
-    const [rule] = await database
+  async function isBlacklisted(
+    executor: Executor,
+    input: {
+      userId: string | null;
+      deviceId: string | null;
+      ipAddress: string | null;
+      email: string | null;
+    },
+  ): Promise<boolean> {
+    const [rule] = await executor
       .select()
       .from(riskRules)
       .where(and(eq(riskRules.code, "blacklist_global"), eq(riskRules.enabled, true)))
@@ -265,6 +404,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
    * active merchant is the current trust signal.
    */
   async function merchantRegistryEntries(
+    executor: Executor,
     merchantReference: string | null,
   ): Promise<MerchantRegistryEntry[]> {
     const reference = merchantReference?.trim();
@@ -276,14 +416,14 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
     };
     let row: { name: string; status: string; createdAt: Date } | undefined;
     if (UUID_PATTERN.test(reference)) {
-      [row] = await database
+      [row] = await executor
         .select(columns)
         .from(merchants)
         .where(eq(merchants.id, reference))
         .limit(1);
     }
     if (!row) {
-      [row] = await database
+      [row] = await executor
         .select(columns)
         .from(merchants)
         .where(eq(merchants.slug, reference))
@@ -380,6 +520,240 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       prevHash,
       entryHash,
     });
+  }
+
+  /**
+   * Append one decision INPUT to the second audit chain: the exact model,
+   * threshold and rule-set versions, feature-vector hash, expected loss and
+   * decision time. Serialized under its own advisory lock; `decisionAt` is
+   * forced strictly monotonic so canonical order matches insertion order.
+   */
+  async function appendDecisionInput(
+    tx: Transaction,
+    input: Omit<DecisionInputEntry, "id" | "prevHash" | "decisionAt"> & { decisionAt: Date },
+  ): Promise<void> {
+    await tx.execute(sql`select pg_advisory_xact_lock(${DECISION_CHAIN_LOCK}::bigint)`);
+    const [previous] = await tx
+      .select({
+        entryHash: fraudDecisionAudit.entryHash,
+        decisionAt: fraudDecisionAudit.decisionAt,
+      })
+      .from(fraudDecisionAudit)
+      .orderBy(desc(fraudDecisionAudit.decisionAt), desc(fraudDecisionAudit.id))
+      .limit(1);
+    const id = randomUUID();
+    const decisionAt = previous
+      ? new Date(Math.max(input.decisionAt.getTime(), previous.decisionAt.getTime() + 1))
+      : input.decisionAt;
+    const prevHash = previous?.entryHash ?? null;
+    const entry: DecisionInputEntry = { ...input, id, decisionAt, prevHash };
+    const inputHash = hashDecisionInput(entry);
+    const entryHash = hashDecisionAuditEntry({ id, inputHash, prevHash, decisionAt });
+    await tx.insert(fraudDecisionAudit).values({
+      id,
+      assessmentId: entry.assessmentId,
+      subjectId: entry.subjectId,
+      actorUserId: entry.actorUserId,
+      decision: entry.decision,
+      action: entry.action,
+      championModelVersion: entry.championModelVersion,
+      challengerModelVersion: entry.challengerModelVersion,
+      thresholdVersion: entry.thresholdVersion,
+      ruleSetVersion: entry.ruleSetVersion,
+      featureVectorHash: entry.featureVectorHash,
+      aggregateHash: entry.aggregateHash,
+      score: entry.score,
+      expectedLossMinor: entry.expectedLossMinor,
+      expectedFraudLossMinor: entry.expectedFraudLossMinor,
+      decisionAt,
+      inputHash,
+      prevHash,
+      entryHash,
+    });
+  }
+
+  interface PagedChainVerification {
+    valid: boolean;
+    index: number | null;
+    entryId: string | null;
+    violation: string | null;
+    checked: number;
+    truncated: boolean;
+  }
+
+  /**
+   * Stream the decision-input chain in keyset pages. Memory stays bounded by
+   * `batchSize`, and `truncated` is true only when the explicit cap stopped the
+   * walk before the end of the chain.
+   */
+  async function verifyDecisionInputPages(
+    maxEntries: number,
+    batchSize: number,
+  ): Promise<PagedChainVerification> {
+    let cursor: { at: Date; id: string } | null = null;
+    let previous: Pick<DecisionInputRecord, "entryHash"> | null = null;
+    let checked = 0;
+    for (;;) {
+      const pageSize = Math.min(batchSize, maxEntries - checked);
+      if (pageSize <= 0) {
+        const [more] = await database
+          .select({ id: fraudDecisionAudit.id })
+          .from(fraudDecisionAudit)
+          .where(
+            cursor
+              ? sql`((${fraudDecisionAudit.decisionAt}, ${fraudDecisionAudit.id}) > (${cursor.at}, ${cursor.id}))`
+              : undefined,
+          )
+          .limit(1);
+        return {
+          valid: true,
+          index: null,
+          entryId: null,
+          violation: null,
+          checked,
+          truncated: more !== undefined,
+        };
+      }
+      const rows = await database
+        .select()
+        .from(fraudDecisionAudit)
+        .where(
+          cursor
+            ? sql`((${fraudDecisionAudit.decisionAt}, ${fraudDecisionAudit.id}) > (${cursor.at}, ${cursor.id}))`
+            : undefined,
+        )
+        .orderBy(asc(fraudDecisionAudit.decisionAt), asc(fraudDecisionAudit.id))
+        .limit(pageSize + 1);
+      const page = rows.slice(0, pageSize);
+      for (const row of page) {
+        const record = row as DecisionInputRecord;
+        const violation = verifyDecisionInputRecord(record, previous);
+        if (violation) {
+          return {
+            valid: false,
+            index: checked,
+            entryId: record.id,
+            violation,
+            checked: checked + 1,
+            truncated: false,
+          };
+        }
+        previous = record;
+        checked += 1;
+        cursor = { at: row.decisionAt, id: row.id };
+      }
+      if (rows.length <= pageSize) {
+        return {
+          valid: true,
+          index: null,
+          entryId: null,
+          violation: null,
+          checked,
+          truncated: false,
+        };
+      }
+      if (checked >= maxEntries) {
+        return {
+          valid: true,
+          index: null,
+          entryId: null,
+          violation: null,
+          checked,
+          truncated: true,
+        };
+      }
+    }
+  }
+
+  /**
+   * Stream the analyst-action chain with the same keyset walk and the same
+   * honest truncation contract.
+   */
+  async function verifyAnalystPages(
+    maxEntries: number,
+    batchSize: number,
+  ): Promise<PagedChainVerification> {
+    let cursor: { at: Date; id: string } | null = null;
+    let previousEntryHash: string | null = null;
+    let checked = 0;
+    for (;;) {
+      const pageSize = Math.min(batchSize, maxEntries - checked);
+      if (pageSize <= 0) {
+        const [more] = await database
+          .select({ id: analystDecisions.id })
+          .from(analystDecisions)
+          .where(
+            cursor
+              ? sql`((${analystDecisions.occurredAt}, ${analystDecisions.id}) > (${cursor.at}, ${cursor.id}))`
+              : undefined,
+          )
+          .limit(1);
+        return {
+          valid: true,
+          index: null,
+          entryId: null,
+          violation: null,
+          checked,
+          truncated: more !== undefined,
+        };
+      }
+      const rows = await database
+        .select()
+        .from(analystDecisions)
+        .where(
+          cursor
+            ? sql`((${analystDecisions.occurredAt}, ${analystDecisions.id}) > (${cursor.at}, ${cursor.id}))`
+            : undefined,
+        )
+        .orderBy(asc(analystDecisions.occurredAt), asc(analystDecisions.id))
+        .limit(pageSize + 1);
+      const page = rows.slice(0, pageSize);
+      for (const row of page) {
+        if (previousEntryHash !== null && row.prevHash !== previousEntryHash) {
+          return {
+            valid: false,
+            index: checked,
+            entryId: row.id,
+            violation: "prev_hash",
+            checked: checked + 1,
+            truncated: false,
+          };
+        }
+        if (!row.entryHash || row.entryHash !== hashDecisionEntry(row)) {
+          return {
+            valid: false,
+            index: checked,
+            entryId: row.id,
+            violation: "entry_hash",
+            checked: checked + 1,
+            truncated: false,
+          };
+        }
+        previousEntryHash = row.entryHash;
+        checked += 1;
+        cursor = { at: row.occurredAt, id: row.id };
+      }
+      if (rows.length <= pageSize) {
+        return {
+          valid: true,
+          index: null,
+          entryId: null,
+          violation: null,
+          checked,
+          truncated: false,
+        };
+      }
+      if (checked >= maxEntries) {
+        return {
+          valid: true,
+          index: null,
+          entryId: null,
+          violation: null,
+          checked,
+          truncated: true,
+        };
+      }
+    }
   }
 
   async function loadQueueRow(executor: Executor, queueId: string, lock = false) {
@@ -504,7 +878,6 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
     if (Number.isNaN(eventTime.getTime())) {
       throw new RiskError("RISK_INVALID_INPUT", "eventTime is not a valid timestamp");
     }
-    const since = new Date(eventTime.getTime() - HOUR_MS);
     const deviceAgeDays = input.deviceAgeDays ?? 365;
     const failedPins1h = input.failedPins1h ?? 0;
     if (!Number.isFinite(deviceAgeDays) || deviceAgeDays < 0) {
@@ -514,161 +887,457 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       throw new RiskError("RISK_INVALID_INPUT", "failedPins1h must be a non-negative integer");
     }
 
-    const supplied = isAdmin ? input.velocity : undefined;
-    for (const [name, value] of Object.entries(supplied ?? {})) {
-      if (value !== undefined && (!Number.isFinite(value) || value < 0)) {
-        throw new RiskError("RISK_INVALID_INPUT", `${name} must be non-negative`);
-      }
-    }
-    let payerTxnCount1h = supplied?.payerTxnCount1h;
-    let payerAmountSum1h = supplied?.payerAmountSum1h;
-    let deviceTxnCount1h = supplied?.deviceTxnCount1h;
-    let merchantTxnCount1h = supplied?.merchantTxnCount1h;
-
-    if (payerTxnCount1h === undefined || payerAmountSum1h === undefined) {
-      const rows = await database
-        .select({ amountMinor: transfers.amountMinor, createdAt: transfers.createdAt })
-        .from(transfers)
-        .where(
-          and(
-            eq(transfers.senderUserId, payerUserId),
-            gte(transfers.createdAt, since),
-            sql`${transfers.createdAt} <= ${eventTime}`,
-          ),
-        )
-        .orderBy(desc(transfers.createdAt))
-        .limit(500);
-      payerTxnCount1h ??= rows.length + 1;
-      payerAmountSum1h ??= rows.reduce((sum, row) => sum + row.amountMinor / 100, amountDzd);
-    }
-    if (merchantTxnCount1h === undefined) {
-      if (input.merchantId) {
-        const [row] = await database
-          .select({ total: sql<number>`count(*)` })
-          .from(fraudAssessments)
-          .where(
-            and(
-              eq(fraudAssessments.merchantId, input.merchantId),
-              gte(fraudAssessments.createdAt, since),
-            ),
-          );
-        merchantTxnCount1h = Number(row?.total ?? 0) + 1;
-      } else {
-        merchantTxnCount1h = 1;
-      }
-    }
-    deviceTxnCount1h ??= payerTxnCount1h;
-
-    const [userRow] = await database
-      .select({ email: users.email })
-      .from(users)
-      .where(eq(users.id, payerUserId))
-      .limit(1);
-    const blacklisted = await isBlacklisted({
-      userId: payerUserId,
-      deviceId: input.deviceId ?? null,
-      ipAddress: input.ipAddress ?? null,
-      email: userRow?.email ?? null,
-    });
-
-    // QR payload integrity runs before the model: a hard reject is a block,
-    // warnings are explained but never raise the decision on their own.
-    let preScoring: FraudPreScoringContext | undefined;
-    let qrVerification: QrVerificationSummary | null = null;
-    if (
-      input.qrPayload === undefined &&
-      (input.qrSource !== undefined || input.expectedMerchantName !== undefined)
-    ) {
-      throw new RiskError(
-        "RISK_INVALID_INPUT",
-        "qrSource and expectedMerchantName require qrPayload",
-      );
-    }
-    if (input.qrPayload !== undefined) {
-      const payload = input.qrPayload.trim();
-      if (!payload) throw new RiskError("RISK_INVALID_INPUT", "qrPayload must not be empty");
-      if (payload.length > 1024) {
-        throw new RiskError("RISK_INVALID_INPUT", "qrPayload is too long");
-      }
-      const parsed = parseEmvCoPayload(payload);
-      const registry = await merchantRegistryEntries(parsed.merchantId);
-      const validation = validateQrPayload({
-        payload,
-        expectedAmountDzd: amountDzd,
-        expectedMerchantName: input.expectedMerchantName,
-        registry,
-        source: input.qrSource ?? "camera",
-      });
-      preScoring = qrPreScoringContext(validation);
-      const entry =
-        parsed.merchantId === null
-          ? undefined
-          : registry.find((candidate) => candidate.merchantId === parsed.merchantId);
-      qrVerification = qrVerificationSummary(validation, entry?.trusted ?? false);
-    }
-
-    const detection: FraudDetectionResult = detectQrFraud(
-      {
-        amountDzd,
-        channel,
-        merchantSectorNaa,
-        merchantWilaya,
-        scfRevenueAccount,
-        payerHomeWilaya,
-        ipWilaya,
-        deviceOs,
-        deviceAgeDays,
-        failedPins1h,
-        eventTime,
-        timezoneOffsetMinutes: input.timezoneOffsetMinutes,
-        payerTxnCount1h,
-        payerAmountSum1h,
-        deviceTxnCount1h,
-        merchantTxnCount1h,
-      },
-      { blacklisted, ...(preScoring ? { preScoring } : {}) },
-      // The cost matrix is denominated in DZD; other currencies keep the
-      // probability-only thresholds instead of pretending their amount is DZD.
-      { costMatrix: currency === "DZD" ? undefined : null },
-    );
-
-    const reasonCodeStrings = [...new Set(detection.reasonCodes.map((reason) => reason.code))];
+    // One transaction covers every read and the insert below: velocity,
+    // blacklist, merchant registry and trust history are read in the same
+    // unit of work as the assessment they explain. The velocity aggregate is a
+    // single SQL statement (one MVCC snapshot); the append-only decision chain
+    // keeps READ COMMITTED so its advisory-lock tail read cannot go stale.
     const persisted = await database.transaction(async (tx) => {
-      const [assessment] = await tx
-        .insert(fraudAssessments)
-        .values({
-          environment,
-          subjectType: "qr_payment",
-          subjectId: input.subjectId ?? null,
-          actorUserId: payerUserId,
-          merchantId: input.merchantId ?? null,
+      const deviceIntegrity = deriveDeviceIntegrity({
+        userAgent: input.userAgent ?? null,
+        deviceOs,
+      });
+      const trust = await loadTrustInputs(tx, {
+        payerUserId,
+        merchantId: input.merchantId ?? null,
+        deviceId: input.deviceId ?? null,
+        userAgent: input.userAgent ?? null,
+        ipAddress: input.ipAddress ?? null,
+        integrity: deviceIntegrity,
+        asOf: eventTime,
+      });
+      const trustSignals = deriveTrustSignals({
+        now: eventTime,
+        device: { ...trust.device, integrity: trust.integrity },
+        simChangedAt: trust.simChangedAt,
+        beneficiary: trust.beneficiary,
+        merchant: trust.merchant,
+      });
+      const trustReasons = trustReasonCodes(trustSignals);
+
+      // Point-in-time, half-open multi-window velocity: every window is
+      // `(eventTime - span, eventTime)`, so a backdated payment never sees its
+      // own future assessments and edge events are excluded.
+      const loadedVelocity = await loadVelocitySnapshot(tx, {
+        asOf: eventTime,
+        subject: {
+          payerId: payerUserId,
           deviceId: input.deviceId ?? null,
-          ipAddress: input.ipAddress ?? null,
-          amountMinor,
-          currency,
-          decision: detection.decision,
-          modelDecision: detection.modelDecision,
-          ruleDecision: detection.ruleDecision,
-          score: detection.score,
-          reviewThreshold: detection.thresholds.review,
-          blockThreshold: detection.thresholds.block,
-          action: detection.action,
-          amountBand: detection.amountBand,
-          expectedLossMinor: detection.expectedLoss
-            ? toMinor(detection.expectedLoss.chosenCostDzd)
-            : null,
-          expectedFraudLossMinor: detection.expectedLoss
-            ? toMinor(detection.expectedLoss.expectedFraudLossDzd)
-            : null,
-          costBreakdown: costBreakdown(detection),
-          reasonCodes: detection.reasonCodes.map((reason) => ({ ...reason })),
-          explanations: detection.explanations,
-          modelName: detection.modelName,
+          merchantId: input.merchantId ?? null,
+          beneficiaryId: trust.counterpartyUserId,
+          ip: input.ipAddress ?? null,
+          qrId: input.qrId ?? null,
+        },
+      });
+      const velocity = loadedVelocity.policyValues;
+
+      const payerTxnCount1h = velocity.payer_txn_count_1h ?? 0;
+      const payerAmountSum1h = velocity.payer_amount_sum_1h ?? 0;
+      const deviceTxnCount1h = velocity.device_txn_count_1h ?? 0;
+      const merchantTxnCount1h = velocity.merchant_txn_count_1h ?? 0;
+
+      const [userRow] = await tx
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.id, payerUserId))
+        .limit(1);
+      const blacklisted = await isBlacklisted(tx, {
+        userId: payerUserId,
+        deviceId: input.deviceId ?? null,
+        ipAddress: input.ipAddress ?? null,
+        email: userRow?.email ?? null,
+      });
+
+      // QR payload integrity runs before the model: a hard reject is a block,
+      // warnings are explained but never raise the decision on their own.
+      let preScoring: FraudPreScoringContext | undefined;
+      let qrVerification: QrVerificationSummary | null = null;
+      if (
+        input.qrPayload === undefined &&
+        (input.qrSource !== undefined || input.expectedMerchantName !== undefined)
+      ) {
+        throw new RiskError(
+          "RISK_INVALID_INPUT",
+          "qrSource and expectedMerchantName require qrPayload",
+        );
+      }
+      if (input.qrPayload !== undefined) {
+        const payload = input.qrPayload.trim();
+        if (!payload) throw new RiskError("RISK_INVALID_INPUT", "qrPayload must not be empty");
+        if (payload.length > 1024) {
+          throw new RiskError("RISK_INVALID_INPUT", "qrPayload is too long");
+        }
+        const parsed = parseEmvCoPayload(payload);
+        const registry = await merchantRegistryEntries(tx, parsed.merchantId);
+        const validation = validateQrPayload({
+          payload,
+          expectedAmountDzd: amountDzd,
+          expectedMerchantName: input.expectedMerchantName,
+          registry,
+          source: input.qrSource ?? "camera",
+        });
+        preScoring = qrPreScoringContext(validation);
+        const entry =
+          parsed.merchantId === null
+            ? undefined
+            : registry.find((candidate) => candidate.merchantId === parsed.merchantId);
+        qrVerification = qrVerificationSummary(validation, entry?.trusted ?? false);
+      }
+
+      // QR warnings are advisory pre-scoring reasons; trust is a separate
+      // context so it can both raise (reputation) and relieve (trusted
+      // counterparty) instead of only ever appending reasons.
+      preScoring = preScoring
+        ? { decision: preScoring.decision ?? "approve", reasonCodes: preScoring.reasonCodes }
+        : undefined;
+
+      const trustContext = {
+        trustedBeneficiary: trustSignals.beneficiaryTrusted === 1,
+        beneficiarySeenBefore: trustSignals.beneficiarySeenBefore === 1,
+        beneficiaryFraudRate: trustSignals.beneficiaryFraudRate,
+        merchantTrustTier: trustSignals.merchantTrustTier,
+        merchantComplaintRate30d: trustSignals.merchantComplaintRate30d,
+        merchantTrusted: trustSignals.merchantTrusted === 1,
+        simChangedRecently: trustSignals.simChangedRecently === 1,
+        deviceIntegrityFailed: integrityFailed(trustSignals.deviceIntegrity),
+        deviceBound: trustSignals.deviceBound === 1,
+      };
+
+      const policyValues: Record<string, number | string> = {
+        ...velocity,
+        payer_txn_count_1h: payerTxnCount1h,
+        payer_amount_sum_1h: payerAmountSum1h,
+        device_txn_count_1h: deviceTxnCount1h,
+        merchant_txn_count_1h: merchantTxnCount1h,
+        sim_changed_recently: trustSignals.simChangedRecently,
+        device_integrity_failed: integrityFailed(trustSignals.deviceIntegrity) ? 1 : 0,
+        device_bound: trustSignals.deviceBound,
+      };
+
+      const runtimeCostMatrix = await effectiveCostMatrix(tx);
+
+      let detection: FraudDetectionResult = detectQrFraud(
+        {
+          amountDzd,
+          channel,
+          merchantSectorNaa,
+          merchantWilaya,
+          scfRevenueAccount,
+          payerHomeWilaya,
+          ipWilaya,
+          deviceOs,
+          deviceAgeDays,
+          failedPins1h,
+          eventTime,
+          timezoneOffsetMinutes: input.timezoneOffsetMinutes,
+          payerTxnCount1h,
+          payerAmountSum1h,
+          deviceTxnCount1h,
+          merchantTxnCount1h,
+        },
+        { blacklisted, ...(preScoring ? { preScoring } : {}), trust: trustContext },
+        // The cost matrix is denominated in DZD; other currencies keep the
+        // probability-only thresholds instead of pretending their amount is DZD.
+        {
+          ...(currency === "DZD"
+            ? runtimeCostMatrix
+              ? { costMatrix: runtimeCostMatrix }
+              : {}
+            : { costMatrix: null }),
+          policyValues,
+        },
+      );
+
+      let reasonCodeStrings = [...new Set(detection.reasonCodes.map((reason) => reason.code))];
+      const decisionAt = now();
+      const featureVectorHash = hashFeatureVector(detection.features, policyValues);
+      const aggregateSnapshot = {
+        ...loadedVelocity.snapshot,
+        policyValues,
+      } as unknown as Record<string, unknown>;
+      const aggregateHash = hashAggregateSnapshot(aggregateSnapshot);
+
+      // --- Champion/challenger + provenance -------------------------------
+      // The champion registry is the source of the served threshold policy:
+      // promotion and rollback change the decision band here, not only a row
+      // in an admin table. The CatBoost artifact itself ships with the app, so
+      // the registry version is recorded as policy provenance, never as a
+      // claim that different weights were loaded.
+      let servingPolicy: ServingPolicy;
+      const championRead = await getRiskFailsafeRuntime().run("champion_registry", () =>
+        loadServingPolicy(tx, {
+          modelName: FRAUD_MODEL_BUNDLE.metadata.name,
           modelVersion: detection.modelVersion,
+          thresholds: detection.thresholds,
+        }),
+      );
+      if (championRead.ok && championRead.value) {
+        servingPolicy = championRead.value;
+      } else {
+        // Registry unavailability degrades to the shipped policy; it must
+        // never abort a payment.
+        servingPolicy = {
+          modelName: FRAUD_MODEL_BUNDLE.metadata.name,
+          modelVersion: detection.modelVersion,
+          artifactHash: null,
+          thresholds: detection.thresholds,
+          source: "shipped",
+          activatedAt: null,
+        };
+      }
+      const championVersion = servingPolicy.modelVersion;
+      const championThresholds = servingPolicy.thresholds;
+      /** Registry thresholds are jsonb; the shadow log stores a plain record. */
+      const championThresholdRecord: Record<string, number> = {
+        review: championThresholds.review,
+        block: championThresholds.block,
+      };
+      if (
+        servingPolicy.source === "registry" &&
+        (championThresholds.review !== detection.thresholds.review ||
+          championThresholds.block !== detection.thresholds.block)
+      ) {
+        // Re-run the pure policy layer under the promoted thresholds so the
+        // served decision, action, expected loss and reasons stay consistent.
+        const reassessed = assessFraud({
+          score: detection.score,
+          values: { ...detection.features, ...policyValues },
+          policy: {
+            thresholds: championThresholds,
+            modelVersion: detection.modelVersion,
+            ...(currency === "DZD"
+              ? runtimeCostMatrix
+                ? { costMatrix: runtimeCostMatrix }
+                : {}
+              : { costMatrix: null }),
+          },
+          context: { blacklisted, ...(preScoring ? { preScoring } : {}), trust: trustContext },
+          costProbability: detection.calibration.production,
+          calibratedScore: detection.calibration.calibrated,
+          productionProbability: detection.calibration.production,
+        });
+        detection = {
+          ...detection,
+          ...reassessed,
           features: detection.features,
+          modelName: detection.modelName,
+          calibration: detection.calibration,
+        };
+        reasonCodeStrings = [...new Set(detection.reasonCodes.map((reason) => reason.code))];
+      }
+      const challengerRow = await loadChallengerModel(tx, FRAUD_MODEL_BUNDLE.metadata.name).catch(
+        () => null,
+      );
+      const challengerActive =
+        challengerRow !== null && challengerRow.modelVersion !== championVersion;
+      const challengerThresholds =
+        challengerRow && challengerActive
+          ? {
+              review: numericThreshold(
+                challengerRow.thresholds,
+                "review",
+                championThresholds.review,
+              ),
+              block: numericThreshold(challengerRow.thresholds, "block", championThresholds.block),
+            }
+          : null;
+      // A challenger never silently reuses the champion score: the default is
+      // an independent ruleset challenger, and a threshold-policy challenger is
+      // explicitly declared in metadata and labelled as sharing the artifact.
+      const challengerKind =
+        challengerRow && challengerActive ? challengerKindOf(challengerRow.metadata) : null;
+      const challengerDecision =
+        challengerRow && challengerActive && challengerThresholds && challengerKind
+          ? challengerPolicyDecision({
+              kind: challengerKind,
+              modelScore: detection.score,
+              ruleDecision: detection.ruleDecision,
+              thresholds: challengerThresholds,
+            })
+          : null;
+
+      // Threshold version: content-addressed over the exact served policy.
+      // The bookkeeping row is written after the payment transaction commits so
+      // a monitoring write can never hold or fail a payment.
+      const thresholdVersion = thresholdVersionOf({
+        modelName: servingPolicy.modelName,
+        modelVersion: championVersion,
+        review: championThresholds.review,
+        block: championThresholds.block,
+      });
+      const thresholdGovernance =
+        thresholdVersion === cachedThresholdVersion
+          ? null
+          : {
+              version: thresholdVersion,
+              modelName: servingPolicy.modelName,
+              modelVersion: championVersion,
+              review: championThresholds.review,
+              block: championThresholds.block,
+            };
+
+      // Rule-set version: content-addressed over every DB rule (enabled or
+      // not), so a kill switch or a condition edit is always a new version.
+      const ruleRows = await tx
+        .select({
+          code: riskRules.code,
+          version: riskRules.version,
+          status: riskRules.status,
+          enabled: riskRules.enabled,
+          action: riskRules.action,
+          priority: riskRules.priority,
+          condition: riskRules.condition,
+          owner: riskRules.owner,
+          createdAt: riskRules.createdAt,
         })
-        .returning();
+        .from(riskRules)
+        .orderBy(asc(riskRules.code))
+        .limit(500);
+      const ruleVersionInputs = ruleRows.map((row) => ({
+        ...row,
+        condition:
+          row.condition && typeof row.condition === "object" && !Array.isArray(row.condition)
+            ? (row.condition as Record<string, unknown>)
+            : {},
+      }));
+      const ruleSetVersion = ruleSetVersionOf(ruleVersionInputs).version;
+      const ruleSetGovernance =
+        ruleSetVersion === cachedRuleSetVersion
+          ? null
+          : { version: ruleSetVersion, rules: ruleVersionInputs };
+
+      const assessmentValues: typeof fraudAssessments.$inferInsert = {
+        environment,
+        subjectType: "qr_payment",
+        subjectId: input.subjectId ?? null,
+        actorUserId: payerUserId,
+        merchantId: input.merchantId ?? null,
+        deviceId: input.deviceId ?? null,
+        qrId: input.qrId ?? null,
+        ipAddress: input.ipAddress ?? null,
+        amountMinor,
+        currency,
+        decision: detection.decision,
+        modelDecision: detection.modelDecision,
+        ruleDecision: detection.ruleDecision,
+        score: detection.score,
+        reviewThreshold: detection.thresholds.review,
+        blockThreshold: detection.thresholds.block,
+        action: detection.action,
+        amountBand: detection.amountBand,
+        expectedLossMinor: detection.expectedLoss
+          ? toMinor(detection.expectedLoss.chosenCostDzd)
+          : null,
+        expectedFraudLossMinor: detection.expectedLoss
+          ? toMinor(detection.expectedLoss.expectedFraudLossDzd)
+          : null,
+        costBreakdown: costBreakdown(detection),
+        reasonCodes: detection.reasonCodes.map((reason) => ({ ...reason })),
+        explanations: detection.explanations,
+        modelName: detection.modelName,
+        modelVersion: detection.modelVersion,
+        features: detection.features,
+        beneficiaryId: trust.counterpartyUserId,
+        eventTime,
+        windowDefinition: loadedVelocity.windowDefinition,
+        aggregateSnapshot,
+        aggregateHash,
+        featureVectorHash,
+        calibratedScore: detection.calibration.calibrated,
+        productionProbability: detection.calibration.production,
+        calibratorVersion: FRAUD_CALIBRATION_VERSION,
+        challengeIntent: detection.challengeIntent,
+        thresholdVersion,
+        ruleSetVersion,
+        decisionAt,
+        policySnapshot: {
+          modelVersion: detection.modelVersion,
+          calibratorVersion: FRAUD_CALIBRATION_VERSION,
+          thresholds: detection.thresholds,
+          amountBand: detection.amountBand,
+          expectedLossProbability: detection.expectedLoss?.expectedLossProbability ?? null,
+          costMatrix:
+            currency === "DZD"
+              ? ({
+                  ...(runtimeCostMatrix ?? DEFAULT_FRAUD_COST_MATRIX),
+                } as Record<string, number>)
+              : null,
+          trustSignals: trustSignals as unknown as Record<string, unknown>,
+          trustNotes: trust.notes,
+          trustReasonCodes: trustReasons.map((reason) => reason.code),
+          /** Exact policy-only values the decision consumed (also hashed). */
+          policyValues,
+          championModelVersion: championVersion,
+          championPolicySource: servingPolicy.source,
+          championArtifactHash: servingPolicy.artifactHash,
+          challengerModelVersion:
+            challengerActive && challengerRow ? challengerRow.modelVersion : null,
+          challengerKind,
+          thresholdVersion,
+          ruleSetVersion,
+        } as (typeof fraudAssessments.$inferInsert)["policySnapshot"],
+      };
+      const [assessment] = await tx.insert(fraudAssessments).values(assessmentValues).returning();
       if (!assessment) throw new RiskError("RISK_PERSISTENCE_FAILED", "Assessment was not stored");
+
+      // Shadow decision: recorded after the payment commits, best effort. A
+      // shadow write must never fail or hold a payment.
+      let shadowDecision: typeof fraudShadowDecisions.$inferInsert | null = null;
+      if (challengerRow && challengerActive && challengerThresholds && challengerDecision) {
+        const sampleRate =
+          typeof challengerRow.metadata?.["shadowSampleRate"] === "number"
+            ? (challengerRow.metadata["shadowSampleRate"] as number)
+            : SHADOW_SAMPLE_RATE_FALLBACK;
+        const draw = shadowDraw([
+          challengerRow.modelVersion,
+          featureVectorHash,
+          decisionAt.toISOString(),
+          input.subjectId ?? payerUserId,
+        ]);
+        if (draw < sampleRate) {
+          shadowDecision = {
+            id: deterministicUuid(["fraud-shadow", assessment.id, challengerRow.modelVersion]),
+            assessmentId: assessment.id,
+            championModelVersion: championVersion,
+            challengerModelVersion: challengerRow.modelVersion,
+            championThresholds: championThresholdRecord,
+            challengerThresholds: {
+              review: challengerThresholds.review,
+              block: challengerThresholds.block,
+            },
+            championDecision: detection.decision,
+            challengerDecision: challengerDecision.decision,
+            championScore: detection.score,
+            challengerScore: challengerDecision.score,
+            featuresHash: featureVectorHash,
+            sampleDraw: draw,
+          };
+        }
+      }
+
+      // Decision INPUTS are chained, not just analyst actions.
+      await appendDecisionInput(tx, {
+        assessmentId: assessment.id,
+        subjectId: input.subjectId ?? null,
+        actorUserId: payerUserId,
+        decision: detection.decision,
+        action: detection.action,
+        championModelVersion: championVersion,
+        challengerModelVersion:
+          challengerActive && challengerRow ? challengerRow.modelVersion : null,
+        thresholdVersion,
+        ruleSetVersion,
+        featureVectorHash,
+        aggregateHash,
+        score: detection.score,
+        expectedLossMinor: detection.expectedLoss
+          ? toMinor(detection.expectedLoss.chosenCostDzd)
+          : null,
+        expectedFraudLossMinor: detection.expectedLoss
+          ? toMinor(detection.expectedLoss.expectedFraudLossDzd)
+          : null,
+        decisionAt,
+      });
 
       let queueId: string | null = null;
       if (detection.decision !== "approve") {
@@ -783,8 +1452,55 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
           }
         }
       }
-      return { assessment, queueId };
+      return {
+        assessment,
+        queueId,
+        detection,
+        qrVerification,
+        reasonCodeStrings,
+        shadowDecision,
+        thresholdGovernance,
+        ruleSetGovernance,
+      };
     });
+    const { detection, qrVerification, reasonCodeStrings } = persisted;
+
+    // Monitoring side effects run after the payment committed: a slow or
+    // failing registry/shadow write must never fail or hold the payment.
+    if (persisted.thresholdGovernance) {
+      const governance = persisted.thresholdGovernance;
+      try {
+        await ensureThresholdVersion(database, {
+          ...governance,
+          at: persisted.assessment.decisionAt,
+        });
+        cachedThresholdVersion = governance.version;
+      } catch {
+        // Best effort: the assessment already carries the version string.
+      }
+    }
+    if (persisted.ruleSetGovernance) {
+      const governance = persisted.ruleSetGovernance;
+      try {
+        await ensureRuleSetVersion(database, {
+          rules: governance.rules,
+          at: persisted.assessment.decisionAt,
+        });
+        cachedRuleSetVersion = governance.version;
+      } catch {
+        // Best effort: the assessment already carries the version string.
+      }
+    }
+    if (persisted.shadowDecision) {
+      try {
+        await database
+          .insert(fraudShadowDecisions)
+          .values(persisted.shadowDecision)
+          .onConflictDoNothing();
+      } catch {
+        // Best effort: shadow evaluation never gates a real payment.
+      }
+    }
 
     await auditRecord({
       actorUserId: checked.userId,
@@ -818,6 +1534,7 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
       thresholds: detection.thresholds,
       amountBand: detection.amountBand,
       expectedLoss: detection.expectedLoss,
+      challengeIntent: detection.challengeIntent,
       reasonCodes: detection.reasonCodes,
       explanations: detection.explanations,
       modelName: detection.modelName,
@@ -828,6 +1545,117 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
 
   const service = {
     scorePayment,
+
+    /**
+     * Read/audit path for one assessment: returns the persisted window
+     * definition, aggregate snapshot, calibration, challenge intent and the
+     * recomputed hash check. Admin-only, like the analyst queue.
+     */
+    async getAssessment(
+      actor: RiskActor,
+      assessmentId: string,
+    ): Promise<FraudAssessmentAuditRecord> {
+      requireAdmin(actor);
+      if (!isUuid(assessmentId)) {
+        throw new RiskError("RISK_EVENT_NOT_FOUND", "Fraud assessment was not found");
+      }
+      const [row] = await database
+        .select()
+        .from(fraudAssessments)
+        .where(eq(fraudAssessments.id, assessmentId))
+        .limit(1);
+      if (!row) throw new RiskError("RISK_EVENT_NOT_FOUND", "Fraud assessment was not found");
+      const policyValues = policyValuesOf(row.aggregateSnapshot);
+      const verification = verifyAssessmentReproducibility({
+        features: row.features,
+        policyValues,
+        aggregateSnapshot: row.aggregateSnapshot,
+        aggregateHash: row.aggregateHash,
+        featureVectorHash: row.featureVectorHash,
+      });
+      return {
+        ...row,
+        thresholds: { review: row.reviewThreshold, block: row.blockThreshold },
+        policyValues,
+        verification,
+      };
+    },
+
+    /**
+     * Admin view of the runtime fraud policy: the cost matrix actually in
+     * force (validated), its source, and the reconciled operating points from
+     * the in-repo calibration report.
+     */
+    async getPolicyConfig(actor: RiskActor) {
+      requireAdmin(actor);
+      const [row] = await database
+        .select()
+        .from(fraudPolicyConfig)
+        .where(eq(fraudPolicyConfig.id, "default"))
+        .limit(1);
+      const stored = (row?.costMatrix ?? {}) as Partial<FraudCostMatrix>;
+      const hasOverrides = Object.keys(stored).length > 0;
+      return {
+        source: hasOverrides ? ("database" as const) : ("default" as const),
+        effective: hasOverrides ? validateFraudCostMatrix(stored) : DEFAULT_FRAUD_COST_MATRIX,
+        defaults: DEFAULT_FRAUD_COST_MATRIX,
+        overrides: stored as Record<string, number>,
+        notes: row?.notes ?? null,
+        updatedAt: row?.updatedAt ?? null,
+        updatedBy: row?.updatedBy ?? null,
+        modelVersion: FRAUD_MODEL_VERSION,
+        thresholds: FRAUD_THRESHOLDS,
+        operatingPoints: {
+          published: FRAUD_CALIBRATION.reconciliation.published,
+          capacityReview: FRAUD_CALIBRATION.reconciliation.capacityReview,
+          expectedCostReview: FRAUD_CALIBRATION.reconciliation.expectedCostReviewAtPrevalence,
+          expectedCostBlock: FRAUD_CALIBRATION.reconciliation.expectedCostBlockAtPrevalence,
+          keptForServing: FRAUD_CALIBRATION.reconciliation.keptForServing,
+          reconciliation: FRAUD_CALIBRATION.reconciliation.why,
+        },
+      };
+    },
+
+    /** Replace the runtime cost-matrix overrides (validated, audited). */
+    async updatePolicyConfig(
+      actor: RiskActor,
+      input: { costMatrix?: Partial<FraudCostMatrix> | null; notes?: string | null },
+    ) {
+      const admin = requireAdmin(actor);
+      const validated =
+        input.costMatrix === undefined || input.costMatrix === null
+          ? {}
+          : validateFraudCostMatrix(input.costMatrix);
+      const notes = input.notes?.trim() ? input.notes.trim() : null;
+      return await database.transaction(async (tx) => {
+        await tx
+          .insert(fraudPolicyConfig)
+          .values({
+            id: "default",
+            costMatrix: validated as Record<string, number>,
+            notes,
+            updatedBy: admin.userId,
+            updatedAt: now(),
+          })
+          .onConflictDoUpdate({
+            target: fraudPolicyConfig.id,
+            set: {
+              costMatrix: validated as Record<string, number>,
+              notes,
+              updatedBy: admin.userId,
+              updatedAt: now(),
+            },
+          });
+        await auditRecord({
+          actorUserId: admin.userId,
+          action: "fraud.policy_config_updated",
+          entityType: "fraud_policy_config",
+          entityId: "default",
+          meta: { costMatrix: validated, notes },
+        });
+        return await service.getPolicyConfig(admin);
+      });
+    },
 
     async listQueue(
       actor: RiskActor,
@@ -1375,6 +2203,100 @@ export function createFraudService(deps: FraudServiceDependencies = {}) {
         items,
         nextCursor:
           rows.length > limit && last ? `${last.occurredAt.toISOString()}|${last.id}` : null,
+      };
+    },
+
+    /** Page through the append-only decision-INPUT chain, newest first. */
+    async listDecisionAudit(
+      actor: RiskActor,
+      input: { limit?: number; cursor?: string } = {},
+    ): Promise<{
+      items: (DecisionInputRecord & { createdAt: Date })[];
+      nextCursor: string | null;
+    }> {
+      requireAdmin(actor);
+      const limit = Math.min(Math.max(input.limit ?? QUEUE_PAGE_LIMIT, 1), 100);
+      const conditions = [];
+      if (input.cursor) {
+        const [iso, id] = input.cursor.split("|");
+        const at = iso ? new Date(iso) : null;
+        if (at && !Number.isNaN(at.getTime()) && id) {
+          conditions.push(
+            sql`((${fraudDecisionAudit.decisionAt}, ${fraudDecisionAudit.id}) < (${at}, ${id}) OR (${fraudDecisionAudit.decisionAt} < ${at}))`,
+          );
+        }
+      }
+      const rows = await database
+        .select()
+        .from(fraudDecisionAudit)
+        .where(conditions.length ? and(...conditions) : undefined)
+        .orderBy(desc(fraudDecisionAudit.decisionAt), desc(fraudDecisionAudit.id))
+        .limit(limit + 1);
+      const items = rows.slice(0, limit);
+      const last = items.at(-1);
+      return {
+        items,
+        nextCursor:
+          rows.length > limit && last ? `${last.decisionAt.toISOString()}|${last.id}` : null,
+      };
+    },
+
+    /**
+     * Recompute both hash chains: the analyst-action chain and the model
+     * decision-INPUT chain. Exposed as an API procedure and run by the
+     * monitoring job, so verification is an operational routine, not only a
+     * test. Paged and capped explicitly: `truncated` says the cap stopped the
+     * walk before the chain end.
+     */
+    async verifyAuditChains(
+      actor: RiskActor,
+      options: { maxEntries?: number; batchSize?: number } = {},
+    ): Promise<{
+      analyst: {
+        valid: boolean;
+        index: number | null;
+        entryId: string | null;
+        violation: string | null;
+      };
+      decisionInputs: {
+        valid: boolean;
+        index: number | null;
+        entryId: string | null;
+        violation: string | null;
+        checked: number;
+      };
+      chainLength: { analyst: number; decisionInputs: number };
+      truncated: boolean;
+    }> {
+      requireAdmin(actor);
+      const maxEntries = Math.min(
+        Math.max(Math.trunc(options.maxEntries ?? CHAIN_VERIFY_MAX_ENTRIES), 1),
+        1_000_000,
+      );
+      const batchSize = Math.min(
+        Math.max(Math.trunc(options.batchSize ?? CHAIN_VERIFY_BATCH_SIZE), 1),
+        10_000,
+      );
+      const [analyst, decisionInputs] = await Promise.all([
+        verifyAnalystPages(maxEntries, batchSize),
+        verifyDecisionInputPages(maxEntries, batchSize),
+      ]);
+      return {
+        analyst: {
+          valid: analyst.valid,
+          index: analyst.index,
+          entryId: analyst.entryId,
+          violation: analyst.violation,
+        },
+        decisionInputs: {
+          valid: decisionInputs.valid,
+          index: decisionInputs.index,
+          entryId: decisionInputs.entryId,
+          violation: decisionInputs.violation,
+          checked: decisionInputs.checked,
+        },
+        chainLength: { analyst: analyst.checked, decisionInputs: decisionInputs.checked },
+        truncated: analyst.truncated || decisionInputs.truncated,
       };
     },
 

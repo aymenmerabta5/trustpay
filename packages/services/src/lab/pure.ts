@@ -192,13 +192,20 @@ export interface LabVerdictResult {
   allowedCount: number;
 }
 
+/** The verdict only needs these catalog fields (QR drills are not catalog codes). */
+export interface LabVerdictScenario {
+  expectStopped: boolean;
+  ruleCodes: readonly string[];
+  expectedDefense: string;
+}
+
 /**
  * Verdict from step outcomes. An attack is "stopped" when any step was
  * held/blocked/challenged by the defense; `stoppedBy` is the first such
  * step's rule code (falling back to the scenario's primary rule).
  */
 export function computeLabVerdict(
-  scenario: LabScenarioDef,
+  scenario: LabVerdictScenario,
   steps: readonly LabStepOutcome[],
 ): LabVerdictResult {
   let heldCount = 0;

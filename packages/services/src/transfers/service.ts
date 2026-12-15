@@ -8,6 +8,7 @@ import {
   createRiskPortForRequest,
 } from "../application/composition/ledger";
 import { createDrizzleTransferDirectory, createTransferNotifier } from "./adapters";
+import { createSafetyService } from "../safety/service";
 import type {
   CreatePaymentRequestInput,
   PayPaymentRequestInput,
@@ -19,7 +20,12 @@ import type {
   TransferRecord,
 } from "./contracts";
 import { TransferError, isTransferError } from "./errors";
-import type { TransferDirectoryPort, TransferLedgerPort, TransferNotifierPort } from "./ports";
+import type {
+  TransferDirectoryPort,
+  TransferLedgerPort,
+  TransferNotifierPort,
+  TransferSafetyPort,
+} from "./ports";
 import {
   PAYMENT_REQUEST_DEFAULT_EXPIRY_DAYS,
   assertPositiveAmountMinor,
@@ -41,6 +47,7 @@ export interface TransfersServiceDependencies {
   audit?: AuditPort;
   directory?: TransferDirectoryPort;
   notifier?: TransferNotifierPort;
+  safety?: TransferSafetyPort;
   now?: () => Date;
 }
 
@@ -119,6 +126,7 @@ export function createTransfersService(deps: TransfersServiceDependencies = {}) 
   const directory: TransferDirectoryPort =
     deps.directory ?? createDrizzleTransferDirectory(database);
   const notifier: TransferNotifierPort = deps.notifier ?? createTransferNotifier();
+  const safety: TransferSafetyPort | null = deps.safety ?? null;
   const now = deps.now ?? (() => new Date());
 
   async function notify(
@@ -138,6 +146,54 @@ export function createTransfersService(deps: TransfersServiceDependencies = {}) 
       // The ledger posts its own audit rows; domain audit is best-effort
       // when a custom AuditPort is injected, but never block the transfer.
     }
+  }
+
+  /**
+   * Daily-limit critical section around check-and-post.
+   *
+   * A per-sender Postgres advisory lock serializes concurrent payments from
+   * the same account: the safety check and the ledger post (which commits on
+   * its own connection) both run while the lock is held, so a second payment
+   * cannot pass the check before the first one's post is visible. A preflight
+   * alone races; this is the enforcement point.
+   */
+  async function withDailyLimit<T>(
+    actor: TransferActor,
+    amountMinor: number,
+    currency: string,
+    work: () => Promise<T>,
+  ): Promise<T> {
+    if (!safety) return await work();
+    return await database.transaction(async (tx) => {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${`payment-limit:${actor.userId}`}))`,
+      );
+      try {
+        await safety.assertPaymentAllowed(
+          { userId: actor.userId, role: actor.role ?? "user" },
+          { amountMinor, currency },
+        );
+      } catch (error) {
+        const code =
+          error && typeof error === "object" && "code" in error
+            ? (error as { code?: unknown }).code
+            : null;
+        if (code === "SAFETY_DAILY_LIMIT_EXCEEDED") {
+          throw new TransferError(
+            "TRANSFER_DAILY_LIMIT_EXCEEDED",
+            "This payment exceeds your remaining daily limit",
+            { cause: error },
+          );
+        }
+        if (code === "SAFETY_ACCOUNT_FROZEN") {
+          throw new TransferError("TRANSFER_FORBIDDEN", "This account is frozen", {
+            cause: error,
+          });
+        }
+        throw error;
+      }
+      return await work();
+    });
   }
 
   async function findTransferByIdempotencyKey(idempotencyKey: string): Promise<TransferRow | null> {
@@ -417,7 +473,9 @@ export function createTransfersService(deps: TransfersServiceDependencies = {}) 
     }
     let ledgerTransactionId: string;
     try {
-      ledgerTransactionId = await postTransferEntries(row, ctx, actor.userId);
+      ledgerTransactionId = await withDailyLimit(actor, row.amountMinor, row.currency, () =>
+        postTransferEntries(row, ctx, actor.userId),
+      );
     } catch (error) {
       await ignoreFailure(row.id);
       mapLedgerError(error);
@@ -1327,19 +1385,21 @@ export function createTransfersService(deps: TransfersServiceDependencies = {}) 
       if (!row.walletFromId || !row.walletToId) {
         throw new TransferError("TRANSFER_WALLET_NOT_FOUND", "Wallet was not found");
       }
-      const posted = await ledger.postTransaction({
-        kind: "transfer",
-        currency: row.currency,
-        entries: [
-          { walletId: row.walletFromId, amountMinor: -row.amountMinor, currency: row.currency },
-          { walletId: row.walletToId, amountMinor: row.netMinor, currency: row.currency },
-        ],
-        idempotencyKey: `transfer:${row.id}`,
-        actorUserId: actor.userId,
-        referenceType: "transfer",
-        referenceId: row.id,
-        meta: { feeMinor: row.feeMinor, paymentRequestId: request.id },
-      });
+      const posted = await withDailyLimit(actor, row.amountMinor, row.currency, () =>
+        ledger.postTransaction({
+          kind: "transfer",
+          currency: row.currency,
+          entries: [
+            { walletId: row.walletFromId!, amountMinor: -row.amountMinor, currency: row.currency },
+            { walletId: row.walletToId!, amountMinor: row.netMinor, currency: row.currency },
+          ],
+          idempotencyKey: `transfer:${row.id}`,
+          actorUserId: actor.userId,
+          referenceType: "transfer",
+          referenceId: row.id,
+          meta: { feeMinor: row.feeMinor, paymentRequestId: request.id },
+        }),
+      );
       ledgerTransactionId = posted.id;
     } catch (error) {
       // Release the claim so the payer can retry after fixing the cause
@@ -1556,5 +1616,6 @@ export function createTransfersServiceForRequest(): TransfersService {
     audit: ledger,
     directory: createDrizzleTransferDirectory(),
     notifier: createTransferNotifier(),
+    safety: createSafetyService(),
   });
 }

@@ -228,5 +228,11 @@ export function createDisputesActions<TContext extends DisputesTransportContext>
         });
         return { items: page.items.map(toDisputeEventDto), nextCursor: page.nextCursor };
       }),
+    exportDisputeAudit: async ({ context, input }: Call<TContext, { disputeId: string }>) =>
+      await invokeDispute(async () => {
+        const actor = requireActor(context);
+        const service = createDisputesServiceForRequest();
+        return await service.getDisputeAuditProjection(actor, input.disputeId);
+      }),
   };
 }

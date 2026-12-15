@@ -1,5 +1,6 @@
 "use client";
 
+import { reasonCodeToSafetyMessage, type SafetyLocale } from "@repo/services/risk-safety";
 import { Badge } from "@/components/ui/badge";
 import { formatRiskAmount } from "../model";
 import type { RiskTranslate } from "../translations";
@@ -9,6 +10,25 @@ export interface QrVerificationPanelProps {
   qr: NonNullable<FraudScorerViewProps["result"]>["qrVerification"];
   translate: RiskTranslate;
   locale: string;
+}
+
+/**
+ * Warning codes are the validator's short reject names; map the ones the
+ * customer also sees to their safety-message reason code so the analyst reads
+ * the same explanation as the payer. Unknown codes stay as the raw code.
+ */
+const WARNING_REASON_CODES: Record<string, string> = {
+  gallery_scan: "RC_QR_GALLERY_SCAN",
+  new_merchant: "RC_QR_NEW_MERCHANT",
+  reported_activity: "RC_QR_REPORTED_ACTIVITY",
+  merchant_name_mismatch: "RC_QR_MERCHANT_NAME_MISMATCH",
+  static_code: "RC_QR_STATIC_CODE",
+};
+
+function warningLabel(code: string, locale: string): string {
+  const reason = WARNING_REASON_CODES[code];
+  if (!reason) return code;
+  return reasonCodeToSafetyMessage(reason, locale as SafetyLocale).title;
 }
 
 /** Merchant verification block for a scored QR payload (hidden when none was sent). */
@@ -56,8 +76,8 @@ export function QrVerificationPanel({
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-muted-foreground">{translate("scorer.qrWarnings")}</span>
           {qr.warnings.map((code, index) => (
-            <Badge key={`${code}-${index}`} variant="outline">
-              {code}
+            <Badge key={`${code}-${index}`} variant="outline" title={code}>
+              {warningLabel(code, locale)}
             </Badge>
           ))}
         </div>

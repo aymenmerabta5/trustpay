@@ -6,6 +6,7 @@
 
 import bundleJson from "./artifacts/trustpay-fraud-catboost.json";
 import { predictFraudProbability, type CatBoostModel } from "./catboost-runtime";
+import { calibrateFraudScore, type CalibratedFraudScore } from "./calibration";
 import {
   buildFraudFeatures,
   type FraudFeatureInput,
@@ -19,7 +20,7 @@ import {
   type FraudRuleContext,
   type FraudThresholds,
 } from "./policy";
-import type { FraudCostMatrix } from "./cost-policy";
+import { validateFraudCostMatrix, type FraudCostMatrix } from "./cost-policy";
 
 export interface FraudModelPipeline extends FraudFeatureLayout {
   catFeatureValues: Record<string, string[]>;
@@ -56,6 +57,8 @@ export const FRAUD_THRESHOLDS = FRAUD_MODEL_BUNDLE.pipeline.thresholds;
 export interface FraudDetectionResult extends FraudAssessment {
   features: Record<string, number | string>;
   modelName: string;
+  /** Raw -> calibrated -> production-prevalence probability. */
+  calibration: CalibratedFraudScore;
 }
 
 const POLICY: FraudPolicyConfig = {
@@ -66,9 +69,16 @@ const POLICY: FraudPolicyConfig = {
 export interface FraudDetectionOptions {
   /**
    * Cost matrix for the expected-loss layer. Omit for the default DZD matrix;
-   * pass `null` to disable it (the amount is not in DZD).
+   * pass `null` to disable it (the amount is not in DZD). A partial matrix is
+   * merged over the defaults and validated.
    */
-  costMatrix?: FraudCostMatrix | null;
+  costMatrix?: Partial<FraudCostMatrix> | null;
+  /**
+   * Extra policy-only values merged after the 34 model features (for example
+   * multi-window velocity aggregates). They never enter the CatBoost vector,
+   * only the transparent rules and reason codes.
+   */
+  policyValues?: Record<string, number | string>;
 }
 
 /** Score one QR payment and return the explained approve/review/block decision. */
@@ -79,13 +89,32 @@ export function detectQrFraud(
 ): FraudDetectionResult {
   const features: FraudFeatures = buildFraudFeatures(input, FRAUD_MODEL_BUNDLE.pipeline);
   const score = predictFraudProbability(FRAUD_MODEL_BUNDLE.model, features.floats, features.cats);
+  const calibration = calibrateFraudScore(score);
   const policy: FraudPolicyConfig =
-    options.costMatrix === undefined ? POLICY : { ...POLICY, costMatrix: options.costMatrix };
-  const assessment = assessFraud({ score, values: features.values, policy, context });
+    options.costMatrix === undefined
+      ? POLICY
+      : {
+          ...POLICY,
+          costMatrix:
+            options.costMatrix === null ? null : validateFraudCostMatrix(options.costMatrix),
+        };
+  const values = options.policyValues
+    ? { ...features.values, ...options.policyValues }
+    : features.values;
+  const assessment = assessFraud({
+    score,
+    values,
+    policy,
+    context,
+    costProbability: calibration.production,
+    calibratedScore: calibration.calibrated,
+    productionProbability: calibration.production,
+  });
   return {
     ...assessment,
     features: features.values,
     modelName: FRAUD_MODEL_BUNDLE.metadata.name,
+    calibration,
   };
 }
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T23:45:25",
+  "generated_at": "2026-12-15T13:54:03",
   "command": "python tooling/models/evaluation/multiwindow_features.py",
   "dataset": "C:\\MyWork\\trustpay\\tooling\\models\\evaluation\\data\\processed\\qr_payments_algeria.parquet",
   "n_rows": 400000,
@@ -82,6 +82,39 @@
     "mw_payer_distinct_devices_1h",
     "mw_payer_distinct_merchants_1h"
   ],
+  "no_scenario_dropped": [
+    "channel",
+    "amount_dzd",
+    "ip_wilaya",
+    "device_os",
+    "device_age_days",
+    "failed_pins_1h",
+    "hour_of_day",
+    "is_night",
+    "hour_sin",
+    "hour_cos",
+    "dow",
+    "day_of_month",
+    "is_weekend",
+    "month_idx",
+    "ip_mismatch",
+    "geo_mismatch",
+    "amount_log",
+    "is_round_100",
+    "is_round_1000",
+    "small_amount",
+    "amount_channel_z",
+    "device_is_new",
+    "payer_txn_count_1h",
+    "payer_amount_sum_1h",
+    "device_txn_count_1h",
+    "merchant_txn_count_1h",
+    "payer_amt_ratio",
+    "velocity_max",
+    "night_new_device",
+    "pins_gt0",
+    "device_id_freq"
+  ],
   "leakage_checks": [
     {
       "check": "brute_force_mw_payer_cnt_1h",
@@ -122,7 +155,7 @@
       "n_features": 34,
       "n_multiwindow_features": 0,
       "best_iteration": 108,
-      "fit_seconds": 104.5,
+      "fit_seconds": 106.5,
       "val": {
         "pr_auc": 0.93586,
         "roc_auc": 0.98611,
@@ -221,7 +254,7 @@
       "n_features": 98,
       "n_multiwindow_features": 64,
       "best_iteration": 369,
-      "fit_seconds": 247.9,
+      "fit_seconds": 286.5,
       "val": {
         "pr_auc": 0.93546,
         "roc_auc": 0.99005,
@@ -317,98 +350,43 @@
     {
       "name": "base_noscenario",
       "enabled_groups": ["core", "engineered"],
-      "n_features": 29,
+      "n_features": 4,
       "n_multiwindow_features": 0,
-      "best_iteration": 62,
-      "fit_seconds": 82.5,
+      "best_iteration": 32,
+      "fit_seconds": 40.6,
       "val": {
-        "pr_auc": 0.77808,
-        "roc_auc": 0.98003,
-        "best_f2": 0.80954,
-        "f2_threshold": 0.104201
+        "pr_auc": 0.00953,
+        "roc_auc": 0.50086,
+        "best_f2": 0.04714,
+        "f2_threshold": 0.00947
       },
       "test": {
-        "pr_auc": 0.78797,
-        "roc_auc": 0.98118,
-        "event_recall_at_val_f2": 0.86732,
+        "pr_auc": 0.00922,
+        "roc_auc": 0.48784,
+        "event_recall_at_val_f2": 0.98771,
         "n_events": 407,
-        "row_recall": 0.8832,
-        "row_precision": 0.62876
+        "row_recall": 0.98644,
+        "row_precision": 0.00949
       },
       "top15_importance": [
         {
-          "feature": "hour_sin",
-          "importance": 11.206,
+          "feature": "merchant_sector_naa",
+          "importance": 40.1892,
           "multiwindow": false
         },
         {
-          "feature": "payer_amt_ratio",
-          "importance": 11.1848,
+          "feature": "payer_home_wilaya",
+          "importance": 39.8118,
           "multiwindow": false
         },
         {
-          "feature": "amount_log",
-          "importance": 8.8299,
+          "feature": "merchant_wilaya",
+          "importance": 19.4047,
           "multiwindow": false
         },
         {
-          "feature": "is_night",
-          "importance": 8.5747,
-          "multiwindow": false
-        },
-        {
-          "feature": "channel",
-          "importance": 7.6496,
-          "multiwindow": false
-        },
-        {
-          "feature": "hour_cos",
-          "importance": 7.5359,
-          "multiwindow": false
-        },
-        {
-          "feature": "device_age_days",
-          "importance": 6.8036,
-          "multiwindow": false
-        },
-        {
-          "feature": "amount_channel_z",
-          "importance": 5.9747,
-          "multiwindow": false
-        },
-        {
-          "feature": "hour_of_day",
-          "importance": 5.8329,
-          "multiwindow": false
-        },
-        {
-          "feature": "amount_dzd",
-          "importance": 4.8632,
-          "multiwindow": false
-        },
-        {
-          "feature": "velocity_max",
-          "importance": 3.6563,
-          "multiwindow": false
-        },
-        {
-          "feature": "ip_mismatch",
-          "importance": 3.4196,
-          "multiwindow": false
-        },
-        {
-          "feature": "failed_pins_1h",
-          "importance": 3.059,
-          "multiwindow": false
-        },
-        {
-          "feature": "day_of_month",
-          "importance": 2.6333,
-          "multiwindow": false
-        },
-        {
-          "feature": "month_idx",
-          "importance": 2.2703,
+          "feature": "scf_revenue_account",
+          "importance": 0.5942,
           "multiwindow": false
         }
       ]
@@ -416,98 +394,98 @@
     {
       "name": "base_noscenario_mw",
       "enabled_groups": ["core", "engineered", "multiwindow"],
-      "n_features": 93,
+      "n_features": 68,
       "n_multiwindow_features": 64,
-      "best_iteration": 147,
-      "fit_seconds": 162.0,
+      "best_iteration": 59,
+      "fit_seconds": 65.1,
       "val": {
-        "pr_auc": 0.9357,
-        "roc_auc": 0.98546,
-        "best_f2": 0.91171,
-        "f2_threshold": 0.120129
+        "pr_auc": 0.75791,
+        "roc_auc": 0.93328,
+        "best_f2": 0.73188,
+        "f2_threshold": 0.207713
       },
       "test": {
-        "pr_auc": 0.93052,
-        "roc_auc": 0.98695,
-        "event_recall_at_val_f2": 0.87224,
+        "pr_auc": 0.75222,
+        "roc_auc": 0.93311,
+        "event_recall_at_val_f2": 0.51843,
         "n_events": 407,
-        "row_recall": 0.89751,
-        "row_precision": 0.89549
+        "row_recall": 0.69329,
+        "row_precision": 0.99567
       },
       "top15_importance": [
         {
-          "feature": "payer_amt_ratio",
-          "importance": 17.8359,
-          "multiwindow": false
-        },
-        {
-          "feature": "amount_log",
-          "importance": 14.0175,
-          "multiwindow": false
-        },
-        {
-          "feature": "is_night",
-          "importance": 7.7645,
-          "multiwindow": false
-        },
-        {
-          "feature": "amount_dzd",
-          "importance": 6.6142,
-          "multiwindow": false
-        },
-        {
-          "feature": "channel",
-          "importance": 6.1161,
-          "multiwindow": false
-        },
-        {
-          "feature": "amount_channel_z",
-          "importance": 5.6847,
-          "multiwindow": false
-        },
-        {
-          "feature": "hour_of_day",
-          "importance": 5.0474,
-          "multiwindow": false
-        },
-        {
-          "feature": "hour_cos",
-          "importance": 4.6079,
-          "multiwindow": false
-        },
-        {
-          "feature": "mw_merchant_amt_1h",
-          "importance": 4.5203,
-          "multiwindow": true
-        },
-        {
-          "feature": "device_age_days",
-          "importance": 4.0159,
-          "multiwindow": false
-        },
-        {
           "feature": "mw_device_since_prev",
-          "importance": 3.0468,
-          "multiwindow": true
-        },
-        {
-          "feature": "ip_mismatch",
-          "importance": 2.4698,
-          "multiwindow": false
-        },
-        {
-          "feature": "failed_pins_1h",
-          "importance": 1.8245,
-          "multiwindow": false
-        },
-        {
-          "feature": "mw_merchant_maxamt_1h",
-          "importance": 1.512,
+          "importance": 35.5807,
           "multiwindow": true
         },
         {
           "feature": "mw_payer_since_prev",
-          "importance": 1.4512,
+          "importance": 16.4337,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_merchant_cnt_1h",
+          "importance": 7.39,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_device_maxamt_7d",
+          "importance": 4.263,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_merchant_maxamt_1h",
+          "importance": 3.6539,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_merchant_amt_1h",
+          "importance": 3.5316,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_device_amt_7d",
+          "importance": 2.9286,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_device_maxamt_24h",
+          "importance": 2.6945,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_device_maxamt_1h",
+          "importance": 2.2628,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_merchant_since_prev",
+          "importance": 1.5829,
+          "multiwindow": true
+        },
+        {
+          "feature": "mw_device_amt_24h",
+          "importance": 1.5404,
+          "multiwindow": true
+        },
+        {
+          "feature": "merchant_sector_naa",
+          "importance": 1.537,
+          "multiwindow": false
+        },
+        {
+          "feature": "mw_merchant_iat_1h",
+          "importance": 1.5292,
+          "multiwindow": true
+        },
+        {
+          "feature": "merchant_wilaya",
+          "importance": 1.5254,
+          "multiwindow": false
+        },
+        {
+          "feature": "mw_payer_maxamt_7d",
+          "importance": 1.4485,
           "multiwindow": true
         }
       ]
@@ -525,29 +503,30 @@
     "without_scenario": {
       "baseline": "base_noscenario",
       "extended": "base_noscenario_mw",
-      "val_pr_auc": 0.15762,
-      "test_pr_auc": 0.14255,
-      "test_roc_auc": 0.00577,
-      "event_recall": 0.00492
+      "val_pr_auc": 0.74838,
+      "test_pr_auc": 0.743,
+      "test_roc_auc": 0.44527,
+      "event_recall": -0.46928
     }
   },
   "no_scenario_gap": {
-    "test_pr_auc_gap": 0.14344,
-    "recovered_by_multiwindow": 0.14255,
-    "recovered_fraction": 0.994
+    "test_pr_auc_gap": 0.92219,
+    "recovered_by_multiwindow": 0.743,
+    "recovered_fraction": 0.806
   },
   "verdict": "mixed",
-  "conclusion": "On top of the scenario features the improvement is flat (val PR-AUC -0.00040, test PR-AUC -0.00093): the new features add no measurable value beyond device_is_new and the existing 1h velocity aggregates, so the served model is not worth retraining on this evidence. Without the scenario features the improvement is positive (test PR-AUC +0.14255), recovering 99.4% of the no-scenario gap: they carry essentially the same signal, but nothing extra.",
+  "verdict_by_setting": {
+    "with_scenario": "flat",
+    "without_scenario": "positive"
+  },
+  "conclusion": "On top of the scenario features the improvement is flat (val PR-AUC -0.00040, test PR-AUC -0.00093): the new features add no measurable value beyond device_is_new and the existing 1h velocity aggregates, so the served model is not worth retraining on this evidence. Without the scenario features the improvement is positive (test PR-AUC +0.74300), recovering 80.6% of the no-scenario gap: they carry essentially the same signal, but nothing extra.",
   "caveats": [
     "Single seed / single 800-iteration config: PR-AUC deltas below ~0.002 are not distinguishable from noise.",
     "The simulated dataset oversamples fraud (0.92% vs an assumed 0.30% real prevalence).",
     "Rows inside one fraud burst are correlated, so row-level PR-AUC over-weights a few attacks; event-level recall is reported too.",
     "Features are computed over the full timeline but strictly backward in time; each split only ever sees its own past.",
-    "The served model and its artifact were not touched."
+    "The served model and its artifact were not touched.",
+    "The no-scenario baseline drops every column descending from a scenario mutation (NO_SCENARIO_DROP in scenario_provenance.py), but the multi-window features themselves are computed from the same mutated stream (event_ts, amount, device). The no-scenario recovery is therefore an upper bound on scenario-free value: the multi-window block can re-encode the burst shape the scenario created. The clean no-scenario estimate is the walk-forward ablation, not this comparison."
   ],
-  "markdown": "# Multi-window feature ablation\n\nDataset: `C:\\MyWork\\trustpay\\tooling\\models\\evaluation\\data\\processed\\qr_payments_algeria.parquet` (400000 rows). Config: {\"iterations\": 800, \"depth\": 6, \"learning_rate\": 0.08, \"od_type\": \"Iter\", \"od_wait\": 100, \"random_seed\": 42, \"thread_count\": 4, \"allow_writing_files\": false, \"verbose\": 100}\n\n| Run | #feat | best iter | val PR-AUC | test PR-AUC | test ROC-AUC | event recall @F2 |\n| --- | --- | --- | --- | --- | --- | --- |\n| base_scenario | 34 | 108 | 0.93586 | 0.93141 | 0.98697 | 0.87961 |\n| base_scenario_mw | 98 | 369 | 0.93546 | 0.93048 | 0.98825 | 0.88206 |\n| base_noscenario | 29 | 62 | 0.77808 | 0.78797 | 0.98118 | 0.86732 |\n| base_noscenario_mw | 93 | 147 | 0.93570 | 0.93052 | 0.98695 | 0.87224 |\n\n## Deltas (extended - baseline)\n\n| Setting | val PR-AUC | test PR-AUC | test ROC-AUC | event recall |\n| --- | --- | --- | --- | --- |\n| with_scenario | -0.00040 | -0.00093 | +0.00128 | +0.00245 |\n| without_scenario | +0.15762 | +0.14255 | +0.00577 | +0.00492 |\n\nVerdict: **mixed** (with_scenario: flat, without_scenario: positive). On top of the scenario features the improvement is flat (val PR-AUC -0.00040, test PR-AUC -0.00093): the new features add no measurable value beyond device_is_new and the existing 1h velocity aggregates, so the served model is not worth retraining on this evidence. Without the scenario features the improvement is positive (test PR-AUC +0.14255), recovering 99.4% of the no-scenario gap: they carry essentially the same signal, but nothing extra.\n",
-  "verdict_by_setting": {
-    "with_scenario": "flat",
-    "without_scenario": "positive"
-  }
+  "markdown": "# Multi-window feature ablation\n\nDataset: `C:\\MyWork\\trustpay\\tooling\\models\\evaluation\\data\\processed\\qr_payments_algeria.parquet` (400000 rows). Config: {\"iterations\": 800, \"depth\": 6, \"learning_rate\": 0.08, \"od_type\": \"Iter\", \"od_wait\": 100, \"random_seed\": 42, \"thread_count\": 4, \"allow_writing_files\": false, \"verbose\": 100}\n\n| Run | #feat | best iter | val PR-AUC | test PR-AUC | test ROC-AUC | event recall @F2 |\n| --- | --- | --- | --- | --- | --- | --- |\n| base_scenario | 34 | 108 | 0.93586 | 0.93141 | 0.98697 | 0.87961 |\n| base_scenario_mw | 98 | 369 | 0.93546 | 0.93048 | 0.98825 | 0.88206 |\n| base_noscenario | 4 | 32 | 0.00953 | 0.00922 | 0.48784 | 0.98771 |\n| base_noscenario_mw | 68 | 59 | 0.75791 | 0.75222 | 0.93311 | 0.51843 |\n\n## Deltas (extended - baseline)\n\n| Setting | val PR-AUC | test PR-AUC | test ROC-AUC | event recall |\n| --- | --- | --- | --- | --- |\n| with_scenario | -0.00040 | -0.00093 | +0.00128 | +0.00245 |\n| without_scenario | +0.74838 | +0.74300 | +0.44527 | -0.46928 |\n\nVerdict: **mixed** (with_scenario: flat, without_scenario: positive). On top of the scenario features the improvement is flat (val PR-AUC -0.00040, test PR-AUC -0.00093): the new features add no measurable value beyond device_is_new and the existing 1h velocity aggregates, so the served model is not worth retraining on this evidence. Without the scenario features the improvement is positive (test PR-AUC +0.74300), recovering 80.6% of the no-scenario gap: they carry essentially the same signal, but nothing extra.\n"
 }

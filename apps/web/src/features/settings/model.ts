@@ -45,3 +45,24 @@ export function identityErrorCode(error: unknown): string | undefined {
     ? value.code
     : undefined;
 }
+
+/** Formats integer minor units for the daily-limit copy (all TrustPay currencies use 2 decimals). */
+export function formatLimitMinor(amountMinor: number, currency: string, locale?: string): string {
+  const code = currency.trim().toUpperCase() || "DZD";
+  return new Intl.NumberFormat(locale, { style: "currency", currency: code }).format(
+    amountMinor / 100,
+  );
+}
+
+/** Extracts the machine error code from an oRPC client error (safety procedures). */
+export function safetyErrorCode(error: unknown): string | null {
+  if (!(error instanceof Error)) return null;
+  const candidate = error as Error & { data?: unknown; cause?: unknown };
+  const sources = [candidate.data, candidate.cause];
+  for (const source of sources) {
+    if (typeof source !== "object" || source === null) continue;
+    const code = (source as { code?: unknown }).code;
+    if (typeof code === "string") return code;
+  }
+  return null;
+}

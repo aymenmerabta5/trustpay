@@ -5,17 +5,27 @@ import { and, desc, eq, or, sql } from "drizzle-orm";
 import { checkoutSessions, db as defaultDb, invoices, paymentLinks } from "@repo/database";
 import { isLedgerError, type AuditPort, type RiskPort } from "../ledger/index";
 import {
+  parseEmvCoPayload,
+  validateQrPayload,
+  type MerchantRegistryEntry,
+  type QrValidationResult,
+} from "../risk/qr/qr-integrity";
+import {
   createLedgerServiceForRequest,
   createRiskPortForRequest,
 } from "../application/composition/ledger";
+import { createSafetyService } from "../safety/service";
 import {
   createCheckoutEventPublisher,
+  createCheckoutFraudPort,
   createCheckoutNotifier,
   createDrizzleCheckoutDirectory,
+  createRiskCheckoutChallengePort,
 } from "./adapters";
 import type {
   CheckoutActor,
   CheckoutInvoiceRecord,
+  CheckoutQrInput,
   CheckoutSessionRecord,
   CreateCheckoutSessionInput,
   CreatePaymentLinkInput,
@@ -24,14 +34,20 @@ import type {
   PayCheckoutResult,
   PayCheckoutSessionInput,
   PaymentLinkRecord,
+  QrVerificationRecord,
   UpdatePaymentLinkInput,
+  VerifyCheckoutQrInput,
+  VerifyCheckoutQrResult,
 } from "./contracts";
 import { CheckoutError, isCheckoutError } from "./errors";
 import type {
+  CheckoutChallengePort,
   CheckoutDirectoryPort,
   CheckoutEventPort,
+  CheckoutFraudPort,
   CheckoutLedgerPort,
   CheckoutNotifierPort,
+  CheckoutSafetyPort,
 } from "./ports";
 import {
   CHECKOUT_DEFAULT_SESSION_EXPIRY_MINUTES,
@@ -45,6 +61,7 @@ import {
   normalizeSlugBase,
   parseCheckoutToken,
   parseLinkSlugMode,
+  combineCheckoutGate,
 } from "./pure";
 
 export interface CheckoutServiceDependencies {
@@ -55,6 +72,9 @@ export interface CheckoutServiceDependencies {
   directory?: CheckoutDirectoryPort;
   notifier?: CheckoutNotifierPort;
   events?: CheckoutEventPort;
+  safety?: CheckoutSafetyPort;
+  challenge?: CheckoutChallengePort;
+  fraud?: CheckoutFraudPort;
   now?: () => Date;
 }
 
@@ -64,9 +84,44 @@ type InvoiceRow = typeof invoices.$inferSelect;
 
 const LINK_STATUSES = ["active", "inactive", "archived"] as const;
 const MERCHANT_BLOCKED_STATUSES = ["suspended", "banned", "inactive", "archived", "disabled"];
+const DZD = "DZD";
+const MAX_QR_PAYLOAD_LENGTH = 1024;
 
 function isAdmin(actor: CheckoutActor | null): boolean {
   return actor?.role === "admin" || actor?.role === "superAdmin";
+}
+
+/** Registry status for a merchant row: only an active merchant is verified. */
+function qrRegistryStatus(status: string): MerchantRegistryEntry["status"] {
+  const normalized = status.trim().toLowerCase();
+  if (normalized === "active") return "verified";
+  if (normalized === "suspended" || MERCHANT_BLOCKED_STATUSES.includes(normalized)) {
+    return "suspended";
+  }
+  return "unknown";
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+/** Reads the QR verification snapshot persisted on a checkout session's meta. */
+function qrVerificationFromMeta(meta: Record<string, unknown>): QrVerificationRecord | null {
+  const value = meta.qrVerification;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  return {
+    merchantName: typeof record.merchantName === "string" ? record.merchantName : null,
+    merchantTrusted: record.merchantTrusted === true,
+    isDynamic: record.isDynamic === true,
+    boundAmountDzd: typeof record.boundAmountDzd === "number" ? record.boundAmountDzd : null,
+    currency: typeof record.currency === "string" ? record.currency : null,
+    hardRejects: stringList(record.hardRejects),
+    warnings: stringList(record.warnings),
+    reasonCodes: stringList(record.reasonCodes),
+  };
 }
 
 function metaString(meta: Record<string, unknown>, key: string): string | null {
@@ -79,6 +134,7 @@ function toLinkRecord(row: LinkRow, merchant: MerchantFeeRecord | null): Payment
     id: row.id,
     merchantId: row.merchantId,
     merchantSlug: merchant?.slug ?? null,
+    merchantName: merchant?.businessName ?? null,
     createdByUserId: row.createdByUserId,
     slug: row.slug,
     token: row.slug,
@@ -122,7 +178,9 @@ function toSessionRecord(
     guestEmail: metaString(row.meta, "payerEmail"),
     riskDecision,
     holdId: metaString(row.meta, "holdId"),
+    challengeId: metaString(row.meta, "challengeId"),
     challengeRequired: row.status === "pending" && riskDecision === "challenge",
+    qrVerification: qrVerificationFromMeta(row.meta),
   };
 }
 
@@ -160,6 +218,9 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
     deps.directory ?? createDrizzleCheckoutDirectory(database);
   const notifier: CheckoutNotifierPort = deps.notifier ?? createCheckoutNotifier();
   const events: CheckoutEventPort = deps.events ?? createCheckoutEventPublisher();
+  const safety: CheckoutSafetyPort | null = deps.safety ?? null;
+  const challenge: CheckoutChallengePort | null = deps.challenge ?? null;
+  const fraud: CheckoutFraudPort | null = deps.fraud ?? null;
   const now = deps.now ?? (() => new Date());
 
   async function persist<T>(work: () => Promise<T>): Promise<T> {
@@ -231,6 +292,137 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
     if (MERCHANT_BLOCKED_STATUSES.includes(merchant.status.toLowerCase())) {
       throw new CheckoutError("CHECKOUT_MERCHANT_INACTIVE", "Merchant cannot accept payments");
     }
+  }
+
+  // ---- QR verification ----------------------------------------------------
+
+  /**
+   * Registry entry for the merchant reference carried by the QR. The payload
+   * reference is kept as `merchantId` (that is what the validator matches) and
+   * the canonical row id is separate, so an alias can never shadow the
+   * payment request's merchant.
+   */
+  async function qrRegistryFor(reference: string | null): Promise<{
+    registry: MerchantRegistryEntry[];
+    entry: MerchantRegistryEntry | null;
+  }> {
+    const value = reference?.trim();
+    if (!value) return { registry: [], entry: null };
+    const merchant = await directory.resolveMerchant(value);
+    if (!merchant) return { registry: [], entry: null };
+    const entry: MerchantRegistryEntry = {
+      merchantId: value,
+      canonicalMerchantId: merchant.id,
+      displayName: merchant.businessName,
+      status: qrRegistryStatus(merchant.status),
+      trusted: merchant.status.toLowerCase() === "active",
+    };
+    return { registry: [entry], entry };
+  }
+
+  /**
+   * Validates a scanned/pasted payload against the server-side payment request
+   * amount, currency and merchant, and returns a customer-safe snapshot.
+   * Never trusts the payload's merchant name or amount for display.
+   */
+  async function inspectCheckoutQr(input: {
+    qr: CheckoutQrInput;
+    amountMinor: number;
+    currency: string;
+    merchant: MerchantFeeRecord;
+  }): Promise<{ verification: QrVerificationRecord; validation: QrValidationResult | null }> {
+    const payload = input.qr.qrPayload?.trim() ?? "";
+    if (!payload) {
+      throw new CheckoutError("CHECKOUT_QR_INVALID", "QR payload is required");
+    }
+    if (payload.length > MAX_QR_PAYLOAD_LENGTH) {
+      throw new CheckoutError("CHECKOUT_QR_INVALID", "QR payload is too long");
+    }
+    const currency = input.currency.trim().toUpperCase();
+    const trusted = input.merchant.status.toLowerCase() === "active";
+    if (currency !== DZD) {
+      // The QR validator is DZD-only (EMVCo currency 012). Never reinterpret a
+      // USD/EUR checkout amount as DZD: refuse the QR explicitly.
+      return {
+        verification: {
+          merchantName: input.merchant.businessName,
+          merchantTrusted: trusted,
+          isDynamic: false,
+          boundAmountDzd: null,
+          currency,
+          hardRejects: ["unsupported_currency"],
+          warnings: [],
+          reasonCodes: ["RC_QR_UNSUPPORTED_CURRENCY"],
+        },
+        validation: null,
+      };
+    }
+
+    const parsed = parseEmvCoPayload(payload);
+    const { registry, entry } = await qrRegistryFor(parsed.merchantId);
+    const expectedMerchantName = input.qr.printedMerchantName?.trim()
+      ? input.qr.printedMerchantName.trim()
+      : input.merchant.businessName;
+    const validation = validateQrPayload({
+      payload,
+      expectedAmountDzd: input.amountMinor / 100,
+      expectedMerchantName,
+      expectedMerchantId: input.merchant.id,
+      merchantNameConfirmed: input.qr.merchantNameConfirmed === true,
+      registry,
+      source: input.qr.qrSource ?? "camera",
+    });
+    const verification: QrVerificationRecord = {
+      merchantName: validation.displayMerchantName,
+      merchantTrusted: entry?.trusted ?? trusted,
+      isDynamic: validation.isDynamic,
+      boundAmountDzd: validation.boundAmountDzd,
+      currency: validation.currency,
+      hardRejects: [...validation.hardRejects],
+      warnings: [...validation.warnings],
+      reasonCodes: validation.reasonCodes.map((reason) => reason.code),
+    };
+    return { verification, validation };
+  }
+
+  /** Maps a rejected QR snapshot to the most specific checkout error. */
+  function assertQrAccepted(verification: QrVerificationRecord): void {
+    if (verification.hardRejects.length === 0) return;
+    const meta = {
+      hardRejects: verification.hardRejects,
+      warnings: verification.warnings,
+      reasonCodes: verification.reasonCodes,
+    };
+    if (verification.hardRejects.includes("merchant_name_mismatch")) {
+      throw new CheckoutError(
+        "CHECKOUT_QR_CONFIRMATION_REQUIRED",
+        "The merchant name on the QR code does not match; confirm it explicitly to continue",
+        { meta },
+      );
+    }
+    if (
+      verification.hardRejects.some((code) =>
+        ["unknown_merchant", "suspended_merchant", "merchant_mismatch"].includes(code),
+      )
+    ) {
+      throw new CheckoutError(
+        "CHECKOUT_QR_MERCHANT_MISMATCH",
+        "The QR code does not belong to a verified merchant for this payment",
+        { meta },
+      );
+    }
+    if (verification.hardRejects.includes("unsupported_currency")) {
+      throw new CheckoutError(
+        "CHECKOUT_QR_UNSUPPORTED_CURRENCY",
+        "The QR code currency is not supported; TrustPay QR payments settle in DZD",
+        { meta },
+      );
+    }
+    throw new CheckoutError("CHECKOUT_QR_INVALID", "The QR code could not be verified", { meta });
+  }
+
+  function qrReasons(validation: QrValidationResult | null) {
+    return validation ? [...validation.reasonCodes] : [];
   }
 
   async function findLinkRowById(id: string): Promise<LinkRow | null> {
@@ -495,6 +687,54 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
     });
   }
 
+  /**
+   * Read-only QR verification for the pay screen: resolves the payment link,
+   * binds the payload to its server-side amount and merchant, and returns the
+   * customer-safe summary. It never creates a session or moves money; the pay
+   * call re-validates the same payload before risk scoring.
+   */
+  async function verifyCheckoutQr(
+    actor: CheckoutActor | null,
+    input: VerifyCheckoutQrInput,
+  ): Promise<VerifyCheckoutQrResult> {
+    return await persist(async () => {
+      const row = await findLinkRow(input.paymentLinkId);
+      if (!row) {
+        throw new CheckoutError("CHECKOUT_LINK_NOT_FOUND", "Payment link was not found");
+      }
+      assertLinkAccessible(actor, row, input.paymentLinkId);
+      assertLinkPayable(row);
+      const merchant = await resolveLinkMerchant(row);
+      if (!merchant) {
+        throw new CheckoutError("CHECKOUT_MERCHANT_NOT_FOUND", "Merchant was not found");
+      }
+      assertMerchantUsable(merchant);
+      const amountMinor = row.amountMinor ?? input.amountMinor;
+      if (amountMinor === undefined || amountMinor === null) {
+        throw new CheckoutError("CHECKOUT_INVALID_INPUT", "Checkout amount is required");
+      }
+      assertPositiveAmountMinor(amountMinor);
+      const { verification } = await inspectCheckoutQr({
+        qr: input,
+        amountMinor,
+        currency: row.currency,
+        merchant,
+      });
+      return {
+        ok: verification.hardRejects.length === 0,
+        merchantName: verification.merchantName,
+        merchantTrusted: verification.merchantTrusted,
+        amountMinor,
+        currency: row.currency,
+        isDynamic: verification.isDynamic,
+        boundAmountDzd: verification.boundAmountDzd,
+        warnings: verification.warnings,
+        hardRejects: verification.hardRejects,
+        reasonCodes: verification.reasonCodes,
+      };
+    });
+  }
+
   async function updatePaymentLink(
     actorIn: CheckoutActor,
     identifier: string,
@@ -694,6 +934,18 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
       }
       assertPositiveAmountMinor(amountMinor);
 
+      // QR integrity and merchant binding run before the session exists; a
+      // rejected payload never reaches risk scoring or the wallet.
+      const qr = input.qrPayload
+        ? await inspectCheckoutQr({
+            qr: input,
+            amountMinor,
+            currency,
+            merchant,
+          })
+        : null;
+      if (qr) assertQrAccepted(qr.verification);
+
       const quote = computeCheckoutFee({
         amountMinor,
         feeBps: merchant.feeBps,
@@ -711,6 +963,12 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
         merchantSlug: merchant.slug,
         ...(link ? { paymentLinkSlug: link.slug } : {}),
         ...(guestEmail ? { payerEmail: guestEmail } : {}),
+        ...(qr
+          ? {
+              qrVerification: qr.verification,
+              qrReasonCodes: qrReasons(qr.validation).map((reason) => reason.code),
+            }
+          : {}),
       };
 
       const insertValues = {
@@ -1098,6 +1356,23 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
         throw new CheckoutError("CHECKOUT_RECIPIENT_BLOCKED", "Merchant cannot receive payments");
       }
 
+      // Re-validate the scanned payload against the server-side session amount
+      // and merchant before risk scoring. The session amount is authoritative,
+      // never the amount printed on the QR.
+      const qr = input.qrPayload
+        ? await inspectCheckoutQr({
+            qr: input,
+            amountMinor: session.amountMinor,
+            currency: session.currency,
+            merchant,
+          })
+        : null;
+      if (qr) assertQrAccepted(qr.verification);
+      const qrSnapshot = qr?.verification ?? qrVerificationFromMeta(session.meta);
+      const qrReasonCodes = qr
+        ? qrReasons(qr.validation).map((reason) => reason.code)
+        : stringList(session.meta.qrReasonCodes);
+
       const payerBalance = await ledger.getBalanceByOwnerCurrency(actor.userId, session.currency);
       if (!payerBalance) {
         throw new CheckoutError("CHECKOUT_WALLET_NOT_FOUND", "Payer wallet was not found");
@@ -1136,6 +1411,35 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
               feeFixedMinor: merchant.feeFixedMinor,
             });
 
+      // Step-up resume: the ONLY way past a prior challenge is a server-side
+      // verification of the one-time OTP bound to this session. A boolean in
+      // the request body is never trusted.
+      const pendingChallengeId = metaString(session.meta, "challengeId");
+      const priorRiskIntent = metaString(session.meta, "riskDecision");
+      let stepUpVerified = false;
+      if (priorRiskIntent === "challenge") {
+        if (!challenge || !input.challengeId) {
+          throw new CheckoutError(
+            "CHECKOUT_CHALLENGE_REQUIRED",
+            "Verification is required before this payment can complete",
+            { meta: pendingChallengeId ? { challengeId: pendingChallengeId } : undefined },
+          );
+        }
+        if (pendingChallengeId && input.challengeId !== pendingChallengeId) {
+          throw new CheckoutError(
+            "CHECKOUT_CHALLENGE_INVALID",
+            "This challenge does not belong to this checkout session",
+          );
+        }
+        await challenge.verify({
+          actor,
+          sessionId: session.id,
+          challengeId: input.challengeId,
+          code: input.otpCode ?? "",
+        });
+        stepUpVerified = true;
+      }
+
       const evaluation = await risk.evaluate({
         action: "checkout",
         actorUserId: actor.userId,
@@ -1150,18 +1454,52 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
           merchantId: merchant.id,
           paymentLinkId: session.paymentLinkId,
           feeMinor: quote.feeMinor,
-          stepUpCompleted: input.stepUpCompleted === true,
+          stepUpVerified,
           guestEmailPresent: guestEmail !== null || metaString(session.meta, "payerEmail") !== null,
+          qrVerified: qrSnapshot !== null,
+          qrMerchantName: qrSnapshot?.merchantName ?? null,
+          qrWarnings: qrSnapshot?.warnings ?? [],
+          qrReasonCodes,
         },
+      });
+
+      // The QR fraud detector runs on the same server-derived subject as the
+      // rules engine. Its action is combined with the rules decision; a
+      // detector review/challenge/hold always buys step-up, never silence.
+      const fraudAssessment = fraud
+        ? await fraud.assess({
+            actor,
+            subjectId: session.id,
+            merchantId: merchant.id,
+            amountMinor: session.amountMinor,
+            currency: session.currency,
+            ipAddress: input.ipAddress ?? null,
+            userAgent: input.userAgent ?? null,
+            deviceId: metaString(session.meta, "deviceId"),
+            qrId: merchant.id,
+          })
+        : null;
+      const gate = combineCheckoutGate({
+        risk: evaluation.decision,
+        fraudAction: fraudAssessment?.action ?? null,
+        fraudDecision: fraudAssessment?.decision ?? null,
       });
 
       const intentMeta: Record<string, unknown> = {
         ...session.meta,
         payIdempotencyKey: input.idempotencyKey.trim(),
         ...(guestEmail ? { payerEmail: guestEmail } : {}),
+        ...(qr ? { qrVerification: qr.verification, qrReasonCodes } : {}),
+        ...(fraudAssessment
+          ? {
+              fraudAssessmentId: fraudAssessment.assessmentId,
+              fraudAction: fraudAssessment.action,
+              fraudReasonCodes: fraudAssessment.reasonCodes,
+            }
+          : {}),
       };
 
-      if (evaluation.decision === "block") {
+      if (gate === "block") {
         await updateSessionMeta(session.id, {
           status: "failed",
           payerUserId: actor.userId,
@@ -1178,10 +1516,30 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
         });
         throw new CheckoutError("CHECKOUT_RISK_BLOCKED", "The payment was blocked by risk policy");
       }
-      if (evaluation.decision === "challenge") {
+      if (gate === "challenge" && !stepUpVerified) {
+        let challengeId = pendingChallengeId;
+        let otpCode: string | null = null;
+        if (challenge) {
+          const issued = await challenge.issue({
+            actor,
+            sessionId: session.id,
+            amountMinor: session.amountMinor,
+            currency: session.currency,
+            ipAddress: input.ipAddress ?? null,
+            userAgent: input.userAgent ?? null,
+            score: evaluation.score,
+            action: "challenge",
+          });
+          challengeId = issued.challengeId;
+          otpCode = issued.otpCode;
+        }
         await updateSessionMeta(session.id, {
           payerUserId: actor.userId,
-          meta: { ...intentMeta, riskDecision: "challenge" },
+          meta: {
+            ...intentMeta,
+            riskDecision: "challenge",
+            ...(challengeId ? { challengeId } : {}),
+          },
         });
         await recordAudit({
           actorUserId: actor.userId,
@@ -1190,14 +1548,20 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
           entityId: session.id,
           currency: session.currency,
           amountMinor: session.amountMinor,
-          meta: { merchantId: merchant.id },
+          meta: { merchantId: merchant.id, challengeId },
         });
         throw new CheckoutError(
           "CHECKOUT_CHALLENGE_REQUIRED",
           "Verification is required before this payment can complete",
+          {
+            meta: {
+              ...(challengeId ? { challengeId } : {}),
+              ...(otpCode ? { otpCode } : {}),
+            },
+          },
         );
       }
-      if (evaluation.decision === "hold") {
+      if (gate === "hold") {
         let hold;
         try {
           hold = await ledger.createHold({
@@ -1238,6 +1602,44 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
           "CHECKOUT_PAYMENT_HELD",
           "Payment is held for review; funds are frozen",
         );
+      }
+
+      // Customer-protection gate (daily limit, frozen account) inside the
+      // posting path, so a client cannot skip the preflight by calling pay
+      // directly. It reads committed rows: two concurrent payments can still
+      // both pass before either posts (a serialized check would need a
+      // database lock around this block).
+      if (safety) {
+        try {
+          await safety.assertPaymentAllowed(
+            { userId: actor.userId, role: actor.role ?? "user" },
+            { amountMinor: session.amountMinor, currency: session.currency },
+          );
+        } catch (error) {
+          const code =
+            error && typeof error === "object" && "code" in error
+              ? (error as { code?: unknown }).code
+              : null;
+          if (code === "SAFETY_DAILY_LIMIT_EXCEEDED") {
+            throw new CheckoutError(
+              "CHECKOUT_DAILY_LIMIT_EXCEEDED",
+              "This payment exceeds your remaining daily limit",
+              {
+                cause: error,
+                meta:
+                  error && typeof error === "object" && "meta" in error
+                    ? ((error as { meta?: Record<string, unknown> }).meta ?? undefined)
+                    : undefined,
+              },
+            );
+          }
+          if (code === "SAFETY_ACCOUNT_FROZEN") {
+            throw new CheckoutError("CHECKOUT_FORBIDDEN", "This account is frozen", {
+              cause: error,
+            });
+          }
+          throw error;
+        }
       }
 
       // Allow: atomically claim pending -> completed before posting (the
@@ -1451,6 +1853,7 @@ export function createCheckoutService(deps: CheckoutServiceDependencies = {}) {
     createPaymentLink,
     listPaymentLinks,
     getPaymentLink,
+    verifyCheckoutQr,
     updatePaymentLink,
     deactivatePaymentLink,
     createCheckoutSession,
@@ -1478,5 +1881,8 @@ export function createCheckoutServiceForRequest(): CheckoutService {
     directory: createDrizzleCheckoutDirectory(),
     notifier: createCheckoutNotifier(),
     events: createCheckoutEventPublisher(),
+    safety: createSafetyService(),
+    challenge: createRiskCheckoutChallengePort(),
+    fraud: createCheckoutFraudPort(),
   });
 }

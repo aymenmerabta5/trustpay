@@ -8,6 +8,7 @@ import { FraudQueue } from "./components/fraud-queue";
 import { LockPanel } from "./components/lock-panel";
 import { ModelQueue } from "./components/model-queue";
 import { ModelReviewPanel } from "./components/model-review-panel";
+import { MonitoringDashboard } from "./components/monitoring-dashboard";
 import { PaymentScorer } from "./components/payment-scorer";
 import { ReviewPanel } from "./components/review-panel";
 import { useAccountLock } from "./use-account-lock";
@@ -16,6 +17,8 @@ import { useFraudAnalytics } from "./use-fraud-analytics";
 import { useFraudMetrics } from "./use-fraud-metrics";
 import { useFraudQueue } from "./use-fraud-queue";
 import { useFraudScorer } from "./use-fraud-scorer";
+import { useMonitoringActions } from "./mutations";
+import { useFraudModelsQuery, useRiskMonitoringOverviewQuery } from "./queries";
 import { useRiskTranslations } from "./use-risk-translations";
 
 /** /admin/fraud — risk alerts, the QR model console and the analyst queue. */
@@ -27,6 +30,9 @@ export function FraudScreen(): React.JSX.Element {
   const scorer = useFraudScorer();
   const analyst = useAnalystQueue();
   const metrics = useFraudMetrics();
+  const monitoringOverview = useRiskMonitoringOverviewQuery();
+  const fraudModels = useFraudModelsQuery();
+  const monitoringActions = useMonitoringActions();
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
       <header className="flex flex-col items-start gap-3">
@@ -48,6 +54,7 @@ export function FraudScreen(): React.JSX.Element {
           <TabsTrigger value="scorer">{translate("console.tabs.scorer")}</TabsTrigger>
           <TabsTrigger value="queue">{translate("console.tabs.queue")}</TabsTrigger>
           <TabsTrigger value="metrics">{translate("console.tabs.metrics")}</TabsTrigger>
+          <TabsTrigger value="monitoring">{translate("console.tabs.monitoring")}</TabsTrigger>
         </TabsList>
         <TabsContent value="alerts" className="flex flex-col gap-6">
           <FraudInsights {...analytics} />
@@ -91,6 +98,35 @@ export function FraudScreen(): React.JSX.Element {
         </TabsContent>
         <TabsContent value="metrics">
           <FraudMetricsView {...metrics} />
+        </TabsContent>
+        <TabsContent value="monitoring">
+          <MonitoringDashboard
+            translate={translate}
+            snapshot={monitoringOverview.data?.latest ?? null}
+            alerts={monitoringOverview.data?.openAlerts ?? []}
+            models={fraudModels.data ?? []}
+            failsafeEvents={monitoringOverview.data?.recentFailsafe ?? []}
+            verification={monitoringActions.verification}
+            pending={monitoringActions.pending}
+            onRun={() => {
+              void monitoringActions.runDrift();
+            }}
+            onAcknowledge={(alertId) => {
+              void monitoringActions.acknowledgeAlert(alertId);
+            }}
+            onActivate={(modelId) => {
+              void monitoringActions.activateModel(modelId);
+            }}
+            onShadow={(modelId) => {
+              void monitoringActions.startShadow(modelId);
+            }}
+            onRollback={() => {
+              void monitoringActions.rollback();
+            }}
+            onVerify={() => {
+              void monitoringActions.verifyChains();
+            }}
+          />
         </TabsContent>
       </Tabs>
     </main>

@@ -21,10 +21,16 @@ export const CHECKOUT_ERROR_CODES = [
   "CHECKOUT_INSUFFICIENT_FUNDS",
   "CHECKOUT_RISK_BLOCKED",
   "CHECKOUT_CHALLENGE_REQUIRED",
+  "CHECKOUT_CHALLENGE_INVALID",
   "CHECKOUT_PAYMENT_HELD",
   "CHECKOUT_SELF_PAYMENT",
   "CHECKOUT_RECIPIENT_BLOCKED",
   "CHECKOUT_INVOICE_NOT_FOUND",
+  "CHECKOUT_QR_INVALID",
+  "CHECKOUT_QR_UNSUPPORTED_CURRENCY",
+  "CHECKOUT_QR_MERCHANT_MISMATCH",
+  "CHECKOUT_QR_CONFIRMATION_REQUIRED",
+  "CHECKOUT_DAILY_LIMIT_EXCEEDED",
   "CHECKOUT_PERSISTENCE_FAILED",
 ] as const;
 
@@ -32,12 +38,18 @@ export type CheckoutErrorCode = (typeof CHECKOUT_ERROR_CODES)[number];
 
 export class CheckoutError<TCode extends CheckoutErrorCode = CheckoutErrorCode> extends Error {
   readonly code: TCode;
+  readonly meta?: Readonly<Record<string, unknown>>;
 
-  constructor(code: TCode, message: string, options?: { cause?: unknown }) {
+  constructor(
+    code: TCode,
+    message: string,
+    options?: { cause?: unknown; meta?: Readonly<Record<string, unknown>> },
+  ) {
     super(message);
     this.name = "CheckoutError";
     this.code = code;
     if (options?.cause !== undefined) this.cause = options.cause;
+    if (options?.meta !== undefined) this.meta = options.meta;
   }
 }
 

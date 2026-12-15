@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "registry": "https://registry.npmjs.org",
   "minimumReleaseAgeSeconds": 604800,
-  "auditedAt": "2026-12-14T23:18:20.736Z",
-  "lockSha256": "46aec906a6428eed638970baca9c4366499971d4b6ce872a1e16c8468e528152",
+  "auditedAt": "2026-12-15T10:36:56.692Z",
+  "lockSha256": "2ff7bb30636494b28214923f82942425b18c99f007791f25f32fc7fec58dc33b",
   "releases": [
     {
       "package": "@ai-sdk/gateway",
@@ -3540,6 +3540,12 @@
       "integrity": "sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ=="
     },
     {
+      "package": "@types/nodemailer",
+      "version": "8.0.2",
+      "publishedAt": "2026-09-15T20:36:24.078Z",
+      "integrity": "sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA=="
+    },
+    {
       "package": "@types/pg",
       "version": "8.23.1",
       "publishedAt": "2026-08-17T20:10:18.296Z",
@@ -6862,6 +6868,12 @@
       "version": "2.0.67",
       "publishedAt": "2026-12-01T20:48:12.561Z",
       "integrity": "sha512-qgSZT38oj+YV4qyFmdPQEGRFQRP1l8a0wccOECrcrdGl9KldZlCXrEz7uOviThiOWR1KyqiQYeLrf7M9xRi1bg=="
+    },
+    {
+      "package": "nodemailer",
+      "version": "10.6.4",
+      "publishedAt": "2026-12-06T15:01:40.556Z",
+      "integrity": "sha512-uyC6SAynzDI8ANWhtOHb0crABGYgcCGXDLaavYYIH/NqL8upzRfAL/SW8LXPPx93JVFAqKMV6TFTPTc1HfRvxQ=="
     },
     {
       "package": "normalize-svg-path",

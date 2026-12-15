@@ -732,3 +732,54 @@ describe("risk DB integration (local dev database)", () => {
     expect(postCount).toBe(1);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Fail-safe wiring in the real risk path (no database needed: an open breaker
+// plus an unavailable database exercises the degraded branch end to end).
+// ---------------------------------------------------------------------------
+
+describe("risk evaluate fail-safe", () => {
+  it("fails closed (hold, then block above the ceiling) and never allows when rules are unavailable", async () => {
+    const { CircuitBreaker } = await import("../src/risk/failsafe/failsafe");
+    const { createRiskService } = await import("../src/risk/service");
+    const breaker = new CircuitBreaker({ failureThreshold: 1, cooldownMs: 60_000 });
+    breaker.recordFailure();
+    const unavailableDatabase = {
+      insert() {
+        throw new Error("database unavailable");
+      },
+    };
+    const risk = createRiskService({
+      breaker,
+      database: unavailableDatabase as never,
+      failsafe: { latencyBudgetMs: 50 },
+    });
+
+    const low = await risk.evaluate({
+      action: "transfer",
+      actorUserId: "user-a",
+      currency: "USD",
+      amountMinor: 100_000,
+    });
+    expect(low.mode).toBe("fail_closed");
+    expect(low.decision).toBe("hold");
+
+    const high = await risk.evaluate({
+      action: "transfer",
+      actorUserId: "user-a",
+      currency: "USD",
+      amountMinor: 25_000_000,
+    });
+    expect(high.mode).toBe("fail_closed");
+    expect(high.decision).toBe("block");
+    expect(high.decision).not.toBe("allow");
+  });
+
+  it("rejects an invalid amount before touching the fail-safe path", async () => {
+    const { createRiskService } = await import("../src/risk/service");
+    const risk = createRiskService({ database: {} as never });
+    await expect(
+      risk.evaluate({ action: "transfer", currency: "USD", amountMinor: -1 }),
+    ).rejects.toThrow();
+  });
+});

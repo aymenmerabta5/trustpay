@@ -90,6 +90,7 @@ export function ScorerForm({ translate, form }: ScorerFormProps): React.JSX.Elem
                 <field.SelectField label={translate("scorer.qrSource")} options={qrSourceOptions} />
               )}
             </form.AppField>
+            <p className="text-xs text-muted-foreground">{translate("scorer.qrSourceHint")}</p>
           </div>
           <form.SubmitButton pendingLabel={translate("common.loading")}>
             {translate("scorer.submit")}

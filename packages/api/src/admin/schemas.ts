@@ -185,3 +185,183 @@ export const listUsersRiskInputSchema = paginationInputSchema.extend({
   minScore: z.number().int().min(0).optional(),
 });
 export const listUsersRiskOutputSchema = pageSchema(userRiskDtoSchema);
+
+// ---------------------------------------------------------------------------
+// C1 fraud cases and label governance (areas 8 and 9).
+// ---------------------------------------------------------------------------
+
+export const fraudCaseEntityKindSchema = z.enum(["payer", "device", "merchant", "beneficiary"]);
+export const fraudCaseStatusSchema = z.enum(["open", "in_review", "escalated", "closed"]);
+export const fraudCaseDispositionSchema = z.enum(["confirmed_fraud", "legitimate", "escalated"]);
+
+/** One persisted reason: SHAP model contribution or rule code. */
+export const fraudCaseReasonDtoSchema = z.object({
+  code: z.string(),
+  label: z.string(),
+  source: z.string(),
+  contribution: z.number(),
+});
+
+/** Per-payment explanation linked to a case (top-3 model + rule reasons). */
+export const fraudCasePaymentDtoSchema = z.object({
+  queueId: z.string(),
+  txnId: z.string(),
+  queueStatus: z.string(),
+  topReasons: z.array(fraudCaseReasonDtoSchema),
+});
+
+export const fraudCaseDtoSchema = z.object({
+  caseKey: z.string(),
+  entityKind: fraudCaseEntityKindSchema,
+  entityHash: z.string(),
+  status: fraudCaseStatusSchema,
+  priority: z.number().int(),
+  expectedLossMinor: z.number().int(),
+  itemCount: z.number().int(),
+  assignedAnalystId: z.string().nullable(),
+  claimedAt: z.iso.datetime().nullable(),
+  slaDueAt: z.iso.datetime().nullable(),
+  oldestFlaggedAt: z.iso.datetime().nullable(),
+  closedAt: z.iso.datetime().nullable(),
+  disposition: z.string().nullable(),
+  topReasons: z.array(fraudCaseReasonDtoSchema),
+  /** The individual payments, each with its own top-3 reasons. */
+  payments: z.array(fraudCasePaymentDtoSchema),
+  updatedAt: z.iso.datetime(),
+});
+
+export const listFraudCasesInputSchema = z.object({
+  status: fraudCaseStatusSchema.optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+});
+export const listFraudCasesOutputSchema = z.object({
+  items: z.array(fraudCaseDtoSchema),
+  totalItems: z.number().int(),
+  generatedAt: z.iso.datetime(),
+});
+
+export const fraudCaseKeyInputSchema = z.object({
+  caseKey: z.string().trim().min(1).max(512),
+});
+export const getFraudCaseOutputSchema = fraudCaseDtoSchema;
+export const assignFraudCaseInputSchema = fraudCaseKeyInputSchema.extend({
+  analystId: idInputSchema,
+});
+export const closeFraudCaseInputSchema = fraudCaseKeyInputSchema.extend({
+  disposition: fraudCaseDispositionSchema,
+});
+
+/**
+ * Maturity window in days for a decided label. Defaults to the
+ * `DEFAULT_LABEL_MATURITY_DAYS` value of the label-governance module.
+ */
+export const fraudLabelMetricsInputSchema = z.object({
+  maturityDays: z.number().int().min(0).max(90).optional(),
+});
+
+export const fraudLabelMetricsOutputSchema = z.object({
+  maturityDays: z.number().int(),
+  totalLabels: z.number().int(),
+  confirmedFraud: z.number().int(),
+  legitimate: z.number().int(),
+  escalated: z.number().int(),
+  censored: z.number().int(),
+  simulatedExcluded: z.number().int(),
+  eligible: z.number().int(),
+  mature: z.number().int(),
+  immature: z.number().int(),
+  byDisposition: z.array(
+    z.object({ disposition: z.string(), source: z.string(), total: z.number().int() }),
+  ),
+});
+
+export const activeLearningInputSchema = z.object({
+  limit: z.number().int().min(1).max(500).optional(),
+  minPriority: z.number().min(0).max(10).optional(),
+});
+export const activeLearningRowDtoSchema = z.object({
+  queueId: z.string(),
+  score: z.number(),
+  reviewThreshold: z.number(),
+  blockThreshold: z.number(),
+  decision: z.string(),
+  status: z.string(),
+  uncertainty: z.number(),
+  disagreement: z.boolean(),
+  priority: z.number(),
+});
+export const activeLearningOutputSchema = z.object({
+  items: z.array(activeLearningRowDtoSchema),
+  generatedAt: z.iso.datetime(),
+});
+
+export const secondaryReviewDispositionSchema = z.enum([
+  "confirmed_fraud",
+  "legitimate",
+  "escalated",
+]);
+export const recordSecondaryReviewInputSchema = z.object({
+  queueId: z.string().uuid(),
+  secondDisposition: secondaryReviewDispositionSchema,
+  notes: z.string().trim().max(2_000).optional(),
+});
+export const fraudLabelReviewDtoSchema = z.object({
+  id: z.string(),
+  labelId: z.string(),
+  queueId: z.string(),
+  reviewerId: z.string().nullable(),
+  round: z.number().int(),
+  firstDisposition: z.string(),
+  secondDisposition: z.string(),
+  agreed: z.boolean(),
+  reviewedAt: z.iso.datetime().nullable(),
+});
+export const secondaryReviewMetricsDtoSchema = z.object({
+  reviewed: z.number().int(),
+  agreed: z.number().int(),
+  partial: z.number().int(),
+  disagreed: z.number().int(),
+  agreementRate: z.number().nullable(),
+  kappa: z.number(),
+  observedAgreement: z.number(),
+  expectedAgreement: z.number(),
+  pairs: z.number().int(),
+  categories: z.array(z.string()),
+  degenerate: z.boolean(),
+});
+export const secondaryReviewMetricsInputSchema = z.object({
+  limit: z.number().int().min(1).max(5_000).optional(),
+});
+export const recordSecondaryReviewOutputSchema = z.object({
+  review: fraudLabelReviewDtoSchema,
+  metrics: secondaryReviewMetricsDtoSchema,
+});
+export const secondaryReviewMetricsOutputSchema = secondaryReviewMetricsDtoSchema;
+export const secondaryReviewSampleInputSchema = z.object({
+  rate: z.number().min(0).max(1).optional(),
+  seed: z.string().trim().min(1).max(128).optional(),
+  limit: z.number().int().min(1).max(5_000).optional(),
+});
+export const secondaryReviewSampleDtoSchema = z.object({
+  labelId: z.string(),
+  queueId: z.string(),
+  disposition: z.string(),
+  round: z.number().int(),
+  decidedAt: z.iso.datetime(),
+  score: z.number().nullable(),
+});
+export const secondaryReviewSampleOutputSchema = z.array(secondaryReviewSampleDtoSchema);
+
+export const fraudRetrainingDecisionInputSchema = z.object({
+  minConfirmations: z.number().int().min(0).max(10_000).optional(),
+  maxAgeDays: z.number().min(0).max(3650).optional(),
+  maturityDays: z.number().int().min(0).max(90).optional(),
+});
+export const fraudRetrainingDecisionOutputSchema = z.object({
+  shouldRetrain: z.boolean(),
+  reasons: z.array(z.string()),
+  newConfirmations: z.number().int(),
+  driftAlert: z.boolean(),
+  watchAlertCodes: z.array(z.string()),
+  lastTrainedAt: z.iso.datetime().nullable(),
+});

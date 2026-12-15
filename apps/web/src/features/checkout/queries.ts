@@ -151,6 +151,39 @@ export function useQrCode(token: string | null) {
   return useQuery(qrCodeQueryOptions(useQueryClient(), token));
 }
 
+// ---------------------------------------------------------------------------
+// Merchant trust (safety capability)
+// ---------------------------------------------------------------------------
+
+export type TrustedMerchantItem = Awaited<
+  ReturnType<typeof orpcClient.payments.profiles.safety.listTrustedMerchants>
+>[number];
+
+export async function listTrustedMerchants(): Promise<TrustedMerchantItem[]> {
+  return await orpcClient.payments.profiles.safety.listTrustedMerchants({});
+}
+
+export function trustedMerchantsQueryOptions(queryClient: QueryClient) {
+  const scope = currentQueryAuthScope(queryClient);
+  return {
+    queryKey: scopedKey(queryClient, ["checkout", "trusted-merchants"]),
+    queryFn: listTrustedMerchants,
+    enabled: scope !== null,
+  };
+}
+
+export function useTrustedMerchants() {
+  return useQuery(trustedMerchantsQueryOptions(useQueryClient()));
+}
+
+export function useMerchantTrust(merchantId: string | null | undefined) {
+  const query = useTrustedMerchants();
+  const trusted = Boolean(
+    merchantId && (query.data ?? []).some((merchant) => merchant.merchantId === merchantId),
+  );
+  return { trusted, isPending: query.isPending };
+}
+
 export function checkoutScopeSignature(scope: CheckoutScope | null): string {
   return queryAuthScopeSignature(scope);
 }

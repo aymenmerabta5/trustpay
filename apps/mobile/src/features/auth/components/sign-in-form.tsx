@@ -31,18 +31,6 @@ export function SignInForm({ state }: { state: SignInFormState }): React.JSX.Ele
               </Button>
             </Link>
           </View>
-          <View className="flex-row flex-wrap justify-center gap-1">
-            <Link href="/auth/magic-link" asChild>
-              <Button variant="ghost" size="sm">
-                <Text>{t("signIn.magicLink")}</Text>
-              </Button>
-            </Link>
-            <Link href="/auth/verify-email" asChild>
-              <Button variant="ghost" size="sm">
-                <Text>{t("signIn.verifyEmail")}</Text>
-              </Button>
-            </Link>
-          </View>
         </View>
       }
     >

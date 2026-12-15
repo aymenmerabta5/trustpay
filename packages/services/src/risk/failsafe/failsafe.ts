@@ -183,6 +183,30 @@ export class CircuitBreaker {
     return this.current;
   }
 
+  /** Point-in-time view for monitoring; never advances the state machine. */
+  snapshot(): {
+    state: CircuitState;
+    consecutiveFailures: number;
+    openedAt: number | null;
+    trialInFlight: boolean;
+  } {
+    this.refresh();
+    return {
+      state: this.current,
+      consecutiveFailures: this.consecutiveFailures,
+      openedAt: this.openedAt,
+      trialInFlight: this.trialInFlight,
+    };
+  }
+
+  /** Return to the initial closed state (test isolation / operator reset). */
+  reset(): void {
+    this.current = "closed";
+    this.consecutiveFailures = 0;
+    this.openedAt = null;
+    this.trialInFlight = false;
+  }
+
   private open(): void {
     this.current = "open";
     this.openedAt = this.now();
@@ -329,4 +353,490 @@ export function idempotencyKey(parts: {
     parts.nonce ?? null,
   ]);
   return createHash("sha256").update(canonical, "utf8").digest("hex");
+}
+
+// ---------------------------------------------------------------------------
+// Async latency budget and rolling p99.
+//
+// The synchronous `withLatencyBudget` cannot measure a promise: it would report
+// ~0ms and silently pass a slow database call. The async variant races the work
+// against a timer, and the rolling tracker keeps the p99 of recent decisions so
+// a budget is expressed as a tail-latency target, not a single-call guess.
+// ---------------------------------------------------------------------------
+
+/** Linear-interpolation percentile (same definition as the drift quantiles). */
+export function percentile(values: readonly number[], p: number): number {
+  if (!Number.isFinite(p) || p < 0 || p > 1) {
+    throw new RangeError("p must be a finite number within [0, 1]");
+  }
+  if (values.length === 0) return Number.NaN;
+  const sorted = [...values].sort((a, b) => a - b);
+  const position = (sorted.length - 1) * p;
+  const lower = Math.floor(position);
+  const upper = Math.ceil(position);
+  const lowerValue = sorted[lower] as number;
+  if (lower === upper) return lowerValue;
+  const upperValue = sorted[upper] as number;
+  return lowerValue + (upperValue - lowerValue) * (position - lower);
+}
+
+/**
+ * Rolling window of measured latencies. `p99()` is the tail latency of the last
+ * `capacity` decisions, and `withinBudget()` answers whether the p99 target is
+ * currently met. Bounded on purpose: a long-lived process must not grow a
+ * latency array forever.
+ */
+export class LatencyTracker {
+  private readonly budgetMs: number;
+  private readonly capacity: number;
+  private readonly samples: number[] = [];
+
+  constructor(options: { budgetMs: number; capacity?: number }) {
+    if (!Number.isFinite(options.budgetMs) || options.budgetMs < 0) {
+      throw new RangeError("budgetMs must be a finite non-negative number");
+    }
+    const capacity = options.capacity ?? 500;
+    if (!Number.isInteger(capacity) || capacity < 1) {
+      throw new RangeError("capacity must be a positive integer");
+    }
+    this.budgetMs = options.budgetMs;
+    this.capacity = capacity;
+  }
+
+  record(elapsedMs: number): void {
+    if (!Number.isFinite(elapsedMs) || elapsedMs < 0) return;
+    this.samples.push(elapsedMs);
+    if (this.samples.length > this.capacity) this.samples.shift();
+  }
+
+  count(): number {
+    return this.samples.length;
+  }
+
+  p50(): number {
+    return percentile(this.samples, 0.5);
+  }
+
+  p99(): number {
+    return percentile(this.samples, 0.99);
+  }
+
+  withinBudget(): boolean {
+    if (this.samples.length === 0) return true;
+    return this.p99() <= this.budgetMs;
+  }
+
+  /** Bounded copy of the rolling window for monitoring and tests. */
+  snapshot(): { count: number; p50: number; p99: number; budgetMs: number; withinBudget: boolean } {
+    return {
+      count: this.count(),
+      p50: this.p50(),
+      p99: this.p99(),
+      budgetMs: this.budgetMs,
+      withinBudget: this.withinBudget(),
+    };
+  }
+
+  budgetMsValue(): number {
+    return this.budgetMs;
+  }
+
+  reset(): void {
+    this.samples.length = 0;
+  }
+}
+
+/**
+ * Await `fn` under a latency budget.
+ *
+ * The work is raced against a timer: a slow call resolves to `onTimeout()` with
+ * `timedOut: true` instead of blocking the payment path. The abandoned promise
+ * keeps running (JavaScript cannot cancel it), so `fn` must be safe to finish
+ * late; callers that need cancellation should pass their own abort-aware work.
+ * Errors are rethrown unless `catchErrors` is set, in which case they degrade
+ * to `onTimeout()` with `timedOut: false`.
+ */
+export async function withAsyncLatencyBudget<T>(
+  fn: () => Promise<T>,
+  options: {
+    budgetMs: number;
+    onTimeout: () => T | Promise<T>;
+    now?: () => number;
+    timeoutMode?: ScoringMode;
+    catchErrors?: boolean;
+    tracker?: LatencyTracker;
+  },
+): Promise<ScoringOutcome<T>> {
+  if (!Number.isFinite(options.budgetMs) || options.budgetMs < 0) {
+    throw new RangeError("budgetMs must be a finite non-negative number");
+  }
+  const now = options.now ?? Date.now;
+  const timeoutMode = options.timeoutMode ?? "fail_closed";
+  const startedAt = now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const finish = async (
+    value: T | Promise<T>,
+    degraded: boolean,
+    timedOut: boolean,
+  ): Promise<ScoringOutcome<T>> => {
+    const elapsedMs = Math.max(0, now() - startedAt);
+    options.tracker?.record(elapsedMs);
+    return {
+      value: await value,
+      mode: degraded ? timeoutMode : "full",
+      degraded,
+      elapsedMs,
+      timedOut,
+    };
+  };
+
+  const timeout = new Promise<"timeout">((resolve) => {
+    timer = setTimeout(() => resolve("timeout"), options.budgetMs);
+  });
+
+  try {
+    const raced = await Promise.race([fn().then((value) => ({ value })), timeout]);
+    if (raced === "timeout") return await finish(options.onTimeout(), true, true);
+    return await finish(raced.value, false, false);
+  } catch (error) {
+    if (!options.catchErrors) throw error;
+    return await finish(options.onTimeout(), true, false);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+/**
+ * Sliding-window call limiter for internal risk scoring.
+ *
+ * The HTTP middleware cannot protect service-to-service calls (wallet,
+ * transfer, checkout and lifecycle all invoke the risk port directly), so the
+ * guard lives beside the fail-safe runtime and is shared by the process. The
+ * window is bounded by `limit` timestamps, and `retryAfterMs` tells a caller
+ * how long to back off instead of guessing.
+ */
+export class SlidingWindowRateLimiter {
+  private readonly limit: number;
+  private readonly windowMs: number;
+  private readonly now: () => number;
+  private readonly hits: number[] = [];
+
+  constructor(options: { limit: number; windowMs: number; now?: () => number }) {
+    if (!Number.isInteger(options.limit) || options.limit < 1) {
+      throw new RangeError("limit must be a positive integer");
+    }
+    if (!Number.isFinite(options.windowMs) || options.windowMs < 1) {
+      throw new RangeError("windowMs must be a finite positive number");
+    }
+    this.limit = options.limit;
+    this.windowMs = options.windowMs;
+    this.now = options.now ?? Date.now;
+  }
+
+  /** Consume one slot, or report when the oldest slot expires. */
+  tryAcquire(): { allowed: boolean; retryAfterMs: number; remaining: number } {
+    const now = this.now();
+    while (this.hits.length > 0 && now - (this.hits[0] as number) >= this.windowMs) {
+      this.hits.shift();
+    }
+    if (this.hits.length >= this.limit) {
+      const oldest = this.hits[0] as number;
+      return {
+        allowed: false,
+        retryAfterMs: Math.max(0, this.windowMs - (now - oldest)),
+        remaining: 0,
+      };
+    }
+    this.hits.push(now);
+    return { allowed: true, retryAfterMs: 0, remaining: this.limit - this.hits.length };
+  }
+
+  snapshot(): { used: number; limit: number; windowMs: number } {
+    return { used: this.hits.length, limit: this.limit, windowMs: this.windowMs };
+  }
+
+  reset(): void {
+    this.hits.length = 0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Process-wide fail-safe runtime.
+//
+// A breaker and a p99 tracker only protect a dependency when every request
+// shares the same instance. Constructing them per request resets the failure
+// count and the latency window on every call, so the breaker never opens and
+// the tail latency is always measured over a single sample. `createRiskFailsafeRuntime`
+// owns one breaker + one tracker for a process (or a test), and `run` is the
+// single guarded entry point: it records success/failure against the breaker,
+// feeds the latency window, and raises the p99 breach callback once per breach
+// instead of silently recording the number.
+// ---------------------------------------------------------------------------
+
+export interface P99Breach {
+  stage: string;
+  p99Ms: number;
+  budgetMs: number;
+  samples: number;
+  at: number;
+}
+
+export interface FailsafeStageFailure {
+  stage: string;
+  reason: string;
+  timedOut: boolean;
+  breakerState: CircuitState;
+  elapsedMs: number;
+}
+
+export interface FailsafeRuntimeOptions {
+  latencyBudgetMs: number;
+  breakerFailureThreshold?: number;
+  breakerCooldownMs?: number;
+  trackerCapacity?: number;
+  now?: () => number;
+  /** Optional internal rate limit applied to every `run` (payment-path guard). */
+  rateLimit?: { limit: number; windowMs: number };
+  /** Called once when the rolling p99 first exceeds the budget. */
+  onP99Breach?: (breach: P99Breach) => void;
+  /** Called once when the rolling p99 returns within budget. */
+  onP99Recovered?: (breach: P99Breach) => void;
+  /** Called for every guarded-stage failure instead of swallowing it. */
+  onStageFailure?: (failure: FailsafeStageFailure) => void;
+}
+
+export interface FailsafeStageResult<T> {
+  ok: boolean;
+  value: T | null;
+  timedOut: boolean;
+  elapsedMs: number;
+  breakerState: CircuitState;
+  failureReason: string | null;
+}
+
+export interface RiskFailsafeRuntime {
+  readonly breaker: CircuitBreaker;
+  readonly latency: LatencyTracker;
+  /** Guard one stage: breaker admission + async latency budget + outcome recording. */
+  run<T>(
+    stage: string,
+    fn: () => Promise<T>,
+    options?: { budgetMs?: number; onTimeout?: () => T | Promise<T> },
+  ): Promise<FailsafeStageResult<T>>;
+  /** Record an externally measured latency and enforce the p99 budget. */
+  noteLatency(stage: string, elapsedMs: number): void;
+  snapshot(): {
+    breaker: ReturnType<CircuitBreaker["snapshot"]>;
+    latency: ReturnType<LatencyTracker["snapshot"]>;
+    p99Breaches: number;
+    signalFailures: Record<string, number>;
+    p99Breached: boolean;
+    rateLimited: number;
+    rateLimit: ReturnType<SlidingWindowRateLimiter["snapshot"]> | null;
+  };
+  reset(): void;
+}
+
+export function createRiskFailsafeRuntime(options: FailsafeRuntimeOptions): RiskFailsafeRuntime {
+  const now = options.now ?? Date.now;
+  const breaker = new CircuitBreaker({
+    failureThreshold: options.breakerFailureThreshold ?? 5,
+    cooldownMs: options.breakerCooldownMs ?? 30_000,
+    now,
+  });
+  const latency = new LatencyTracker({
+    budgetMs: options.latencyBudgetMs,
+    ...(options.trackerCapacity !== undefined ? { capacity: options.trackerCapacity } : {}),
+  });
+  const signalFailures: Record<string, number> = {};
+  let p99Breaches = 0;
+  let p99Breached = false;
+  let rateLimited = 0;
+  const limiter = options.rateLimit
+    ? new SlidingWindowRateLimiter({ ...options.rateLimit, now })
+    : null;
+
+  function enforceP99(stage: string): void {
+    if (latency.count() === 0) return;
+    const within = latency.withinBudget();
+    if (!within && !p99Breached) {
+      p99Breached = true;
+      p99Breaches += 1;
+      options.onP99Breach?.({
+        stage,
+        p99Ms: latency.p99(),
+        budgetMs: latency.budgetMsValue(),
+        samples: latency.count(),
+        at: now(),
+      });
+    } else if (within && p99Breached) {
+      p99Breached = false;
+      options.onP99Recovered?.({
+        stage,
+        p99Ms: latency.p99(),
+        budgetMs: latency.budgetMsValue(),
+        samples: latency.count(),
+        at: now(),
+      });
+    }
+  }
+
+  async function runStage<T>(
+    stage: string,
+    fn: () => Promise<T>,
+    runOptions: { budgetMs?: number; onTimeout?: () => T | Promise<T> } = {},
+  ): Promise<FailsafeStageResult<T>> {
+    const budgetMs = runOptions.budgetMs ?? latency.budgetMsValue();
+    const fail = (
+      fields: Omit<FailsafeStageResult<T>, "ok" | "value"> & { failureReason: string },
+    ): FailsafeStageResult<T> => {
+      const result: FailsafeStageResult<T> = { ok: false, value: null, ...fields };
+      options.onStageFailure?.({
+        stage,
+        reason: result.failureReason ?? `${stage} failed`,
+        timedOut: result.timedOut,
+        breakerState: result.breakerState,
+        elapsedMs: result.elapsedMs,
+      });
+      return result;
+    };
+
+    if (limiter) {
+      const admission = limiter.tryAcquire();
+      if (!admission.allowed) {
+        rateLimited += 1;
+        return fail({
+          timedOut: false,
+          elapsedMs: 0,
+          breakerState: breaker.state(),
+          failureReason: `rate limit exceeded for ${stage}; retry in ${admission.retryAfterMs} ms`,
+        });
+      }
+    }
+
+    if (!breaker.allow()) {
+      return fail({
+        timedOut: false,
+        elapsedMs: 0,
+        breakerState: breaker.state(),
+        failureReason: `circuit breaker open for ${stage}`,
+      });
+    }
+    let elapsedMs = 0;
+    const startedAt = now();
+    try {
+      const outcome = await withAsyncLatencyBudget(fn, {
+        budgetMs,
+        onTimeout: runOptions.onTimeout ?? (() => null as T),
+        tracker: latency,
+        now,
+      });
+      elapsedMs = outcome.elapsedMs;
+      if (outcome.timedOut) {
+        breaker.recordFailure();
+        signalFailures[stage] = (signalFailures[stage] ?? 0) + 1;
+        enforceP99(stage);
+        return fail({
+          timedOut: true,
+          elapsedMs,
+          breakerState: breaker.state(),
+          failureReason: `${stage} exceeded the ${budgetMs} ms latency budget`,
+        });
+      }
+      breaker.recordSuccess();
+      enforceP99(stage);
+      return {
+        ok: true,
+        value: outcome.value,
+        timedOut: false,
+        elapsedMs,
+        breakerState: breaker.state(),
+        failureReason: null,
+      };
+    } catch (error) {
+      elapsedMs = Math.max(0, now() - startedAt);
+      latency.record(elapsedMs);
+      breaker.recordFailure();
+      signalFailures[stage] = (signalFailures[stage] ?? 0) + 1;
+      enforceP99(stage);
+      return fail({
+        timedOut: false,
+        elapsedMs,
+        breakerState: breaker.state(),
+        failureReason: error instanceof Error ? error.message : `${stage} failed`,
+      });
+    }
+  }
+
+  return {
+    breaker,
+    latency,
+    run: runStage,
+    noteLatency(stage, elapsedMs) {
+      latency.record(elapsedMs);
+      enforceP99(stage);
+    },
+    snapshot() {
+      return {
+        breaker: breaker.snapshot(),
+        latency: latency.snapshot(),
+        p99Breaches,
+        signalFailures: { ...signalFailures },
+        p99Breached,
+        rateLimited,
+        rateLimit: limiter?.snapshot() ?? null,
+      };
+    },
+    reset() {
+      breaker.reset();
+      latency.reset();
+      limiter?.reset();
+      for (const key of Object.keys(signalFailures)) delete signalFailures[key];
+      p99Breaches = 0;
+      p99Breached = false;
+      rateLimited = 0;
+    },
+  };
+}
+
+let sharedRuntime: RiskFailsafeRuntime | null = null;
+
+/**
+ * The application singleton: one breaker and one p99 window per process.
+ * Callers that need custom policy pass options on the first call; later calls
+ * return the already-created instance so request-scoped services cannot reset
+ * the state.
+ */
+export function getRiskFailsafeRuntime(options?: FailsafeRuntimeOptions): RiskFailsafeRuntime {
+  if (!sharedRuntime) {
+    sharedRuntime = createRiskFailsafeRuntime({
+      latencyBudgetMs: 250,
+      // A tail-latency breach must be observable by default; callers can
+      // replace this with a metrics/notification sink.
+      onP99Breach: (breach) => {
+        console.warn(JSON.stringify({ scope: "risk-failsafe", event: "p99_breach", ...breach }));
+      },
+      ...options,
+    });
+  }
+  return sharedRuntime;
+}
+
+/** Test-only: drop the singleton so a suite can start from a clean breaker. */
+export function resetRiskFailsafeRuntime(): void {
+  sharedRuntime = null;
+}
+
+/**
+ * Stable hold key for one logical payment: replaying the same evaluation
+ * derives the same ledger idempotency key instead of a fresh random one.
+ */
+export function stableHoldKey(parts: {
+  subjectId: string;
+  amountMinor: number;
+  occurredAt: Date | string;
+  nonce?: string;
+}): string {
+  return `risk-hold-${idempotencyKey(parts)}`;
 }

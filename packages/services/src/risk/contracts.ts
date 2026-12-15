@@ -17,6 +17,16 @@ export interface RiskRuleRecord {
   scoreContribution: number;
   enabled: boolean;
   priority: number;
+  /** Governance metadata (owner/version/status/expiry/shadow/test evidence). */
+  owner: string;
+  version: number;
+  status: string;
+  expiresAt: Date | null;
+  shadowUntil: Date | null;
+  testRef: string | null;
+  backtest: Record<string, unknown> | null;
+  killedAt: Date | null;
+  killReason: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -84,6 +94,13 @@ export interface CreateRuleInput {
   action: RiskDecisionValue;
   scoreContribution?: number;
   priority?: number;
+  /** Governance metadata. Defaults: owner risk@trustpay.dz, status enforced. */
+  owner?: string;
+  status?: "draft" | "shadow" | "enforced" | "retired";
+  expiresAt?: Date | string | null;
+  shadowUntil?: Date | string | null;
+  testRef?: string | null;
+  backtest?: Record<string, unknown> | null;
 }
 
 export interface UpdateRuleInput {
@@ -96,6 +113,12 @@ export interface UpdateRuleInput {
   scoreContribution?: number;
   enabled?: boolean;
   priority?: number;
+  owner?: string;
+  status?: "draft" | "shadow" | "enforced" | "retired";
+  expiresAt?: Date | string | null;
+  shadowUntil?: Date | string | null;
+  testRef?: string | null;
+  backtest?: Record<string, unknown> | null;
 }
 
 export type ReviewDecision = "allow" | "block" | "dismiss";
@@ -164,4 +187,8 @@ export interface RiskEvaluationResult {
   ruleHits: readonly { ruleCode: string; scoreContribution: number; decision?: string }[];
   reason: string | null;
   eventId: string | null;
+  /** True when the decision was produced by a degraded (bounded) path. */
+  degraded?: boolean;
+  /** Scoring mode actually used: full, rules_only or fail_closed. */
+  mode?: "full" | "rules_only" | "fail_closed";
 }

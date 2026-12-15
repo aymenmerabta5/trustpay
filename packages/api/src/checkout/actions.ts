@@ -32,7 +32,13 @@ const checkoutErrorCodeMap = {
   CHECKOUT_NOT_CANCELLABLE: "CONFLICT",
   CHECKOUT_INSUFFICIENT_FUNDS: "CONFLICT",
   CHECKOUT_CHALLENGE_REQUIRED: "CONFLICT",
+  CHECKOUT_CHALLENGE_INVALID: "BAD_REQUEST",
   CHECKOUT_PAYMENT_HELD: "CONFLICT",
+  CHECKOUT_QR_INVALID: "BAD_REQUEST",
+  CHECKOUT_QR_UNSUPPORTED_CURRENCY: "BAD_REQUEST",
+  CHECKOUT_QR_MERCHANT_MISMATCH: "FORBIDDEN",
+  CHECKOUT_QR_CONFIRMATION_REQUIRED: "CONFLICT",
+  CHECKOUT_DAILY_LIMIT_EXCEEDED: "CONFLICT",
   CHECKOUT_PERSISTENCE_FAILED: "INTERNAL_SERVER_ERROR",
   LEDGER_INSUFFICIENT_FUNDS: "CONFLICT",
   LEDGER_WALLET_NOT_FOUND: "NOT_FOUND",
@@ -87,7 +93,9 @@ function toSessionDto(record: CheckoutSessionRecord) {
     guestEmail: record.guestEmail,
     riskDecision: record.riskDecision,
     holdId: record.holdId,
+    challengeId: record.challengeId,
     challengeRequired: record.challengeRequired,
+    qrVerification: record.qrVerification,
   };
 }
 
@@ -108,6 +116,27 @@ function toLinkDto(record: PaymentLinkRecord) {
     token: record.token,
     oneTime: record.oneTime,
     merchantSlug: record.merchantSlug,
+    merchantName: record.merchantName,
+  };
+}
+
+type QrInputFields = {
+  qrPayload?: string;
+  qrSource?: "camera" | "gallery" | "url";
+  printedMerchantName?: string;
+  merchantNameConfirmed?: boolean;
+};
+
+function qrFields(input: QrInputFields) {
+  return {
+    ...(input.qrPayload !== undefined ? { qrPayload: input.qrPayload } : {}),
+    ...(input.qrSource !== undefined ? { qrSource: input.qrSource } : {}),
+    ...(input.printedMerchantName !== undefined
+      ? { printedMerchantName: input.printedMerchantName }
+      : {}),
+    ...(input.merchantNameConfirmed !== undefined
+      ? { merchantNameConfirmed: input.merchantNameConfirmed }
+      : {}),
   };
 }
 
@@ -130,7 +159,7 @@ export function createCheckoutActions<TContext extends CheckoutTransportContext>
         expiresInMinutes?: number;
         meta?: Record<string, string | number | boolean | null>;
         guestEmail?: string;
-      }
+      } & QrInputFields
     >) =>
       await invokeCheckout(async () => {
         const service = createCheckoutServiceForRequest();
@@ -148,6 +177,7 @@ export function createCheckoutActions<TContext extends CheckoutTransportContext>
             : {}),
           ...(input.meta !== undefined ? { meta: input.meta } : {}),
           ...(input.guestEmail !== undefined ? { guestEmail: input.guestEmail } : {}),
+          ...qrFields(input),
         });
         return toSessionDto(record);
       }),
@@ -166,9 +196,10 @@ export function createCheckoutActions<TContext extends CheckoutTransportContext>
       {
         sessionId: string;
         idempotencyKey: string;
-        stepUpCompleted?: boolean;
+        challengeId?: string;
+        otpCode?: string;
         guestEmail?: string;
-      }
+      } & QrInputFields
     >) =>
       await invokeCheckout(async () => {
         const actor = requireActor(context);
@@ -176,10 +207,10 @@ export function createCheckoutActions<TContext extends CheckoutTransportContext>
         const result = await service.payCheckoutSession(actor, {
           sessionId: input.sessionId,
           idempotencyKey: input.idempotencyKey,
-          ...(input.stepUpCompleted !== undefined
-            ? { stepUpCompleted: input.stepUpCompleted }
-            : {}),
+          ...(input.challengeId !== undefined ? { challengeId: input.challengeId } : {}),
+          ...(input.otpCode !== undefined ? { otpCode: input.otpCode } : {}),
           ...(input.guestEmail !== undefined ? { guestEmail: input.guestEmail } : {}),
+          ...qrFields(input),
         });
         return {
           session: toSessionDto(result.session),
@@ -211,6 +242,24 @@ export function createCheckoutActions<TContext extends CheckoutTransportContext>
           ...(input.cursor ? { cursor: input.cursor } : {}),
         });
         return { items: page.items.map(toSessionDto), nextCursor: page.nextCursor };
+      }),
+    verifyCheckoutQr: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        paymentLinkId: string;
+        amountMinor?: number;
+      } & QrInputFields
+    >) =>
+      await invokeCheckout(async () => {
+        const service = createCheckoutServiceForRequest();
+        return await service.verifyCheckoutQr(optionalActor(context), {
+          paymentLinkId: input.paymentLinkId,
+          ...(input.amountMinor !== undefined ? { amountMinor: input.amountMinor } : {}),
+          ...qrFields(input),
+        });
       }),
   };
 }

@@ -1,7 +1,12 @@
 import "server-only";
 
 import type { FraudDecisionValue, FraudReasonCode } from "./fraud/policy";
-import type { FraudAction, FraudAmountBand, FraudCostDecision } from "./fraud/cost-policy";
+import type {
+  FraudAction,
+  FraudAmountBand,
+  FraudChallengeIntent,
+  FraudCostDecision,
+} from "./fraud/cost-policy";
 import type { QrVerificationSummary } from "./qr/qr-pre-scoring";
 
 export type { FraudDecisionValue, FraudReasonCode };
@@ -43,6 +48,8 @@ export interface ScoreQrPaymentInput {
   currency?: string;
   channel: string;
   subjectId?: string;
+  /** Stable QR code identity. `subjectId` is the payment id and is never used as a QR. */
+  qrId?: string;
   environment?: FraudEnvironment;
   merchantId?: string;
   merchantSectorNaa?: string;
@@ -52,6 +59,8 @@ export interface ScoreQrPaymentInput {
   payerHomeWilaya?: string;
   ipWilaya?: string;
   ipAddress?: string;
+  /** Request user agent, used for server-observed device integrity hints. */
+  userAgent?: string;
   deviceId?: string;
   deviceOs?: string;
   deviceAgeDays?: number;
@@ -59,7 +68,6 @@ export interface ScoreQrPaymentInput {
   /** ISO-8601 payment time; defaults to now. */
   eventTime?: string;
   timezoneOffsetMinutes?: number;
-  velocity?: FraudVelocitySignals;
   /** Raw EMVCo merchant-presented QR payload, validated before scoring. */
   qrPayload?: string;
   /** Where the payload came from; gallery/url scans are warned or rejected. */
@@ -80,6 +88,8 @@ export interface FraudScoreResult {
   thresholds: { review: number; block: number };
   amountBand: FraudAmountBand | null;
   expectedLoss: FraudCostDecision | null;
+  /** Server-owned step-up intent (OTP / settlement hold); null when none. */
+  challengeIntent: FraudChallengeIntent | null;
   reasonCodes: FraudReasonCode[];
   explanations: string[];
   modelName: string;

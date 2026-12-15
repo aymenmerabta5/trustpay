@@ -13,6 +13,8 @@ services:
       # Match the image's fail-closed production default even when development
       # .env.local contains STORAGE_DRIVER=local.
       STORAGE_DRIVER: s3
+      # Identifier-hashing pepper; production fails closed without it.
+      TRUSTPAY_PRIVACY_PEPPER: "${TRUSTPAY_PRIVACY_PEPPER:-}"
     ports:
       - "${APP_BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-3000}:3000"
     # The generated supervisor reserves 20s for SIGTERM and 5s before escalation.

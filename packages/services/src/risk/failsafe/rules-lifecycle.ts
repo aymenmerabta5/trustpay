@@ -10,6 +10,8 @@
 //
 // Pure module: no `server-only`, database, or network imports.
 
+import { createHash } from "node:crypto";
+
 import { parseInstant as toInstant } from "../instant";
 
 export type RuleStatus = "draft" | "shadow" | "enforced" | "retired";
@@ -199,4 +201,119 @@ export function evaluateRuleLifecycle(
     recorded: true,
     reasons: ["enforced: promotion requirements satisfied"],
   };
+}
+
+// ---------------------------------------------------------------------------
+// Rule-set level lifecycle and safety guard.
+// ---------------------------------------------------------------------------
+
+/** A `risk_rules` row projected onto the lifecycle contract. */
+export interface RuleSetMember extends RuleVersion {
+  enabled?: boolean;
+  action?: string;
+  priority?: number;
+  condition?: Readonly<Record<string, unknown>>;
+}
+
+export interface RuleSetEvaluation {
+  enforced: RuleSetMember[];
+  shadowed: RuleSetMember[];
+  excluded: RuleSetMember[];
+  /** Lifecycle reasons per rule code. */
+  reasons: Record<string, string[]>;
+  status: "ok" | "empty" | "all_disabled" | "all_shadowed";
+}
+
+function ruleIsEnabled(rule: RuleSetMember): boolean {
+  return rule.enabled !== false;
+}
+
+/**
+ * Resolve a whole rule set at `now`: disabled rows are excluded, then each
+ * enabled row goes through `evaluateRuleLifecycle`. Only "enforced" rows may
+ * affect a decision; "shadow" rows are returned so the engine can record what
+ * they would have done without acting on it.
+ */
+export function evaluateRuleSet(
+  rules: readonly RuleSetMember[],
+  now: Date | string,
+  options?: RuleLifecycleOptions,
+): RuleSetEvaluation {
+  const enforced: RuleSetMember[] = [];
+  const shadowed: RuleSetMember[] = [];
+  const excluded: RuleSetMember[] = [];
+  const reasons: Record<string, string[]> = {};
+  for (const rule of rules) {
+    if (!ruleIsEnabled(rule)) {
+      excluded.push(rule);
+      reasons[rule.code] = ["disabled: not evaluated"];
+      continue;
+    }
+    const evaluation = evaluateRuleLifecycle(rule, now, options);
+    reasons[rule.code] = evaluation.reasons;
+    if (evaluation.enforced) enforced.push(rule);
+    else if (evaluation.recorded) shadowed.push(rule);
+    else excluded.push(rule);
+  }
+  const status: RuleSetEvaluation["status"] =
+    rules.length === 0
+      ? "empty"
+      : rules.every((rule) => !ruleIsEnabled(rule))
+        ? "all_disabled"
+        : enforced.length === 0 && shadowed.length > 0
+          ? "all_shadowed"
+          : "ok";
+  return { enforced, shadowed, excluded, reasons, status };
+}
+
+export type RuleSetGuard =
+  | { safe: true; reason: null }
+  | { safe: false; decision: "hold"; reason: string };
+
+/**
+ * Last line of defence: an empty or fully disabled/shadowed rule set must
+ * never silently allow a payment. The engine turns a hold into a manual
+ * review instead of an approval.
+ */
+export function guardRuleSet(summary: { configured: number; enforced: number }): RuleSetGuard {
+  if (!Number.isFinite(summary.configured) || !Number.isFinite(summary.enforced)) {
+    throw new RangeError("configured and enforced counts must be finite numbers");
+  }
+  if (summary.configured <= 0) {
+    return { safe: false, decision: "hold", reason: "risk_rule_set_empty" };
+  }
+  if (summary.enforced <= 0) {
+    return { safe: false, decision: "hold", reason: "risk_rule_set_no_enforced_rules" };
+  }
+  return { safe: true, reason: null };
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map((item) => stableJson(item)).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const keys = Object.keys(record).sort();
+    return `{${keys.map((key) => `${JSON.stringify(key)}:${stableJson(record[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+/**
+ * Content hash of a rule set. Any material change (version, status, enabled
+ * flag, action, priority or condition) produces a new version string, so a
+ * decision can be replayed against the exact policy that produced it.
+ */
+export function ruleSetContentHash(rules: readonly RuleSetMember[]): string {
+  const snapshot = [...rules]
+    .map((rule) => ({
+      code: rule.code,
+      version: rule.version,
+      status: rule.status,
+      enabled: ruleIsEnabled(rule),
+      action: rule.action ?? null,
+      priority: rule.priority ?? null,
+      condition: rule.condition ?? null,
+    }))
+    .sort((a, b) => a.code.localeCompare(b.code));
+  return createHash("sha256").update(stableJson(snapshot), "utf8").digest("hex");
 }

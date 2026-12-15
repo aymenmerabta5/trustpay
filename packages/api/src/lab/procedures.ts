@@ -10,6 +10,7 @@ export function createLabProcedures<TContext extends LabTransportContext>() {
     listScenarios: implementer.listScenarios.handler(actions.listScenarios),
     resetLab: implementer.resetLab.handler(actions.resetLab),
     runScenario: implementer.runScenario.handler(actions.runScenario),
+    runQrAdversarial: implementer.runQrAdversarial.handler(actions.runQrAdversarial),
     listRuns: implementer.listRuns.handler(actions.listRuns),
     getRun: implementer.getRun.handler(actions.getRun),
     listRunEvents: implementer.listRunEvents.handler(actions.listRunEvents),

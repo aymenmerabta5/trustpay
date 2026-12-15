@@ -28,6 +28,8 @@ export interface PaymentLinkRecord {
   id: string;
   merchantId: string;
   merchantSlug: string | null;
+  /** Verified merchant business name from the registry (never the QR payload). */
+  merchantName: string | null;
   createdByUserId: string;
   slug: string;
   /** Shareable token: the slug itself (frozen schema has no token column). */
@@ -73,6 +75,19 @@ export interface UpdatePaymentLinkInput {
   expiresAt?: Date | null;
 }
 
+/** Customer-safe QR verification snapshot stored on a checkout session. */
+export interface QrVerificationRecord {
+  /** Merchant name from the TrustPay registry, never from the QR payload. */
+  merchantName: string | null;
+  merchantTrusted: boolean;
+  isDynamic: boolean;
+  boundAmountDzd: number | null;
+  currency: string | null;
+  hardRejects: string[];
+  warnings: string[];
+  reasonCodes: string[];
+}
+
 export interface CheckoutSessionRecord {
   id: string;
   paymentLinkId: string | null;
@@ -97,10 +112,25 @@ export interface CheckoutSessionRecord {
   /** Last risk decision intent recorded in meta (allow|challenge|hold|block). */
   riskDecision: string | null;
   holdId: string | null;
+  /** Server-issued step-up challenge id when the session is challenged. */
+  challengeId: string | null;
   challengeRequired: boolean;
+  /** QR integrity/merchant verification when a payload was supplied. */
+  qrVerification: QrVerificationRecord | null;
 }
 
-export interface CreateCheckoutSessionInput {
+/** Optional QR evidence accepted by the customer payment flow. */
+export interface CheckoutQrInput {
+  /** Raw EMVCo merchant-presented payload scanned or pasted by the payer. */
+  qrPayload?: string;
+  qrSource?: "camera" | "gallery" | "url";
+  /** Merchant name printed next to the code. */
+  printedMerchantName?: string;
+  /** The customer explicitly confirmed a printed-name mismatch. */
+  merchantNameConfirmed?: boolean;
+}
+
+export interface CreateCheckoutSessionInput extends CheckoutQrInput {
   /** Merchant id or slug. Required unless a payment link resolves it. */
   merchantId?: string;
   /** Payment link id or slug/token. */
@@ -116,15 +146,39 @@ export interface CreateCheckoutSessionInput {
   guestEmail?: string;
 }
 
-export interface PayCheckoutSessionInput {
+export interface PayCheckoutSessionInput extends CheckoutQrInput {
   sessionId: string;
   idempotencyKey: string;
-  /** Additive (A04 pattern): caller completed the step-up challenge. */
-  stepUpCompleted?: boolean;
+  /** Server-issued challenge id returned when the payment was challenged. */
+  challengeId?: string;
+  /** One-time OTP for that challenge; verified and consumed server-side. */
+  otpCode?: string;
   /** Additive: guest payer email captured before account creation. */
   guestEmail?: string;
   ipAddress?: string | null;
   userAgent?: string | null;
+}
+
+/** Read-only QR verification against a payment link (no session, no money). */
+export interface VerifyCheckoutQrInput extends CheckoutQrInput {
+  /** Payment link id, slug or token. */
+  paymentLinkId: string;
+  /** Amount chosen by the payer for an open-amount link, in minor units. */
+  amountMinor?: number;
+}
+
+export interface VerifyCheckoutQrResult {
+  ok: boolean;
+  /** Verified merchant name from the registry; null when unverified. */
+  merchantName: string | null;
+  merchantTrusted: boolean;
+  amountMinor: number;
+  currency: string;
+  isDynamic: boolean;
+  boundAmountDzd: number | null;
+  warnings: string[];
+  hardRejects: string[];
+  reasonCodes: string[];
 }
 
 export interface PayCheckoutResult {

@@ -111,7 +111,8 @@
         "alerts": "Alertes de risque",
         "scorer": "Détecteur QR",
         "queue": "File analyste",
-        "metrics": "Métriques"
+        "metrics": "Métriques",
+        "monitoring": "Surveillance"
       }
     },
     "cost": {
@@ -259,6 +260,7 @@
       "merchantTxnCount": "Paiements du marchand (1 h)",
       "qrPayload": "Contenu QR (optionnel)",
       "qrSource": "Source du QR",
+      "qrSourceHint": "Déclarée par l'application de scan : le validateur ne peut pas vérifier une vraie caméra, donc les sources galerie et URL sont traitées comme des preuves non fiables.",
       "qrSourceValues": {
         "camera": "Caméra",
         "gallery": "Galerie",
@@ -319,6 +321,40 @@
       "hoursHint": "heures",
       "empty": "Aucune métrique pour le moment.",
       "errorTitle": "Impossible de charger les métriques de fraude"
+    },
+    "monitoring": {
+      "title": "Surveillance de la dérive et des modèles",
+      "description": "Dérive des variables et du score (PSI/KS), calibration (ECE/Brier), dérive du taux de revue, registre champion/challenger et chaînes d'audit inaltérables, calculés à partir des évaluations réelles.",
+      "run": "Lancer un instantané",
+      "running": "En cours…",
+      "noSnapshot": "Aucun instantané de dérive. Lancez-en un pour comparer la fenêtre à sa référence.",
+      "status": "Statut",
+      "assessments": "Évaluations",
+      "scorePsi": "PSI du score",
+      "scoreKs": "KS du score",
+      "calibrationEce": "ECE de calibration",
+      "calibrationBrier": "Brier de calibration",
+      "reviewRate": "Taux de revue (dérive)",
+      "alertsTitle": "Alertes de dérive ouvertes",
+      "noAlerts": "Aucune alerte de dérive ouverte.",
+      "acknowledge": "Accuser réception",
+      "modelsTitle": "Registre des modèles",
+      "noModels": "Aucune version de modèle enregistrée.",
+      "champion": "Champion",
+      "challenger": "Challenger (ombre)",
+      "activate": "Activer",
+      "shadow": "Démarrer l'ombre",
+      "rollback": "Revenir en arrière",
+      "chainTitle": "Vérification des chaînes d'audit",
+      "chainAnalyst": "Actions analystes",
+      "chainInputs": "Entrées de décision",
+      "verify": "Vérifier les chaînes",
+      "chainValid": "Valide",
+      "chainInvalid": "Rompue",
+      "chainEmpty": "Lancez la vérification pour recalculer les deux chaînes de hachage.",
+      "failsafeTitle": "Événements de repli récents",
+      "noFailsafe": "Aucune décision dégradée enregistrée.",
+      "actionError": "L'action de surveillance a échoué"
     }
   }
 }

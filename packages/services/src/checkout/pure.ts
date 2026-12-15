@@ -160,3 +160,48 @@ export function normalizeGuestEmail(raw: string | undefined | null): string | nu
   }
   return email;
 }
+
+/** Payment gate after combining the rules engine and the QR fraud detector. */
+export type CheckoutGateDecision = "allow" | "review" | "challenge" | "hold" | "block";
+
+const GATE_SEVERITY: Record<CheckoutGateDecision, number> = {
+  allow: 0,
+  review: 1,
+  challenge: 2,
+  hold: 3,
+  block: 4,
+};
+
+/**
+ * Combine the risk rules decision with the fraud detector's action.
+ *
+ * The detector's external output is approve/review/block; internally a
+ * review can be a challenge (OTP) or a hold (settlement). A fraud review with
+ * no explicit step-up still gets a challenge: a customer payment must never
+ * proceed silently while the detector wants a human decision. The most severe
+ * intent wins, so a rules block is never lowered by a detector approval.
+ */
+export function combineCheckoutGate(input: {
+  risk: "allow" | "challenge" | "hold" | "block";
+  fraudAction?: "approve" | "review" | "challenge" | "hold" | "block" | null;
+  fraudDecision?: "approve" | "review" | "block" | null;
+}): CheckoutGateDecision {
+  const fromRisk: CheckoutGateDecision =
+    input.risk === "block"
+      ? "block"
+      : input.risk === "hold"
+        ? "hold"
+        : input.risk === "challenge"
+          ? "challenge"
+          : "allow";
+  const fraud = input.fraudAction;
+  const fromFraud: CheckoutGateDecision =
+    fraud === "block" || input.fraudDecision === "block"
+      ? "block"
+      : fraud === "hold"
+        ? "hold"
+        : fraud === "challenge" || fraud === "review" || input.fraudDecision === "review"
+          ? "challenge"
+          : "allow";
+  return GATE_SEVERITY[fromFraud] > GATE_SEVERITY[fromRisk] ? fromFraud : fromRisk;
+}

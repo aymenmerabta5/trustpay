@@ -626,7 +626,10 @@ export function createMerchantService(deps: MerchantServiceDependencies = {}): M
       const businessName = trimmedRequired(input.businessName, "Business name", 200);
       const slug = normalizeMerchantSlug(input.slug);
       const email = normalizeEmail(input.email);
-      const currency = input.currency ? normalizeCurrencyCode(input.currency) : "USD";
+      // Algerian platform: DZD is the default settlement currency. A QR
+      // payment is validated as DZD-only, so defaulting to USD would create a
+      // merchant that can never accept a QR payment.
+      const currency = input.currency ? normalizeCurrencyCode(input.currency) : "DZD";
       const logoStorageKey = input.logoStorageKey
         ? await validateLogoKey(userId, input.logoStorageKey)
         : undefined;

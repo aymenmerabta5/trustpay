@@ -1,0 +1,71 @@
+{
+  "settingsSafety": {
+    "title": "Sécurité et confidentialité",
+    "description": "Protégez votre compte, vérifiez un reçu et voyez ce qu'un commerçant peut voir. Les actions ici sont enregistrées dans le journal d'audit.",
+    "dailyLimit": {
+      "title": "Limite de paiement quotidienne",
+      "remaining": "{remaining} restants sur {limit} aujourd'hui",
+      "spent": "{spent} déjà payés aujourd'hui",
+      "exhausted": "Votre limite quotidienne est atteinte. Elle se réinitialise à minuit (heure algérienne).",
+      "kycHint": "Votre limite dépend de votre niveau KYC ({level})."
+    },
+    "trusted": {
+      "title": "Commerçants de confiance",
+      "empty": "Aucun commerçant de confiance. Vous pouvez en ajouter depuis sa page de paiement.",
+      "untrust": "Retirer la confiance",
+      "untrusting": "Retrait…"
+    },
+    "freeze": {
+      "title": "Geler mon compte",
+      "description": "Un seul geste bloque la connexion et les nouveaux paiements. Le support peut vous aider à le dégeler après vérification d'identité.",
+      "action": "Geler le compte",
+      "confirmTitle": "Geler ce compte maintenant ?",
+      "confirmDescription": "Vous serez déconnecté partout. Impossible d'annuler depuis ici.",
+      "reasonLabel": "Que s'est-il passé ? (facultatif)",
+      "reasonPlaceholder": "ex. mon téléphone a été volé",
+      "confirm": "Oui, geler",
+      "cancel": "Annuler",
+      "frozen": "Ce compte est gelé ({reason}). Contactez le support pour le dégeler.",
+      "success": "Votre compte est gelé et vos sessions ont été déconnectées.",
+      "error": "Le compte n'a pas pu être gelé. Réessayez ou contactez le support."
+    },
+    "receipt": {
+      "title": "Vérifier un reçu",
+      "description": "Collez le numéro de facture d'un reçu TrustPay pour vérifier le commerçant et le montant.",
+      "label": "Référence du reçu",
+      "placeholder": "INV-2026-0001",
+      "action": "Vérifier",
+      "verifying": "Vérification…",
+      "verified": "Reçu vérifié",
+      "merchant": "Commerçant : {merchant}",
+      "amount": "Montant : {amount}",
+      "status": "Statut : {status}",
+      "notFound": "Aucun reçu ne correspond à cette référence pour votre compte.",
+      "error": "Le reçu n'a pas pu être vérifié."
+    },
+    "report": {
+      "title": "Signaler une fraude",
+      "description": "Signalez un paiement ou un commerçant suspect. Votre signalement crée un dossier dans la file des analystes ; gardez la référence pour le suivre.",
+      "detailsLabel": "Que s'est-il passé ?",
+      "detailsPlaceholder": "Décrivez le paiement, le commerçant et toute pression ressentie.",
+      "receiptLabel": "Référence du reçu (facultatif)",
+      "action": "Envoyer le signalement",
+      "sending": "Envoi…",
+      "success": "Signalement mis en file. Référence : {reference}",
+      "error": "Le signalement n'a pas pu être envoyé.",
+      "forbidden": "Vous ne pouvez pas signaler maintenant."
+    },
+    "reports": {
+      "title": "Mes signalements",
+      "empty": "Vous n'avez encore rien signalé.",
+      "reference": "Référence {reference}",
+      "status": "Statut : {status}",
+      "disposition": "Issue : {disposition}"
+    },
+    "refundPath": {
+      "title": "Litige ou remboursement",
+      "description": "Si un paiement s'est mal passé, ouvrez un litige depuis le paiement ou son reçu. Le commerçant a un délai pour répondre et vous pouvez ajouter des preuves.",
+      "action": "Aller aux litiges"
+    }
+  }
+}

@@ -386,11 +386,275 @@
       "recall": 0.00075
     }
   ],
+  "walkForwardEvaluation": {
+    "source": "tooling/models/evaluation/walkforward_eval.py",
+    "report": "tooling/models/evaluation/runs/walkforward-report.json",
+    "protocol": {
+      "folds": "4 expanding-window rolling origins over calendar-month blocks: train = every row before the val month, val = month k, test = month k+1 (val Jun-Sep, test Jul-Oct). Test blocks are disjoint future months; the dataset 'split' column is ignored.",
+      "modelConfig": {
+        "iterations": 600,
+        "depth": 6,
+        "learningRate": 0.08,
+        "odWait": 80,
+        "seed": 42,
+        "threadCount": 4
+      },
+      "thresholds": "review = F2-optimal on the fold's val month; block = smallest val threshold with precision >= 95%; applied unchanged to the test month",
+      "noScenarioDrop": [
+        "device_is_new",
+        "payer_txn_count_1h",
+        "payer_amount_sum_1h",
+        "device_txn_count_1h",
+        "merchant_txn_count_1h",
+        "payer_amt_ratio",
+        "velocity_max",
+        "night_new_device",
+        "device_age_days",
+        "failed_pins_1h",
+        "pins_gt0"
+      ],
+      "noScenarioDropReasons": {
+        "scenarioColumns": "named scenario-generated columns",
+        "pureFunctions": ["payer_amt_ratio", "velocity_max", "night_new_device"],
+        "device_age_days": "new devices are 0-7 days old: near-perfect device_is_new proxy",
+        "failed_pins_1h": "raised by the sim_swap / stolen_device scenarios (pins_gt0 derives from it)"
+      },
+      "bootstrap": "1000 day-cluster resamples per fold, percentile 2.5/97.5; fraud events resampled separately; row/financial metrics pooled across folds",
+      "prevalence": "P_SIM = pooled out-of-fold test fraud rate; w_pos = P_REAL/P_SIM, w_neg = (1-P_REAL)/(1-P_SIM)",
+      "dependencies": {
+        "python": "3.13.0b3",
+        "catboost": "1.2.10",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "pyarrow": "26.0.1",
+        "scikit-learn": "1.10.0"
+      },
+      "pins": "tooling/models/evaluation/requirements.txt"
+    },
+    "withScenario": {
+      "prAuc": {
+        "mean": 0.92282,
+        "std": 0.00471,
+        "perFold": [0.92676, 0.919, 0.92703, 0.9185],
+        "ci95": [0.90967, 0.93364]
+      },
+      "rocAuc": 0.98335,
+      "review": {
+        "rowPrecision": 0.85467,
+        "rowRecall": 0.8926,
+        "rowF1": 0.87297,
+        "eventRecall": 0.8877,
+        "eventPrecision": 0.6879,
+        "falsePositiveAlertEventsMean": 54.25,
+        "rowPrecisionCi95": [0.82557, 0.87811],
+        "rowRecallCi95": [0.87904, 0.90533],
+        "eventRecallCi95": [0.86003, 0.91604]
+      },
+      "financialAtReview": {
+        "fraudDzdTotal": 15841290.18,
+        "fraudDzdCaught": 14132621.43,
+        "fraudDzdMissed": 1708668.75,
+        "caughtFraction": 0.89214,
+        "legitDzdFlagged": 3184959.8,
+        "legitDzdBlocked": 1147955.35,
+        "caughtFractionCi95": [0.85767, 0.92053],
+        "missedDzdCi95": [1238234.804, 2287115.40725],
+        "legitFlaggedDzdCi95": [2474248.42875, 3984681.8605],
+        "falseAlarmToCaughtRatio": 0.22536,
+        "falseAlarmToCaughtRatioCi95": [0.16763, 0.29722]
+      },
+      "prevalence": {
+        "0.001": {
+          "precision_reweighted": 0.37018,
+          "f1_reweighted": 0.52332,
+          "expected_error_dzd_per_1k": 18813.21,
+          "false_alarm_to_caught_dzd_ratio": 2.2326
+        },
+        "0.003": {
+          "precision_reweighted": 0.63857,
+          "f1_reweighted": 0.74449,
+          "expected_error_dzd_per_1k": 20710.36,
+          "false_alarm_to_caught_dzd_ratio": 0.7427
+        },
+        "0.01": {
+          "precision_reweighted": 0.85572,
+          "f1_reweighted": 0.87374,
+          "expected_error_dzd_per_1k": 27350.4,
+          "false_alarm_to_caught_dzd_ratio": 0.2213
+        }
+      }
+    },
+    "noScenarioAblation": {
+      "prAuc": {
+        "mean": 0.22159,
+        "std": 0.07457,
+        "perFold": [0.3227, 0.15727, 0.23189, 0.1745],
+        "ci95": [0.18642, 0.26259]
+      },
+      "rocAuc": 0.85213,
+      "review": {
+        "rowPrecision": 0.19771,
+        "rowRecall": 0.32906,
+        "rowF1": 0.23457,
+        "eventRecall": 0.49279,
+        "eventPrecision": 0.10701,
+        "falsePositiveAlertEventsMean": 664.5,
+        "rowPrecisionCi95": [0.15276, 0.19934],
+        "rowRecallCi95": [0.28204, 0.38019],
+        "eventRecallCi95": [0.44958, 0.53545]
+      },
+      "financialAtReview": {
+        "fraudDzdTotal": 15841290.18,
+        "fraudDzdCaught": 10053201.0,
+        "fraudDzdMissed": 5788089.18,
+        "caughtFraction": 0.63462,
+        "legitDzdFlagged": 31009948.93,
+        "legitDzdBlocked": 1336.59,
+        "caughtFractionCi95": [0.54346, 0.7066],
+        "missedDzdCi95": [4532077.88075, 7212300.541],
+        "legitFlaggedDzdCi95": [28924280.254, 33117716.40375],
+        "falseAlarmToCaughtRatio": 3.08458,
+        "falseAlarmToCaughtRatioCi95": [2.41573, 4.13437]
+      },
+      "prevalence": {
+        "0.001": {
+          "precision_reweighted": 0.02122,
+          "f1_reweighted": 0.03989,
+          "expected_error_dzd_per_1k": 177036.53,
+          "false_alarm_to_caught_dzd_ratio": 30.5587
+        },
+        "0.003": {
+          "precision_reweighted": 0.06119,
+          "f1_reweighted": 0.10331,
+          "expected_error_dzd_per_1k": 183236.26,
+          "false_alarm_to_caught_dzd_ratio": 10.1658
+        },
+        "0.01": {
+          "precision_reweighted": 0.17952,
+          "f1_reweighted": 0.2329,
+          "expected_error_dzd_per_1k": 204935.35,
+          "false_alarm_to_caught_dzd_ratio": 3.0283
+        }
+      }
+    },
+    "honestFiveSeedAblation": {
+      "source": "tooling/models/evaluation/eval_catboost.py",
+      "report": "tooling/models/evaluation/runs/eval_catboost.json",
+      "protocol": "5 seeds on the dataset's fixed temporal split, same drop list as the walk-forward ablation",
+      "features": 23,
+      "droppedColumns": [
+        "payer_amt_ratio",
+        "velocity_max",
+        "night_new_device",
+        "device_age_days",
+        "failed_pins_1h",
+        "pins_gt0"
+      ],
+      "testPrAuc": {
+        "mean": 0.17855,
+        "std": 0.00112,
+        "min": 0.17768,
+        "max": 0.18039,
+        "n": 5
+      },
+      "testRocAuc": {
+        "mean": 0.84306,
+        "std": 0.00287,
+        "min": 0.83924,
+        "max": 0.846,
+        "n": 5
+      },
+      "eventRecallAtF1": {
+        "mean": 0.29484,
+        "std": 0.03019,
+        "min": 0.2629,
+        "max": 0.34152,
+        "n": 5
+      },
+      "blockPrecision": {
+        "mean": 0.80024,
+        "std": 0.05178,
+        "min": 0.73077,
+        "max": 0.875,
+        "n": 5
+      },
+      "blockRecall": {
+        "mean": 0.02472,
+        "std": 0.00431,
+        "min": 0.0211,
+        "max": 0.03014,
+        "n": 5
+      },
+      "blockEventRecall": {
+        "mean": 0.04963,
+        "std": 0.01004,
+        "min": 0.03931,
+        "max": 0.06143,
+        "n": 5
+      },
+      "pAtCapacity": {
+        "mean": 0.3317,
+        "std": 0.00701,
+        "min": 0.32709,
+        "max": 0.34294,
+        "n": 5
+      },
+      "rAtCapacity": {
+        "mean": 0.17347,
+        "std": 0.00367,
+        "min": 0.17106,
+        "max": 0.17935,
+        "n": 5
+      },
+      "note": "Before the drop-list fix this ablation kept payer_amt_ratio, velocity_max, night_new_device, device_age_days and failed_pins_1h and reported PR-AUC 0.7986. The honest 5-seed number is 0.1786."
+    },
+    "payerSegment": {
+      "definition": "returning_payer = payer_id seen in the fold's train+val months (strictly before the test block); new_payer = never seen before",
+      "withScenario": {
+        "returning_payer": {
+          "rows": 179038,
+          "fraud": 1750,
+          "ap": 0.923,
+          "recall_review": 0.89257,
+          "precision_review": 0.85402,
+          "status": "ok"
+        },
+        "new_payer": {
+          "rows": 1013,
+          "fraud": 18,
+          "ap": 0.89459,
+          "recall_review": 0.88889,
+          "precision_review": 0.8,
+          "status": "insufficient"
+        }
+      },
+      "note": "Replaces the old device_is_new proxy, which was scenario-derived."
+    },
+    "metricNotes": {
+      "prAuc": "Ranking summary; prevalence-sensitive and burst-inflated by repeated rows inside one attack. Compare only within the same dataset/protocol.",
+      "rocAuc": "Prevalence-invariant but optimistic under heavy imbalance (the large negative class dominates).",
+      "rowPrecision": "Share of flagged rows that are fraud; depends on the simulated 0.98% prevalence (see prevalence reweighting).",
+      "rowRecall": "Share of fraud rows flagged; burst-inflated because one attack contributes many rows.",
+      "eventRecall": "Fraud events (scenario+payer+device, gap <= 2h) with at least one flagged row over all events; a burst counts once.",
+      "eventPrecision": "Flagged alert bursts (payer+device, gap <= 2h) that contain a fraud row over all alert bursts; counterweights the row metrics.",
+      "falsePositiveAlertEvents": "Alert bursts with no fraud row: absolute false alarms, not a rate.",
+      "caughtFraction": "Amount-weighted recall: fraud DZD flagged at review / total fraud DZD. Invariant to prevalence reweighting.",
+      "legitFlaggedDzd": "Amount-weighted false alarms at review; grows with the negative-class weight.",
+      "falseAlarmToCaughtRatio": "Legit DZD flagged / fraud DZD caught at review; scale-free, so it moves with prevalence.",
+      "prevalenceReweighted": "Only confusion-matrix functions are reweighted (precision, F1, expected DZD error per 1k rows, false-alarm/caught ratio). Recall, caught fraction, event recall and PR/ROC-AUC are not reweighted.",
+      "bootstrapCi": "Day-cluster percentile intervals: days are the resampling unit because rows inside a burst/day are correlated; approximate, exchangeability assumed within a fold.",
+      "payerSegment": "Payer history strictly before the test block only, so no future information leaks into the segment label."
+    }
+  },
   "caveats": [
     "Simulated data: market aggregates are real, transaction rows are not.",
     "device_is_new and the *_1h velocity columns are scenario-generated; PR-AUC with them is optimistic (no-scenario ablation is in eval_catboost.json).",
     "Row metrics are burst-inflated; event-level recall is reported alongside.",
     "A review flag is a candidate, not a confirmed fraud; only a human disposition confirms one.",
-    "Simulated dispositions are labelled and must never be counted as human ground truth."
+    "Simulated dispositions are labelled and must never be counted as human ground truth.",
+    "Walk-forward metrics (walkForwardEvaluation) are the honest generalization view: 4 expanding folds with disjoint future test months and thresholds tuned on each fold's val month only.",
+    "With every scenario-derived column dropped, test PR-AUC falls from 0.9314 to 0.1786 (5-seed fixed split) and from 0.9228 to 0.2216 (walk-forward). Quote the no-scenario numbers for production expectations.",
+    "Event-level precision and false-positive alert counts are reported alongside event recall so burst-inflated row metrics are properly counterweighted.",
+    "Bootstrap CIs are day-cluster percentile intervals and are approximate; they are not a substitute for a held-out prevalence measurement."
   ]
 }

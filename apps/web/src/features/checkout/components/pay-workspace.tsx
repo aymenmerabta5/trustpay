@@ -3,16 +3,15 @@
 import type * as React from "react";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatMinor, isLinkExpired } from "../models";
+import { isLinkExpired } from "../models";
 import type { PayTokenWorkspace } from "../use-pay-token";
 import { CheckoutReceipt } from "./checkout-receipt";
+import { PayCheckoutForm } from "./pay-checkout-form";
+import { PayLinkDetails } from "./pay-link-details";
+import { PayQrVerification } from "./pay-qr-verification";
 import { RiskChallengeModal } from "./risk-challenge-modal";
 
 export function PayWorkspace(ws: PayTokenWorkspace): React.JSX.Element {
@@ -50,98 +49,26 @@ export function PayWorkspace(ws: PayTokenWorkspace): React.JSX.Element {
         </Empty>
       ) : link ? (
         <Card>
-          <CardHeader>
-            <CardTitle as="h2" dir="auto">
-              {link.title}
-            </CardTitle>
-          </CardHeader>
+          <PayLinkDetails ws={ws} />
           <CardContent className="flex flex-col gap-4">
-            {closed ? (
-              <Badge variant="secondary" className="w-fit">
-                {expired ? t("pay.expiredTitle") : t("pay.closedTitle")}
-              </Badge>
-            ) : null}
-            <dl className="grid gap-2 text-sm sm:grid-cols-2">
-              {link.merchantSlug ? (
-                <div>
-                  <dt className="text-muted-foreground">{t("pay.merchant")}</dt>
-                  <dd dir="auto">{link.merchantSlug}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt className="text-muted-foreground">{t("pay.amount")}</dt>
-                <dd>
-                  {link.amountMinor !== null
-                    ? formatMinor(link.amountMinor, link.currency)
-                    : ws.amountMinor !== null
-                      ? formatMinor(ws.amountMinor, link.currency)
-                      : "—"}
-                </dd>
-              </div>
-              {link.description ? (
-                <div>
-                  <dt className="text-muted-foreground">{t("pay.note")}</dt>
-                  <dd dir="auto">{link.description}</dd>
-                </div>
-              ) : null}
-              {link.expiresAt ? (
-                <div>
-                  <dt className="text-muted-foreground">{t("pay.expires")}</dt>
-                  <dd>
-                    <time dateTime={link.expiresAt}>
-                      {new Date(link.expiresAt).toLocaleString()}
-                    </time>
-                  </dd>
-                </div>
-              ) : null}
-            </dl>
             {!closed ? (
-              <form
-                className="flex flex-col gap-4"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  ws.pay();
-                }}
-              >
-                {ws.needsAmount ? (
-                  <Field>
-                    <FieldLabel htmlFor="pay-amount">{t("pay.amountLabel")}</FieldLabel>
-                    <Input
-                      id="pay-amount"
-                      value={ws.amount}
-                      onChange={(event) => ws.setAmount(event.target.value)}
-                      inputMode="decimal"
-                      placeholder="50.00"
-                      dir="ltr"
-                      required
-                    />
-                  </Field>
-                ) : null}
-                <Field>
-                  <FieldLabel htmlFor="pay-guest-email">{t("pay.guestEmailLabel")}</FieldLabel>
-                  <Input
-                    id="pay-guest-email"
-                    type="email"
-                    value={ws.guestEmail}
-                    onChange={(event) => ws.setGuestEmail(event.target.value)}
-                    autoComplete="email"
-                    dir="ltr"
-                  />
-                  <p className="text-xs text-muted-foreground">{t("pay.guestEmailHint")}</p>
-                </Field>
-                <Button type="submit" className="w-fit" disabled={ws.pending}>
-                  {ws.pending ? t("pay.paying") : t("pay.pay")}
-                </Button>
-              </form>
+              <>
+                <PayQrVerification ws={ws} />
+                <PayCheckoutForm ws={ws} />
+              </>
             ) : null}
           </CardContent>
         </Card>
       ) : null}
 
       <RiskChallengeModal
-        open={ws.challengeOpen}
+        open={ws.challenge.open}
         pending={ws.pending}
-        onRequestStepUp={ws.completeChallenge}
+        challengeId={ws.challenge.id}
+        otpCode={ws.challenge.code}
+        onOtpChange={ws.challenge.setCode}
+        devOtpCode={ws.challenge.devCode}
+        onSubmit={ws.completeChallenge}
         onCancel={ws.cancelChallenge}
       />
     </main>

@@ -38,10 +38,13 @@ served CatBoost model, its bundle, thresholds and golden fixture were not
 changed**.
 
 - **Multi-window features (item 2):** with the existing scenario features the
-  test PR-AUC is flat/slightly lower (0.93141 -> 0.93048). Without them it
-  rises 0.78797 -> 0.93052 (+0.14255), recovering 99.4% of the no-scenario gap.
-  They are a substitute for `device_is_new` + 1h velocity, not an addition.
-  **Conclusion: do not retrain.**
+  test PR-AUC is flat/slightly lower (0.93141 -> 0.93048), so they add nothing
+  on top of the served model. Against the strict no-scenario baseline (4
+  features, test PR-AUC 0.00922) they lift test PR-AUC to 0.75222 (+0.74300,
+  80.6% of the gap), but that recovery is an upper bound, not scenario-free
+  evidence: the multi-window block is computed from the same scenario-mutated
+  stream (timestamp, amount, device), so it can re-encode the burst shape the
+  scenario created. **Conclusion: do not retrain.**
 - **Calibration (item 5):** the raw score is already well calibrated (test ECE
   0.0003). Isotonic wins on validation but **degrades test PR-AUC**
   (0.93137 -> 0.92632) and log loss, so it was rejected. Platt is the only
@@ -53,14 +56,15 @@ changed**.
   payment: 11.89 DZD at the published thresholds, 7.20 DZD at the
   validation-cost-optimal ones, 92.21 DZD approving everything.
 - **Walk-forward (item 6):** with scenario features PR-AUC 0.9228 +/- 0.0047
-  (95% CI 0.9097-0.9336), event recall 0.8877. Clean no-scenario ablation
-  0.5771 +/- 0.0562 (CI 0.5217-0.6253). Amount-weighted: 14.13M DZD caught
+  (95% CI 0.9097-0.9336), event recall 0.8877. Strict no-scenario ablation
+  (every column descending from a scenario mutation dropped, see
+  `scenario_provenance.py`): 0.01057 +/- 0.00186 (CI 0.00949-0.01301), i.e. at
+  chance -- in this simulation the fraud signal is essentially all
+  scenario-generated. Amount-weighted (with scenario): 14.13M DZD caught
   (89.2%), 1.71M missed, 1.15M legitimate DZD blocked. Worst sufficient
-  segment: returning devices, recall 74.2%. The no-scenario number is lower
-  than the published 0.799 because this run deliberately drops derived
-  columns (`payer_amt_ratio`, `velocity_max`, `night_new_device`) that are pure
-  functions of the scenario features; the report documents that keeping them
-  restores about 0.74.
+  segment: wilaya El Oued, recall 80.0% on 25 fraud rows. The new-customer
+  segment (18 fraud rows) is unproven; payer-history terciles (560-613 fraud
+  rows each) are powered and show recall 0.882-0.905.
 
 ## Review and fix cycle
 
@@ -115,7 +119,44 @@ Still pending (owner decision or application work):
 | `bun run lint:all` (oxlint, boundaries, RTL, animations, server-only, 21-package typecheck) | pass                                                                                                               |
 | `bun run format:check`                                                                      | pass                                                                                                               |
 | `bun run test` (full suite)                                                                 | pass: 413 services, 24 mobile, 11 harness, others; 0 failures                                                      |
+| `python tooling/models/evaluation/smoke_gate.py` (local, not in CI)                         | pass: two `walkforward --smoke` runs printed identical metrics, `calibrate --self-test` pass                       |
 | `bun run build`                                                                             | not run: no app code changed, only new package modules                                                             |
 | `bun run check --json` (`ghostinit@0.1.1 check`)                                            | not run: the pinned 0.1.1 is unavailable in the registry from this environment ("No version matching 0.1.1 found") |
 
 Approximately 248 new TypeScript tests across 11 new test files, all passing.
+
+## Integrator pass (2026-12-15)
+
+The coordinator's leftovers were verified and closed where they were real:
+
+- **Schema barrel (finding 5):** `risk-cases` and `risk-labels` are now exported
+  from `packages/database/src/schema/index.ts` next to `risk-monitoring`.
+  `bun run db:generate` produced `0006_superb_vulture.sql` (four case/label
+  tables only), `bun run db:migrate` applied it, and a second `db:generate`
+  reports "No schema changes".
+- **Services barrel:** `packages/services/src/risk/index.ts` now also exports
+  the case store, label store, secondary review, fraud explanations, analyst
+  DTO, sensitive-read audit, privacy pepper, rule registry, QR pre-scoring,
+  calibration, reproducibility and the trust/velocity loaders.
+- **Router composition:** the safety namespace is reachable at
+  `payments.profiles.safety`; admin case/label reads and every risk monitoring
+  procedure are registered in the root router.
+- **Jobs:** `trustpay_drift_snapshot` (daily 03:15 UTC) and
+  `trustpay_retention_sweep` (daily 04:30 UTC, real sweep) are registered in
+  the worker registry and seeded in `seed/fraud-jobs.ts` with `job_schedules`
+  rows.
+- **Ownership:** analyst queue identifiers (payer/merchant/device/IP) are
+  hashed before leaving the API; the mobile trusted-merchant list can revoke
+  trust; the daily limit is now enforced inside `payCheckoutSession` through a
+  checkout safety port. The limit check is still not serialized against
+  concurrent payments.
+- **Frontend ownership:** five oversized TSX files were split into focused
+  views and the two `use-pay-token` workflows were reduced below the budget by
+  extracting `use-pay-qr`; the merchant-trust mutation moved to `mutations.ts`.
+
+Final gates on this tree: `typecheck` pass, `lint:all` pass, `format:check`
+pass, `test` pass (719 tests, 590 in services), `build` pass. `ghostinit check`
+is still unavailable in this environment (STATUS.md). Still open: case/label
+materialisation, automatic secondary review / active learning / retraining,
+the concurrent daily-limit race, and a merchant picker for trusting new
+merchants.

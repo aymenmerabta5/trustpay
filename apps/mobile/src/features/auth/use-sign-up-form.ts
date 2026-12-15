@@ -39,7 +39,7 @@ export function useSignUpForm() {
           setError(t("signUp.genericError"));
           return;
         }
-        await navigation.afterSignUp(Boolean(result.data?.token));
+        await navigation.afterSignUp(Boolean(result.data?.token), value.email);
       } catch {
         if (ticket.isCurrent()) setError(t("signUp.genericError"));
       } finally {

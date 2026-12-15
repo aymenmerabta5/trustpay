@@ -24,10 +24,16 @@
     "GITHUB_CLIENT_ID",
     "GITHUB_CLIENT_SECRET",
     "NEXT_PUBLIC_APP_URL",
+    "EMAIL_PROVIDER",
     "RESEND_API_KEY",
     "RESEND_FROM",
     "EMAIL_FROM",
     "EMAIL_FROM_NAME",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_SECURE",
+    "SMTP_USER",
+    "SMTP_PASSWORD",
     "NOTIFICATION_TOKEN_ENCRYPTION_KEY",
     "AI_GATEWAY_API_KEY",
     "HARNESS_INTERNAL_AUTH_SECRET",
@@ -87,6 +93,15 @@
     "lint": {},
     "format": {},
     "format:check": {},
-    "test": {}
+    "test": {},
+    "db:generate": {
+      "cache": false
+    },
+    "db:migrate": {
+      "cache": false
+    },
+    "db:push": {
+      "cache": false
+    }
   }
 }

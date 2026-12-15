@@ -107,6 +107,10 @@ export const runScenarioInputSchema = z.object({
   config: metadataInputSchema.optional(),
 });
 export const runScenarioOutputSchema = labRunDtoSchema;
+export const runQrAdversarialInputSchema = z.object({
+  defenseEnabled: z.boolean().optional(),
+});
+export const runQrAdversarialOutputSchema = labRunDtoSchema;
 export const listRunsInputSchema = paginationInputSchema.extend({
   scenario: labScenarioCodeSchema.optional(),
   status: z.string().trim().min(1).max(64).optional(),

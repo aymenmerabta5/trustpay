@@ -20,6 +20,7 @@ import { createWalletService } from "../wallet/index";
 import { createTransfersServiceForRequest } from "../transfers/index";
 import { createRiskPort } from "../risk/index";
 import { createLabDisputeAdapter, createLabRefundAdapter } from "./adapters";
+import { QR_ADVERSARIAL_LAB, QR_ADVERSARIAL_LAB_SCENARIO } from "../risk/qr/qr-adversarial";
 import type {
   GetDefensesInput,
   LabActor,
@@ -597,6 +598,104 @@ export function createLabService(deps: LabServiceDependencies = {}) {
           }
         }
       }
+    },
+
+    /**
+     * QR adversarial drill: records a `lab_runs` row and one step per QR
+     * scenario in `lab_run_events`, executed by the pure validator with the
+     * defense profile on or off. No money moves and no sandbox reset is needed.
+     */
+    async runQrAdversarial(
+      actor: LabActor,
+      input: { defenseEnabled?: boolean } = {},
+    ): Promise<LabRunRecord> {
+      const admin = requireAdmin(actor);
+      const defenseEnabled = input.defenseEnabled ?? true;
+      return await persistLab(async () => {
+        const [runRow] = await database
+          .insert(labRuns)
+          .values({
+            userId: admin.userId,
+            scenario: QR_ADVERSARIAL_LAB_SCENARIO,
+            status: "running",
+            initiatedByUserId: admin.userId,
+            targetUserId: null,
+            config: { defenseEnabled },
+            startedAt: now(),
+          })
+          .returning();
+        const runId = runRow!.id;
+        await insertEvent({
+          runId,
+          kind: "system",
+          actorUserId: admin.userId,
+          message: `QR adversarial drill started (defense ${defenseEnabled ? "ON" : "OFF"}).`,
+          meta: { defenseEnabled },
+        });
+        const execution = await runner.executeQrLibrary({
+          defenseEnabled,
+          recordStep: async (step) => {
+            await insertEvent({
+              runId,
+              kind: "step",
+              actorUserId: step.actorUserId,
+              message: step.message,
+              meta: {
+                stepIndex: step.index,
+                stepKind: step.kind,
+                decision: step.decision,
+                amountMinor: step.amountMinor,
+                currency: step.currency,
+                ruleCode: step.ruleCode,
+                score: step.score,
+              },
+            });
+          },
+        });
+        const outcome: Record<string, string | number | boolean | null> = {
+          verdict: execution.verdict.verdict,
+          stoppedBy: execution.verdict.stoppedBy,
+          drainedMinor: 0,
+          allowedCount: execution.verdict.allowedCount,
+          heldCount: execution.verdict.heldCount,
+          blockedCount: execution.verdict.blockedCount,
+          challengedCount: execution.verdict.challengedCount,
+          defenseEnabled,
+        };
+        await insertEvent({
+          runId,
+          kind: "verdict",
+          actorUserId: admin.userId,
+          message:
+            execution.verdict.verdict === "stopped"
+              ? `Verdict: QR attacks STOPPED (${execution.verdict.blockedCount} blocked, ${execution.verdict.allowedCount} warned).`
+              : `Verdict: QR attacks SUCCEEDED undefended (${execution.verdict.allowedCount} allowed).`,
+          meta: { verdict: execution.verdict.verdict, defenseEnabled },
+        });
+        const [updated] = await database
+          .update(labRuns)
+          .set({
+            status: "completed",
+            outcome,
+            defenseSummary: {
+              defenseEnabled,
+              rules: "",
+              restored: false,
+              expectedDefense: QR_ADVERSARIAL_LAB.expectedDefense,
+            },
+            completedAt: now(),
+          })
+          .where(eq(labRuns.id, runId))
+          .returning();
+        await safeAudit({
+          actorUserId: admin.userId,
+          action: "lab.qr_adversarial_completed",
+          entityType: "lab_run",
+          entityId: runId,
+          meta: { verdict: execution.verdict.verdict, defenseEnabled },
+        });
+        return toRunRecord(updated!);
+      });
     },
 
     async listRuns(

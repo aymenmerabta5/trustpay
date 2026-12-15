@@ -55,6 +55,9 @@ export const riskEvaluationDtoSchema = z.object({
   score: z.number().int(),
   ruleHits: z.array(riskRuleHitDtoSchema),
   reason: z.string().nullable(),
+  /** Fail-safe provenance: present when the path degraded. */
+  degraded: z.boolean().optional(),
+  mode: z.enum(["full", "rules_only", "fail_closed"]).optional(),
 });
 
 export const riskRuleDtoSchema = z.object({
@@ -71,6 +74,17 @@ export const riskRuleDtoSchema = z.object({
   scoreContribution: z.number().int(),
   enabled: z.boolean(),
   priority: z.number().int(),
+  // Governance metadata (item 12): owner, version, lifecycle, expiry/shadow
+  // window, test evidence and kill-switch state.
+  owner: z.string().optional(),
+  version: z.number().int().optional(),
+  status: z.string().optional(),
+  expiresAt: z.iso.datetime().nullable().optional(),
+  shadowUntil: z.iso.datetime().nullable().optional(),
+  testRef: z.string().nullable().optional(),
+  backtest: z.record(z.string(), z.unknown()).nullable().optional(),
+  killedAt: z.iso.datetime().nullable().optional(),
+  killReason: z.string().nullable().optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -370,6 +384,15 @@ export const scoreQrPaymentOutputSchema = z.object({
   thresholds: z.object({ review: z.number(), block: z.number() }),
   amountBand: fraudAmountBandSchema.nullable(),
   expectedLoss: fraudExpectedLossDtoSchema.nullable(),
+  /** Server-owned step-up intent; the payment still surfaces as review. */
+  challengeIntent: z
+    .object({
+      required: z.literal(true),
+      kind: z.enum(["otp", "settlement_hold"]),
+      action: z.enum(["challenge", "hold"]),
+      reason: z.string(),
+    })
+    .nullable(),
   reasonCodes: z.array(fraudReasonCodeDtoSchema),
   explanations: z.array(z.string()),
   modelName: z.string(),
@@ -385,6 +408,74 @@ export const scoreQrPaymentOutputSchema = z.object({
     })
     .nullable(),
 });
+
+/** Admin audit view of one persisted assessment (reproducibility check). */
+export const fraudAssessmentAuditDtoSchema = z.object({
+  id: z.string(),
+  subjectId: z.string().nullable(),
+  actorUserId: z.string().nullable(),
+  beneficiaryId: z.string().nullable(),
+  merchantId: z.string().nullable(),
+  deviceId: z.string().nullable(),
+  ipAddress: z.string().nullable(),
+  eventTime: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  decision: z.string(),
+  action: z.string().nullable(),
+  amountBand: z.string().nullable(),
+  score: z.number(),
+  calibratedScore: z.number().nullable(),
+  productionProbability: z.number().nullable(),
+  calibratorVersion: z.string().nullable(),
+  thresholds: z.object({ review: z.number(), block: z.number() }),
+  expectedLossMinor: z.number().int().nullable(),
+  expectedFraudLossMinor: z.number().int().nullable(),
+  challengeIntent: z.record(z.string(), z.unknown()).nullable(),
+  windowDefinition: z.record(z.string(), z.unknown()).nullable(),
+  aggregateSnapshot: z.record(z.string(), z.unknown()).nullable(),
+  aggregateHash: z.string().nullable(),
+  featureVectorHash: z.string().nullable(),
+  policySnapshot: z.record(z.string(), z.unknown()).nullable(),
+  policyValues: z.record(z.string(), z.union([z.number(), z.string()])).nullable(),
+  reasonCodes: z.array(fraudReasonCodeDtoSchema),
+  explanations: z.array(z.string()),
+  verification: z.object({
+    valid: z.boolean(),
+    aggregateHashMatches: z.boolean(),
+    featureVectorHashMatches: z.boolean(),
+    problems: z.array(z.string()),
+  }),
+});
+export const getFraudAssessmentInputSchema = z.object({ assessmentId: idInputSchema });
+export const getFraudAssessmentOutputSchema = fraudAssessmentAuditDtoSchema;
+
+/** Admin visibility of the runtime fraud policy and its operating points. */
+export const fraudPolicyConfigDtoSchema = z.object({
+  source: z.enum(["database", "default"]),
+  effective: z.record(z.string(), z.number()),
+  defaults: z.record(z.string(), z.number()),
+  overrides: z.record(z.string(), z.number()),
+  notes: z.string().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+  updatedBy: z.string().nullable(),
+  modelVersion: z.string(),
+  thresholds: z.object({ review: z.number(), block: z.number() }),
+  operatingPoints: z.object({
+    published: z.object({ review: z.number(), block: z.number() }),
+    capacityReview: z.number().nullable(),
+    expectedCostReview: z.number().nullable(),
+    expectedCostBlock: z.number().nullable(),
+    keptForServing: z.object({ review: z.number(), block: z.number() }),
+    reconciliation: z.array(z.string()),
+  }),
+});
+export const getFraudPolicyConfigInputSchema = emptyInputSchema;
+export const getFraudPolicyConfigOutputSchema = fraudPolicyConfigDtoSchema;
+export const updateFraudPolicyConfigInputSchema = z.object({
+  costMatrix: z.record(z.string(), z.number()).nullable().optional(),
+  notes: z.string().trim().max(2000).nullable().optional(),
+});
+export const updateFraudPolicyConfigOutputSchema = fraudPolicyConfigDtoSchema;
 
 export const analystQueueItemDtoSchema = z.object({
   id: z.string(),
@@ -535,3 +626,225 @@ export const getFraudMetricsOutputSchema = z.object({
     caveat: z.string(),
   }),
 });
+
+// ---------------------------------------------------------------------------
+// Monitoring, champion/challenger, provenance and rules governance (items 7, 12).
+// ---------------------------------------------------------------------------
+
+export const driftFeatureReportDtoSchema = z.object({
+  feature: z.string(),
+  psi: z.number(),
+  ks: z.number(),
+  status: z.string(),
+  expectedCount: z.number().int(),
+  actualCount: z.number().int(),
+});
+
+export const driftSnapshotDtoSchema = z.object({
+  id: z.string(),
+  capturedAt: z.iso.datetime(),
+  windowStart: z.iso.datetime(),
+  windowEnd: z.iso.datetime(),
+  windowMinutes: z.number().int(),
+  modelVersion: z.string().nullable(),
+  assessmentCount: z.number().int(),
+  featureReports: z.array(driftFeatureReportDtoSchema),
+  scorePsi: z.number(),
+  scoreKs: z.number(),
+  calibrationEce: z.number(),
+  calibrationBrier: z.number(),
+  reviewRate: z.number(),
+  reviewRateBaseline: z.number(),
+  reviewRateDrift: z.number(),
+  status: z.string(),
+  createdAt: z.iso.datetime(),
+});
+
+export const driftAlertDtoSchema = z.object({
+  id: z.string(),
+  snapshotId: z.string(),
+  metric: z.string(),
+  level: z.enum(["watch", "alert"]),
+  value: z.number(),
+  threshold: z.number(),
+  message: z.string(),
+  dispatchedAt: z.iso.datetime(),
+  acknowledgedAt: z.iso.datetime().nullable(),
+  acknowledgedBy: z.string().nullable(),
+});
+
+export const failsafeEventDtoSchema = z.object({
+  id: z.string(),
+  actorUserId: z.string().nullable(),
+  action: z.string(),
+  currency: z.string().nullable(),
+  amountMinor: z.number(),
+  mode: z.string(),
+  reason: z.string(),
+  decision: z.string(),
+  breakerState: z.string().nullable(),
+  latencyMs: z.number().int(),
+  p99Ms: z.number().nullable(),
+  timedOut: z.boolean(),
+  createdAt: z.iso.datetime(),
+});
+
+export const driftOverviewDtoSchema = z.object({
+  latest: driftSnapshotDtoSchema.nullable(),
+  openAlerts: z.array(driftAlertDtoSchema),
+  recentFailsafe: z.array(failsafeEventDtoSchema),
+});
+
+export const runDriftSnapshotInputSchema = z.object({
+  windowMinutes: z.number().int().min(60).max(10080).optional(),
+});
+export const driftNotificationDtoSchema = z.object({
+  delivered: z.number().int(),
+  failed: z.number().int(),
+  errors: z.array(z.string()),
+});
+export const runDriftSnapshotOutputSchema = z.object({
+  snapshot: driftSnapshotDtoSchema,
+  alerts: z.array(driftAlertDtoSchema),
+  notification: driftNotificationDtoSchema.nullable().optional(),
+});
+
+export const listDriftSnapshotsInputSchema = z.object({
+  limit: z.number().int().min(1).max(100).optional(),
+});
+export const listDriftSnapshotsOutputSchema = z.array(driftSnapshotDtoSchema);
+
+export const listDriftAlertsInputSchema = z.object({
+  limit: z.number().int().min(1).max(200).optional(),
+  openOnly: z.boolean().optional(),
+});
+export const listDriftAlertsOutputSchema = z.array(driftAlertDtoSchema);
+
+export const driftAlertIdInputSchema = z.object({ alertId: idInputSchema });
+export const acknowledgeDriftAlertOutputSchema = driftAlertDtoSchema;
+
+export const fraudModelDtoSchema = z.object({
+  id: z.string(),
+  modelName: z.string(),
+  modelVersion: z.string(),
+  artifactHash: z.string(),
+  thresholds: z.record(z.string(), z.number()),
+  trainedAt: z.iso.datetime().nullable(),
+  activatedAt: z.iso.datetime().nullable(),
+  retiredAt: z.iso.datetime().nullable(),
+  status: z.string(),
+  promotedFrom: z.string().nullable(),
+  metadata: z.record(z.string(), z.unknown()),
+  createdAt: z.iso.datetime(),
+});
+
+export const listFraudModelsInputSchema = emptyInputSchema;
+export const listFraudModelsOutputSchema = z.array(fraudModelDtoSchema);
+
+export const registerFraudModelInputSchema = z.object({
+  modelName: z.string().trim().min(1).max(120),
+  modelVersion: z.string().trim().min(1).max(120),
+  artifactHash: z.string().trim().min(8).max(128),
+  thresholds: z.record(z.string(), z.number()),
+  trainedAt: z.iso.datetime().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
+export const registerFraudModelOutputSchema = fraudModelDtoSchema;
+
+export const modelIdInputSchema = z.object({ modelId: idInputSchema });
+export const modelMutationOutputSchema = fraudModelDtoSchema;
+
+export const startModelShadowInputSchema = z.object({
+  modelId: idInputSchema,
+  sampleRate: z.number().gt(0).lte(1).optional(),
+});
+
+export const activateFraudModelInputSchema = z.object({
+  modelId: idInputSchema,
+  metric: z.enum(["pr_auc", "precision", "recall"]).optional(),
+  minDelta: z.number().min(0).optional(),
+  /** Supervisors only: skip the promotion gate (recorded in the audit log). */
+  force: z.boolean().optional(),
+});
+
+export const rollbackFraudModelInputSchema = z.object({
+  toModelId: idInputSchema.optional(),
+});
+
+export const evaluateChallengerInputSchema = z.object({
+  modelId: idInputSchema,
+  metric: z.enum(["pr_auc", "precision", "recall"]).optional(),
+  minDelta: z.number().min(0).optional(),
+});
+export const evaluateChallengerOutputSchema = z.object({
+  championVersion: z.string().nullable(),
+  challengerVersion: z.string(),
+  metric: z.enum(["pr_auc", "precision", "recall"]),
+  shadowSamples: z.number().int(),
+  championMetric: z.number(),
+  challengerMetric: z.number(),
+  promote: z.boolean(),
+  reason: z.string(),
+});
+
+export const listDecisionAuditInputSchema = paginationInputSchema;
+export const decisionAuditDtoSchema = z.object({
+  id: z.string(),
+  assessmentId: z.string(),
+  subjectId: z.string().nullable(),
+  actorUserId: z.string().nullable(),
+  decision: z.string(),
+  action: z.string().nullable(),
+  championModelVersion: z.string(),
+  challengerModelVersion: z.string().nullable(),
+  thresholdVersion: z.string(),
+  ruleSetVersion: z.string(),
+  featureVectorHash: z.string(),
+  aggregateHash: z.string().nullable(),
+  score: z.number(),
+  expectedLossMinor: z.number().nullable(),
+  expectedFraudLossMinor: z.number().nullable(),
+  decisionAt: z.iso.datetime(),
+  inputHash: z.string(),
+  prevHash: z.string().nullable(),
+  entryHash: z.string(),
+  createdAt: z.iso.datetime(),
+});
+export const listDecisionAuditOutputSchema = pageSchema(decisionAuditDtoSchema);
+
+export const auditChainVerificationInputSchema = z.object({
+  /** Explicit cap; verification pages until the chain ends or this cap. */
+  maxEntries: z.number().int().min(1).max(1_000_000).optional(),
+  batchSize: z.number().int().min(1).max(10_000).optional(),
+});
+export const auditChainVerificationOutputSchema = z.object({
+  analyst: z.object({
+    valid: z.boolean(),
+    index: z.number().int().nullable(),
+    entryId: z.string().nullable(),
+    violation: z.string().nullable(),
+  }),
+  decisionInputs: z.object({
+    valid: z.boolean(),
+    index: z.number().int().nullable(),
+    entryId: z.string().nullable(),
+    violation: z.string().nullable(),
+    checked: z.number().int(),
+  }),
+  chainLength: z.object({ analyst: z.number().int(), decisionInputs: z.number().int() }),
+  truncated: z.boolean(),
+});
+
+export const setRuleKillSwitchInputSchema = z.object({
+  ruleId: idInputSchema,
+  killed: z.boolean(),
+  reason: z.string().trim().max(500).optional(),
+});
+export const setRuleKillSwitchOutputSchema = riskRuleDtoSchema;
+
+export const promoteRuleInputSchema = z.object({
+  ruleId: idInputSchema,
+  testRef: z.string().trim().max(500).optional(),
+  backtest: z.record(z.string(), z.unknown()).optional(),
+});
+export const promoteRuleOutputSchema = riskRuleDtoSchema;

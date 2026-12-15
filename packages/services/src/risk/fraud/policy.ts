@@ -13,6 +13,7 @@ import {
   decisionToAction,
   type FraudAction,
   type FraudAmountBand,
+  type FraudChallengeIntent,
   type FraudCostDecision,
   type FraudCostMatrix,
 } from "./cost-policy";
@@ -58,11 +59,35 @@ export interface FraudPreScoringContext {
   reasonCodes?: readonly FraudReasonCode[];
 }
 
+/**
+ * Trust/reputation inputs for the decision. Aggregate only: the loader has
+ * already resolved rows into rates and booleans, and no raw identifier enters
+ * the policy.
+ */
+export interface FraudTrustContext {
+  /** The payer has this counterparty in their trusted contacts list. */
+  trustedBeneficiary?: boolean;
+  beneficiarySeenBefore?: boolean;
+  /** Confirmed-fraud payments / payments for this beneficiary, clamped [0,1]. */
+  beneficiaryFraudRate?: number | null;
+  merchantTrustTier?: "trusted" | "standard" | "watch" | "high_risk";
+  merchantComplaintRate30d?: number | null;
+  merchantTrusted?: boolean;
+  /** The account's SIM changed inside the trust window. */
+  simChangedRecently?: boolean;
+  /** Device attestation/integrity failed (rooted, emulator, hooks). */
+  deviceIntegrityFailed?: boolean;
+  /** The device has a confirmed binding to this account. */
+  deviceBound?: boolean;
+}
+
 export interface FraudRuleContext {
   /** Actor, counterparty or device is on the risk blacklist. */
   blacklisted?: boolean;
   /** Pre-scoring validator outcome, merged as a hard rule (severity only). */
   preScoring?: FraudPreScoringContext;
+  /** Trust and reputation signals from real lookups (raise or relieve). */
+  trust?: FraudTrustContext;
 }
 
 export interface FraudAssessment {
@@ -72,10 +97,16 @@ export interface FraudAssessment {
   modelDecision: FraudDecisionValue;
   ruleDecision: FraudDecisionValue;
   score: number;
+  /** Calibrated probability (validation-selected calibrator), when supplied. */
+  calibratedScore: number | null;
+  /** Calibrated probability reweighted to production prevalence, when supplied. */
+  productionProbability: number | null;
   thresholds: FraudThresholds;
   /** Amount band and expected-loss breakdown (DZD payments only). */
   amountBand: FraudAmountBand | null;
   expectedLoss: FraudCostDecision | null;
+  /** Explicit OTP / settlement-hold intent for a future enforcer; null otherwise. */
+  challengeIntent: FraudChallengeIntent | null;
   reasonCodes: FraudReasonCode[];
   explanations: string[];
   modelVersion: string;
@@ -87,6 +118,15 @@ const EXTREME_VELOCITY_THRESHOLD = 10;
 const BURST_TXN_THRESHOLD = 5;
 const BURST_MAX_AMOUNT_DZD = 5000;
 const SIM_SWAP_FAILED_PINS = 3;
+/** Short-window policy thresholds (minute burst, sustained day, shape). */
+const BURST_1M_THRESHOLD = 3;
+const FREQUENCY_SPIKE_RATIO = 3;
+const SUSTAINED_24H_THRESHOLD = 30;
+const AMOUNT_VELOCITY_RATIO = 5;
+const BURST_GAP_MS = 60_000;
+const SHARED_BENEFICIARY_THRESHOLD = 3;
+/** Same 5% complaint rate the trust module uses for merchant reputation. */
+const MERCHANT_COMPLAINT_RATE_THRESHOLD = 0.05;
 
 export function validateThresholds(thresholds: FraudThresholds): FraudThresholds {
   const { review, block } = thresholds;
@@ -172,6 +212,8 @@ const POLICY_OWNED_REASON_CODES: ReadonlySet<string> = new Set([
   "RC_SIM_SWAP_PATTERN",
   "RC_BURST_NEW_DEVICE",
   "RC_VELOCITY_1H",
+  "RC_SHARED_ENTITY_NETWORK",
+  "RC_VELOCITY_MULTI_WINDOW",
   // Descriptive signals.
   "RC_NEW_DEVICE",
   "RC_AMOUNT_ANOMALY",
@@ -297,6 +339,146 @@ export function evaluateFraudRules(
     });
   }
 
+  // Cross-entity velocity: one device shared by several payers inside the
+  // window is the mule cash-in shape. Two payers can be a family device; three
+  // is a network.
+  const sharedDevicePayers = num(values, "velocity_shared_device_payers");
+  if (sharedDevicePayers >= 3) {
+    decision = maxDecision(decision, "review");
+    reasons.push({
+      code: "RC_SHARED_ENTITY_NETWORK",
+      label: "Shared device network",
+      detail: `${sharedDevicePayers} distinct payers used this device in the last hour.`,
+      source: "rule",
+    });
+  }
+
+  // Short-window burst: many payments in one minute is a scripted cash-out
+  // shape even when the hourly count is still unremarkable.
+  const payerCount1m = num(values, "payer_txn_count_1m");
+  const payerCount24h = num(values, "payer_txn_count_24h");
+  if (payerCount1m >= BURST_1M_THRESHOLD) {
+    decision = maxDecision(decision, "review");
+    reasons.push({
+      code: "RC_BURST_1M",
+      label: "One-minute burst",
+      detail: `${payerCount1m} payments by this payer in the last minute.`,
+      source: "rule",
+    });
+  }
+
+  // Sudden frequency change: the last minute extrapolates to more than three
+  // times the payer's own hourly rate. A steady payer never trips this.
+  if (
+    payerCount1m >= BURST_1M_THRESHOLD &&
+    payerCount >= 1 &&
+    payerCount1m * 12 >= payerCount * FREQUENCY_SPIKE_RATIO
+  ) {
+    decision = maxDecision(decision, "review");
+    reasons.push({
+      code: "RC_FREQUENCY_SPIKE",
+      label: "Sudden payment frequency change",
+      detail: `${payerCount1m} payments in the last minute vs ${payerCount} in the last hour.`,
+      source: "rule",
+    });
+  }
+
+  if (payerCount24h >= SUSTAINED_24H_THRESHOLD) {
+    decision = maxDecision(decision, "review");
+    reasons.push({
+      code: "RC_VELOCITY_MULTI_WINDOW",
+      label: "Sustained daily velocity",
+      detail: `${payerCount24h} payments by this payer in the last 24 hours.`,
+      source: "rule",
+    });
+  }
+
+  // Average amount: a payment far above the payer's own recent average is an
+  // amount anomaly the channel-level z-score cannot see.
+  const averageAmount = num(values, "payer_avg_amount_1h");
+  if (payerCount >= 2 && averageAmount > 0 && amount >= averageAmount * AMOUNT_VELOCITY_RATIO) {
+    decision = maxDecision(decision, "review");
+    reasons.push({
+      code: "RC_AMOUNT_VELOCITY",
+      label: "Amount far above recent average",
+      detail: `${fmt(amount, 0)} DZD is at least ${AMOUNT_VELOCITY_RATIO}x this payer's ${fmt(averageAmount, 0)} DZD hourly average.`,
+      source: "rule",
+    });
+  }
+
+  // Burst shape: five or more payments with a median gap under a minute is a
+  // machine cadence, not a human one.
+  const burstCount = num(values, "burst_count");
+  const burstMedianGap = num(values, "burst_median_gap_ms");
+  if (burstCount >= BURST_TXN_THRESHOLD && burstMedianGap > 0 && burstMedianGap < BURST_GAP_MS) {
+    decision = maxDecision(decision, "review");
+    reasons.push({
+      code: "RC_BURST_SHAPE",
+      label: "Machine-paced burst",
+      detail: `${burstCount} payments with a median gap of ${Math.round(burstMedianGap / 1000)}s.`,
+      source: "rule",
+    });
+  }
+
+  // Shared beneficiary: a recipient paid by several distinct payers in the
+  // link window is a mule account shape.
+  const beneficiaryPayers = num(values, "beneficiary_distinct_payers");
+  if (beneficiaryPayers >= SHARED_BENEFICIARY_THRESHOLD) {
+    decision = maxDecision(decision, "review");
+    reasons.push({
+      code: "RC_SHARED_BENEFICIARY",
+      label: "Shared beneficiary",
+      detail: `${beneficiaryPayers} distinct payers sent to this beneficiary in the link window.`,
+      source: "rule",
+    });
+  }
+
+  // Trust raises: reputation problems must count even when every other signal
+  // (including a pre-scoring validator) approved.
+  const trust = context.trust;
+  if (trust) {
+    if (
+      trust.merchantTrustTier === "high_risk" ||
+      (typeof trust.merchantComplaintRate30d === "number" &&
+        trust.merchantComplaintRate30d >= MERCHANT_COMPLAINT_RATE_THRESHOLD)
+    ) {
+      decision = maxDecision(decision, "review");
+      reasons.push({
+        code: "RC_MERCHANT_REPUTATION",
+        label: "Merchant reputation risk",
+        detail: "This merchant has a poor recent complaint record.",
+        source: "signal",
+      });
+    }
+    if (typeof trust.beneficiaryFraudRate === "number" && trust.beneficiaryFraudRate >= 0.2) {
+      decision = maxDecision(decision, "review");
+      reasons.push({
+        code: "RC_BENEFICIARY_FRAUD_HISTORY",
+        label: "Beneficiary fraud history",
+        detail: `${Math.round(trust.beneficiaryFraudRate * 100)}% of this beneficiary's payments were confirmed fraud.`,
+        source: "signal",
+      });
+    }
+    if (trust.simChangedRecently === true && deviceIsNew) {
+      decision = maxDecision(decision, "review");
+      reasons.push({
+        code: "RC_SIM_CHANGED_NEW_DEVICE",
+        label: "SIM change on a new device",
+        detail: "The SIM changed recently and this device was first seen today.",
+        source: "signal",
+      });
+    }
+    if (trust.deviceIntegrityFailed === true) {
+      decision = maxDecision(decision, "review");
+      reasons.push({
+        code: "RC_DEVICE_INTEGRITY",
+        label: "Device integrity failure",
+        detail: "The device did not pass its security checks.",
+        source: "signal",
+      });
+    }
+  }
+
   // Pre-scoring reasons come last so a real rule/signal keeps its position and
   // detail when the codes collide; the caller filters them on collision.
   reasons.push(...preScoringReasons);
@@ -330,6 +512,19 @@ export function describeFraudSignals(
       "RC_VELOCITY_1H",
       "Payment burst",
       `Last hour: ${num(values, "payer_txn_count_1h")} payer / ${num(values, "device_txn_count_1h")} device / ${num(values, "merchant_txn_count_1h")} merchant payments.`,
+    );
+  }
+
+  // Multi-window velocity is a policy input only: it is persisted with the
+  // assessment but never enters the 34-feature CatBoost vector.
+  const payer7d = num(values, "payer_txn_count_7d");
+  const device7d = num(values, "device_txn_count_7d");
+  const sharedDevicePayers = num(values, "velocity_shared_device_payers");
+  if (payer7d >= 50 || device7d >= 50 || sharedDevicePayers >= 2) {
+    push(
+      "RC_VELOCITY_MULTI_WINDOW",
+      "Sustained velocity",
+      `7d: ${payer7d} payer / ${device7d} device payments; ${sharedDevicePayers} payer(s) shared the device in the last hour.`,
     );
   }
 
@@ -405,6 +600,16 @@ export interface AssessFraudInput {
   values: Readonly<Record<string, number | string>>;
   policy: FraudPolicyConfig;
   context?: FraudRuleContext;
+  /**
+   * Probability used by the expected-loss layer. Omit to use `score`; pass the
+   * calibrated, prevalence-corrected probability to keep the threshold band on
+   * the raw score while the DZD costs use production odds.
+   */
+  costProbability?: number;
+  /** Calibrated probability, surfaced and persisted for audit. */
+  calibratedScore?: number;
+  /** Calibrated probability reweighted to production prevalence. */
+  productionProbability?: number;
 }
 
 /** Full assessment: score -> amount band -> cost matrix -> rules -> explained action. */
@@ -414,6 +619,15 @@ export function assessFraud(input: AssessFraudInput): FraudAssessment {
     throw new Error("Fraud score must be a finite number");
   }
   const score = Math.min(Math.max(input.score, 0), 1);
+  for (const [name, value] of [
+    ["costProbability", input.costProbability],
+    ["calibratedScore", input.calibratedScore],
+    ["productionProbability", input.productionProbability],
+  ] as const) {
+    if (value !== undefined && (!Number.isFinite(value) || value < 0 || value > 1)) {
+      throw new Error(`Fraud ${name} must be a probability in [0, 1]`);
+    }
+  }
   const rules = evaluateFraudRules(input.values, input.context);
   const amountDzd = num(input.values, "amount_dzd");
   const matrix =
@@ -424,6 +638,7 @@ export function assessFraud(input: AssessFraudInput): FraudAssessment {
     matrix && amountDzd > 0
       ? decideFraudAction({
           probability: score,
+          costProbability: input.costProbability,
           amountDzd,
           baseThresholds,
           matrix,
@@ -433,8 +648,34 @@ export function assessFraud(input: AssessFraudInput): FraudAssessment {
   const thresholds = costDecision?.thresholds ?? baseThresholds;
   const modelDecision = scoreToDecision(score, thresholds);
   const thresholdDecision = maxDecision(modelDecision, rules.decision);
-  const decision = costDecision?.decision ?? thresholdDecision;
-  const action = costDecision?.action ?? decisionToAction(thresholdDecision);
+  let decision = costDecision?.decision ?? thresholdDecision;
+  let action = costDecision?.action ?? decisionToAction(thresholdDecision);
+
+  // Trust relief: a genuinely trusted relationship may remove a *step-up*
+  // that only the cost table asked for. It can never lower a model or rule
+  // review, and a reputation problem (already folded into the rules above)
+  // disables relief entirely.
+  const trust = input.context?.trust;
+  const trustReputationRisk =
+    trust !== undefined &&
+    (trust.merchantTrustTier === "high_risk" ||
+      (typeof trust.merchantComplaintRate30d === "number" &&
+        trust.merchantComplaintRate30d >= MERCHANT_COMPLAINT_RATE_THRESHOLD) ||
+      (typeof trust.beneficiaryFraudRate === "number" && trust.beneficiaryFraudRate >= 0.2) ||
+      trust.deviceIntegrityFailed === true);
+  const trustedRelationship = trust?.trustedBeneficiary === true || trust?.merchantTrusted === true;
+  let trustReliefApplied = false;
+  if (
+    trustedRelationship &&
+    !trustReputationRisk &&
+    modelDecision === "approve" &&
+    rules.decision === "approve" &&
+    action === "challenge"
+  ) {
+    action = "approve";
+    decision = "approve";
+    trustReliefApplied = true;
+  }
 
   // Assemble every reason once, then dedupe: pre-scoring reasons are already
   // validated, and model/cost reasons must not bypass the dedupe either.
@@ -453,7 +694,15 @@ export function assessFraud(input: AssessFraudInput): FraudAssessment {
   }
 
   const costReasons: FraudReasonCode[] = [];
-  if (costDecision?.action === "challenge") {
+  if (trustReliefApplied) {
+    costReasons.push({
+      code: "RC_TRUSTED_BENEFICIARY",
+      label: "Trusted counterparty",
+      detail:
+        "Step-up waived: the beneficiary/merchant is trusted and neither the model nor a rule raised risk.",
+      source: "signal",
+    });
+  } else if (costDecision?.action === "challenge") {
     costReasons.push({
       code: "RC_STEP_UP_CHALLENGE",
       label: "Step-up challenge",
@@ -512,9 +761,12 @@ export function assessFraud(input: AssessFraudInput): FraudAssessment {
     modelDecision,
     ruleDecision: rules.decision,
     score,
+    calibratedScore: input.calibratedScore ?? null,
+    productionProbability: input.productionProbability ?? null,
     thresholds,
     amountBand: costDecision?.amountBand ?? null,
     expectedLoss: costDecision,
+    challengeIntent: trustReliefApplied ? null : (costDecision?.challengeIntent ?? null),
     reasonCodes,
     explanations,
     modelVersion: input.policy.modelVersion,

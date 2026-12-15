@@ -112,6 +112,32 @@ export function useAnalystDecisionsQuery(queueId: string | null) {
   });
 }
 
+// --- Monitoring, champion/challenger, provenance ---
+
+export function monitoringOverviewQueryOptions() {
+  return orpc.payments.risk.getRiskMonitoringOverview.queryOptions({ input: {} });
+}
+
+export function monitoringOverviewQueryKey() {
+  return orpc.payments.risk.getRiskMonitoringOverview.key({ type: "query" });
+}
+
+export function useRiskMonitoringOverviewQuery() {
+  return useQuery(monitoringOverviewQueryOptions());
+}
+
+export function fraudModelsQueryOptions() {
+  return orpc.payments.risk.listFraudModels.queryOptions({ input: {} });
+}
+
+export function fraudModelsQueryKey() {
+  return orpc.payments.risk.listFraudModels.key({ type: "query" });
+}
+
+export function useFraudModelsQuery() {
+  return useQuery(fraudModelsQueryOptions());
+}
+
 export function resolveRiskError(error: unknown): string | null {
   if (!error) return null;
   return resolveRpcError(error)?.message ?? null;

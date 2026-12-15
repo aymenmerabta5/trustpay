@@ -4,31 +4,33 @@ import { useRef, useState } from "react";
 import { useAppForm, useStore } from "@/components/ui/form";
 import { useTranslations } from "next-intl";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
-import { createCheckoutSession, payCheckoutSession } from "./mutations";
 import {
+  createCheckoutSession,
+  checkPaymentAllowed,
+  payCheckoutSession,
+  useSetMerchantTrustedMutation,
+} from "./mutations";
+import {
+  CHECKOUT_ERROR_KEYS,
   machineErrorCode,
+  machineErrorMeta,
   newIdempotencyKey,
   parseAmountToMinor,
   parseCheckoutToken,
   type CheckoutSessionItem,
 } from "./models";
-import { useInvalidateCheckout, useInvalidatePaymentLink, usePaymentLink } from "./queries";
+import {
+  useInvalidateCheckout,
+  useInvalidatePaymentLink,
+  useMerchantTrust,
+  usePaymentLink,
+} from "./queries";
+import { usePayQr } from "./use-pay-qr";
 
-const ERROR_KEYS: Record<string, string> = {
-  CHECKOUT_INSUFFICIENT_FUNDS: "insufficientFunds",
-  CHECKOUT_RISK_BLOCKED: "riskBlocked",
-  CHECKOUT_PAYMENT_HELD: "paymentHeld",
-  CHECKOUT_ALREADY_PAID: "alreadyPaid",
-  CHECKOUT_SESSION_EXPIRED: "sessionExpired",
-  CHECKOUT_LINK_EXPIRED: "sessionExpired",
-  CHECKOUT_LINK_INACTIVE: "linkClosed",
-  CHECKOUT_LINK_CONSUMED: "linkClosed",
-  CHECKOUT_SELF_PAYMENT: "selfPayment",
-  CHECKOUT_INVALID_AMOUNT: "invalidAmount",
-  UNAUTHORIZED: "accountRequired",
+type PayAction = {
+  kind: "pay";
+  challenge?: { challengeId: string; otpCode: string };
 };
-
-type PayAction = { kind: "pay"; stepUpCompleted?: boolean };
 
 export function usePayToken(rawToken: string) {
   const t = useTranslations("checkout");
@@ -36,7 +38,11 @@ export function usePayToken(rawToken: string) {
   const invalidateCheckout = useInvalidateCheckout();
   const invalidateLink = useInvalidatePaymentLink(token);
   const linkQuery = usePaymentLink(token);
+  const merchantTrust = useMerchantTrust(linkQuery.data?.merchantId);
   const [challengeOpen, setChallengeOpen] = useState(false);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [devOtpCode, setDevOtpCode] = useState<string | null>(null);
   const [amountInvalid, setAmountInvalid] = useState(false);
   const [result, setResult] = useState<CheckoutSessionItem | null>(null);
   const sessionIdRef = useRef<string | null>(null);
@@ -48,6 +54,7 @@ export function usePayToken(rawToken: string) {
     onSubmit: async () => undefined,
   });
   const values = useStore(form.store, (state) => state.values);
+  const qr = usePayQr({ token, amountValue: values.amount, link: linkQuery.data ?? null });
 
   const mutation = useAuthOwnedMutation(
     async (action: PayAction) => {
@@ -57,20 +64,26 @@ export function usePayToken(rawToken: string) {
       if (!sessionIdRef.current) {
         const amountMinor = link.amountMinor ?? parseAmountToMinor(values.amount, link.currency);
         if (amountMinor === null) return { kind: "invalid-amount" as const };
+        // Server-side daily-limit preflight; the safety service is authoritative.
+        await checkPaymentAllowed({ amountMinor, currency: link.currency });
         const session = await createCheckoutSession({
           paymentLinkId: token,
           amountMinor,
           currency: link.currency,
           idempotencyKey: createKeyRef.current,
           ...(guestEmail ? { guestEmail } : {}),
+          ...qr.fields(),
         });
         sessionIdRef.current = session.id;
       }
       const paid = await payCheckoutSession({
         sessionId: sessionIdRef.current,
         idempotencyKey: payKeyRef.current,
-        ...(action.stepUpCompleted ? { stepUpCompleted: true } : {}),
+        ...(action.challenge
+          ? { challengeId: action.challenge.challengeId, otpCode: action.challenge.otpCode }
+          : {}),
         ...(guestEmail ? { guestEmail } : {}),
+        ...qr.fields(),
       });
       return { kind: "paid" as const, session: paid.session, invoiceId: paid.invoiceId ?? null };
     },
@@ -91,6 +104,10 @@ export function usePayToken(rawToken: string) {
       },
       onError: (error, _action, isCurrent) => {
         if (isCurrent() && machineErrorCode(error) === "CHECKOUT_CHALLENGE_REQUIRED") {
+          const meta = machineErrorMeta(error);
+          setChallengeId(typeof meta?.challengeId === "string" ? meta.challengeId : null);
+          setDevOtpCode(typeof meta?.otpCode === "string" ? meta.otpCode : null);
+          setOtpCode("");
           setChallengeOpen(true);
         }
       },
@@ -98,10 +115,11 @@ export function usePayToken(rawToken: string) {
   );
 
   const errorCode = mutation.error ? machineErrorCode(mutation.error) : null;
-  const errorKey = errorCode ? ERROR_KEYS[errorCode] : undefined;
+  const errorKey = errorCode ? CHECKOUT_ERROR_KEYS[errorCode] : undefined;
   const link = linkQuery.data ?? null;
   const needsAmount = link !== null && link.amountMinor === null;
   const amountMinor = link ? parseAmountToMinor(values.amount, link.currency) : null;
+  const trustMutation = useSetMerchantTrustedMutation();
 
   return {
     token,
@@ -122,7 +140,13 @@ export function usePayToken(rawToken: string) {
     guestEmail: values.guestEmail,
     setGuestEmail: (value: string) => form.setFieldValue("guestEmail", value),
     pending: mutation.isPending,
-    challengeOpen,
+    challenge: {
+      open: challengeOpen,
+      id: challengeId,
+      code: otpCode,
+      devCode: devOtpCode,
+      setCode: setOtpCode,
+    },
     result,
     displayedError: amountInvalid
       ? t("errors.invalidAmount")
@@ -133,14 +157,28 @@ export function usePayToken(rawToken: string) {
           : mutation.error
             ? t("errors.generic")
             : null,
+    qr: qr.view,
+    merchantTrust: {
+      trusted: merchantTrust.trusted,
+      pending: trustMutation.isPending,
+      toggle: () => {
+        if (link) {
+          void trustMutation.run({ merchantId: link.merchantId, trusted: !merchantTrust.trusted });
+        }
+      },
+    },
     pay: () => {
       void mutation.run({ kind: "pay" });
     },
     completeChallenge: () => {
-      void mutation.run({ kind: "pay", stepUpCompleted: true });
+      if (!challengeId || !/^\d{6}$/.test(otpCode)) return;
+      void mutation.run({ kind: "pay", challenge: { challengeId, otpCode } });
     },
     cancelChallenge: () => {
       setChallengeOpen(false);
+      setChallengeId(null);
+      setOtpCode("");
+      setDevOtpCode(null);
       mutation.reset();
     },
   };

@@ -1,13 +1,17 @@
 import { ORPCError } from "@orpc/server";
 import { createLedgerService } from "@repo/services/ledger";
 import {
+  createFraudModelRegistryService,
+  createFraudMonitoringService,
   createFraudService,
   createRiskService,
+  redactForRole,
   type AnalystDecisionRecord,
   type AnalystQueueItem,
   type RiskActor,
 } from "@repo/services/risk";
 import { createServiceORPCError } from "../utils/service-error";
+import { rateLimitGenerous, rateLimitStandard, rateLimitStrict } from "../middleware/rate-limit";
 import type { RiskTransportContext } from "./context";
 
 const riskErrorCodeMap = {
@@ -82,6 +86,15 @@ function ruleDto(rule: {
   scoreContribution: number;
   enabled: boolean;
   priority: number;
+  owner?: string;
+  version?: number;
+  status?: string;
+  expiresAt?: Date | null;
+  shadowUntil?: Date | null;
+  testRef?: string | null;
+  backtest?: Record<string, unknown> | null;
+  killedAt?: Date | null;
+  killReason?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }) {
@@ -97,6 +110,15 @@ function ruleDto(rule: {
     scoreContribution: rule.scoreContribution,
     enabled: rule.enabled,
     priority: rule.priority,
+    owner: rule.owner,
+    version: rule.version,
+    status: rule.status,
+    expiresAt: rule.expiresAt?.toISOString() ?? null,
+    shadowUntil: rule.shadowUntil?.toISOString() ?? null,
+    testRef: rule.testRef,
+    backtest: rule.backtest,
+    killedAt: rule.killedAt?.toISOString() ?? null,
+    killReason: rule.killReason,
     createdAt: rule.createdAt.toISOString(),
     updatedAt: rule.updatedAt.toISOString(),
   };
@@ -138,7 +160,31 @@ function eventDto(event: {
   };
 }
 
+/**
+ * Payer/merchant/device/IP identifiers never leave the API raw. The analyst
+ * console is an admin surface, so it gets the `supervisor` projection of the
+ * redaction matrix (one-way hashes); null stays null instead of becoming the
+ * hash of an empty string.
+ */
+function redactedQueueIdentifiers(item: AnalystQueueItem) {
+  const raw = {
+    payerUserId: item.payerUserId,
+    merchantId: item.merchantId,
+    deviceId: item.deviceId,
+    ipAddress: item.ipAddress,
+  };
+  const fields = (Object.keys(raw) as (keyof typeof raw)[]).filter((field) => raw[field] !== null);
+  const projected = redactForRole(raw, "supervisor", fields);
+  return {
+    payerUserId: projected.payerUserId ?? null,
+    merchantId: projected.merchantId ?? null,
+    deviceId: projected.deviceId ?? null,
+    ipAddress: projected.ipAddress ?? null,
+  };
+}
+
 function queueDto(item: AnalystQueueItem) {
+  const identifiers = redactedQueueIdentifiers(item);
   return {
     id: item.id,
     assessmentId: item.assessmentId,
@@ -159,10 +205,10 @@ function queueDto(item: AnalystQueueItem) {
     explanations: item.explanations,
     amountMinor: item.amountMinor,
     currency: item.currency,
-    payerUserId: item.payerUserId,
-    merchantId: item.merchantId,
-    deviceId: item.deviceId,
-    ipAddress: item.ipAddress,
+    payerUserId: identifiers.payerUserId,
+    merchantId: identifiers.merchantId,
+    deviceId: identifiers.deviceId,
+    ipAddress: identifiers.ipAddress,
     priority: item.priority,
     status: item.status,
     assignedAnalystId: item.assignedAnalystId,
@@ -202,11 +248,140 @@ function decisionDto(record: AnalystDecisionRecord) {
   };
 }
 
+function driftSnapshotDto(row: {
+  id: string;
+  capturedAt: Date;
+  windowStart: Date;
+  windowEnd: Date;
+  windowMinutes: number;
+  modelVersion: string | null;
+  assessmentCount: number;
+  featureReports: {
+    feature: string;
+    psi: number;
+    ks: number;
+    status: string;
+    expectedCount: number;
+    actualCount: number;
+  }[];
+  scorePsi: number;
+  scoreKs: number;
+  calibrationEce: number;
+  calibrationBrier: number;
+  reviewRate: number;
+  reviewRateBaseline: number;
+  reviewRateDrift: number;
+  status: string;
+  createdAt: Date;
+}) {
+  return {
+    ...row,
+    capturedAt: row.capturedAt.toISOString(),
+    windowStart: row.windowStart.toISOString(),
+    windowEnd: row.windowEnd.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function driftAlertDto(row: {
+  id: string;
+  snapshotId: string;
+  metric: string;
+  level: string;
+  value: number;
+  threshold: number;
+  message: string;
+  dispatchedAt: Date;
+  acknowledgedAt: Date | null;
+  acknowledgedBy: string | null;
+}) {
+  return {
+    ...row,
+    level: row.level === "alert" ? ("alert" as const) : ("watch" as const),
+    dispatchedAt: row.dispatchedAt.toISOString(),
+    acknowledgedAt: row.acknowledgedAt?.toISOString() ?? null,
+  };
+}
+
+function failsafeEventDto(row: {
+  id: string;
+  actorUserId: string | null;
+  action: string;
+  currency: string | null;
+  amountMinor: number;
+  mode: string;
+  reason: string;
+  decision: string;
+  breakerState: string | null;
+  latencyMs: number;
+  p99Ms: number | null;
+  timedOut: boolean;
+  createdAt: Date;
+}) {
+  return { ...row, createdAt: row.createdAt.toISOString() };
+}
+
+function fraudModelDto(row: {
+  id: string;
+  modelName: string;
+  modelVersion: string;
+  artifactHash: string;
+  thresholds: Record<string, number>;
+  trainedAt: Date | null;
+  activatedAt: Date | null;
+  retiredAt: Date | null;
+  status: string;
+  promotedFrom: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: Date;
+}) {
+  return {
+    ...row,
+    trainedAt: row.trainedAt?.toISOString() ?? null,
+    activatedAt: row.activatedAt?.toISOString() ?? null,
+    retiredAt: row.retiredAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function decisionAuditDto(row: {
+  id: string;
+  assessmentId: string;
+  subjectId: string | null;
+  actorUserId: string | null;
+  decision: string;
+  action: string | null;
+  championModelVersion: string;
+  challengerModelVersion: string | null;
+  thresholdVersion: string;
+  ruleSetVersion: string;
+  featureVectorHash: string;
+  aggregateHash: string | null;
+  score: number;
+  expectedLossMinor: number | null;
+  expectedFraudLossMinor: number | null;
+  decisionAt: Date;
+  inputHash: string;
+  prevHash: string | null;
+  entryHash: string;
+  createdAt: Date;
+}) {
+  return {
+    ...row,
+    decisionAt: row.decisionAt.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
 export function createRiskActions<TContext extends RiskTransportContext>() {
   // One audit port (`audit_logs` writer) shared by the risk and fraud services.
   const ledger = createLedgerService();
   const service = createRiskService({ ledger });
   const fraud = createFraudService({ audit: { record: (entry) => ledger.record(entry) } });
+  const monitoring = createFraudMonitoringService();
+  const registry = createFraudModelRegistryService({
+    audit: { record: (entry) => ledger.record(entry) },
+  });
   return {
     evaluateRisk: async ({
       context,
@@ -229,6 +404,7 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
       await invokeRisk(async () => {
         const actor = actorOf(context);
         assertOwnActor(actor, input.actorUserId);
+        await rateLimitStandard(`risk:evaluate:${actor.userId}`);
         const result = await service.evaluateWithEvent({
           action: input.action,
           actorUserId: input.actorUserId ?? actor.userId,
@@ -250,6 +426,8 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
             decision: hit.decision ?? null,
           })),
           reason: result.reason,
+          degraded: result.degraded,
+          mode: result.mode,
         };
       }),
 
@@ -287,9 +465,11 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
         priority?: number;
       }
     >) =>
-      await invokeRisk(async () =>
-        ruleDto(await service.createRule(requireAdminActor(context), input)),
-      ),
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:rule:create:${actor.userId}`);
+        return ruleDto(await service.createRule(actor, input));
+      }),
 
     updateRule: async ({
       context,
@@ -308,12 +488,18 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
         condition?: Record<string, unknown>;
       }
     >) =>
-      await invokeRisk(async () =>
-        ruleDto(await service.updateRule(requireAdminActor(context), input)),
-      ),
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:rule:update:${actor.userId}`);
+        return ruleDto(await service.updateRule(actor, input));
+      }),
 
     deleteRule: async ({ context, input }: Call<TContext, { ruleId: string }>) =>
-      await invokeRisk(async () => service.deleteRule(requireAdminActor(context), input.ruleId)),
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:rule:delete:${actor.userId}`);
+        return await service.deleteRule(actor, input.ruleId);
+      }),
 
     listRiskEvents: async ({
       context,
@@ -549,6 +735,7 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
       await invokeRisk(async () => {
         const actor = actorOf(context);
         assertOwnActor(actor, input.payerUserId);
+        await rateLimitStrict(`risk:qr-score:${actor.userId}`);
         const result = await fraud.scorePayment(actor, input);
         return {
           assessmentId: result.assessmentId,
@@ -578,7 +765,65 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
           explanations: result.explanations,
           modelName: result.modelName,
           modelVersion: result.modelVersion,
+          challengeIntent: result.challengeIntent,
           qrVerification: result.qrVerification,
+        };
+      }),
+
+    getFraudAssessment: async ({ context, input }: Call<TContext, { assessmentId: string }>) =>
+      await invokeRisk(async () => {
+        const row = await fraud.getAssessment(requireAdminActor(context), input.assessmentId);
+        return {
+          ...row,
+          eventTime: row.eventTime?.toISOString() ?? null,
+          createdAt: row.createdAt.toISOString(),
+          challengeIntent: (row.challengeIntent ?? null) as Record<string, unknown> | null,
+          windowDefinition: (row.windowDefinition ?? null) as Record<string, unknown> | null,
+          aggregateSnapshot: (row.aggregateSnapshot ?? null) as Record<string, unknown> | null,
+          policySnapshot: (row.policySnapshot ?? null) as Record<string, unknown> | null,
+          reasonCodes: row.reasonCodes.map(
+            (
+              reason,
+            ): {
+              code: string;
+              label: string;
+              detail: string;
+              source: "model" | "rule" | "signal";
+            } => ({
+              code: reason.code,
+              label: reason.label,
+              detail: reason.detail,
+              source:
+                reason.source === "model" || reason.source === "rule" ? reason.source : "signal",
+            }),
+          ),
+        };
+      }),
+
+    getFraudPolicyConfig: async ({ context }: Call<TContext, Record<string, never>>) =>
+      await invokeRisk(async () => {
+        const config = await fraud.getPolicyConfig(requireAdminActor(context));
+        return {
+          ...config,
+          effective: { ...config.effective },
+          defaults: { ...config.defaults },
+          overrides: { ...config.overrides },
+          updatedAt: config.updatedAt?.toISOString() ?? null,
+        };
+      }),
+
+    updateFraudPolicyConfig: async ({
+      context,
+      input,
+    }: Call<TContext, { costMatrix?: Record<string, number> | null; notes?: string | null }>) =>
+      await invokeRisk(async () => {
+        const config = await fraud.updatePolicyConfig(requireAdminActor(context), input);
+        return {
+          ...config,
+          effective: { ...config.effective },
+          defaults: { ...config.defaults },
+          overrides: { ...config.overrides },
+          updatedAt: config.updatedAt?.toISOString() ?? null,
         };
       }),
 
@@ -689,5 +934,182 @@ export function createRiskActions<TContext extends RiskTransportContext>() {
 
     getFraudMetrics: async ({ context, input }: Call<TContext, { days?: number }>) =>
       await invokeRisk(async () => fraud.getMetrics(requireAdminActor(context), input)),
+
+    // --- Monitoring, champion/challenger, provenance, rule governance ---
+
+    getRiskMonitoringOverview: async ({ context }: Call<TContext, Record<string, never>>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitGenerous(`risk:monitoring:overview:${actor.userId}`);
+        const overview = await monitoring.getOverview(actor);
+        return {
+          latest: overview.latest ? driftSnapshotDto(overview.latest) : null,
+          openAlerts: overview.openAlerts.map(driftAlertDto),
+          recentFailsafe: overview.recentFailsafe.map(failsafeEventDto),
+        };
+      }),
+
+    runDriftSnapshot: async ({ context, input }: Call<TContext, { windowMinutes?: number }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:monitoring:run:${actor.userId}`);
+        const result = await monitoring.captureDriftSnapshot(actor, input);
+        return {
+          snapshot: driftSnapshotDto(result.snapshot),
+          alerts: result.alerts.map(driftAlertDto),
+          notification: result.notification,
+        };
+      }),
+
+    listDriftSnapshots: async ({ context, input }: Call<TContext, { limit?: number }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitGenerous(`risk:monitoring:read:${actor.userId}`);
+        return (await monitoring.listSnapshots(actor, input)).map(driftSnapshotDto);
+      }),
+
+    listDriftAlerts: async ({
+      context,
+      input,
+    }: Call<TContext, { limit?: number; openOnly?: boolean }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitGenerous(`risk:monitoring:read:${actor.userId}`);
+        return (await monitoring.listAlerts(actor, input)).map(driftAlertDto);
+      }),
+
+    acknowledgeDriftAlert: async ({ context, input }: Call<TContext, { alertId: string }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:monitoring:ack:${actor.userId}`);
+        return driftAlertDto(await monitoring.acknowledgeAlert(actor, input.alertId));
+      }),
+
+    listFraudModels: async ({ context }: Call<TContext, Record<string, never>>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitGenerous(`risk:model:read:${actor.userId}`);
+        return (await registry.listModels(actor)).map(fraudModelDto);
+      }),
+
+    registerFraudModel: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        modelName: string;
+        modelVersion: string;
+        artifactHash: string;
+        thresholds: Record<string, number>;
+        trainedAt?: string;
+        metadata?: Record<string, unknown>;
+      }
+    >) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:model:register:${actor.userId}`);
+        return fraudModelDto(await registry.registerModel(actor, input));
+      }),
+
+    startModelShadow: async ({
+      context,
+      input,
+    }: Call<TContext, { modelId: string; sampleRate?: number }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:model:shadow:${actor.userId}`);
+        return fraudModelDto(await registry.startShadow(actor, input));
+      }),
+
+    activateFraudModel: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      {
+        modelId: string;
+        metric?: "pr_auc" | "precision" | "recall";
+        minDelta?: number;
+        force?: boolean;
+      }
+    >) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:model:activate:${actor.userId}`);
+        return fraudModelDto(await registry.activateModel(actor, input));
+      }),
+
+    retireFraudModel: async ({ context, input }: Call<TContext, { modelId: string }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:model:retire:${actor.userId}`);
+        return fraudModelDto(await registry.retireModel(actor, input.modelId));
+      }),
+
+    rollbackFraudModel: async ({ context, input }: Call<TContext, { toModelId?: string }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:model:rollback:${actor.userId}`);
+        return fraudModelDto(await registry.rollbackModel(actor, input));
+      }),
+
+    evaluateChallenger: async ({
+      context,
+      input,
+    }: Call<
+      TContext,
+      { modelId: string; metric?: "pr_auc" | "precision" | "recall"; minDelta?: number }
+    >) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitGenerous(`risk:model:evaluate:${actor.userId}`);
+        return await registry.promotionReport(actor, {
+          challengerId: input.modelId,
+          ...(input.metric ? { metric: input.metric } : {}),
+          ...(input.minDelta !== undefined ? { minDelta: input.minDelta } : {}),
+        });
+      }),
+
+    listDecisionAudit: async ({
+      context,
+      input,
+    }: Call<TContext, { limit?: number; cursor?: string }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitGenerous(`risk:audit:read:${actor.userId}`);
+        const page = await fraud.listDecisionAudit(actor, input);
+        return { items: page.items.map(decisionAuditDto), nextCursor: page.nextCursor };
+      }),
+
+    verifyRiskAuditChains: async ({
+      context,
+      input,
+    }: Call<TContext, { maxEntries?: number; batchSize?: number }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitGenerous(`risk:audit:verify:${actor.userId}`);
+        return await fraud.verifyAuditChains(actor, input);
+      }),
+
+    setRuleKillSwitch: async ({
+      context,
+      input,
+    }: Call<TContext, { ruleId: string; killed: boolean; reason?: string }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:rule:kill:${actor.userId}`);
+        return ruleDto(await service.setRuleKillSwitch(actor, input));
+      }),
+
+    promoteRule: async ({
+      context,
+      input,
+    }: Call<TContext, { ruleId: string; testRef?: string; backtest?: Record<string, unknown> }>) =>
+      await invokeRisk(async () => {
+        const actor = requireAdminActor(context);
+        await rateLimitStandard(`risk:rule:promote:${actor.userId}`);
+        return ruleDto(await service.promoteRule(actor, input));
+      }),
   };
 }

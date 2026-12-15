@@ -32,6 +32,16 @@ const APPENDED_AFTER_CRC = `${DYNAMIC_PAYMENT}5406999.99`;
 const DUPLICATE_CRC = `${DYNAMIC_PAYMENT}6304A5C3`;
 const MERCHANT_ID_HASH = "2a0bc454e4a3f32d467d4866108ead1a94d076dd01e4d63f110cc26add9605c4";
 
+/** Rewrites tag 53 (currency) on a signed payload and re-signs tag 63. */
+function withCurrency(payload: string, currency: string): string {
+  const withoutCrc = payload.slice(0, payload.lastIndexOf("6304"));
+  const rewritten = withoutCrc.replace(/5303\d{3}/, `5303${currency}`);
+  const signed = `${rewritten}6304`;
+  return `${signed}${crc16CcittFalse(signed)}`;
+}
+
+const USD_PAYMENT = withCurrency(DYNAMIC_PAYMENT, "840");
+
 const VERIFIED_MERCHANT: MerchantRegistryEntry = {
   merchantId: "M-0001",
   displayName: "Cafe Alger SARL",
@@ -284,16 +294,74 @@ describe("QR payment validation", () => {
     );
   });
 
-  it("warns when the expected merchant name does not match the payload", () => {
-    const result = validateQrPayload({
+  it("blocks a merchant-name mismatch (sticker swap) unless the customer confirmed it", () => {
+    const blocked = validateQrPayload({
       payload: DYNAMIC_PAYMENT,
       expectedMerchantName: "Boulangerie El Baraka",
       registry: REGISTRY,
     });
 
-    expect(result.ok).toBe(true);
-    expect(result.warnings).toContain("merchant_name_mismatch");
-    expect(reasonCodes(result)).toContain("RC_QR_MERCHANT_NAME_MISMATCH");
+    expect(blocked.ok).toBe(false);
+    expect(blocked.hardRejects).toContain("merchant_name_mismatch");
+    expect(reasonCodes(blocked)).toContain("RC_QR_MERCHANT_NAME_MISMATCH");
+
+    const confirmed = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      expectedMerchantName: "Boulangerie El Baraka",
+      merchantNameConfirmed: true,
+      registry: REGISTRY,
+    });
+    expect(confirmed.ok).toBe(true);
+    expect(confirmed.warnings).toContain("merchant_name_mismatch");
+    expect(confirmed.hardRejects).not.toContain("merchant_name_mismatch");
+  });
+
+  it("rejects a payload that resolves to another merchant than the payment request", () => {
+    const result = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      expectedMerchantId: "another-merchant-id",
+      registry: REGISTRY,
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.hardRejects).toContain("merchant_mismatch");
+    expect(reasonCodes(result)).toContain("RC_QR_MERCHANT_MISMATCH");
+    expect(result.displayMerchantName).toBeNull();
+
+    const matching = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      expectedMerchantId: "M-0001",
+      registry: REGISTRY,
+    });
+    expect(matching.ok).toBe(true);
+    expect(matching.displayMerchantName).toBe("Cafe Alger SARL");
+  });
+
+  it("rejects a non-DZD currency explicitly instead of treating it as DZD", () => {
+    const parsed = parseEmvCoPayload(USD_PAYMENT);
+    expect(parsed.currency).toBe("840");
+    expect(parsed.amountDzd).toBeNull();
+
+    const result = validateQrPayload({
+      payload: USD_PAYMENT,
+      expectedAmountDzd: 1500,
+      registry: REGISTRY,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.currency).toBe("840");
+    expect(result.hardRejects).toContain("unsupported_currency");
+    // The amount is not "missing": the currency itself is unsupported.
+    expect(result.hardRejects).not.toContain("amount_missing");
+    expect(result.hardRejects).not.toContain("amount_mismatch");
+    expect(reasonCodes(result)).toContain("RC_QR_UNSUPPORTED_CURRENCY");
+
+    const dzd = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      expectedAmountDzd: 1500,
+      registry: REGISTRY,
+    });
+    expect(dzd.currency).toBe("012");
+    expect(dzd.hardRejects).not.toContain("unsupported_currency");
   });
 
   it("validates expectedAmountDzd for every payload kind", () => {
@@ -369,5 +437,105 @@ describe("QR payment validation", () => {
       const codes = reasonCodes(result);
       expect(new Set(codes).size).toBe(codes.length);
     }
+  });
+});
+
+describe("QR source evidence and merchant reputation warnings", () => {
+  const NOW = "2026-12-15T12:00:00Z";
+
+  it("treats the source as self-declared evidence, never as camera detection", () => {
+    const gallery = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      registry: REGISTRY,
+      source: "gallery",
+    });
+    expect(gallery.ok).toBe(true);
+    expect(gallery.warnings).toContain("gallery_scan");
+    expect(
+      gallery.reasonCodes.find((reason) => reason.code === "RC_QR_GALLERY_SCAN")?.detail,
+    ).toContain("self-declared");
+
+    // "camera" is only what the caller claims; it adds no warning but is not
+    // verified either (the validator has no camera access).
+    const camera = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      registry: REGISTRY,
+      source: "camera",
+    });
+    expect(camera.warnings).toEqual([]);
+  });
+
+  it("warns on a merchant first seen recently, without blocking the payment", () => {
+    const recent: MerchantRegistryEntry = {
+      ...VERIFIED_MERCHANT,
+      firstSeenAt: "2026-12-10T00:00:00Z",
+    };
+    const result = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      registry: [recent],
+      now: NOW,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toContain("new_merchant");
+    expect(reasonCodes(result)).toContain("RC_QR_NEW_MERCHANT");
+
+    // Same merchant a year later: no longer new.
+    const later = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      registry: [recent],
+      now: "2027-12-15T12:00:00Z",
+    });
+    expect(later.warnings).not.toContain("new_merchant");
+  });
+
+  it("warns on reported merchant activity and includes the count", () => {
+    const reported: MerchantRegistryEntry = {
+      ...VERIFIED_MERCHANT,
+      reportedActivityCount: 3,
+    };
+    const result = validateQrPayload({ payload: DYNAMIC_PAYMENT, registry: [reported], now: NOW });
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toContain("reported_activity");
+    const reason = result.reasonCodes.find(
+      (candidate) => candidate.code === "RC_QR_REPORTED_ACTIVITY",
+    );
+    expect(reason?.detail).toContain("3");
+    // The merchant id is referenced by hash, never copied into the detail.
+    expect(reason?.detail).not.toContain(VERIFIED_MERCHANT.merchantId);
+  });
+
+  it("ignores an invalid firstSeenAt instead of crashing", () => {
+    const result = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      registry: [{ ...VERIFIED_MERCHANT, firstSeenAt: "not-a-date" }],
+      now: NOW,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.warnings).not.toContain("new_merchant");
+  });
+
+  it("defense profile suppresses reputation warnings only when named", () => {
+    const reported: MerchantRegistryEntry = {
+      ...VERIFIED_MERCHANT,
+      firstSeenAt: "2026-12-10T00:00:00Z",
+      reportedActivityCount: 1,
+    };
+    const suppressed = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      registry: [reported],
+      now: NOW,
+      defenseProfile: { disabled: ["merchant_reputation_warnings"] },
+    });
+    expect(suppressed.warnings).not.toContain("new_merchant");
+    expect(suppressed.warnings).not.toContain("reported_activity");
+
+    const otherControl = validateQrPayload({
+      payload: DYNAMIC_PAYMENT,
+      registry: [reported],
+      now: NOW,
+      defenseProfile: { disabled: ["merchant_name"] },
+    });
+    expect(otherControl.warnings).toContain("new_merchant");
+    expect(otherControl.warnings).toContain("reported_activity");
   });
 });

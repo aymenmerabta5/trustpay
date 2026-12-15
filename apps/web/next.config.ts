@@ -24,6 +24,9 @@ const config: NextConfig = {
 
   reactStrictMode: true,
   poweredByHeader: false,
+  // nodemailer (SMTP delivery in @repo/email/server) relies on Node built-ins
+  // and dynamic requires, so keep it out of the Server Components bundle.
+  serverExternalPackages: ["nodemailer"],
   async headers() {
     // Next.js and the locale bootstrap emit inline hydration scripts. A
     // per-request nonce would force every route to be dynamic and would disable

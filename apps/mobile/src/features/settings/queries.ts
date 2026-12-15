@@ -7,7 +7,7 @@ import {
   queryInitialDataForScope,
   type QueryAuthScope,
 } from "@/lib/query-client";
-import { orpc } from "@/lib/orpc";
+import { orpc, orpcClient } from "@/lib/orpc";
 import type { IdentitySessionInitialData, IdentitySessionsInitialState } from "./model";
 
 export function useSettingsIdentityQuery() {
@@ -64,4 +64,52 @@ export function useSettingsSessionsQuery({
   const scope =
     currentQueryAuthScope(queryClient) ?? (session.isPending ? (initialScope ?? null) : null);
   return useQuery(identitySessionsQueryOptions(scope, initialSessions, initialScope));
+}
+
+// ---------------------------------------------------------------------------
+// Safety capability (payments.profiles.safety)
+// ---------------------------------------------------------------------------
+
+export type SafetyOverview = Awaited<
+  ReturnType<typeof orpcClient.payments.profiles.safety.getOverview>
+>;
+export type TrustedMerchantItem = Awaited<
+  ReturnType<typeof orpcClient.payments.profiles.safety.listTrustedMerchants>
+>[number];
+export type CustomerFraudReportItem = Awaited<
+  ReturnType<typeof orpcClient.payments.profiles.safety.listMyFraudReports>
+>[number];
+
+export function safetyQueryKey(scope: QueryAuthScope | null, segment: string) {
+  return scope
+    ? authScopedQueryKey(scope, ["trustpay-safety", segment])
+    : ["auth", "anonymous", "trustpay-safety", segment];
+}
+
+function useScopedSafetyQuery<T>(segment: string, queryFn: () => Promise<T>) {
+  const queryClient = useQueryClient();
+  const scope = currentQueryAuthScope(queryClient);
+  return useQuery({
+    queryKey: safetyQueryKey(scope, segment),
+    queryFn,
+    enabled: Boolean(scope),
+  });
+}
+
+export function useSafetyOverviewQuery() {
+  return useScopedSafetyQuery("overview", () =>
+    orpcClient.payments.profiles.safety.getOverview({}),
+  );
+}
+
+export function useTrustedMerchantsQuery() {
+  return useScopedSafetyQuery("trusted-merchants", () =>
+    orpcClient.payments.profiles.safety.listTrustedMerchants({}),
+  );
+}
+
+export function useMyFraudReportsQuery() {
+  return useScopedSafetyQuery("my-reports", () =>
+    orpcClient.payments.profiles.safety.listMyFraudReports({}),
+  );
 }

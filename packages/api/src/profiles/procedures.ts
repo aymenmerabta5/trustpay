@@ -1,4 +1,5 @@
 import { implement } from "@orpc/server";
+import { createSafetyProcedures } from "../safety/procedures";
 import { createProfilesActions, createContactsActions } from "./actions";
 import { profilesContract, contactsContract } from "./contract";
 import type { ProfilesTransportContext } from "./context";
@@ -27,6 +28,7 @@ export function createProfilesProcedures<TContext extends ProfilesTransportConte
         actions.admin.rejectKycDocument,
       ),
     },
+    safety: createSafetyProcedures<TContext>(),
   };
 }
 

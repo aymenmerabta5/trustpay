@@ -7,6 +7,7 @@ import {
   db as defaultDb,
   refunds,
   riskEvents,
+  riskFailsafeEvents,
   riskRules,
   sessions,
   transfers,
@@ -41,9 +42,24 @@ import {
   ruleTypeOf,
   type RiskDecisionValue,
   type RiskRequestLike,
+  type RiskRuleHitInternal,
   type RiskRuleLike,
   type RiskSignals,
 } from "./pure";
+import {
+  CircuitBreaker,
+  LatencyTracker,
+  chooseDegradationMode,
+  withAsyncLatencyBudget,
+  type ScoringMode,
+} from "./failsafe/failsafe";
+import {
+  evaluateRuleSet,
+  guardRuleSet,
+  type RuleSetEvaluation,
+  type RuleSetMember,
+} from "./failsafe/rules-lifecycle";
+import { ensureRuleSetVersion, ruleSetVersionOf } from "./monitoring/versions";
 
 type Database = typeof defaultDb;
 
@@ -57,6 +73,21 @@ export interface RiskServiceDependencies {
   /** Step-up OTP delivery; defaults to the `verifications`-backed adapter. */
   otp?: OtpPort;
   otpCodeGenerator?: () => string;
+  /**
+   * Fail-safe policy for `evaluate`. Defaults are deliberately conservative:
+   * a 250 ms p99 budget, a breaker that opens after 5 consecutive dependency
+   * failures, bounded rules-only fail-open at 50,000 DZD and fail-closed above
+   * the 200,000 DZD review ceiling.
+   */
+  failsafe?: {
+    latencyBudgetMs?: number;
+    breakerFailureThreshold?: number;
+    breakerCooldownMs?: number;
+    rulesOnlyAmountCapDzd?: number;
+    failClosedAmountDzd?: number;
+  };
+  /** Injectable breaker (tests, shared breaker across services). */
+  breaker?: CircuitBreaker;
 }
 
 const BLACKLIST_RULE_CODE = "blacklist_global";
@@ -156,6 +187,15 @@ function toRuleRecord(row: typeof riskRules.$inferSelect): RiskRuleRecord {
     scoreContribution: row.scoreContribution,
     enabled: row.enabled,
     priority: row.priority,
+    owner: row.owner,
+    version: row.version,
+    status: row.status,
+    expiresAt: row.expiresAt,
+    shadowUntil: row.shadowUntil,
+    testRef: row.testRef,
+    backtest: row.backtest,
+    killedAt: row.killedAt,
+    killReason: row.killReason,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -225,6 +265,15 @@ function metaString(meta: Record<string, unknown>, key: string): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
+function parseOptionalDate(value: Date | string | null | undefined, field: string): Date | null {
+  if (value === undefined || value === null) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    throw new RiskError("RISK_INVALID_INPUT", `${field} is not a valid timestamp`);
+  }
+  return date;
+}
+
 function normalizeChallengePayload(payload: Record<string, unknown>): Record<string, unknown> {
   const type = typeof payload["type"] === "string" ? payload["type"] : "generic";
   if (
@@ -247,31 +296,168 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
   const generateCode =
     deps.otpCodeGenerator ?? (() => String(randomInt(0, 1_000_000)).padStart(6, "0"));
 
+  const failsafe = {
+    latencyBudgetMs: deps.failsafe?.latencyBudgetMs ?? 250,
+    breakerFailureThreshold: deps.failsafe?.breakerFailureThreshold ?? 5,
+    breakerCooldownMs: deps.failsafe?.breakerCooldownMs ?? 30_000,
+    rulesOnlyAmountCapDzd: deps.failsafe?.rulesOnlyAmountCapDzd ?? 50_000,
+    failClosedAmountDzd: deps.failsafe?.failClosedAmountDzd ?? 200_000,
+  };
+  const breaker =
+    deps.breaker ??
+    new CircuitBreaker({
+      failureThreshold: failsafe.breakerFailureThreshold,
+      cooldownMs: failsafe.breakerCooldownMs,
+      now: () => now().getTime(),
+    });
+  const latency = new LatencyTracker({ budgetMs: failsafe.latencyBudgetMs });
+  /** Last successfully loaded rule rows: the bounded fail-open data source. */
+  let cachedRuleRows: (typeof riskRules.$inferSelect)[] | null = null;
+  /** Last rule-set version written to the governance table (avoids a write per call). */
+  let cachedRuleSetVersion: string | null = null;
+
+  const EMPTY_SIGNALS: RiskSignals = {
+    recentPayments: [],
+    priorPaymentCountToCounterparty: 0,
+    isKnownContact: false,
+    recentRefunds: [],
+    failedLoginCount: 0,
+    deviceIsNew: false,
+    actorBanned: false,
+    counterpartyBanned: false,
+  };
+
   async function auditRecord(entry: Parameters<AuditPort["record"]>[0]): Promise<void> {
     await persist(() => audit.record(entry));
   }
 
-  async function loadEnabledRules(): Promise<RiskRuleLike[]> {
-    return await persist(async () => {
-      const rows = await database
-        .select()
-        .from(riskRules)
-        .where(eq(riskRules.enabled, true))
-        .orderBy(asc(riskRules.priority), asc(riskRules.createdAt));
-      return rows.map((row) => ({
-        id: row.id,
-        code: row.code,
-        scope: row.scope,
-        action: row.action,
-        scoreContribution: row.scoreContribution,
-        enabled: row.enabled,
-        priority: row.priority,
-        condition:
-          row.condition && typeof row.condition === "object" && !Array.isArray(row.condition)
-            ? (row.condition as Record<string, unknown>)
-            : {},
-      }));
+  async function loadRuleRows(): Promise<(typeof riskRules.$inferSelect)[]> {
+    return await database
+      .select()
+      .from(riskRules)
+      .orderBy(asc(riskRules.priority), asc(riskRules.createdAt))
+      .limit(500);
+  }
+
+  function ruleMember(row: typeof riskRules.$inferSelect): RuleSetMember {
+    return {
+      code: row.code,
+      version: row.version,
+      owner: row.owner,
+      status: row.status as RuleSetMember["status"],
+      createdAt: row.createdAt,
+      expiresAt: row.expiresAt,
+      shadowUntil: row.shadowUntil,
+      testRef: row.testRef,
+      backtest: row.backtest as RuleSetMember["backtest"],
+      // A killed rule is disabled even if a stale `enabled` flag says otherwise.
+      enabled: row.enabled && row.killedAt === null,
+      action: row.action,
+      priority: row.priority,
+      condition:
+        row.condition && typeof row.condition === "object" && !Array.isArray(row.condition)
+          ? (row.condition as Record<string, unknown>)
+          : {},
+    };
+  }
+
+  function toRuleLike(row: typeof riskRules.$inferSelect, member: RuleSetMember): RiskRuleLike {
+    return {
+      id: row.id,
+      code: row.code,
+      scope: row.scope,
+      action: row.action,
+      scoreContribution: row.scoreContribution,
+      enabled: member.enabled !== false,
+      priority: row.priority,
+      condition: member.condition ?? {},
+    };
+  }
+
+  interface ResolvedRuleSet {
+    rows: (typeof riskRules.$inferSelect)[];
+    evaluation: RuleSetEvaluation;
+    enforced: RiskRuleLike[];
+    shadow: RiskRuleLike[];
+    version: string | null;
+  }
+
+  /**
+   * Resolve lifecycle state for the whole rule set and register its content
+   * version. Only "enforced" rules can affect the decision; shadow rules are
+   * evaluated for the record but never applied.
+   */
+  async function resolveRuleSet(
+    rows: (typeof riskRules.$inferSelect)[],
+    at: Date,
+  ): Promise<ResolvedRuleSet> {
+    const members = rows.map(ruleMember);
+    const evaluation = evaluateRuleSet(members, at, {
+      // Evidence gates are enforced at promotion time, not on every payment:
+      // evaluation must stay deterministic even for legacy rows.
+      requireTest: false,
+      requireBacktest: false,
     });
+    const byCode = new Map(rows.map((row) => [row.code, row]));
+    const toLikes = (selected: RuleSetMember[]) =>
+      selected
+        .map((member) => {
+          const row = byCode.get(member.code);
+          return row ? toRuleLike(row, member) : null;
+        })
+        .filter((rule): rule is RiskRuleLike => rule !== null);
+
+    let version: string | null = null;
+    try {
+      const descriptor = ruleSetVersionOf(
+        rows.map((row) => ({
+          code: row.code,
+          version: row.version,
+          status: row.status,
+          enabled: row.enabled,
+          action: row.action,
+          priority: row.priority,
+          condition:
+            row.condition && typeof row.condition === "object" && !Array.isArray(row.condition)
+              ? (row.condition as Record<string, unknown>)
+              : {},
+          owner: row.owner,
+          createdAt: row.createdAt,
+        })),
+      );
+      version = descriptor.version;
+      if (version !== cachedRuleSetVersion) {
+        await ensureRuleSetVersion(database, {
+          rules: rows.map((row) => ({
+            code: row.code,
+            version: row.version,
+            status: row.status,
+            enabled: row.enabled,
+            action: row.action,
+            priority: row.priority,
+            condition:
+              row.condition && typeof row.condition === "object" && !Array.isArray(row.condition)
+                ? (row.condition as Record<string, unknown>)
+                : {},
+            owner: row.owner,
+            createdAt: row.createdAt,
+          })),
+          at,
+        });
+        cachedRuleSetVersion = version;
+      }
+    } catch {
+      // Governance bookkeeping never blocks a payment decision.
+      version = null;
+    }
+
+    return {
+      rows,
+      evaluation,
+      enforced: toLikes(evaluation.enforced),
+      shadow: toLikes(evaluation.shadowed),
+      version,
+    };
   }
 
   function maxWindowMinutes(rules: readonly RiskRuleLike[]): number {
@@ -417,6 +603,16 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
     };
   }
 
+  /**
+   * Fail-safe evaluation.
+   *
+   * Stages: (1) rules, the critical dependency, guarded by a circuit breaker
+   * and an async p99 latency budget; (2) signal enrichment, which may only
+   * degrade to rules-only, never invent signals. Degradation is bounded by
+   * amount: rules-only up to the configured cap, fail-closed (hold within the
+   * review ceiling, hard block above it) otherwise. Every degraded decision is
+   * logged, and the breaker restores full scoring after a successful probe.
+   */
   async function evaluateInternal(input: EvaluateRiskRequest): Promise<RiskEvaluationResult> {
     if (!Number.isSafeInteger(input.amountMinor) || input.amountMinor < 0) {
       throw new RiskError("RISK_INVALID_INPUT", "amountMinor must be a non-negative integer");
@@ -424,26 +620,174 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
     if (!input.action?.trim()) {
       throw new RiskError("RISK_INVALID_INPUT", "action is required");
     }
-    return await persist(async () => {
-      const rules = await loadEnabledRules();
-      const request: RiskRequestLike = {
-        action: input.action.trim(),
-        actorUserId: input.actorUserId ?? undefined,
-        counterpartyUserId: input.counterpartyUserId ?? undefined,
-        currency: input.currency.trim().toUpperCase(),
-        amountMinor: input.amountMinor,
-        ipAddress: input.ipAddress ?? undefined,
-        userAgent: input.userAgent ?? undefined,
-        deviceId: typeof input.meta?.["deviceId"] === "string" ? input.meta["deviceId"] : undefined,
-        meta: input.meta,
-      };
-      const signals = await gatherSignals(rules, request);
-      const evaluation = evaluateRules({ rules, request, signals, now: now() });
-      const shouldPersist =
-        evaluation.decision !== "allow" || input.meta?.["persistEvent"] === true;
-      let eventId: string | null = null;
-      if (shouldPersist) {
-        const winner = evaluation.ruleHits[0];
+    const at = now();
+    const amountDzd = input.amountMinor / 100;
+    const startedAt = Date.now();
+
+    // Stage 1: load the rule set behind the breaker + latency budget.
+    let rows: (typeof riskRules.$inferSelect)[] | null = null;
+    let loadFailure: string | null = null;
+    let timedOut = false;
+    if (breaker.allow()) {
+      try {
+        const outcome = await withAsyncLatencyBudget(() => loadRuleRows(), {
+          budgetMs: failsafe.latencyBudgetMs,
+          onTimeout: () => null,
+          tracker: latency,
+          timeoutMode: "rules_only",
+        });
+        if (outcome.timedOut) {
+          timedOut = true;
+          loadFailure = "rule load exceeded the latency budget";
+          breaker.recordFailure();
+        } else if (outcome.value) {
+          rows = outcome.value;
+          breaker.recordSuccess();
+        }
+      } catch (error) {
+        loadFailure = error instanceof Error ? error.message : "rule load failed";
+        breaker.recordFailure();
+      }
+    } else {
+      loadFailure = "circuit breaker open";
+    }
+    if (rows) cachedRuleRows = rows;
+    const effectiveRows = rows ?? cachedRuleRows;
+    const resolved = effectiveRows ? await resolveRuleSet(effectiveRows, at) : null;
+
+    const request: RiskRequestLike = {
+      action: input.action.trim(),
+      actorUserId: input.actorUserId ?? undefined,
+      counterpartyUserId: input.counterpartyUserId ?? undefined,
+      currency: input.currency.trim().toUpperCase(),
+      amountMinor: input.amountMinor,
+      ipAddress: input.ipAddress ?? undefined,
+      userAgent: input.userAgent ?? undefined,
+      deviceId: typeof input.meta?.["deviceId"] === "string" ? input.meta["deviceId"] : undefined,
+      meta: input.meta,
+    };
+
+    // Stage 2: signal enrichment. Skipped while the breaker is open so a
+    // failing database is not hammered through the degraded path.
+    let signals: RiskSignals | null = null;
+    let signalsFailure: string | null = null;
+    if (resolved) {
+      if (breaker.state() === "open") {
+        signalsFailure = "circuit breaker open: signals skipped";
+      } else {
+        try {
+          const outcome = await withAsyncLatencyBudget(
+            () => gatherSignals(resolved.enforced, request),
+            {
+              budgetMs: failsafe.latencyBudgetMs,
+              onTimeout: () => null,
+              tracker: latency,
+              timeoutMode: "rules_only",
+            },
+          );
+          if (outcome.timedOut) {
+            timedOut = true;
+            signalsFailure = "signal gathering exceeded the latency budget";
+          } else {
+            signals = outcome.value;
+          }
+        } catch (error) {
+          signalsFailure = error instanceof Error ? error.message : "signal gathering failed";
+        }
+      }
+    } else {
+      signalsFailure = loadFailure ?? "rules unavailable";
+    }
+
+    const degradation = chooseDegradationMode(
+      {
+        amountDzd,
+        modelHealthy: signals !== null,
+        rulesHealthy: resolved !== null,
+        breakerOpen: breaker.state() === "open",
+      },
+      {
+        rulesOnlyAmountCapDzd: failsafe.rulesOnlyAmountCapDzd,
+        failClosedAmountDzd: failsafe.failClosedAmountDzd,
+      },
+    );
+    const mode: ScoringMode = resolved && signals ? "full" : degradation.mode;
+    const degraded = mode !== "full";
+    const degradationReason = signalsFailure
+      ? `${degradation.reason}; ${signalsFailure}`
+      : degradation.reason;
+
+    let decision: RiskDecisionValue;
+    let score = 0;
+    let ruleHits: RiskRuleHitInternal[] = [];
+    let reason: string | null = null;
+    let shadowHits: RiskRuleHitInternal[] = [];
+
+    if (mode === "fail_closed") {
+      decision = amountDzd > failsafe.failClosedAmountDzd ? "block" : "hold";
+      reason = `risk_failsafe_fail_closed: ${degradationReason}`;
+    } else {
+      const evaluation = evaluateRules({
+        rules: resolved?.enforced ?? [],
+        request,
+        signals: signals ?? EMPTY_SIGNALS,
+        now: at,
+      });
+      decision = evaluation.decision;
+      score = evaluation.score;
+      ruleHits = evaluation.ruleHits;
+      reason = evaluation.reason;
+      if (resolved && resolved.shadow.length > 0) {
+        shadowHits = evaluateRules({
+          rules: resolved.shadow,
+          request,
+          signals: signals ?? EMPTY_SIGNALS,
+          now: at,
+        }).ruleHits;
+      }
+      // Never silently allow when nothing can enforce: an empty or fully
+      // disabled/shadowed rule set becomes a manual review.
+      const guard = guardRuleSet({
+        configured: effectiveRows?.length ?? 0,
+        enforced: resolved?.enforced.length ?? 0,
+      });
+      if (!guard.safe) {
+        decision = guard.decision;
+        reason = guard.reason;
+      }
+      if (mode === "rules_only") {
+        reason = `${reason ?? "allow"}: degraded (${degradationReason})`;
+      }
+    }
+
+    const latencyMs = Math.max(0, Date.now() - startedAt);
+    const p99Ms = latency.count() > 0 ? latency.p99() : null;
+
+    if (degraded) {
+      try {
+        await database.insert(riskFailsafeEvents).values({
+          actorUserId: input.actorUserId ?? null,
+          action: input.action.trim(),
+          currency: request.currency,
+          amountMinor: input.amountMinor,
+          mode,
+          reason: degradationReason,
+          decision,
+          breakerState: breaker.state(),
+          latencyMs,
+          p99Ms: p99Ms !== null && Number.isFinite(p99Ms) ? p99Ms : null,
+          timedOut,
+        });
+      } catch {
+        // Best effort: the safe decision is still returned.
+      }
+    }
+
+    const shouldPersist = decision !== "allow" || degraded || input.meta?.["persistEvent"] === true;
+    let eventId: string | null = null;
+    if (shouldPersist) {
+      const winner = ruleHits[0];
+      const writeEvent = async (): Promise<void> => {
         const [row] = await database
           .insert(riskEvents)
           .values({
@@ -454,20 +798,40 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
               metaString(input.meta ?? {}, "paymentRef"),
             userId: input.actorUserId ?? null,
             ruleId: winner?.ruleId && isUuid(winner.ruleId) ? winner.ruleId : null,
-            decision: evaluation.decision,
-            score: evaluation.score,
-            ruleHits: evaluation.ruleHits.map((hit) => ({
+            decision,
+            score,
+            ruleHits: ruleHits.map((hit) => ({
               ruleCode: hit.ruleCode,
               scoreContribution: hit.scoreContribution,
               decision: hit.decision,
             })),
-            reason: evaluation.reason,
+            reason,
             ipAddress: input.ipAddress ?? null,
             userAgent: input.userAgent ?? null,
             labRunId: metaString(input.meta ?? {}, "labRunId"),
             meta: {
               ...input.meta,
               kind: "evaluation",
+              ruleSetVersion: resolved?.version ?? null,
+              ruleLifecycle: resolved
+                ? {
+                    status: resolved.evaluation.status,
+                    enforced: resolved.enforced.length,
+                    shadowed: resolved.shadow.length,
+                    excluded: resolved.evaluation.excluded.length,
+                  }
+                : null,
+              shadowRuleHits: shadowHits.map((hit) => hit.ruleCode),
+              failsafe: degraded
+                ? {
+                    mode,
+                    reason: degradationReason,
+                    timedOut,
+                    latencyMs,
+                    p99Ms: p99Ms !== null && Number.isFinite(p99Ms) ? p99Ms : null,
+                    breakerState: breaker.state(),
+                  }
+                : null,
               request: {
                 action: request.action,
                 actorUserId: request.actorUserId ?? null,
@@ -477,32 +841,40 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
                 ipAddress: request.ipAddress ?? null,
               },
               signals: {
-                recentPaymentCount: signals.recentPayments.length,
-                recentRefundCount: signals.recentRefunds.length,
-                priorPaymentCountToCounterparty: signals.priorPaymentCountToCounterparty,
-                isKnownContact: signals.isKnownContact,
-                failedLoginCount: signals.failedLoginCount,
-                deviceIsNew: signals.deviceIsNew,
-                actorBanned: signals.actorBanned,
-                counterpartyBanned: signals.counterpartyBanned,
+                recentPaymentCount: (signals ?? EMPTY_SIGNALS).recentPayments.length,
+                recentRefundCount: (signals ?? EMPTY_SIGNALS).recentRefunds.length,
+                priorPaymentCountToCounterparty: (signals ?? EMPTY_SIGNALS)
+                  .priorPaymentCountToCounterparty,
+                isKnownContact: (signals ?? EMPTY_SIGNALS).isKnownContact,
+                failedLoginCount: (signals ?? EMPTY_SIGNALS).failedLoginCount,
+                deviceIsNew: (signals ?? EMPTY_SIGNALS).deviceIsNew,
+                actorBanned: (signals ?? EMPTY_SIGNALS).actorBanned,
+                counterpartyBanned: (signals ?? EMPTY_SIGNALS).counterpartyBanned,
               },
             },
           })
           .returning({ id: riskEvents.id });
-        eventId = row!.id;
-      }
-      return {
-        decision: evaluation.decision,
-        score: evaluation.score,
-        ruleHits: evaluation.ruleHits.map((hit) => ({
-          ruleCode: hit.ruleCode,
-          scoreContribution: hit.scoreContribution,
-          decision: hit.decision,
-        })),
-        reason: evaluation.reason,
-        eventId,
+        eventId = row?.id ?? null;
       };
-    });
+      // A degraded decision must still be returned when the database is the
+      // dependency that failed; logging is best effort in that case only.
+      if (degraded) await writeEvent().catch(() => undefined);
+      else await writeEvent();
+    }
+
+    return {
+      decision,
+      score,
+      ruleHits: ruleHits.map((hit) => ({
+        ruleCode: hit.ruleCode,
+        scoreContribution: hit.scoreContribution,
+        decision: hit.decision,
+      })),
+      reason,
+      eventId,
+      degraded,
+      mode,
+    };
   }
 
   const service = {
@@ -512,6 +884,8 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
       score: number;
       ruleHits: readonly { ruleCode: string; scoreContribution: number; decision?: string }[];
       reason?: string;
+      degraded?: boolean;
+      mode?: "full" | "rules_only" | "fail_closed";
     }> {
       const result = await evaluateInternal(input);
       return {
@@ -519,6 +893,8 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
         score: result.score,
         ruleHits: result.ruleHits,
         reason: result.reason ?? undefined,
+        degraded: result.degraded,
+        mode: result.mode,
       };
     },
 
@@ -580,6 +956,12 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
             action: input.action,
             scoreContribution: input.scoreContribution ?? 0,
             priority: input.priority ?? 100,
+            owner: input.owner?.trim() || "risk@trustpay.dz",
+            status: input.status ?? "enforced",
+            expiresAt: parseOptionalDate(input.expiresAt, "expiresAt"),
+            shadowUntil: parseOptionalDate(input.shadowUntil, "shadowUntil"),
+            testRef: input.testRef?.trim() ? input.testRef.trim() : null,
+            backtest: input.backtest ?? null,
             createdById: admin.userId,
           })
           .returning();
@@ -588,7 +970,12 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
           action: "risk.rule_created",
           entityType: "risk_rule",
           entityId: row!.id,
-          meta: { code: row!.code },
+          meta: {
+            code: row!.code,
+            status: row!.status,
+            version: row!.version,
+            owner: row!.owner,
+          },
         });
         return toRuleRecord(row!);
       });
@@ -600,7 +987,22 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
         throw new RiskError("RISK_INVALID_INPUT", "action is invalid");
       }
       return await persist(async () => {
-        const patch: Partial<typeof riskRules.$inferInsert> = { updatedAt: now() };
+        const [existing] = await database
+          .select()
+          .from(riskRules)
+          .where(eq(riskRules.id, input.ruleId))
+          .limit(1);
+        if (!existing) throw new RiskError("RISK_RULE_NOT_FOUND", "Risk rule was not found");
+        // A material edit is a new rule version and must shadow before it can
+        // enforce again; a toggle or a rename is not material.
+        const material =
+          input.condition !== undefined ||
+          input.action !== undefined ||
+          (input.priority !== undefined && input.priority !== existing.priority) ||
+          (input.scoreContribution !== undefined &&
+            input.scoreContribution !== existing.scoreContribution);
+        const at = now();
+        const patch: Partial<typeof riskRules.$inferInsert> = { updatedAt: at };
         if (input.name !== undefined) patch.name = input.name.trim();
         if (input.description !== undefined)
           patch.description = input.description?.trim() ? input.description.trim() : null;
@@ -611,6 +1013,22 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
           patch.scoreContribution = input.scoreContribution;
         if (input.enabled !== undefined) patch.enabled = input.enabled;
         if (input.priority !== undefined) patch.priority = input.priority;
+        if (input.owner !== undefined) patch.owner = input.owner.trim() || existing.owner;
+        if (input.status !== undefined) patch.status = input.status;
+        if (input.expiresAt !== undefined)
+          patch.expiresAt = parseOptionalDate(input.expiresAt, "expiresAt");
+        if (input.shadowUntil !== undefined)
+          patch.shadowUntil = parseOptionalDate(input.shadowUntil, "shadowUntil");
+        if (input.testRef !== undefined)
+          patch.testRef = input.testRef?.trim() ? input.testRef.trim() : null;
+        if (input.backtest !== undefined) patch.backtest = input.backtest;
+        if (material) {
+          patch.version = existing.version + 1;
+          if (input.status === undefined) patch.status = "shadow";
+          if (input.shadowUntil === undefined) {
+            patch.shadowUntil = new Date(at.getTime() + 24 * 60 * 60_000);
+          }
+        }
         const [row] = await database
           .update(riskRules)
           .set(patch)
@@ -619,12 +1037,129 @@ export function createRiskService(deps: RiskServiceDependencies = {}) {
         if (!row) throw new RiskError("RISK_RULE_NOT_FOUND", "Risk rule was not found");
         await auditRecord({
           actorUserId: admin.userId,
-          action: "risk.rule_updated",
+          action: material ? "risk.rule_versioned" : "risk.rule_updated",
           entityType: "risk_rule",
           entityId: row.id,
-          meta: { code: row.code, enabled: row.enabled },
+          meta: {
+            code: row.code,
+            enabled: row.enabled,
+            version: row.version,
+            status: row.status,
+            shadowUntil: row.shadowUntil?.toISOString() ?? null,
+          },
         });
         return toRuleRecord(row);
+      });
+    },
+
+    /**
+     * Per-rule kill switch. Kills immediately (enabled=false is the effective
+     * flag the engine reads) and records who/why; restore clears the record.
+     * Both directions append an audit entry.
+     */
+    async setRuleKillSwitch(
+      actor: RiskActor,
+      input: { ruleId: string; killed: boolean; reason?: string },
+    ): Promise<RiskRuleRecord> {
+      const admin = requireAdmin(actor);
+      return await persist(async () => {
+        const at = now();
+        const reason = input.reason?.trim() ? input.reason.trim() : null;
+        const [row] = await database
+          .update(riskRules)
+          .set(
+            input.killed
+              ? {
+                  enabled: false,
+                  killedAt: at,
+                  killedBy: admin.userId,
+                  killReason: reason ?? "manual kill switch",
+                  updatedAt: at,
+                }
+              : {
+                  enabled: true,
+                  killedAt: null,
+                  killedBy: null,
+                  killReason: null,
+                  updatedAt: at,
+                },
+          )
+          .where(eq(riskRules.id, input.ruleId))
+          .returning();
+        if (!row) throw new RiskError("RISK_RULE_NOT_FOUND", "Risk rule was not found");
+        await auditRecord({
+          actorUserId: admin.userId,
+          action: input.killed ? "risk.rule_killed" : "risk.rule_restored",
+          entityType: "risk_rule",
+          entityId: row.id,
+          meta: { code: row.code, reason, version: row.version },
+        });
+        return toRuleRecord(row);
+      });
+    },
+
+    /**
+     * Promote a shadow rule to enforced. Evidence gates (test reference,
+     * backtest, elapsed shadow window) are enforced here, so a rule can never
+     * jump from shadow to enforce without them.
+     */
+    async promoteRule(
+      actor: RiskActor,
+      input: {
+        ruleId: string;
+        testRef?: string;
+        backtest?: Record<string, unknown>;
+      },
+    ): Promise<RiskRuleRecord> {
+      const admin = requireAdmin(actor);
+      return await persist(async () => {
+        const [row] = await database
+          .select()
+          .from(riskRules)
+          .where(eq(riskRules.id, input.ruleId))
+          .limit(1);
+        if (!row) throw new RiskError("RISK_RULE_NOT_FOUND", "Risk rule was not found");
+        const testRef = input.testRef?.trim() ? input.testRef.trim() : row.testRef;
+        const backtest = input.backtest ?? (row.backtest as Record<string, unknown> | null);
+        const evaluation = evaluateRuleSet(
+          [
+            ruleMember({
+              ...row,
+              status: "enforced",
+              enabled: true,
+              testRef,
+              backtest,
+            }),
+          ],
+          now(),
+          { requireTest: true, requireBacktest: true },
+        );
+        const promoted = evaluation.enforced.length > 0;
+        if (!promoted) {
+          const reasons = evaluation.reasons[row.code] ?? ["promotion requirements are not met"];
+          throw new RiskError("RISK_CONFLICT", `Rule cannot be promoted: ${reasons.join("; ")}`);
+        }
+        const at = now();
+        const [updated] = await database
+          .update(riskRules)
+          .set({
+            status: "enforced",
+            shadowUntil: null,
+            testRef: testRef ?? null,
+            backtest: backtest ?? null,
+            enabled: true,
+            updatedAt: at,
+          })
+          .where(eq(riskRules.id, row.id))
+          .returning();
+        await auditRecord({
+          actorUserId: admin.userId,
+          action: "risk.rule_promoted",
+          entityType: "risk_rule",
+          entityId: row.id,
+          meta: { code: row.code, version: row.version, testRef },
+        });
+        return toRuleRecord(updated!);
       });
     },
 

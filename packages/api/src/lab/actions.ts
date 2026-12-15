@@ -39,6 +39,32 @@ function iso(date: Date | null): string | null {
   return date ? date.toISOString() : null;
 }
 
+interface LabRunLike {
+  id: string;
+  scenario: string;
+  status: string;
+  targetUserId: string | null;
+  outcome: Record<string, string | number | boolean | null> | null;
+  defenseSummary: Record<string, string | number | boolean | null> | null;
+  startedAt: Date | null;
+  completedAt: Date | null;
+  createdAt: Date;
+}
+
+function runDto(run: LabRunLike) {
+  return {
+    id: run.id,
+    scenario: run.scenario,
+    status: run.status,
+    targetUserId: run.targetUserId,
+    outcome: run.outcome,
+    defenseSummary: run.defenseSummary,
+    startedAt: iso(run.startedAt),
+    completedAt: iso(run.completedAt),
+    createdAt: run.createdAt.toISOString(),
+  };
+}
+
 type Call<TContext, TInput> = { context: TContext; input: TInput };
 
 export function createLabActions<TContext extends LabTransportContext>() {
@@ -87,17 +113,15 @@ export function createLabActions<TContext extends LabTransportContext>() {
           ...(input.defenseEnabled !== undefined ? { defenseEnabled: input.defenseEnabled } : {}),
           ...(input.config ? { config: input.config } : {}),
         });
-        return {
-          id: run.id,
-          scenario: run.scenario,
-          status: run.status,
-          targetUserId: run.targetUserId,
-          outcome: run.outcome,
-          defenseSummary: run.defenseSummary,
-          startedAt: iso(run.startedAt),
-          completedAt: iso(run.completedAt),
-          createdAt: run.createdAt.toISOString(),
-        };
+        return runDto(run);
+      }),
+
+    runQrAdversarial: async ({ context, input }: Call<TContext, { defenseEnabled?: boolean }>) =>
+      await invokeLab(async () => {
+        const actor = requireLabActor(context);
+        const service = createLabServiceForRequest();
+        const run = await service.runQrAdversarial(actor, input);
+        return runDto(run);
       }),
 
     listRuns: async ({

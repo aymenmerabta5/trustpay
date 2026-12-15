@@ -86,6 +86,13 @@ export interface LabelQualitySummary {
 
 export const DEFAULT_MIN_CONFIRMATIONS = 25;
 export const DEFAULT_MAX_MODEL_AGE_DAYS = 30;
+/**
+ * Default days a decided label waits before it may be trained on. The window
+ * covers late chargebacks/disputes that would otherwise turn a fresh positive
+ * into a premature negative; callers can shorten it for a fast retraining loop
+ * but should justify it.
+ */
+export const DEFAULT_LABEL_MATURITY_DAYS = 7;
 
 export const MS_PER_DAY = 86_400_000;
 

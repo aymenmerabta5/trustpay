@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAppForm, useStore } from "@/components/ui/form";
 import { useTranslations } from "next-intl";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
-import { escalateDispute, resolveDispute } from "./mutations";
+import { escalateDispute, exportDisputeAudit, resolveDispute } from "./mutations";
 import {
   DISPUTE_RESOLUTION_CODES,
   isDisputeOpen,
@@ -36,6 +36,7 @@ export function useAdminDisputes() {
   const t = useTranslations("disputes");
   const disputes = useDisputes();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [auditExport, setAuditExport] = useState<Record<string, unknown> | null>(null);
   const selected = useDispute(selectedId ?? "");
   const selectedEvents = useDisputeEvents(selectedId ?? "");
   const invalidateDisputes = useInvalidateDisputes(selectedId ?? undefined);
@@ -78,6 +79,15 @@ export function useAdminDisputes() {
       ? t("errors.generic")
       : null;
 
+  const auditMutation = useAuthOwnedMutation(
+    async (disputeId: string) => await exportDisputeAudit(disputeId),
+    {
+      onSuccess: (data, _disputeId, isCurrent) => {
+        if (isCurrent()) setAuditExport(data);
+      },
+    },
+  );
+
   const resolutionOptions = DISPUTE_RESOLUTION_CODES.map((code) => ({
     value: code,
     label: t(`admin.resolutions.${code}`),
@@ -111,6 +121,15 @@ export function useAdminDisputes() {
       resolutionNote: values.resolutionNote,
       setResolutionNote: (value: string) => form.setFieldValue("resolutionNote", value),
       resolutionOptions,
+    },
+    audit: {
+      data: auditExport,
+      pending: auditMutation.isPending,
+      error: auditMutation.error ? t("errors.generic") : null,
+      load: () => {
+        if (selectedId) void auditMutation.run(selectedId);
+      },
+      clear: () => setAuditExport(null),
     },
     flow: {
       pending: mutation.isPending,

@@ -8,6 +8,8 @@ import {
   riskRulesQueryKey,
   analystQueueQueryKey,
   fraudMetricsQueryKey,
+  fraudModelsQueryKey,
+  monitoringOverviewQueryKey,
 } from "./queries";
 import type { BlacklistEntry, ReviewDecision } from "./types";
 
@@ -367,5 +369,127 @@ export function useScorePaymentMutation() {
     error: mutation.error,
     reset: () => mutation.reset(),
     resetError: () => mutation.reset(),
+  };
+}
+
+// --- Monitoring, champion/challenger, provenance ---
+
+/**
+ * Admin actions for the monitoring dashboard: run the drift job, acknowledge
+ * an alert, move the model registry pointer and verify the audit chains.
+ */
+export function useMonitoringActions() {
+  const queryClient = useQueryClient();
+  const invalidate = async (): Promise<void> => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: monitoringOverviewQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: fraudModelsQueryKey() }),
+    ]);
+  };
+  const runDrift = useMutation({
+    retry: false,
+    mutationFn: () => orpcClient.payments.risk.runDriftSnapshot({}),
+    onSuccess: invalidate,
+  });
+  const acknowledge = useMutation({
+    retry: false,
+    mutationFn: (alertId: string) => orpcClient.payments.risk.acknowledgeDriftAlert({ alertId }),
+    onSuccess: invalidate,
+  });
+  const activate = useMutation({
+    retry: false,
+    mutationFn: (modelId: string) => orpcClient.payments.risk.activateFraudModel({ modelId }),
+    onSuccess: invalidate,
+  });
+  const startShadow = useMutation({
+    retry: false,
+    mutationFn: (modelId: string) => orpcClient.payments.risk.startModelShadow({ modelId }),
+    onSuccess: invalidate,
+  });
+  const rollback = useMutation({
+    retry: false,
+    mutationFn: () => orpcClient.payments.risk.rollbackFraudModel({}),
+    onSuccess: invalidate,
+  });
+  const verify = useMutation({
+    retry: false,
+    mutationFn: () => orpcClient.payments.risk.verifyRiskAuditChains({}),
+  });
+
+  return {
+    async runDrift(): Promise<boolean> {
+      runDrift.reset();
+      try {
+        await runDrift.mutateAsync();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async acknowledgeAlert(alertId: string): Promise<boolean> {
+      acknowledge.reset();
+      try {
+        await acknowledge.mutateAsync(alertId);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async activateModel(modelId: string): Promise<boolean> {
+      activate.reset();
+      try {
+        await activate.mutateAsync(modelId);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async startShadow(modelId: string): Promise<boolean> {
+      startShadow.reset();
+      try {
+        await startShadow.mutateAsync(modelId);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async rollback(): Promise<boolean> {
+      rollback.reset();
+      try {
+        await rollback.mutateAsync();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async verifyChains() {
+      verify.reset();
+      try {
+        return await verify.mutateAsync();
+      } catch {
+        return null;
+      }
+    },
+    pending:
+      runDrift.isPending ||
+      acknowledge.isPending ||
+      activate.isPending ||
+      startShadow.isPending ||
+      rollback.isPending ||
+      verify.isPending,
+    verification: verify.data ?? null,
+    error:
+      runDrift.error ??
+      acknowledge.error ??
+      activate.error ??
+      startShadow.error ??
+      rollback.error ??
+      verify.error ??
+      null,
+    resetError: () => {
+      for (const mutation of [runDrift, acknowledge, activate, startShadow, rollback, verify]) {
+        mutation.reset();
+      }
+    },
   };
 }

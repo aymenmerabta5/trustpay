@@ -12,6 +12,9 @@ import {
 } from "@repo/database";
 import { createLedgerService, isLedgerError, type AuditPort, type RiskPort } from "../ledger/index";
 import { createRiskPortForRequest } from "../application/composition/ledger";
+import { auditSensitiveRead } from "../risk/privacy/audit-read";
+import { resolvePrivacyPepper } from "../risk/privacy/pepper";
+import { redactForRole } from "../risk/privacy/retention";
 import { createDrizzleDisputeDirectory, createDisputeNotifier } from "./adapters";
 import type {
   DisputeActor,
@@ -117,6 +120,25 @@ function parseCursor(cursor: string): Date | null {
   const date = new Date(cursor);
   return Number.isNaN(date.getTime()) ? null : date;
 }
+
+/**
+ * Fields of a dispute that may appear in the audit projection. Identifiers are
+ * masked for auditors and hashed for administrators; analyst-style notes are
+ * dropped for auditors by `redactForRole`.
+ */
+const DISPUTE_AUDIT_FIELDS = [
+  "id",
+  "status",
+  "reasonCode",
+  "amountMinor",
+  "currency",
+  "resolution",
+  "resolutionNote",
+  "openedByUserId",
+  "againstUserId",
+  "merchantId",
+  "createdAt",
+] as const;
 
 export function createDisputesService(deps: DisputesServiceDependencies = {}) {
   const database = deps.database ?? defaultDb;
@@ -1005,10 +1027,63 @@ export function createDisputesService(deps: DisputesServiceDependencies = {}) {
     });
   }
 
+  // ---- Audit projection (auditor / administrator, read-only) ---------------
+
+  /**
+   * Redacted, audited view of one dispute for auditors and administrators.
+   * Identifiers are never returned raw (masked for auditors, hashed for
+   * administrators) and every read appends a `privacy.sensitive_read` entry.
+   */
+  async function getDisputeAuditProjection(
+    actor: DisputeActor,
+    disputeId: string,
+  ): Promise<Record<string, unknown>> {
+    return await persist(async () => {
+      const role = actor.role ?? null;
+      if (!isAdminActor(actor) && role !== "auditor") {
+        throw new DisputeError(
+          "DISPUTE_FORBIDDEN",
+          "Only auditors and administrators can export the audit view",
+        );
+      }
+      const row = await findDisputeById(disputeId);
+      if (!row) throw new DisputeError("DISPUTE_NOT_FOUND", "Dispute was not found");
+      const projected = redactForRole(
+        row as unknown as Record<string, unknown>,
+        isAdminActor(actor) ? "supervisor" : "auditor",
+        DISPUTE_AUDIT_FIELDS as unknown as readonly (keyof Record<string, unknown>)[],
+        resolvePrivacyPepper().pepper,
+      );
+      await auditSensitiveRead(
+        {
+          record: async (entry) => {
+            await audit.record({
+              actorUserId: entry.actorUserId,
+              action: entry.action,
+              entityType: entry.entityType,
+              entityId: entry.entityId ?? null,
+              meta: entry.meta,
+            });
+          },
+        },
+        {
+          actorUserId: actor.userId,
+          purpose: "dispute_audit_export",
+          entityType: "dispute",
+          entityId: disputeId,
+          role,
+          fields: DISPUTE_AUDIT_FIELDS,
+        },
+      );
+      return projected as Record<string, unknown>;
+    });
+  }
+
   return {
     openDispute,
     listDisputes,
     getDispute,
+    getDisputeAuditProjection,
     submitEvidence,
     addDisputeMessage,
     escalateDispute,

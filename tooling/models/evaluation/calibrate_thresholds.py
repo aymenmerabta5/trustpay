@@ -47,6 +47,8 @@ Run from the repo root:
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -66,6 +68,10 @@ REPORT_PATH = ROOT / "runs" / "calibration-report.json"
 
 FEATURE_GROUPS = {"core", "engineered", "scenario"}
 CAPACITY = 0.005
+# Assumed production prevalence (docs/trustpay/FRAUD-DETECTION.md). The
+# simulated dataset oversamples fraud (~0.95% on validation), so a calibrated
+# probability must be reweighted before it is read as a production risk.
+TARGET_PREVALENCE = 0.003
 PUBLISHED_THRESHOLDS = {"review": 0.163050, "block": 0.247937}
 ECE_BINS = 10
 PR_CURVE_POINTS = 61
@@ -97,6 +103,31 @@ COST = {
 def logit(p: np.ndarray, eps: float = 1e-6) -> np.ndarray:
     p = np.clip(np.asarray(p, dtype=float), eps, 1.0 - eps)
     return np.log(p / (1.0 - p))
+
+
+def prior_odds_weight(source_prevalence: float, target_prevalence: float) -> float:
+    """Odds ratio between two class prevalences (Saerens et al., 2002).
+
+    ``p_target = p_source / (p_source + w * (1 - p_source))`` with
+    ``w = (pi_source / (1 - pi_source)) / (pi_target / (1 - pi_target))``.
+    """
+    for name, value in (("source", source_prevalence), ("target", target_prevalence)):
+        if not (0.0 < float(value) < 1.0):
+            raise ValueError(f"{name} prevalence must be strictly between 0 and 1")
+    src = float(source_prevalence)
+    tgt = float(target_prevalence)
+    return (src / (1.0 - src)) / (tgt / (1.0 - tgt))
+
+
+def reweight_to_prevalence(
+    p: np.ndarray,
+    source_prevalence: float,
+    target_prevalence: float = TARGET_PREVALENCE,
+) -> np.ndarray:
+    """Shift probabilities from one prevalence to another (label shift)."""
+    p = np.clip(np.asarray(p, dtype=float), 0.0, 1.0)
+    w = prior_odds_weight(source_prevalence, target_prevalence)
+    return p / (p + w * (1.0 - p))
 
 
 def jsonable(obj):
@@ -313,7 +344,15 @@ def pr_curve_table(y: np.ndarray, s: np.ndarray, n_points: int = PR_CURVE_POINTS
 # --------------------------------------------------------------------------- #
 # calibration
 # --------------------------------------------------------------------------- #
-def fit_calibrators(s_val: np.ndarray, y_val: np.ndarray):
+def fit_calibrators(s_val: np.ndarray, y_val: np.ndarray, split: str = "val"):
+    """Fit Platt and isotonic on the validation split only.
+
+    The ``split`` argument exists so a caller can never silently fit on test:
+    anything other than the validation split is rejected before touching the
+    arrays.
+    """
+    if split != "val":
+        raise ValueError("calibrators may only be fit on the validation split")
     z = logit(s_val)[:, None]
     try:  # scikit-learn >= 1.10: alpha = 1 / C
         platt = LogisticRegression(alpha=1e-6, max_iter=1000).fit(z, y_val)
@@ -345,6 +384,95 @@ def fit_calibrators(s_val: np.ndarray, y_val: np.ndarray):
         },
     }
     return {"platt": apply_platt, "isotonic": apply_iso}, params
+
+
+# --------------------------------------------------------------------------- #
+# fit isolation (validation only, never test)
+# --------------------------------------------------------------------------- #
+def split_indices(df: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Row indices per split, in the canonical train/val/test order."""
+    return {s: np.flatnonzero((df["split"] == s).to_numpy()) for s in ("train", "val", "test")}
+
+
+def assert_disjoint_splits(idx: dict[str, np.ndarray]) -> None:
+    """A row may belong to exactly one split; overlap would leak test into fit."""
+    seen: set[int] = set()
+    for name in ("train", "val", "test"):
+        rows = {int(v) for v in idx[name]}
+        overlap = rows & seen
+        if overlap:
+            raise AssertionError(f"{name} split overlaps another split on {len(overlap)} rows")
+        seen |= rows
+
+
+def fit_arrays(
+    frame: pd.DataFrame, labels: np.ndarray, idx: dict[str, np.ndarray]
+) -> tuple[np.ndarray, np.ndarray]:
+    """The exact arrays the calibrator is allowed to see: validation rows only."""
+    assert_disjoint_splits(idx)
+    val = idx["val"]
+    return frame.iloc[val].to_numpy(), np.asarray(labels)[val]
+
+
+def fit_inputs_digest(features, labels: np.ndarray) -> str:
+    """Stable fingerprint of the fit inputs, stored in the report for audit."""
+    digest = hashlib.sha256()
+    frame = pd.DataFrame(features)
+    for column in frame.columns:
+        values = frame[column].to_numpy()
+        digest.update(str(column).encode("utf-8"))
+        if values.dtype.kind in "OUSb":
+            for value in values:
+                digest.update(str(value).encode("utf-8"))
+                digest.update(b"\x1f")
+        else:
+            digest.update(np.ascontiguousarray(values, dtype=np.float64).tobytes())
+        digest.update(b"\x1e")
+    digest.update(np.ascontiguousarray(labels, dtype=np.int8).tobytes())
+    return digest.hexdigest()
+
+
+def _self_test() -> None:
+    """Prove that test rows cannot enter the calibration fit.
+
+    Structural: the fit arrays are selected by the validation index only and
+    overlapping splits are rejected. Behavioural: corrupting every test row
+    leaves the fit arrays byte-identical.
+    """
+    frame = pd.DataFrame(
+        {
+            "split": ["train"] * 4 + ["val"] * 4 + ["test"] * 4,
+            "x": np.arange(12, dtype=float),
+        }
+    )
+    labels = np.array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1], dtype=np.int8)
+    idx = split_indices(frame)
+    assert_disjoint_splits(idx)
+    before_x, before_y = fit_arrays(frame[["x"]], labels, idx)
+    frame.loc[frame["split"] == "test", "x"] = -999.0
+    after_x, after_y = fit_arrays(frame[["x"]], labels, idx)
+    assert np.array_equal(before_x, after_x), "test rows changed the fit features"
+    assert np.array_equal(before_y, after_y), "test rows changed the fit labels"
+
+    overlapping = {
+        "train": idx["train"],
+        "val": np.concatenate([idx["val"], idx["test"][:1]]),
+        "test": idx["test"],
+    }
+    try:
+        fit_arrays(frame[["x"]], labels, overlapping)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("overlapping splits must be rejected before fitting")
+
+    try:
+        fit_calibrators(before_x[:, 0], before_y, split="test")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("fit_calibrators must reject a non-validation split")
+    print("self-test: calibration fit is validation-only (test rows cannot enter)")
 
 
 def _tied_pos_neg_pairs(values: np.ndarray, y: np.ndarray) -> float:
@@ -584,12 +712,13 @@ def bootstrap_test(y: np.ndarray, s: np.ndarray, thresholds: dict[str, float],
 # --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
-def main() -> None:
+def main(report_path: Path = REPORT_PATH, emit_serving: Path | None = None) -> None:
     started = time.time()
     df = load_frame()
     X_all, groups = build_features(df)
     y = df["is_fraud"].astype("int8")
-    idx = {s: np.flatnonzero((df["split"] == s).to_numpy()) for s in ("train", "val", "test")}
+    idx = split_indices(df)
+    assert_disjoint_splits(idx)
     X, cats = select(X_all, groups, FEATURE_GROUPS)
 
     model = CatBoostClassifier()
@@ -611,7 +740,9 @@ def main() -> None:
               "test": df.loc[df["split"] == "test", "amount_dzd"].to_numpy(dtype=float)}
 
     # 1. calibrators fit on validation only ---------------------------------
-    apply, cal_params = fit_calibrators(s_split["val"], y_split["val"])
+    fit_x, fit_y = fit_arrays(X, y, idx)
+    fit_digest = fit_inputs_digest(fit_x, fit_y)
+    apply, cal_params = fit_calibrators(s_split["val"], y_split["val"], split="val")
     cal = {
         "val": {name: apply[name](s_split["val"]) for name in ("platt", "isotonic")},
         "test": {name: apply[name](s_split["test"]) for name in ("platt", "isotonic")},
@@ -703,6 +834,82 @@ def main() -> None:
         if sweep["block_threshold"] is not None else None
     )
 
+    # 5b. prevalence reweighting + reconciliation with the published
+    # thresholds. The simulated split oversamples fraud, so every probability
+    # is shifted to the assumed production prevalence before it is read as a
+    # risk. Thresholds stay on the raw score grid (calibration is monotone).
+    source_prevalence = float(y_split["val"].mean())
+    p_val_prod = reweight_to_prevalence(p_val, source_prevalence)
+    p_test_prod = reweight_to_prevalence(p_test, source_prevalence)
+    costs_val_prod = action_costs(p_val_prod, amount["val"])
+    costs_test_prod = action_costs(p_test_prod, amount["test"])
+    sweep_prod = sweep_two_thresholds(
+        s_split["val"],
+        costs_val_prod["approve"],
+        costs_val_prod["review_tier"],
+        costs_val_prod["block_tier"],
+    )
+    sweep_prod["calibrated_probability_at_review_threshold"] = (
+        float(reweight_to_prevalence(
+            apply[recommended](np.array([sweep_prod["review_threshold"]])), source_prevalence)[0])
+        if sweep_prod["review_threshold"] is not None else None
+    )
+    sweep_prod["calibrated_probability_at_block_threshold"] = (
+        float(reweight_to_prevalence(
+            apply[recommended](np.array([sweep_prod["block_threshold"]])), source_prevalence)[0])
+        if sweep_prod["block_threshold"] is not None else None
+    )
+
+    capacity_review = capacity_info["val"]["threshold"]
+    cost_block = sweep_prod["block_threshold"]
+    reconciliation = {
+        "published": dict(PUBLISHED_THRESHOLDS),
+        "capacity_0.005_review": capacity_review,
+        "expected_cost_block_at_prevalence": cost_block,
+        "expected_cost_review_at_prevalence": sweep_prod["review_threshold"],
+        "kept_for_serving": dict(PUBLISHED_THRESHOLDS),
+        "why": [
+            "Review: the capacity-0.005 threshold is a staffing ceiling (0.5% of payments "
+            "at 10 analyst minutes per case), not a recall target. On validation it only "
+            "keeps the top 0.5% of scores and would miss roughly half of the fraud the "
+            "published F2 threshold catches; a missed fraud costs the full amount and is "
+            "hard to reverse, so the recall-leaning published review threshold is kept and "
+            "the capacity threshold is reported for queue planning.",
+            "Review (expected cost): the prevalence-reweighted sweep pushes review far "
+            "below the published value because at 0.30% prevalence almost every payment is "
+            "legitimate and a cheap challenge looks worthwhile. That is a cost/UX trade-off, "
+            "not a calibrated risk statement, so it is reported rather than served.",
+            "Block: the expected-cost sweep is a point estimate with a wide cost "
+            "uncertainty (friction, churn and residual fraud are assumptions) and it "
+            "ignores the per-band multipliers and block-confidence floors that the served "
+            "policy applies. Its block threshold is reported for comparison; the served "
+            "block threshold keeps the 95% validation-precision rule until the cost "
+            "matrix is measured on production outcomes.",
+            "Calibration is monotone, so keeping raw-score thresholds leaves every "
+            "fixed-threshold decision unchanged; the calibrator only changes the "
+            "probability used for expected loss and reporting.",
+        ],
+    }
+    prevalence_adjustment = {
+        "source_prevalence_validation": source_prevalence,
+        "target_prevalence": TARGET_PREVALENCE,
+        "odds_weight": prior_odds_weight(source_prevalence, TARGET_PREVALENCE),
+        "formula": "p_target = p_source / (p_source + w * (1 - p_source))",
+        "reference": "Saerens, Latinne & Decaestecker (2002), Neural Computation 14(1)",
+        "mean_probability_val": {
+            "calibrated": float(np.mean(p_val)),
+            "reweighted": float(np.mean(p_val_prod)),
+        },
+        "mean_probability_test": {
+            "calibrated": float(np.mean(p_test)),
+            "reweighted": float(np.mean(p_test_prod)),
+        },
+        "validation_sweep_reweighted": sweep_prod,
+        "test_realized_cost_at_reweighted_optimum": evaluate_cost_policy(
+            s_split["test"], p_test_prod, amount["test"], y_split["test"],
+            sweep_prod["review_threshold"], sweep_prod["block_threshold"]),
+    }
+
     cost_analysis = {
         "cost_matrix_dzd": COST,
         "probability_source": f"{recommended} calibrated probability",
@@ -747,6 +954,12 @@ def main() -> None:
             "bootstrap_seed": BOOTSTRAP_SEED,
             "bootstrap_resamples": BOOTSTRAP_RESAMPLES,
             "elapsed_seconds": None,
+            "calibration_fit": {
+                "split": "val",
+                "rows": int(len(idx["val"])),
+                "inputs_sha256": fit_digest,
+                "test_rows_used_in_fit": False,
+            },
             "assumptions": [
                 "Calibration, operating-point thresholds and cost thresholds are fit on validation only; test is scored, never tuned.",
                 "Platt scaling is logistic regression on logit(score); isotonic is sklearn IsotonicRegression with out-of-bounds clipping.",
@@ -797,13 +1010,71 @@ def main() -> None:
         "pr_curve_test": pr_curve,
         "capacity_simulation_test": capacity_sim,
         "cost_analysis": cost_analysis,
+        "prevalence_adjustment": prevalence_adjustment,
+        "threshold_reconciliation": reconciliation,
         "bootstrap_test": bootstrap,
     }
     report["meta"]["elapsed_seconds"] = round(time.time() - started, 1)
 
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(json.dumps(jsonable(report), indent=2, allow_nan=False),
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(jsonable(report), indent=2, allow_nan=False),
                            encoding="utf-8")
+
+    if emit_serving is not None:
+        serving = {
+            "metadata": {
+                "name": "trustpay-fraud-calibration",
+                "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "model": rel_path(MODEL_PATH),
+                "modelSha256": hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest(),
+                "sourceReport": rel_path(report_path),
+                "fitSplit": "val",
+                "fitRows": int(len(idx["val"])),
+                "fitInputsSha256": fit_digest,
+                "testRowsUsedInFit": False,
+                "selectionCriterion": "validation log loss (tie-break Brier)",
+                "selected": recommended,
+                "note": (
+                    "Calibrators are fit on the validation split only. Thresholds stay on "
+                    "the raw model score because every calibrator is monotone."
+                ),
+            },
+            "calibrators": {
+                "platt": cal_params["platt"],
+                "isotonic": cal_params["isotonic"],
+            },
+            "validationMetrics": report["calibration"]["validation_comparison"],
+            "prevalence": {
+                "source": source_prevalence,
+                "target": TARGET_PREVALENCE,
+                "oddsWeight": prior_odds_weight(source_prevalence, TARGET_PREVALENCE),
+                "formula": "p_target = p_source / (p_source + w * (1 - p_source))",
+            },
+            "thresholds": {
+                "review": PUBLISHED_THRESHOLDS["review"],
+                "block": PUBLISHED_THRESHOLDS["block"],
+                "capacityReview": capacity_review,
+                "expectedCostReview": sweep_prod["review_threshold"],
+                "expectedCostBlock": cost_block,
+            },
+            "reconciliation": {
+                "published": reconciliation["published"],
+                "capacityReview": reconciliation["capacity_0.005_review"],
+                "expectedCostBlockAtPrevalence": reconciliation[
+                    "expected_cost_block_at_prevalence"
+                ],
+                "expectedCostReviewAtPrevalence": reconciliation[
+                    "expected_cost_review_at_prevalence"
+                ],
+                "keptForServing": reconciliation["kept_for_serving"],
+                "why": reconciliation["why"],
+            },
+        }
+        emit_serving.parent.mkdir(parents=True, exist_ok=True)
+        emit_serving.write_text(
+            json.dumps(jsonable(serving), indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+        print(f"- serving calibration artifact: `{rel_path(emit_serving)}`")
 
     # 8. markdown summary --------------------------------------------------
     m = metrics
@@ -863,8 +1134,19 @@ def main() -> None:
           f"recall@review {bootstrap['operating_points']['published_review']['recall']['point']:.4f} "
           f"[{bootstrap['operating_points']['published_review']['recall']['ci_low']:.4f}, "
           f"{bootstrap['operating_points']['published_review']['recall']['ci_high']:.4f}]")
-    print(f"- report: `{rel_path(REPORT_PATH)}` ({time.time() - started:.0f}s)")
+    print(f"- report: `{rel_path(report_path)}` ({time.time() - started:.0f}s)")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", type=Path, default=REPORT_PATH,
+                        help="where to write the full calibration report JSON")
+    parser.add_argument("--emit-serving", type=Path, default=None,
+                        help="optional path for the compact serving calibration artifact")
+    parser.add_argument("--self-test", action="store_true",
+                        help="run the validation-only fit isolation checks and exit")
+    args = parser.parse_args()
+    if args.self_test:
+        _self_test()
+    else:
+        main(report_path=args.report, emit_serving=args.emit_serving)

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import {
+  combineCheckoutGate,
   computeCheckoutFee,
   encodeLinkSlug,
   parseCheckoutToken,
@@ -50,6 +51,18 @@ describe("checkout pure policy", () => {
     expect(parseCheckoutToken("not a token!!")).toBeNull();
     expect(parseCheckoutToken("../../etc/passwd")).toBeNull();
     expect(parseCheckoutToken("")).toBeNull();
+  });
+
+  it("combines the rules gate with the fraud detector, never lowering severity", () => {
+    expect(combineCheckoutGate({ risk: "allow", fraudAction: "approve" })).toBe("allow");
+    expect(combineCheckoutGate({ risk: "allow", fraudAction: "challenge" })).toBe("challenge");
+    expect(combineCheckoutGate({ risk: "allow", fraudAction: "hold" })).toBe("hold");
+    expect(combineCheckoutGate({ risk: "allow", fraudAction: "block" })).toBe("block");
+    // A detector review still buys step-up.
+    expect(combineCheckoutGate({ risk: "allow", fraudDecision: "review" })).toBe("challenge");
+    // A rules block is never lowered by a detector approval.
+    expect(combineCheckoutGate({ risk: "block", fraudAction: "approve" })).toBe("block");
+    expect(combineCheckoutGate({ risk: "challenge", fraudAction: "hold" })).toBe("hold");
   });
 });
 

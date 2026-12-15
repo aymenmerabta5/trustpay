@@ -6,6 +6,8 @@ import {
   resetLabOutputSchema,
   runScenarioInputSchema,
   runScenarioOutputSchema,
+  runQrAdversarialInputSchema,
+  runQrAdversarialOutputSchema,
   listRunsInputSchema,
   listRunsOutputSchema,
   getRunInputSchema,
@@ -44,6 +46,11 @@ export const labContract = {
     .errors(labContractErrors)
     .input(runScenarioInputSchema)
     .output(runScenarioOutputSchema),
+  runQrAdversarial: oc
+    .route({ method: "POST", path: "/lab/qr-adversarial" })
+    .errors(labContractErrors)
+    .input(runQrAdversarialInputSchema)
+    .output(runQrAdversarialOutputSchema),
   listRuns: oc
     .route({ method: "GET", path: "/lab/runs" })
     .errors(labContractErrors)

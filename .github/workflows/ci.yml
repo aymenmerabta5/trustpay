@@ -8,6 +8,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    services:
+      # Every DB-gated integration test self-skips without a database. This
+      # service makes them execute instead of silently passing.
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: trustpay
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d trustpay"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -31,6 +47,33 @@ jobs:
         run: bun run lint:all
       - name: Run generated project tests
         run: bun run test
+      - name: Prepare CI database environment
+        # Migrations and DB integration tests read the real Postgres service.
+        # The file is gitignored and only lives for this job.
+        run: |
+          cat > .env.local <<'EOF'
+          DATABASE_URL=postgresql://postgres:postgres@localhost:5432/trustpay
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=postgres
+          POSTGRES_HOST=localhost
+          POSTGRES_PORT=5432
+          POSTGRES_DB=trustpay
+          BETTER_AUTH_SECRET=ci-database-secret-0123456789abcdefghijklmn
+          BETTER_AUTH_URL=http://localhost:3000
+          NOTIFICATION_TOKEN_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          HARNESS_INTERNAL_AUTH_SECRET=ci-harness-secret-0123456789abcdefghij
+          EOF
+      - name: Migrate and seed the CI database
+        run: |
+          bun run db:migrate
+          bun run seed:trustpay
+      - name: Run database integration tests against Postgres
+        # No test-env preload here on purpose: it installs inert database
+        # settings, which is exactly what made these tests self-skip before.
+        run: |
+          bun --conditions=react-server test \
+            packages/services/tests/case-store.test.ts \
+            packages/services/tests/label-store.test.ts
       - name: Build generated project
         run: bun run build
         env:

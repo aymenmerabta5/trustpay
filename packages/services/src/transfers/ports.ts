@@ -63,3 +63,16 @@ export interface TransferNotificationInput {
 export interface TransferNotifierPort {
   publishToUser(input: TransferNotificationInput): Promise<void>;
 }
+
+/**
+ * Customer-protection gate (daily limit, frozen account) enforced while a
+ * payment is being posted. It throws an error carrying a string `code`
+ * (`SAFETY_DAILY_LIMIT_EXCEEDED`, `SAFETY_ACCOUNT_FROZEN`, ...) when the
+ * payment must not be posted.
+ */
+export interface TransferSafetyPort {
+  assertPaymentAllowed(
+    actor: { userId: string; role?: string | null },
+    input: { amountMinor: number; currency: string },
+  ): Promise<unknown>;
+}

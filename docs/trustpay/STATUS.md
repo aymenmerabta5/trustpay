@@ -115,3 +115,42 @@ placeholders need dummy values for local server runs.
 Demo: bun run seed:trustpay; logins
 admin/alice/bob/merchant/attacker@trustpay.test / TrustPay123!;
 attack lab at /admin/lab.
+
+## Fraud-detection swarm integration (integrator, 2026-12-15)
+
+Final state of the C1 hardening branch after the fixer swarm:
+
+- **Migrations:** `risk-cases`, `risk-labels` and `risk-monitoring` are in the
+  generated schema barrel; `0006_superb_vulture.sql` was generated, applied to
+  the local dev database, and `bun run db:generate` now reports no changes.
+  `turbo.json` gained the missing `db:generate` / `db:migrate` / `db:push`
+  tasks so the documented root commands work.
+- **Wiring:** the safety namespace is live at `payments.profiles.safety`;
+  risk monitoring, admin case/label reads, and the drift/retention jobs are
+  registered. Job schedules are seeded daily (drift 03:15 UTC, retention
+  04:30 UTC).
+- **Gates:** `typecheck`, `lint:all`, `format:check`, `test` (719 tests, 0
+  failures) and `build` all pass. `ghostinit check` remains unavailable here
+  (the pinned CLI does not resolve), so it was not run.
+- **Evaluation (fixer round 2):** the no-scenario ablation now drops every
+  column that descends from a scenario mutation (shared
+  `scenario_provenance.py`): walk-forward PR-AUC falls from 0.92282 to
+  0.01057 (CI 0.00949-0.01301), i.e. the simulated dataset has essentially no
+  scenario-free fraud signal. The new-customer segment (18 fraud rows) is
+  explicitly unproven; payer-history terciles are powered. The walk-forward,
+  5-seed fixed-split and multi-window reports were regenerated, and
+  `smoke_gate.py` is the documented local Python gate (`walkforward --smoke`
+  twice + `calibrate --self-test`).
+- **Remaining gaps:** persisted case/label stores are migrated but not
+  materialised by the queue; secondary review, active learning and retraining
+  are library functions without a job; the checkout daily-limit check is
+  in-request, not serialized against concurrent payments; the mobile/web
+  safety screens can revoke merchant trust but cannot add a new merchant; the
+  embedded walk-forward copy in `docs/trustpay/fraud-evaluation.json` predates
+  the strict ablation (owned by the `c1_report.py` pipeline), and the Python
+  smoke gate is local, not wired into CI. The multi-window no-scenario
+  recovery is an upper bound because those features are computed from the
+  scenario-mutated stream.
+
+See `docs/trustpay/FRAUD-DETECTION.md` for the wired-vs-advisory map and
+`docs/trustpay/FRAUD-SWARM-REPORT.md` for the item-by-item history.

@@ -28,6 +28,7 @@ export type { CheckoutFeeQuote } from "./pure";
 export type {
   CheckoutActor,
   CheckoutInvoiceRecord,
+  CheckoutQrInput,
   CheckoutSessionRecord,
   CreateCheckoutSessionInput,
   CreatePaymentLinkInput,
@@ -36,7 +37,10 @@ export type {
   PayCheckoutResult,
   PayCheckoutSessionInput,
   PaymentLinkRecord,
+  QrVerificationRecord,
   UpdatePaymentLinkInput,
+  VerifyCheckoutQrInput,
+  VerifyCheckoutQrResult,
 } from "./contracts";
 export type {
   CheckoutDirectoryPort,

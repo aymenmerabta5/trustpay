@@ -3,7 +3,8 @@ import { identityClient, identityPasskeyClient } from "@/lib/auth-client";
 import { useRef } from "react";
 import { useQueryAuthSession } from "@/components/query-auth-boundary";
 import { useAuthOwnedEffect } from "@/hooks/use-auth-owned-effect";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { orpcClient } from "@/lib/orpc";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   authScopedQueryKey,
   currentQueryAuthScope,
@@ -111,4 +112,60 @@ export function useSettingsSessionsQuery({
   const scope =
     currentQueryAuthScope(queryClient) ?? (session.isPending ? (initialScope ?? null) : null);
   return useQuery(identitySessionsQueryOptions(scope, initialSessions, initialScope));
+}
+
+// ---------------------------------------------------------------------------
+// Safety capability (payments.profiles.safety)
+// ---------------------------------------------------------------------------
+
+export type SafetyOverview = Awaited<
+  ReturnType<typeof orpcClient.payments.profiles.safety.getOverview>
+>;
+export type TrustedMerchantItem = Awaited<
+  ReturnType<typeof orpcClient.payments.profiles.safety.listTrustedMerchants>
+>[number];
+export type CustomerFraudReportItem = Awaited<
+  ReturnType<typeof orpcClient.payments.profiles.safety.listMyFraudReports>
+>[number];
+
+const SAFETY_QUERY_ROOT = ["trustpay-safety"] as const;
+
+export function trustpaySafetyQueryKey(scope: QueryAuthScope | null, segment: string) {
+  return scope
+    ? authScopedQueryKey(scope, [...SAFETY_QUERY_ROOT, segment])
+    : ["auth", "anonymous", "trustpay-safety", segment];
+}
+
+function useScopedSafetyQuery<T>(segment: string, queryFn: () => Promise<T>) {
+  const queryClient = useQueryClient();
+  const scope = currentQueryAuthScope(queryClient);
+  return useQuery({
+    queryKey: trustpaySafetyQueryKey(scope, segment),
+    queryFn,
+    enabled: scope !== null,
+  });
+}
+
+export function useSafetyOverviewQuery() {
+  return useScopedSafetyQuery("overview", () =>
+    orpcClient.payments.profiles.safety.getOverview({}),
+  );
+}
+
+export function useTrustedMerchantsQuery() {
+  return useScopedSafetyQuery("trusted-merchants", () =>
+    orpcClient.payments.profiles.safety.listTrustedMerchants({}),
+  );
+}
+
+export function useMyFraudReportsQuery() {
+  return useScopedSafetyQuery("my-reports", () =>
+    orpcClient.payments.profiles.safety.listMyFraudReports({}),
+  );
+}
+
+export async function invalidateTrustpaySafety(queryClient: QueryClient): Promise<void> {
+  await queryClient.invalidateQueries({
+    predicate: (query) => query.queryKey.some((part) => part === SAFETY_QUERY_ROOT[0]),
+  });
 }

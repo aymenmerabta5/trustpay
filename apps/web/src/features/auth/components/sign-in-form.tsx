@@ -101,21 +101,6 @@ export function SignInForm({ state }: { state: SignInFormState }): React.JSX.Ele
             {t("signIn.createAccountLink")}
           </Link>
         </p>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <Link
-            href="/auth/magic-link"
-            className="rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            {t("signIn.magicLink")}
-          </Link>
-          <span aria-hidden className="h-3 w-px bg-border" />
-          <Link
-            href="/auth/verify-email"
-            className="rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            {t("signIn.verifyEmail")}
-          </Link>
-        </div>
       </footer>
     </div>
   );

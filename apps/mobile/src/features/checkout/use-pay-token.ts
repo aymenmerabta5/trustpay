@@ -6,7 +6,8 @@ import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { usePlatformI18n } from "@/lib/i18n";
 import { useCheckoutRisk } from "./use-checkout-risk";
 import { useCheckoutNav } from "./use-checkout-nav";
-import { createCheckoutSession, payCheckoutSession } from "./mutations";
+import { usePayQr } from "./use-pay-qr";
+import { createCheckoutSession, checkPaymentAllowed, payCheckoutSession } from "./mutations";
 import {
   CHECKOUT_ERROR_KEYS,
   isValidGuestEmail,
@@ -19,7 +20,7 @@ import {
 import { useCheckoutT } from "./use-checkout-translations";
 import { useInvalidateCheckout, useInvalidatePaymentLink, usePaymentLink } from "./queries";
 
-type PayAction = { kind: "pay"; stepUpCompleted?: boolean };
+type PayAction = { kind: "pay"; challengeId?: string };
 
 interface CreatedSession {
   id: string;
@@ -50,6 +51,7 @@ export function usePayToken(rawToken: string) {
   });
   const values = useStore(form.store, (state) => state.values);
   const emailValid = isValidGuestEmail(values.guestEmail);
+  const qr = usePayQr({ token, amountValue: values.amount, link: linkQuery.data ?? null });
 
   function resetAttempt(): void {
     sessionRef.current = null;
@@ -67,12 +69,15 @@ export function usePayToken(rawToken: string) {
       if (!sessionRef.current) {
         const amountMinor = link.amountMinor ?? parseAmountToMinor(values.amount, link.currency);
         if (amountMinor === null) return { kind: "invalid-amount" as const };
+        // Server-side daily-limit preflight; the safety service is authoritative.
+        await checkPaymentAllowed({ amountMinor, currency: link.currency });
         const session = await createCheckoutSession({
           paymentLinkId: token,
           amountMinor,
           currency: link.currency,
           idempotencyKey: createKeyRef.current,
           ...(guestEmail ? { guestEmail } : {}),
+          ...qr.fields(),
         });
         sessionRef.current = {
           id: session.id,
@@ -83,8 +88,9 @@ export function usePayToken(rawToken: string) {
       const paid = await payCheckoutSession({
         sessionId: sessionRef.current.id,
         idempotencyKey: payKeyRef.current,
-        ...(action.stepUpCompleted ? { stepUpCompleted: true } : {}),
+        ...(action.challengeId ? { challengeId: action.challengeId } : {}),
         ...(guestEmail ? { guestEmail } : {}),
+        ...qr.fields(),
       });
       return {
         kind: "paid" as const,
@@ -182,7 +188,8 @@ export function usePayToken(rawToken: string) {
         if (emailValid) void mutation.run({ kind: "pay" });
       },
       completeChallenge: () => {
-        void mutation.run({ kind: "pay", stepUpCompleted: true });
+        const challengeId = risk.challengeId;
+        if (challengeId) void mutation.run({ kind: "pay", challengeId });
       },
       cancelChallenge: () => {
         setChallengeOpen(false);
@@ -195,6 +202,7 @@ export function usePayToken(rawToken: string) {
       demoCode: risk.demoCode,
       challenge: risk.challenge,
     },
+    qr: qr.view,
     nav,
   };
 }

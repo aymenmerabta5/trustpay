@@ -44,6 +44,7 @@ describe("deriveTrustSignals: shape and defaults", () => {
       beneficiaryAgeDays: null,
       beneficiaryTxnCount: 0,
       beneficiaryFraudRate: null,
+      beneficiaryTrusted: 0,
       merchantTrustTier: "standard",
       merchantComplaintRate30d: null,
       merchantTrusted: 0,
@@ -576,5 +577,49 @@ describe("trustReasonCodes", () => {
       expect(reason.detail).not.toMatch(/\d/);
       expect(reason.detail).not.toMatch(/%|\bday|\bwindow|\brate|\bthreshold|\btier|percent/i);
     }
+  });
+});
+
+describe("trusted beneficiary list", () => {
+  it("marks a contact-listed counterparty as trusted and explains it", () => {
+    const signals = deriveTrustSignals(
+      input({ beneficiary: { id: "ben-1", firstSeenAt: daysAgo(30), txnCount: 4, trusted: true } }),
+    );
+    expect(signals.beneficiaryTrusted).toBe(1);
+    const trusted = trustReasonCodes(signals).find(
+      (reason) => reason.code === "RC_TRUSTED_BENEFICIARY",
+    );
+    expect(trusted?.source).toBe("signal");
+  });
+
+  it("defaults to untrusted when the contact flag is absent", () => {
+    const signals = deriveTrustSignals(
+      input({ beneficiary: { id: "ben-1", firstSeenAt: daysAgo(30), txnCount: 4 } }),
+    );
+    expect(signals.beneficiaryTrusted).toBe(0);
+    expect(codes(signals)).not.toContain("RC_TRUSTED_BENEFICIARY");
+  });
+});
+
+describe("measured merchant trust tier", () => {
+  it("derives the tier from complaints over transaction volume", async () => {
+    const { merchantTrustTier } = await import("../src/risk/fraud/trust-loader");
+    expect(merchantTrustTier({ status: "active", complaints: 0, transactions: 50 })).toBe(
+      "trusted",
+    );
+    expect(merchantTrustTier({ status: "active", complaints: 2, transactions: 40 })).toBe("watch");
+    expect(merchantTrustTier({ status: "active", complaints: 5, transactions: 40 })).toBe(
+      "high_risk",
+    );
+    // No volume but complaints is not "zero risk".
+    expect(merchantTrustTier({ status: "active", complaints: 1, transactions: 0 })).toBe(
+      "high_risk",
+    );
+    expect(merchantTrustTier({ status: "suspended", complaints: 0, transactions: 50 })).toBe(
+      "high_risk",
+    );
+    expect(merchantTrustTier({ status: "pending", complaints: 0, transactions: 50 })).toBe(
+      "standard",
+    );
   });
 });

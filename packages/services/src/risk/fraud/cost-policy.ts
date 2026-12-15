@@ -142,6 +142,93 @@ export const DEFAULT_FRAUD_COST_MATRIX: FraudCostMatrix = {
   blockResidualFraudRate: 0,
 };
 
+const COST_AMOUNT_FIELDS = [
+  "challengeFixedCostDzd",
+  "holdFixedCostDzd",
+  "reviewFixedCostDzd",
+  "falseBlockFixedCostDzd",
+  "holdMinAmountDzd",
+] as const;
+const COST_RATE_FIELDS = [
+  "challengeAbandonmentRate",
+  "holdAbandonmentRate",
+  "falseBlockChurnRate",
+  "marginRate",
+  "challengeResidualFraudRate",
+  "holdResidualFraudRate",
+  "reviewResidualFraudRate",
+  "blockResidualFraudRate",
+] as const;
+
+/**
+ * Merge a (possibly partial) cost matrix over the defaults and validate it.
+ *
+ * Configuration is untrusted input: every amount must be a finite,
+ * non-negative DZD value and every rate a finite probability in [0, 1].
+ * Omitting a field keeps the documented default, so an empty override is
+ * exactly `DEFAULT_FRAUD_COST_MATRIX`.
+ */
+export function validateFraudCostMatrix(
+  overrides: Partial<FraudCostMatrix> | null | undefined = {},
+): FraudCostMatrix {
+  if (overrides !== null && (typeof overrides !== "object" || Array.isArray(overrides))) {
+    throw new Error("Fraud cost matrix must be an object");
+  }
+  for (const key of Object.keys(overrides ?? {})) {
+    if (!Object.hasOwn(DEFAULT_FRAUD_COST_MATRIX, key)) {
+      throw new Error(`Unknown fraud cost matrix field: ${key}`);
+    }
+  }
+  const merged = { ...DEFAULT_FRAUD_COST_MATRIX, ...overrides };
+  for (const field of COST_AMOUNT_FIELDS) {
+    const value = merged[field];
+    if (!Number.isFinite(value) || value < 0) {
+      throw new Error(`Fraud cost matrix ${field} must be a finite non-negative number`);
+    }
+  }
+  for (const field of COST_RATE_FIELDS) {
+    const value = merged[field];
+    if (!Number.isFinite(value) || value < 0 || value > 1) {
+      throw new Error(`Fraud cost matrix ${field} must be a probability in [0, 1]`);
+    }
+  }
+  return merged;
+}
+
+/** Explicit step-up intent for a future OTP / settlement-hold enforcer. */
+export type FraudChallengeKind = "otp" | "settlement_hold";
+
+export interface FraudChallengeIntent {
+  /** Always true when present: this action needs a step-up before it resolves. */
+  required: true;
+  kind: FraudChallengeKind;
+  /** The internal action that produced the intent (challenge or hold). */
+  action: "challenge" | "hold";
+  /** Analyst-facing explanation; never contains a raw identifier. */
+  reason: string;
+}
+
+/** Step-up intent for an action, or null when no challenge/hold is involved. */
+export function challengeIntentFor(action: FraudAction): FraudChallengeIntent | null {
+  if (action === "challenge") {
+    return {
+      required: true,
+      kind: "otp",
+      action: "challenge",
+      reason: "Verify the payer with an OTP/biometric challenge before releasing the payment.",
+    };
+  }
+  if (action === "hold") {
+    return {
+      required: true,
+      kind: "settlement_hold",
+      action: "hold",
+      reason: "Hold settlement until the payer confirms the payment.",
+    };
+  }
+  return null;
+}
+
 export interface FraudActionCosts {
   approve: number;
   review: number;
@@ -163,7 +250,10 @@ export interface FraudCostDecision {
   amountBand: FraudAmountBand;
   /** Effective thresholds for this amount band. */
   thresholds: FraudThresholds;
+  /** Raw model score used for the threshold band (unchanged by calibration). */
   fraudProbability: number;
+  /** Probability used for the expected-loss numbers (calibrated + prevalence-corrected). */
+  expectedLossProbability: number;
   amountDzd: number;
   /** p * amount: the loss if the payment is approved. */
   expectedFraudLossDzd: number;
@@ -171,6 +261,8 @@ export interface FraudCostDecision {
   /** Expected cost of the action the policy chose. */
   chosenCostDzd: number;
   friction: FraudCostFriction;
+  /** Explicit OTP / settlement-hold intent for a future enforcer; null otherwise. */
+  challengeIntent: FraudChallengeIntent | null;
 }
 
 function clamp01(value: number): number {
@@ -258,20 +350,32 @@ export function decisionToAction(decision: FraudDecisionValue): FraudAction {
 /**
  * Choose the action for one payment. `ruleDecision` is the hard-rule verdict;
  * a rule block always wins (blacklist, SIM-swap pattern).
+ *
+ * `probability` drives the threshold band (it is the raw model score).
+ * `costProbability` is the probability used for expected loss; it defaults to
+ * `probability` and callers with a calibrated, prevalence-corrected estimate
+ * pass it separately so calibration cannot silently move the threshold band.
  */
 export function decideFraudAction(input: {
   probability: number;
+  costProbability?: number;
   amountDzd: number;
   baseThresholds: FraudThresholds;
   matrix?: FraudCostMatrix;
   ruleDecision?: FraudDecisionValue;
 }): FraudCostDecision {
-  const matrix = input.matrix ?? DEFAULT_FRAUD_COST_MATRIX;
+  const matrix =
+    input.matrix === undefined ? DEFAULT_FRAUD_COST_MATRIX : validateFraudCostMatrix(input.matrix);
   const probability = clamp01(input.probability);
+  const costProbability = clamp01(input.costProbability ?? probability);
   const amountDzd = Number.isFinite(input.amountDzd) && input.amountDzd > 0 ? input.amountDzd : 0;
   const band = amountBandFor(amountDzd);
   const thresholds = thresholdsForAmount(input.baseThresholds, amountDzd);
-  const { costs, friction } = fraudActionCosts({ probability, amountDzd, matrix });
+  const { costs, friction } = fraudActionCosts({
+    probability: costProbability,
+    amountDzd,
+    matrix,
+  });
   const holdAvailable = amountDzd >= matrix.holdMinAmountDzd;
   const cheapest = cheapestAction(costs, holdAvailable);
 
@@ -308,16 +412,24 @@ export function decideFraudAction(input: {
 
   if (input.ruleDecision === "review" && action === "approve") action = "review";
 
+  // An internal step-up is never an external refusal: challenge and hold must
+  // map to review. This invariant is asserted rather than assumed.
+  if ((action === "challenge" || action === "hold") && actionToDecision(action) === "block") {
+    throw new Error(`Step-up action ${action} must never produce an external block`);
+  }
+
   return {
     action,
     decision: actionToDecision(action),
     amountBand: band.band,
     thresholds,
     fraudProbability: probability,
+    expectedLossProbability: costProbability,
     amountDzd,
-    expectedFraudLossDzd: probability * amountDzd,
+    expectedFraudLossDzd: costProbability * amountDzd,
     costs,
     chosenCostDzd: costs[action],
     friction,
+    challengeIntent: challengeIntentFor(action),
   };
 }

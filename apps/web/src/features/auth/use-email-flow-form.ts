@@ -6,13 +6,13 @@ import { useSurfaceTranslations } from "@/lib/translations";
 import { requestMagicLink, requestEmailVerification } from "./mutations";
 import { useAuthIntent } from "./use-auth-intent";
 
-export function useEmailFlowForm(kind: "magic-link" | "verify-email") {
+export function useEmailFlowForm(kind: "magic-link" | "verify-email", initialEmail = "") {
   const t = useSurfaceTranslations("auth");
   const intent = useAuthIntent();
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const form = useAppForm({
-    defaultValues: { email: "" },
+    defaultValues: { email: initialEmail },
     validators: { onSubmit: createEmailSchema(t("validation.invalidEmail")) },
     onSubmit: async ({ value }) => {
       const ticket = intent.begin();

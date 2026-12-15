@@ -31,6 +31,21 @@ export const riskRules = pgTable(
     scoreContribution: integer("score_contribution").default(0).notNull(),
     enabled: boolean("enabled").default(true).notNull(),
     priority: integer("priority").default(100).notNull(),
+    /** Named owner accountable for this rule version. */
+    owner: text("owner").notNull().default("risk@trustpay.dz"),
+    /** Bumped on every material edit; stamped on decisions. */
+    version: integer("version").notNull().default(1),
+    /** draft | shadow | enforced | retired (see rules-lifecycle.ts). */
+    status: text("status").notNull().default("enforced"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    shadowUntil: timestamp("shadow_until", { withTimezone: true }),
+    /** Test that proves this rule; required before promotion to enforced. */
+    testRef: text("test_ref"),
+    backtest: jsonb("backtest").$type<Record<string, unknown>>(),
+    /** Per-rule kill switch; `enabled` remains the effective flag. */
+    killedAt: timestamp("killed_at", { withTimezone: true }),
+    killedBy: text("killed_by").references(() => users.id, { onDelete: "set null" }),
+    killReason: text("kill_reason"),
     createdById: text("created_by_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -38,6 +53,7 @@ export const riskRules = pgTable(
   (table) => [
     uniqueIndex("risk_rules_code_uidx").on(table.code),
     index("risk_rules_scope_enabled_idx").on(table.scope, table.enabled),
+    index("risk_rules_status_idx").on(table.status, table.enabled),
   ],
 );
 
@@ -93,6 +109,47 @@ export type FraudCostBreakdown = {
   block: number;
 };
 
+/** Window definition persisted with an assessment (point-in-time semantics). */
+export type FraudWindowDefinitionSnapshot = {
+  asOf: string;
+  bounds: string;
+  windows: { label: string; ms: number }[];
+  linkWindow: string;
+  sources: string[];
+};
+
+/** Explicit step-up intent; a future OTP/hold enforcer consumes it. */
+export type FraudChallengeIntentSnapshot = {
+  required: boolean;
+  kind: string;
+  action: string;
+  reason: string;
+} | null;
+
+/** Decision policy inputs captured for reproducibility. */
+export type FraudPolicySnapshot = {
+  modelVersion: string;
+  calibratorVersion: string | null;
+  thresholds: { review: number; block: number };
+  amountBand: string | null;
+  expectedLossProbability: number | null;
+  costMatrix: Record<string, number> | null;
+  /** Aggregate-only trust signals (hashed ids, rates); never raw identifiers. */
+  trustSignals?: Record<string, unknown> | null;
+  /** Which trust lookups were unavailable (e.g. no SIM-change table). */
+  trustNotes?: string[] | null;
+  /** Trust reason codes emitted for this decision. */
+  trustReasonCodes?: string[] | null;
+  /** Policy-only values the decision consumed (also persisted in the aggregate snapshot). */
+  policyValues?: Record<string, number | string> | null;
+  /** Champion/challenger versions in force for this decision. */
+  championModelVersion?: string | null;
+  challengerModelVersion?: string | null;
+  /** Content-addressed threshold and rule-set policy versions. */
+  thresholdVersion?: string | null;
+  ruleSetVersion?: string | null;
+};
+
 export const fraudAssessments = pgTable(
   "fraud_assessments",
   {
@@ -103,6 +160,8 @@ export const fraudAssessments = pgTable(
     actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
     merchantId: text("merchant_id"),
     deviceId: text("device_id"),
+    /** Stable QR code identity; `subjectId` is the payment/session id, not the QR. */
+    qrId: text("qr_id"),
     ipAddress: text("ip_address"),
     amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
     currency: varchar("currency", { length: 3 }).notNull(),
@@ -123,14 +182,121 @@ export const fraudAssessments = pgTable(
     modelName: text("model_name").notNull(),
     modelVersion: text("model_version").notNull(),
     features: jsonb("features").$type<Record<string, number | string>>().notNull().default({}),
+    /** Counterparty user id (merchant owner for QR payments). */
+    beneficiaryId: text("beneficiary_id"),
+    /** Payment event time; the point-in-time cut-off of every velocity window. */
+    eventTime: timestamp("event_time", { withTimezone: true }),
+    /** Exact window specs + bounds used for the velocity aggregates. */
+    windowDefinition: jsonb("window_definition").$type<FraudWindowDefinitionSnapshot>(),
+    /** Identifier-free velocity snapshot the decision saw. */
+    aggregateSnapshot: jsonb("aggregate_snapshot").$type<Record<string, unknown>>(),
+    aggregateHash: text("aggregate_hash"),
+    featureVectorHash: text("feature_vector_hash"),
+    /** Validation-selected calibrator output and prevalence-corrected probability. */
+    calibratedScore: doublePrecision("calibrated_score"),
+    productionProbability: doublePrecision("production_probability"),
+    calibratorVersion: text("calibrator_version"),
+    /** OTP / settlement-hold intent; null when no step-up is recommended. */
+    challengeIntent: jsonb("challenge_intent").$type<FraudChallengeIntentSnapshot>(),
+    /** Thresholds, band, cost matrix and probability source used for this row. */
+    policySnapshot: jsonb("policy_snapshot").$type<FraudPolicySnapshot>(),
+    /** Content-addressed threshold policy version (risk_threshold_versions). */
+    thresholdVersion: text("threshold_version"),
+    /** Content-addressed rule-set version (risk_rule_set_versions). */
+    ruleSetVersion: text("rule_set_version"),
+    /** When the decision was made, distinct from the insert timestamp. */
+    decisionAt: timestamp("decision_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("fraud_assessments_created_idx").on(table.createdAt),
+    index("fraud_assessments_decision_at_idx").on(table.decisionAt),
     index("fraud_assessments_decision_created_idx").on(table.decision, table.createdAt),
     index("fraud_assessments_actor_idx").on(table.actorUserId, table.createdAt),
+    index("fraud_assessments_event_time_idx").on(table.eventTime),
+    index("fraud_assessments_beneficiary_idx").on(table.beneficiaryId, table.eventTime),
+    index("fraud_assessments_qr_idx").on(table.qrId, table.eventTime),
   ],
 );
+
+/**
+ * Server-observed device bindings. A device is bound to an account only when a
+ * real session (user agent + IP fingerprint) was seen; the client cannot
+ * assert a binding. Written from the request/session path.
+ */
+export const deviceBindings = pgTable(
+  "device_bindings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** SHA-256 of the normalized device fingerprint (never the raw id). */
+    deviceHash: text("device_hash").notNull(),
+    boundAt: timestamp("bound_at", { withTimezone: true }).notNull(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("device_bindings_user_device_uidx").on(table.userId, table.deviceHash),
+    index("device_bindings_user_bound_idx").on(table.userId, table.boundAt),
+  ],
+);
+
+/**
+ * SIM change events for an account (carrier webhook or account security
+ * action). The trust loader reads the latest event strictly before the
+ * payment's event time, so a later change never leaks into an earlier score.
+ */
+export const simChangeEvents = pgTable(
+  "sim_change_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    changedAt: timestamp("changed_at", { withTimezone: true }).notNull(),
+    /** carrier_webhook | account_security | support */
+    source: text("source").notNull().default("carrier_webhook"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("sim_change_events_user_changed_idx").on(table.userId, table.changedAt)],
+);
+
+/**
+ * Server-verified device attestation verdicts (Play Integrity / App Attest).
+ * `attested` is only true when the verifier stored a verdict here; a client
+ * cannot set it by sending metadata.
+ */
+export const deviceAttestations = pgTable(
+  "device_attestations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    deviceHash: text("device_hash").notNull(),
+    provider: text("provider").notNull(),
+    verdict: jsonb("verdict").$type<Record<string, unknown>>().notNull().default({}),
+    attested: boolean("attested").notNull().default(false),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("device_attestations_device_idx").on(table.deviceHash, table.verifiedAt)],
+);
+
+/**
+ * Runtime fraud policy configuration (singleton row). The cost matrix is
+ * validated on write and read, so it can be tuned without a deploy while the
+ * admin surface shows exactly what the detector is using.
+ */
+export const fraudPolicyConfig = pgTable("fraud_policy_config", {
+  id: text("id").primaryKey().default("default"),
+  costMatrix: jsonb("cost_matrix").$type<Record<string, number>>().notNull().default({}),
+  /** Free-form operating-point overrides documented with the row. */
+  notes: text("notes"),
+  updatedBy: text("updated_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 /**
  * C1 analyst queue (see tooling/data_collecting/data/docs/ANALYST_QUEUE.md).

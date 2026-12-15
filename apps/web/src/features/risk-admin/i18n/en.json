@@ -111,7 +111,8 @@
         "alerts": "Risk alerts",
         "scorer": "QR detector",
         "queue": "Analyst queue",
-        "metrics": "Metrics"
+        "metrics": "Metrics",
+        "monitoring": "Monitoring"
       }
     },
     "cost": {
@@ -259,6 +260,7 @@
       "merchantTxnCount": "Merchant payments (1h)",
       "qrPayload": "QR payload (optional)",
       "qrSource": "QR source",
+      "qrSourceHint": "Declared by the scanner app: the validator cannot verify a real camera, so gallery and URL sources are treated as untrusted evidence.",
       "qrSourceValues": {
         "camera": "Camera",
         "gallery": "Gallery",
@@ -319,6 +321,40 @@
       "hoursHint": "hours",
       "empty": "No metrics yet.",
       "errorTitle": "Could not load fraud metrics"
+    },
+    "monitoring": {
+      "title": "Drift & model monitoring",
+      "description": "PSI/KS feature and score drift, calibration (ECE/Brier), review-rate drift, champion/challenger registry and the append-only audit chains, computed from real assessments.",
+      "run": "Run drift snapshot",
+      "running": "Running…",
+      "noSnapshot": "No drift snapshot yet. Run one to compare the window with its baseline.",
+      "status": "Status",
+      "assessments": "Assessments",
+      "scorePsi": "Score PSI",
+      "scoreKs": "Score KS",
+      "calibrationEce": "Calibration ECE",
+      "calibrationBrier": "Calibration Brier",
+      "reviewRate": "Review rate (drift)",
+      "alertsTitle": "Open drift alerts",
+      "noAlerts": "No open drift alerts.",
+      "acknowledge": "Acknowledge",
+      "modelsTitle": "Model registry",
+      "noModels": "No model versions registered.",
+      "champion": "Champion",
+      "challenger": "Challenger (shadow)",
+      "activate": "Activate",
+      "shadow": "Start shadow",
+      "rollback": "Roll back",
+      "chainTitle": "Audit chain verification",
+      "chainAnalyst": "Analyst actions",
+      "chainInputs": "Decision inputs",
+      "verify": "Verify chains",
+      "chainValid": "Valid",
+      "chainInvalid": "Broken",
+      "chainEmpty": "Run verification to recompute both hash chains.",
+      "failsafeTitle": "Recent fail-safe events",
+      "noFailsafe": "No degraded decisions recorded.",
+      "actionError": "The monitoring action failed"
     }
   }
 }

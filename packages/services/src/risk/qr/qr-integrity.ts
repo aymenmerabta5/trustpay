@@ -15,6 +15,9 @@
 //     00 is the globally unique identifier (GUI).
 //   - `amountDzd` is only populated when the currency is DZD (tag 53 absent or
 //     "012"); an amount in another currency is not silently relabelled.
+//     A present non-DZD currency is a hard reject (`unsupported_currency`):
+//     TrustPay QR payments settle in DZD, so USD/EUR codes are refused instead
+//     of being reinterpreted as DZD.
 //   - `merchantId` is the first merchant-account identifier (sub-tag 01, then
 //     02, then 03) across the templates, falling back to the GUI.
 //
@@ -39,9 +42,34 @@
 //     every payload kind;
 //   - merchant identifiers are never copied into reason details; they are
 //     referenced by their SHA-256 hex digest;
-//   - warnings never fail the payload: gallery scans and merchant-name
-//     mismatch. A static code is emitted as the `RC_QR_STATIC_CODE` reason only,
-//     because `QrRejectCode` has no static member.
+//   - `expectedMerchantId` pins the payload to the merchant of the server-side
+//     payment request: a payload that resolves to another merchant is a
+//     `merchant_mismatch` hard reject;
+//   - a merchant-name mismatch is a hard reject by default (the sticker-swap
+//     shape). The customer can only continue by explicitly confirming the
+//     printed name (`merchantNameConfirmed: true`), which downgrades it to a
+//     warning;
+//   - gallery scans stay warnings. A static code is emitted as the
+//     `RC_QR_STATIC_CODE` reason only, because `QrRejectCode` has no static
+//     member.
+//
+// Source evidence: `source` is declared by the caller (the client), so it is
+// untrusted evidence, not a detection. This module cannot see a camera, and
+// "camera" is never verified. Gallery and URL sources are therefore always
+// treated as less trustworthy: gallery scans warn (`RC_QR_GALLERY_SCAN`) and
+// URL content is a hard reject (`RC_QR_URL_SCHEME`).
+//
+// Merchant reputation warnings: a registry entry whose `firstSeenAt` is recent
+// (< NEW_MERCHANT_DAYS) raises `RC_QR_NEW_MERCHANT`, and a merchant with
+// reported disputes/complaints (`reportedActivityCount > 0`) raises
+// `RC_QR_REPORTED_ACTIVITY`. Both are warnings: they are shown on the pay
+// screen and never raise the decision by themselves. The registry caller owns
+// those counts (merchant row created-at, open disputes/complaints).
+//
+// Defense profile: `defenseProfile` can disable individual controls for the
+// adversarial library and the lab (defense-off comparison runs). It is a
+// simulation switch only: production callers must never accept it from an
+// untrusted client, and no transport schema exposes it.
 //
 // Pure module: no `server-only`, DB or network imports. `node:crypto` is used
 // only for one-way identifier hashing.
@@ -75,26 +103,74 @@ export type QrRejectCode =
   | "collect_disguised_as_payment"
   | "unknown_merchant"
   | "suspended_merchant"
+  | "merchant_mismatch"
   | "amount_mismatch"
   | "amount_missing"
+  | "unsupported_currency"
   | "url_scheme"
   | "gallery_scan"
-  | "merchant_name_mismatch";
+  | "merchant_name_mismatch"
+  | "new_merchant"
+  | "reported_activity";
 
 export interface MerchantRegistryEntry {
   merchantId: string;
+  /**
+   * Canonical platform merchant id when `merchantId` is an alias carried by
+   * the QR (slug or acquirer reference). Defaults to `merchantId`.
+   */
+  canonicalMerchantId?: string;
   displayName: string;
   status: "verified" | "unknown" | "suspended";
   trusted: boolean;
+  /** When this merchant was first seen; a recent date is a new-merchant warning. */
   firstSeenAt?: Date | string | null;
+  /** Open disputes/complaints against this merchant (> 0 raises a warning). */
+  reportedActivityCount?: number;
+}
+
+/**
+ * One named control that the adversarial library / lab can switch off to show
+ * an undefended attack succeeding. Never expose this to a client.
+ */
+export type QrDefense =
+  | "crc_integrity"
+  | "currency"
+  | "url_scheme"
+  | "collect_shape"
+  | "payment_shape"
+  | "merchant_registry"
+  | "merchant_status"
+  | "merchant_binding"
+  | "amount_binding"
+  | "amount_required"
+  | "merchant_name"
+  | "source_warnings"
+  | "merchant_reputation_warnings";
+
+export interface QrDefenseProfile {
+  /** Controls disabled for this run (simulation only). */
+  disabled?: readonly QrDefense[];
 }
 
 export interface QrValidationInput {
   payload: string;
   expectedAmountDzd?: number;
   expectedMerchantName?: string;
+  /** Canonical merchant id of the server-side payment request. */
+  expectedMerchantId?: string;
+  /** The customer explicitly confirmed a printed-name mismatch. */
+  merchantNameConfirmed?: boolean;
   registry: readonly MerchantRegistryEntry[];
+  /**
+   * Self-declared by the caller. It is evidence, not detection: the validator
+   * cannot tell a real camera from a client that claims one.
+   */
   source?: "camera" | "gallery" | "url";
+  /** Evaluation time for reputation warnings (defaults to now). */
+  now?: Date | string;
+  /** Simulation-only control switches (adversarial library / lab). */
+  defenseProfile?: QrDefenseProfile;
 }
 
 export interface QrValidationResult {
@@ -104,6 +180,8 @@ export interface QrValidationResult {
   warnings: QrRejectCode[];
   displayMerchantName: string | null;
   boundAmountDzd: number | null;
+  /** Currency code from tag 53, or null when the payload does not state one. */
+  currency: string | null;
   isDynamic: boolean;
   reasonCodes: FraudReasonCode[];
 }
@@ -130,6 +208,9 @@ interface TlvRead {
 const CRC_POLYNOMIAL = 0x1021;
 const CRC_INITIAL = 0xffff;
 const DZD_CURRENCY_CODE = "012";
+/** A merchant first seen less than this many days ago is still "new". */
+export const NEW_MERCHANT_DAYS = 30;
+const DAY_MS = 86_400_000;
 const MERCHANT_ACCOUNT_TAGS = { min: 26, max: 51 };
 const MERCHANT_ID_SUB_TAGS = ["01", "02", "03"] as const;
 const COLLECT_MARKER_SUB_TAG = "05";
@@ -377,6 +458,18 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
   }
 
   const parsed = parseEmvCoPayload(input.payload);
+  const disabled = new Set(input.defenseProfile?.disabled ?? []);
+  const enabled = (defense: QrDefense): boolean => !disabled.has(defense);
+  // Defense-off runs (adversarial library / lab only) treat a collect payload
+  // as an ordinary payment, which is exactly the attack: the collect shape is
+  // the only thing that distinguishes them.
+  const effectiveKind: QrPayloadKind =
+    parsed.kind === "collect" &&
+    !enabled("collect_shape") &&
+    Object.keys(parsed.merchantAccountInfo).length > 0
+      ? "payment"
+      : parsed.kind;
+  const supportedCurrency = parsed.currency === null || parsed.currency === DZD_CURRENCY_CODE;
   const hardRejects: QrRejectCode[] = [];
   const warnings: QrRejectCode[] = [];
   const reasons: FraudReasonCode[] = [];
@@ -391,7 +484,7 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
   };
 
   // Integrity. URL payloads have no EMVCo CRC to check.
-  if (parsed.kind !== "url" && !parsed.crcValid) {
+  if (enabled("crc_integrity") && parsed.kind !== "url" && !parsed.crcValid) {
     reject(
       "crc_invalid",
       qrReason(
@@ -405,7 +498,21 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
     );
   }
 
-  if (parsed.kind === "url" || input.source === "url") {
+  // TrustPay QR payments settle in DZD. A payload stating another currency is
+  // refused explicitly instead of having its amount relabelled as DZD.
+  if (!supportedCurrency && enabled("currency")) {
+    reject(
+      "unsupported_currency",
+      qrReason(
+        "RC_QR_UNSUPPORTED_CURRENCY",
+        "Unsupported currency",
+        `The QR code states currency ${parsed.currency}; TrustPay QR payments settle in DZD (012).`,
+        "rule",
+      ),
+    );
+  }
+
+  if (enabled("url_scheme") && (parsed.kind === "url" || input.source === "url")) {
     reject(
       "url_scheme",
       qrReason(
@@ -417,7 +524,7 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
     );
   }
 
-  if (parsed.kind === "collect") {
+  if (parsed.kind === "collect" && enabled("collect_shape")) {
     reject(
       "collect_disguised_as_payment",
       qrReason(
@@ -429,7 +536,7 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
     );
   }
 
-  if (parsed.kind !== "payment") {
+  if (effectiveKind !== "payment" && enabled("payment_shape")) {
     reject(
       "non_payment_payload",
       qrReason(
@@ -443,25 +550,27 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
 
   let displayMerchantName: string | null = null;
 
-  if (parsed.kind === "payment") {
+  if (effectiveKind === "payment") {
     const entry =
       parsed.merchantId === null
         ? undefined
         : input.registry.find((candidate) => candidate.merchantId === parsed.merchantId);
 
     if (entry === undefined) {
-      reject(
-        "unknown_merchant",
-        qrReason(
-          "RC_QR_UNKNOWN_MERCHANT",
-          "Unknown merchant",
-          parsed.merchantId === null
-            ? "The QR code carries no merchant identifier."
-            : `Merchant reference ${merchantReference(parsed.merchantId)} is not in the merchant registry.`,
-          "rule",
-        ),
-      );
-    } else if (entry.status === "suspended") {
+      if (enabled("merchant_registry")) {
+        reject(
+          "unknown_merchant",
+          qrReason(
+            "RC_QR_UNKNOWN_MERCHANT",
+            "Unknown merchant",
+            parsed.merchantId === null
+              ? "The QR code carries no merchant identifier."
+              : `Merchant reference ${merchantReference(parsed.merchantId)} is not in the merchant registry.`,
+            "rule",
+          ),
+        );
+      }
+    } else if (entry.status === "suspended" && enabled("merchant_status")) {
       reject(
         "suspended_merchant",
         qrReason(
@@ -471,7 +580,7 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
           "rule",
         ),
       );
-    } else if (entry.status === "unknown") {
+    } else if (entry.status === "unknown" && enabled("merchant_status")) {
       reject(
         "unknown_merchant",
         qrReason(
@@ -482,21 +591,86 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
         ),
       );
     } else {
-      displayMerchantName = sanitizeText(entry.displayName);
-    }
-
-    if (input.expectedAmountDzd !== undefined) {
-      if (parsed.amountDzd === null) {
+      const canonicalMerchantId = entry.canonicalMerchantId ?? entry.merchantId;
+      if (
+        input.expectedMerchantId !== undefined &&
+        canonicalMerchantId !== input.expectedMerchantId &&
+        enabled("merchant_binding")
+      ) {
+        // The code belongs to a different (even verified) merchant than the
+        // server-side payment request: a swapped sticker or a forged code.
         reject(
-          "amount_missing",
+          "merchant_mismatch",
           qrReason(
-            "RC_QR_AMOUNT_MISSING",
-            "Amount missing",
-            `The payment expects ${formatAmount(input.expectedAmountDzd)} DZD but the QR code binds no DZD amount.`,
+            "RC_QR_MERCHANT_MISMATCH",
+            "Merchant does not match",
+            `The QR code resolves to merchant ${merchantReference(canonicalMerchantId)}, not the merchant of this payment request.`,
             "rule",
           ),
         );
-      } else if (!sameAmount(parsed.amountDzd, input.expectedAmountDzd)) {
+      } else {
+        displayMerchantName = sanitizeText(entry.displayName);
+      }
+
+      // Reputation warnings are advisory: a young merchant account and open
+      // reports/complaints are shown next to the verified name, they never
+      // raise the decision by themselves.
+      if (enabled("merchant_reputation_warnings")) {
+        const nowMs = input.now === undefined ? Date.now() : new Date(input.now).getTime();
+        const firstSeenMs =
+          entry.firstSeenAt === undefined || entry.firstSeenAt === null
+            ? Number.NaN
+            : new Date(entry.firstSeenAt).getTime();
+        if (Number.isFinite(nowMs) && Number.isFinite(firstSeenMs)) {
+          const ageDays = (nowMs - firstSeenMs) / DAY_MS;
+          if (ageDays < NEW_MERCHANT_DAYS) {
+            warn(
+              "new_merchant",
+              qrReason(
+                "RC_QR_NEW_MERCHANT",
+                "New merchant",
+                `Merchant reference ${merchantReference(entry.merchantId)} was first seen ${
+                  ageDays < 0 ? "in the future" : `${Math.floor(ageDays)} day(s) ago`
+                }; pay only if you know this merchant.`,
+                "signal",
+              ),
+            );
+          }
+        }
+        const reported = entry.reportedActivityCount ?? 0;
+        if (Number.isFinite(reported) && reported > 0) {
+          warn(
+            "reported_activity",
+            qrReason(
+              "RC_QR_REPORTED_ACTIVITY",
+              "Reported merchant",
+              `${Math.trunc(reported)} dispute(s)/complaint(s) are recorded against merchant reference ${merchantReference(entry.merchantId)}; check before paying.`,
+              "signal",
+            ),
+          );
+        }
+      }
+    }
+
+    // Amount binding only makes sense when the payload currency is DZD; an
+    // unsupported currency already has its own hard reject.
+    if (input.expectedAmountDzd !== undefined && supportedCurrency) {
+      if (parsed.amountDzd === null) {
+        if (enabled("amount_required")) {
+          reject(
+            "amount_missing",
+            qrReason(
+              "RC_QR_AMOUNT_MISSING",
+              "Amount missing",
+              `The payment expects ${formatAmount(input.expectedAmountDzd)} DZD but the QR code binds no DZD amount.`,
+              "rule",
+            ),
+          );
+        }
+      } else if (
+        !sameAmount(parsed.amountDzd, input.expectedAmountDzd) &&
+        enabled("amount_binding")
+      ) {
         reject(
           "amount_mismatch",
           qrReason(
@@ -510,18 +684,23 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
     }
 
     if (
+      enabled("merchant_name") &&
       input.expectedMerchantName !== undefined &&
       normalizeName(input.expectedMerchantName) !== normalizeName(parsed.merchantName ?? "")
     ) {
-      warn(
-        "merchant_name_mismatch",
-        qrReason(
-          "RC_QR_MERCHANT_NAME_MISMATCH",
-          "Merchant name mismatch",
-          `Expected merchant "${sanitizeText(input.expectedMerchantName)}" but the QR code says "${sanitizeText(parsed.merchantName ?? "(none)")}".`,
-          "signal",
-        ),
+      const mismatchReason = qrReason(
+        "RC_QR_MERCHANT_NAME_MISMATCH",
+        "Merchant name mismatch",
+        `Expected merchant "${sanitizeText(input.expectedMerchantName)}" but the QR code says "${sanitizeText(parsed.merchantName ?? "(none)")}".`,
+        input.merchantNameConfirmed === true ? "signal" : "rule",
       );
+      // Sticker swap: the printed name and the payload disagree. Continue only
+      // when the customer explicitly confirmed the mismatch.
+      if (input.merchantNameConfirmed === true) {
+        warn("merchant_name_mismatch", mismatchReason);
+      } else {
+        reject("merchant_name_mismatch", mismatchReason);
+      }
     }
 
     if (parsed.pointOfInitiation !== "dynamic") {
@@ -536,13 +715,13 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
     }
   }
 
-  if (input.source === "gallery") {
+  if (input.source === "gallery" && enabled("source_warnings")) {
     warn(
       "gallery_scan",
       qrReason(
         "RC_QR_GALLERY_SCAN",
         "Gallery scan",
-        "The code came from the photo gallery rather than the live camera; screenshots can be replayed or edited.",
+        "The code came from an image (self-declared source), not a verified live camera; images can be replayed or edited.",
         "signal",
       ),
     );
@@ -555,6 +734,7 @@ export function validateQrPayload(input: QrValidationInput): QrValidationResult 
     warnings,
     displayMerchantName,
     boundAmountDzd: parsed.amountDzd,
+    currency: parsed.currency,
     isDynamic: parsed.pointOfInitiation === "dynamic",
     reasonCodes: dedupeReasonCodes(reasons),
   };

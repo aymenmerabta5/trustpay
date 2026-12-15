@@ -246,6 +246,28 @@ describe("lab scenarios (DB-gated, lab personas only)", () => {
     expect(undefended.outcome?.["drainedMinor"]).toBe(10_000);
   });
 
+  it(
+    "QR adversarial library stops defended and succeeds undefended",
+    { timeout: 180_000 },
+    async () => {
+      if (!ready()) return;
+      const service = labModule!.createLabService({});
+      const defended = await service.runQrAdversarial(ADMIN, { defenseEnabled: true });
+      expect(defended.scenario).toBe("qr_adversarial");
+      expect(defended.status).toBe("completed");
+      expect(defended.outcome?.["verdict"]).toBe("stopped");
+      expect(Number(defended.outcome?.["blockedCount"])).toBeGreaterThanOrEqual(1);
+      const defendedEvents = await service.listRunEvents(ADMIN, { runId: defended.id });
+      expect(defendedEvents.items.some((event) => event.kind === "step")).toBe(true);
+
+      // Defense off disables the named control per scenario through the defense
+      // profile: every QR attack shape is then allowed.
+      const undefended = await service.runQrAdversarial(ADMIN, { defenseEnabled: false });
+      expect(undefended.outcome?.["verdict"]).toBe("succeeded");
+      expect(Number(undefended.outcome?.["blockedCount"])).toBe(0);
+    },
+  );
+
   it("non-admin actors and non-lab targets are rejected", async () => {
     if (!ready()) return;
     const service = labModule!.createLabService({});

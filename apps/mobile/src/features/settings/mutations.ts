@@ -3,7 +3,7 @@ import { identityClient } from "@/lib/auth-client";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import { requestQueryAuthScopeRefresh, currentQueryAuthScope } from "@/lib/query-client";
 import { useQueryClient } from "@tanstack/react-query";
-import { identitySessionsQueryKey } from "./queries";
+import { identitySessionsQueryKey, safetyQueryKey } from "./queries";
 
 import { orpc } from "@/lib/orpc";
 import { identityFailure, type TwoFactorInput } from "./model";
@@ -61,5 +61,61 @@ export function useRevokeSessionMutation() {
           await queryClient.invalidateQueries({ queryKey: identitySessionsQueryKey(scope) });
       },
     },
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Safety capability mutations
+// ---------------------------------------------------------------------------
+
+function useInvalidateSafety() {
+  const queryClient = useQueryClient();
+  return async (): Promise<void> => {
+    const scope = currentQueryAuthScope(queryClient);
+    if (!scope) return;
+    await queryClient.invalidateQueries({ queryKey: safetyQueryKey(scope, "overview") });
+    await queryClient.invalidateQueries({ queryKey: safetyQueryKey(scope, "trusted-merchants") });
+    await queryClient.invalidateQueries({ queryKey: safetyQueryKey(scope, "my-reports") });
+  };
+}
+
+export function useFreezeAccountMutation() {
+  const invalidateSafety = useInvalidateSafety();
+  const queryClient = useQueryClient();
+  return useAuthOwnedMutation(
+    async (input: { reason?: string }) => {
+      await orpc.payments.profiles.safety.freezeAccount.call(input);
+    },
+    {
+      onSuccess: async () => {
+        await invalidateSafety();
+        requestQueryAuthScopeRefresh(queryClient);
+      },
+    },
+  );
+}
+
+export function useReportFraudMutation() {
+  const invalidateSafety = useInvalidateSafety();
+  return useAuthOwnedMutation(
+    async (input: { details?: string; receiptReference?: string }) =>
+      await orpc.payments.profiles.safety.reportFraud.call(input),
+    { onSuccess: invalidateSafety },
+  );
+}
+
+export function useSetMerchantTrustedMutation() {
+  const invalidateSafety = useInvalidateSafety();
+  return useAuthOwnedMutation(
+    async (input: { merchantId: string; trusted: boolean }) =>
+      await orpc.payments.profiles.safety.setMerchantTrusted.call(input),
+    { onSuccess: invalidateSafety },
+  );
+}
+
+export function useVerifyReceiptMutation() {
+  return useAuthOwnedMutation(
+    async (input: { reference: string }) =>
+      await orpc.payments.profiles.safety.verifyReceipt.call(input),
   );
 }

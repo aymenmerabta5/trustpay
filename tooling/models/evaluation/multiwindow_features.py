@@ -42,6 +42,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+from scenario_provenance import NO_SCENARIO_DROP  # noqa: E402
 from train_catboost import (  # noqa: E402  (same-directory pipeline module)
     CAT_COLS,
     build_features,
@@ -566,6 +567,8 @@ def main() -> None:
     models: list[dict] = []
     for name, enabled in CONFIGS:
         cols = [c for c in X_all.columns if groups.get(c, "core") in enabled]
+        if "scenario" not in enabled:
+            cols = [c for c in cols if c not in NO_SCENARIO_DROP]
         cats = [c for c in cols if c in CAT_COLS]
         X = X_all[cols]
         pools = {s: Pool(X.iloc[idx[s]], y.iloc[idx[s]], cat_features=cats)
@@ -599,6 +602,7 @@ def main() -> None:
             "mean_inter_arrival": "(last_ts - first_ts) / (count - 1) inside the window",
         },
         "multiwindow_features": mw_cols,
+        "no_scenario_dropped": NO_SCENARIO_DROP,
         "leakage_checks": checks,
         "models": models,
         "deltas": deltas,
@@ -612,6 +616,7 @@ def main() -> None:
             "Rows inside one fraud burst are correlated, so row-level PR-AUC over-weights a few attacks; event-level recall is reported too.",
             "Features are computed over the full timeline but strictly backward in time; each split only ever sees its own past.",
             "The served model and its artifact were not touched.",
+            "The no-scenario baseline drops every column descending from a scenario mutation (NO_SCENARIO_DROP in scenario_provenance.py), but the multi-window features themselves are computed from the same mutated stream (event_ts, amount, device). The no-scenario recovery is therefore an upper bound on scenario-free value: the multi-window block can re-encode the burst shape the scenario created. The clean no-scenario estimate is the walk-forward ablation, not this comparison.",
         ],
     }
     md = markdown_summary(report)

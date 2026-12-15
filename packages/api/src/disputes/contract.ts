@@ -6,6 +6,8 @@ import {
   listDisputesOutputSchema,
   getDisputeInputSchema,
   getDisputeOutputSchema,
+  exportDisputeAuditInputSchema,
+  exportDisputeAuditOutputSchema,
   submitEvidenceInputSchema,
   submitEvidenceOutputSchema,
   addDisputeMessageInputSchema,
@@ -76,4 +78,9 @@ export const disputesContract = {
     .errors(disputesContractErrors)
     .input(listDisputeEventsInputSchema)
     .output(listDisputeEventsOutputSchema),
+  exportDisputeAudit: oc
+    .route({ method: "GET", path: "/payments/disputes/{disputeId}/audit-view" })
+    .errors(disputesContractErrors)
+    .input(exportDisputeAuditInputSchema)
+    .output(exportDisputeAuditOutputSchema),
 };

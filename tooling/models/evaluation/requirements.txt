@@ -1,4 +1,7 @@
-catboost>=1.2,<2
-pandas
-pyarrow
-scikit-learn
+# Pinned to the environment that produced runs/walkforward-report.json
+# (Python 3.13). Exact pins keep a rerun comparable to the committed report.
+catboost==1.2.10
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+scikit-learn==1.10.0

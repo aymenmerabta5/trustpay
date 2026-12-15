@@ -97,6 +97,8 @@ export const listDisputesInputSchema = paginationInputSchema.extend({
 });
 export const listDisputesOutputSchema = pageSchema(disputeDtoSchema);
 export const getDisputeInputSchema = z.object({ disputeId: idInputSchema });
+export const exportDisputeAuditInputSchema = z.object({ disputeId: idInputSchema });
+export const exportDisputeAuditOutputSchema = z.record(z.string(), z.unknown());
 export const getDisputeOutputSchema = disputeDtoSchema;
 export const submitEvidenceInputSchema = z.object({
   disputeId: idInputSchema,

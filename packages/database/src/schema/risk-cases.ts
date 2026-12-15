@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -15,9 +16,11 @@ import { analystQueue } from "./risk";
 
 // Grouped C1 fraud cases: alerts that share an entity (payer, device,
 // merchant or beneficiary) are investigated together. The pure grouping and
-// priority model lives in `@repo/services` (`risk/cases/case-model.ts`).
-// Money is stored in minor units (integers, 1/100 DZD); `CaseGroup` uses the
-// same unit, so `case.expectedLossMinor` maps 1:1 to `expectedLossMinor` here.
+// priority model lives in `@repo/services` (`risk/cases/case-model.ts`) and
+// correlates transitively, so one stolen device is one case even across many
+// payers. Money is stored in minor units (integers, 1/100 DZD); `CaseGroup`
+// uses the same unit, so `case.expectedLossMinor` maps 1:1 to
+// `expectedLossMinor` here.
 export const FRAUD_CASE_STATUSES = ["open", "in_review", "escalated", "closed"] as const;
 export type FraudCaseStatus = (typeof FRAUD_CASE_STATUSES)[number];
 
@@ -26,6 +29,14 @@ export type FraudCaseEntityKind = (typeof FRAUD_CASE_ENTITY_KINDS)[number];
 
 export const FRAUD_CASE_DISPOSITIONS = ["confirmed_fraud", "legitimate", "escalated"] as const;
 export type FraudCaseDisposition = (typeof FRAUD_CASE_DISPOSITIONS)[number];
+
+/** Compact per-payment reason persisted with a case item (model or rule). */
+export type FraudCaseReasonSnapshot = {
+  code: string;
+  label: string;
+  source: string;
+  contribution: number;
+};
 
 export const fraudCases = pgTable(
   "fraud_cases",
@@ -42,6 +53,8 @@ export const fraudCases = pgTable(
     /** Case expected loss in minor units (1/100 DZD); persists CaseGroup.expectedLossMinor directly. */
     expectedLossMinor: bigint("expected_loss_minor", { mode: "number" }).default(0).notNull(),
     itemCount: integer("item_count").default(0).notNull(),
+    /** Age anchor: the oldest alert in the case (SLA is derived from it). */
+    oldestFlaggedAt: timestamp("oldest_flagged_at", { withTimezone: true }),
     slaDueAt: timestamp("sla_due_at", { withTimezone: true }),
     assignedAnalystId: text("assigned_analyst_id").references(() => users.id, {
       onDelete: "set null",
@@ -49,6 +62,8 @@ export const fraudCases = pgTable(
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
     closedAt: timestamp("closed_at", { withTimezone: true }),
     disposition: text("disposition"),
+    /** Top reasons across the case, newest materialisation wins. */
+    topReasons: jsonb("top_reasons").$type<FraudCaseReasonSnapshot[]>().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -85,11 +100,14 @@ export const fraudCaseItems = pgTable(
     queueId: uuid("queue_id")
       .notNull()
       .references(() => analystQueue.id, { onDelete: "cascade" }),
+    /** Top-3 reasons for this payment (model contributions + rule codes). */
+    topReasons: jsonb("top_reasons").$type<FraudCaseReasonSnapshot[]>().notNull().default([]),
     addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    uniqueIndex("fraud_case_items_case_queue_uidx").on(table.caseId, table.queueId),
-    index("fraud_case_items_queue_idx").on(table.queueId),
+    // One alert belongs to exactly one case: re-clustering moves the link.
+    uniqueIndex("fraud_case_items_queue_uidx").on(table.queueId),
+    index("fraud_case_items_case_idx").on(table.caseId),
   ],
 );
 

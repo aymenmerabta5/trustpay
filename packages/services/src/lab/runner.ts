@@ -4,6 +4,7 @@ import { and, asc, desc, eq, gte } from "drizzle-orm";
 import { db as defaultDb, riskEvents, wallets } from "@repo/database";
 import { isWalletError } from "../wallet/index";
 import { isTransferError } from "../transfers/index";
+import { QR_ADVERSARIAL_LAB, qrAdversarialLabSteps } from "../risk/qr/qr-adversarial";
 import { isLabError, LabError } from "./errors";
 import type {
   LabDisputesPort,
@@ -594,6 +595,36 @@ export function createLabRunner(deps: LabRunnerDeps) {
       }
 
       return { steps, drainedMinor, verdict: computeLabVerdict(scenario, steps) };
+    },
+
+    /**
+     * QR adversarial drill: the pure validator runs every fixture entry with
+     * all defenses on, or with only the named control disabled per entry
+     * through its defense profile. No money moves; each outcome is a step.
+     */
+    async executeQrLibrary(input: {
+      defenseEnabled: boolean;
+      recordStep: (step: LabStepRecordInput) => Promise<void>;
+    }): Promise<{ steps: LabStepOutcome[]; verdict: LabVerdictResult }> {
+      const steps: LabStepOutcome[] = [];
+      for (const step of qrAdversarialLabSteps(input.defenseEnabled)) {
+        const outcome: LabStepOutcome = {
+          index: step.index,
+          kind: "qr_validation",
+          decision: step.decision,
+          amountMinor: step.amountMinor,
+          ruleCode: step.ruleCode,
+          score: null,
+        };
+        steps.push(outcome);
+        await input.recordStep({
+          ...outcome,
+          currency: LAB_CURRENCY,
+          message: step.message,
+          actorUserId: null,
+        });
+      }
+      return { steps, verdict: computeLabVerdict(QR_ADVERSARIAL_LAB, steps) };
     },
   };
 }

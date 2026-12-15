@@ -6,6 +6,7 @@
 // `docs/trustpay/PRIVACY-COMPLIANCE.md` for the framework mapping.
 
 import { createHash } from "node:crypto";
+import { resolvePrivacyPepper } from "./pepper";
 
 export type DataCategory = "identifier" | "payment" | "device" | "decision" | "label" | "audit";
 
@@ -180,6 +181,7 @@ const OUTCOME_TOKENS = new Set([
   "reason",
   "reasons",
   "severity",
+  "resolution",
 ]);
 
 // Model-internal tokens expose how the score was produced. They are never
@@ -209,6 +211,9 @@ const OPERATIONAL_TOKENS = new Set([
   "created",
   "updated",
   "occurred",
+  "flagged",
+  "decided",
+  "resolved",
   "timestamp",
   "pins",
   "method",
@@ -347,7 +352,11 @@ function sanitizeValue(value: unknown, seen: WeakSet<object>): unknown {
  * keys, cookies, peppers) are dropped for every role, including inside nested
  * plain objects and arrays. Functions are never returned. The optional
  * `pepper` is a caller-supplied secret passed to `hashIdentifier` for
- * supervisor hashing; never hardcode it here. Transformed identifier values
+ * supervisor hashing; never hardcode it here. When a supervisor projection is
+ * requested without one, the deployment pepper is resolved from server
+ * configuration instead of silently hashing the raw value unpeppered: in
+ * production a missing pepper fails closed with `PrivacyConfigError`, while
+ * development/test keep the documented fallback. Transformed identifier values
  * are strings, so use the result for display/export only.
  */
 export function redactForRole<T extends Record<string, unknown>>(
@@ -359,6 +368,7 @@ export function redactForRole<T extends Record<string, unknown>>(
   const allowed = ROLE_ACCESS[role];
   const result: Partial<T> = {};
   const seen = new WeakSet<object>();
+  const supervisorPepper = (): string | undefined => pepper ?? resolvePrivacyPepper().pepper;
 
   for (const field of fields) {
     if (!Object.hasOwn(record, field)) continue;
@@ -371,7 +381,7 @@ export function redactForRole<T extends Record<string, unknown>>(
       const text = stringValue(value);
       const transformed =
         role === "supervisor"
-          ? hashIdentifier(text, pepper)
+          ? hashIdentifier(text, supervisorPepper())
           : role === "auditor" || role === "analyst"
             ? maskIdentifier(text)
             : "";

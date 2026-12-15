@@ -1,5 +1,6 @@
 import { oc } from "@orpc/contract";
 import {
+  emptyInputSchema,
   evaluateRiskInputSchema,
   evaluateRiskOutputSchema,
   listRulesInputSchema,
@@ -36,6 +37,12 @@ import {
   // C1 QR fraud detection
   scoreQrPaymentInputSchema,
   scoreQrPaymentOutputSchema,
+  getFraudAssessmentInputSchema,
+  getFraudAssessmentOutputSchema,
+  getFraudPolicyConfigInputSchema,
+  getFraudPolicyConfigOutputSchema,
+  updateFraudPolicyConfigInputSchema,
+  updateFraudPolicyConfigOutputSchema,
   listAnalystQueueInputSchema,
   listAnalystQueueOutputSchema,
   analystQueueIdInputSchema,
@@ -49,6 +56,35 @@ import {
   listAnalystDecisionsOutputSchema,
   getFraudMetricsInputSchema,
   getFraudMetricsOutputSchema,
+  // Monitoring, champion/challenger, provenance and rule governance
+  driftOverviewDtoSchema,
+  runDriftSnapshotInputSchema,
+  runDriftSnapshotOutputSchema,
+  listDriftSnapshotsInputSchema,
+  listDriftSnapshotsOutputSchema,
+  listDriftAlertsInputSchema,
+  listDriftAlertsOutputSchema,
+  driftAlertIdInputSchema,
+  acknowledgeDriftAlertOutputSchema,
+  listFraudModelsInputSchema,
+  listFraudModelsOutputSchema,
+  registerFraudModelInputSchema,
+  registerFraudModelOutputSchema,
+  modelIdInputSchema,
+  modelMutationOutputSchema,
+  startModelShadowInputSchema,
+  activateFraudModelInputSchema,
+  rollbackFraudModelInputSchema,
+  evaluateChallengerInputSchema,
+  evaluateChallengerOutputSchema,
+  listDecisionAuditInputSchema,
+  listDecisionAuditOutputSchema,
+  auditChainVerificationInputSchema,
+  auditChainVerificationOutputSchema,
+  setRuleKillSwitchInputSchema,
+  setRuleKillSwitchOutputSchema,
+  promoteRuleInputSchema,
+  promoteRuleOutputSchema,
 } from "./schemas";
 
 const riskContractErrors = {
@@ -150,6 +186,21 @@ export const riskContract = {
     .errors(riskContractErrors)
     .input(scoreQrPaymentInputSchema)
     .output(scoreQrPaymentOutputSchema),
+  getFraudAssessment: oc
+    .route({ method: "GET", path: "/payments/risk/qr/assessments/{assessmentId}" })
+    .errors(riskContractErrors)
+    .input(getFraudAssessmentInputSchema)
+    .output(getFraudAssessmentOutputSchema),
+  getFraudPolicyConfig: oc
+    .route({ method: "GET", path: "/payments/risk/qr/policy-config" })
+    .errors(riskContractErrors)
+    .input(getFraudPolicyConfigInputSchema)
+    .output(getFraudPolicyConfigOutputSchema),
+  updateFraudPolicyConfig: oc
+    .route({ method: "POST", path: "/payments/risk/qr/policy-config" })
+    .errors(riskContractErrors)
+    .input(updateFraudPolicyConfigInputSchema)
+    .output(updateFraudPolicyConfigOutputSchema),
   listAnalystQueue: oc
     .route({ method: "GET", path: "/payments/risk/analyst-queue" })
     .errors(riskContractErrors)
@@ -210,4 +261,85 @@ export const riskContract = {
     .errors(riskContractErrors)
     .input(getFraudMetricsInputSchema)
     .output(getFraudMetricsOutputSchema),
+  // Monitoring, champion/challenger, provenance and rules governance.
+  getRiskMonitoringOverview: oc
+    .route({ method: "GET", path: "/payments/risk/monitoring/overview" })
+    .errors(riskContractErrors)
+    .input(emptyInputSchema)
+    .output(driftOverviewDtoSchema),
+  runDriftSnapshot: oc
+    .route({ method: "POST", path: "/payments/risk/monitoring/drift" })
+    .errors(riskContractErrors)
+    .input(runDriftSnapshotInputSchema)
+    .output(runDriftSnapshotOutputSchema),
+  listDriftSnapshots: oc
+    .route({ method: "GET", path: "/payments/risk/monitoring/drift" })
+    .errors(riskContractErrors)
+    .input(listDriftSnapshotsInputSchema)
+    .output(listDriftSnapshotsOutputSchema),
+  listDriftAlerts: oc
+    .route({ method: "GET", path: "/payments/risk/monitoring/alerts" })
+    .errors(riskContractErrors)
+    .input(listDriftAlertsInputSchema)
+    .output(listDriftAlertsOutputSchema),
+  acknowledgeDriftAlert: oc
+    .route({ method: "POST", path: "/payments/risk/monitoring/alerts/{alertId}/acknowledge" })
+    .errors(riskContractErrors)
+    .input(driftAlertIdInputSchema)
+    .output(acknowledgeDriftAlertOutputSchema),
+  listFraudModels: oc
+    .route({ method: "GET", path: "/payments/risk/models" })
+    .errors(riskContractErrors)
+    .input(listFraudModelsInputSchema)
+    .output(listFraudModelsOutputSchema),
+  registerFraudModel: oc
+    .route({ method: "POST", path: "/payments/risk/models" })
+    .errors(riskContractErrors)
+    .input(registerFraudModelInputSchema)
+    .output(registerFraudModelOutputSchema),
+  startModelShadow: oc
+    .route({ method: "POST", path: "/payments/risk/models/{modelId}/shadow" })
+    .errors(riskContractErrors)
+    .input(startModelShadowInputSchema)
+    .output(modelMutationOutputSchema),
+  activateFraudModel: oc
+    .route({ method: "POST", path: "/payments/risk/models/{modelId}/activate" })
+    .errors(riskContractErrors)
+    .input(activateFraudModelInputSchema)
+    .output(modelMutationOutputSchema),
+  retireFraudModel: oc
+    .route({ method: "POST", path: "/payments/risk/models/{modelId}/retire" })
+    .errors(riskContractErrors)
+    .input(modelIdInputSchema)
+    .output(modelMutationOutputSchema),
+  rollbackFraudModel: oc
+    .route({ method: "POST", path: "/payments/risk/models/rollback" })
+    .errors(riskContractErrors)
+    .input(rollbackFraudModelInputSchema)
+    .output(modelMutationOutputSchema),
+  evaluateChallenger: oc
+    .route({ method: "GET", path: "/payments/risk/models/{modelId}/promotion" })
+    .errors(riskContractErrors)
+    .input(evaluateChallengerInputSchema)
+    .output(evaluateChallengerOutputSchema),
+  listDecisionAudit: oc
+    .route({ method: "GET", path: "/payments/risk/audit/decisions" })
+    .errors(riskContractErrors)
+    .input(listDecisionAuditInputSchema)
+    .output(listDecisionAuditOutputSchema),
+  verifyRiskAuditChains: oc
+    .route({ method: "GET", path: "/payments/risk/audit/verify" })
+    .errors(riskContractErrors)
+    .input(auditChainVerificationInputSchema)
+    .output(auditChainVerificationOutputSchema),
+  setRuleKillSwitch: oc
+    .route({ method: "POST", path: "/payments/risk/rules/{ruleId}/kill" })
+    .errors(riskContractErrors)
+    .input(setRuleKillSwitchInputSchema)
+    .output(setRuleKillSwitchOutputSchema),
+  promoteRule: oc
+    .route({ method: "POST", path: "/payments/risk/rules/{ruleId}/promote" })
+    .errors(riskContractErrors)
+    .input(promoteRuleInputSchema)
+    .output(promoteRuleOutputSchema),
 };

@@ -29,6 +29,34 @@
       "when": 1797286230697,
       "tag": "0003_confused_invisible_woman",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797328384381,
+      "tag": "0004_complete_rogue",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797330393063,
+      "tag": "0005_odd_ghost_rider",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797333686172,
+      "tag": "0006_superb_vulture",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797340353472,
+      "tag": "0007_huge_the_call",
+      "breakpoints": true
     }
   ]
 }

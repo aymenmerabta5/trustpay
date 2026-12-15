@@ -1,4 +1,5 @@
 import { oc } from "@orpc/contract";
+import { safetyContract } from "../safety/contract";
 import {
   getMyProfileInputSchema,
   getMyProfileOutputSchema,
@@ -121,6 +122,9 @@ export const profilesContract = {
       .input(rejectKycDocumentInputSchema)
       .output(rejectKycDocumentOutputSchema),
   },
+  // Customer protections and privacy-controlled case access (see
+  // packages/api/src/safety). Mounted here because this namespace is wired.
+  safety: safetyContract,
 };
 
 export const contactsContract = {

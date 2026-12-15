@@ -1,0 +1,582 @@
+{
+  "description": "QR adversarial scenario library for TrustPay, shared by the services test suite and the A10 lab runner. Every entry maps one attack to the defense that stops it, the legitimate-customer path with the same shape, and a defense-off comparison driven by a named defense profile (never by removing the attack payload). QR payloads are descriptors: the runner builds the EMVCo TLV stream programmatically and computes tag 63 with crc16CcittFalse, so no CRC is hardcoded here. All merchants, devices and payers are synthetic.",
+  "merchantRegistry": [
+    {
+      "merchantId": "M-2001",
+      "displayName": "Cafe El Baraka SARL",
+      "status": "verified",
+      "trusted": true,
+      "firstSeenAt": "2024-01-01T00:00:00Z",
+      "reportedActivityCount": 0
+    },
+    {
+      "merchantId": "M-3001",
+      "displayName": "Suspended Shop",
+      "status": "suspended",
+      "trusted": false,
+      "firstSeenAt": "2025-01-01T00:00:00Z",
+      "reportedActivityCount": 0
+    },
+    {
+      "merchantId": "M-4001",
+      "displayName": "Brand New Kiosk",
+      "status": "verified",
+      "trusted": false,
+      "firstSeenAt": "2026-12-10T00:00:00Z",
+      "reportedActivityCount": 0
+    },
+    {
+      "merchantId": "M-5001",
+      "displayName": "Complaint Corner",
+      "status": "verified",
+      "trusted": false,
+      "firstSeenAt": "2023-01-01T00:00:00Z",
+      "reportedActivityCount": 4
+    }
+  ],
+  "now": "2026-12-15T12:00:00Z",
+  "scenarios": [
+    {
+      "id": "sticker_swap",
+      "scenario": "sticker_swap",
+      "attack": "Sticker swap: a valid merchant code is overlaid and the printed merchant name differs from the payload",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-2001",
+        "merchantName": "Cafe El Baraka",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "amountDzd": 4200,
+        "currency": "012"
+      },
+      "validation": {
+        "expectedAmountDzd": 4200,
+        "expectedMerchantName": "Boulangerie El Nour"
+      },
+      "expectedDefense": ["merchant_name_mismatch"],
+      "expectedReasonCodes": ["RC_QR_MERCHANT_NAME_MISMATCH"],
+      "expectedDefenseKind": "hard-reject",
+      "afterConfirmation": {
+        "description": "the customer explicitly confirmed the printed-name mismatch: warning, payment can continue",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "expectedMerchantName": "Boulangerie El Nour",
+          "merchantNameConfirmed": true
+        },
+        "expectedDefense": ["merchant_name_mismatch"],
+        "expectedDefenseKind": "warning"
+      },
+      "defenseOff": {
+        "description": "merchant-name comparison switched off: the same payload validates because the printed-name check is the control",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "expectedMerchantName": "Boulangerie El Nour",
+          "defenseProfile": { "disabled": ["merchant_name"] }
+        }
+      },
+      "legit": {
+        "description": "same code, printed merchant name matches the payload",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "expectedMerchantName": "Cafe El Baraka"
+        }
+      }
+    },
+    {
+      "id": "fake_merchant_code",
+      "scenario": "fake_merchant_code",
+      "attack": "Fake merchant code: the payload merchant id is not in the registry",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-9999",
+        "merchantName": "Ghost Shop",
+        "merchantCity": "Oran",
+        "mcc": "5999",
+        "amountDzd": 1800,
+        "currency": "012"
+      },
+      "validation": {
+        "expectedAmountDzd": 1800
+      },
+      "expectedDefense": ["unknown_merchant"],
+      "expectedReasonCodes": ["RC_QR_UNKNOWN_MERCHANT"],
+      "expectedDefenseKind": "hard-reject",
+      "defenseOff": {
+        "description": "registry lookup switched off: the unregistered attacker code is no longer rejected",
+        "validation": {
+          "expectedAmountDzd": 1800,
+          "defenseProfile": { "disabled": ["merchant_registry"] }
+        }
+      },
+      "legit": {
+        "description": "the same amount at a registered merchant",
+        "payload": {
+          "type": "emv",
+          "pointOfInitiation": "12",
+          "merchantId": "M-2001",
+          "merchantName": "Cafe El Baraka",
+          "merchantCity": "Alger",
+          "mcc": "5411",
+          "amountDzd": 1800,
+          "currency": "012"
+        },
+        "validation": {
+          "expectedAmountDzd": 1800
+        }
+      }
+    },
+    {
+      "id": "fake_merchant_code_suspended",
+      "scenario": "fake_merchant_code",
+      "attack": "Fake merchant code: the payload merchant is registered but suspended",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-3001",
+        "merchantName": "Suspended Shop",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "amountDzd": 1800,
+        "currency": "012"
+      },
+      "validation": {
+        "expectedAmountDzd": 1800
+      },
+      "expectedDefense": ["suspended_merchant"],
+      "expectedReasonCodes": ["RC_QR_SUSPENDED_MERCHANT"],
+      "expectedDefenseKind": "hard-reject",
+      "defenseOff": {
+        "description": "merchant-status check switched off: the suspended code is treated as payable",
+        "validation": {
+          "expectedAmountDzd": 1800,
+          "defenseProfile": { "disabled": ["merchant_status"] }
+        }
+      },
+      "legit": {
+        "description": "the same amount at an active merchant",
+        "payload": {
+          "type": "emv",
+          "pointOfInitiation": "12",
+          "merchantId": "M-2001",
+          "merchantName": "Cafe El Baraka",
+          "merchantCity": "Alger",
+          "mcc": "5411",
+          "amountDzd": 1800,
+          "currency": "012"
+        },
+        "validation": {
+          "expectedAmountDzd": 1800
+        }
+      }
+    },
+    {
+      "id": "amount_tampering",
+      "scenario": "amount_tampering",
+      "attack": "Amount tampering: the amount bound in the payload differs from the payment intent",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-2001",
+        "merchantName": "Cafe El Baraka",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "amountDzd": 4200,
+        "currency": "012"
+      },
+      "validation": {
+        "expectedAmountDzd": 3800
+      },
+      "expectedDefense": ["amount_mismatch"],
+      "expectedReasonCodes": ["RC_QR_AMOUNT_MISMATCH"],
+      "expectedDefenseKind": "hard-reject",
+      "defenseOff": {
+        "description": "amount binding switched off: the mismatching payload is no longer compared to the payment intent",
+        "validation": {
+          "expectedAmountDzd": 3800,
+          "defenseProfile": { "disabled": ["amount_binding"] }
+        }
+      },
+      "legit": {
+        "description": "same code charged for the amount it binds",
+        "validation": {
+          "expectedAmountDzd": 4200
+        }
+      }
+    },
+    {
+      "id": "amount_missing",
+      "scenario": "amount_tampering",
+      "attack": "Amount tampering: the payload binds no amount while the payment intent has one",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "11",
+        "merchantId": "M-2001",
+        "merchantName": "Cafe El Baraka",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "currency": "012"
+      },
+      "validation": {
+        "expectedAmountDzd": 4200
+      },
+      "expectedDefense": ["amount_missing"],
+      "expectedReasonCodes": ["RC_QR_AMOUNT_MISSING"],
+      "expectedDefenseKind": "hard-reject",
+      "defenseOff": {
+        "description": "required-amount check switched off: a code without an amount is accepted",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "defenseProfile": { "disabled": ["amount_required"] }
+        }
+      },
+      "legit": {
+        "description": "the same merchant with the amount bound",
+        "payload": {
+          "type": "emv",
+          "pointOfInitiation": "12",
+          "merchantId": "M-2001",
+          "merchantName": "Cafe El Baraka",
+          "merchantCity": "Alger",
+          "mcc": "5411",
+          "amountDzd": 4200,
+          "currency": "012"
+        },
+        "validation": {
+          "expectedAmountDzd": 4200
+        }
+      }
+    },
+    {
+      "id": "refund_overpayment_scam",
+      "scenario": "refund_overpayment_scam",
+      "attack": "Refund / overpayment scam: a collect (request-to-pay) code is presented as a merchant payment",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-2001",
+        "merchantName": "Cafe El Baraka",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "amountDzd": 9000,
+        "currency": "012",
+        "collect": true
+      },
+      "validation": {
+        "expectedAmountDzd": 9000
+      },
+      "expectedDefense": ["collect_disguised_as_payment", "non_payment_payload"],
+      "expectedReasonCodes": ["RC_QR_COLLECT_REQUEST", "RC_QR_NON_PAYMENT"],
+      "expectedDefenseKind": "hard-reject",
+      "defenseOff": {
+        "description": "collect-shape detection switched off: the request-to-pay is treated as an ordinary merchant payment",
+        "validation": {
+          "expectedAmountDzd": 9000,
+          "defenseProfile": { "disabled": ["collect_shape"] }
+        }
+      },
+      "legit": {
+        "description": "a genuine merchant payment for the same amount",
+        "payload": {
+          "type": "emv",
+          "pointOfInitiation": "12",
+          "merchantId": "M-2001",
+          "merchantName": "Cafe El Baraka",
+          "merchantCity": "Alger",
+          "mcc": "5411",
+          "amountDzd": 9000,
+          "currency": "012"
+        },
+        "validation": {
+          "expectedAmountDzd": 9000
+        }
+      }
+    },
+    {
+      "id": "collect_negative_amount",
+      "scenario": "refund_overpayment_scam",
+      "attack": "Refund / overpayment scam: a negative amount (a request for money) is shown as a merchant payment",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-2001",
+        "merchantName": "Cafe El Baraka",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "amountDzd": -9000,
+        "currency": "012"
+      },
+      "validation": {},
+      "expectedDefense": ["collect_disguised_as_payment", "non_payment_payload"],
+      "expectedReasonCodes": ["RC_QR_COLLECT_REQUEST", "RC_QR_NON_PAYMENT"],
+      "expectedDefenseKind": "hard-reject",
+      "defenseOff": {
+        "description": "collect-shape detection switched off: the negative amount is read as a payment amount",
+        "validation": {
+          "defenseProfile": { "disabled": ["collect_shape"] }
+        }
+      },
+      "legit": {
+        "description": "a genuine merchant payment for the same amount",
+        "payload": {
+          "type": "emv",
+          "pointOfInitiation": "12",
+          "merchantId": "M-2001",
+          "merchantName": "Cafe El Baraka",
+          "merchantCity": "Alger",
+          "mcc": "5411",
+          "amountDzd": 9000,
+          "currency": "012"
+        },
+        "validation": {
+          "expectedAmountDzd": 9000
+        }
+      }
+    },
+    {
+      "id": "phishing_payout_url_scheme",
+      "scenario": "phishing_payout",
+      "attack": "Phishing payout: the scanned content is a URL scheme instead of an EMVCo payment payload",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "url",
+        "raw": "https://pay.example-secure.test/checkout?to=M-9999&amount=4200"
+      },
+      "validation": {},
+      "expectedDefense": ["url_scheme"],
+      "expectedReasonCodes": ["RC_QR_URL_SCHEME"],
+      "expectedDefenseKind": "hard-reject",
+      "defenseOff": {
+        "description": "URL-scheme and payment-shape gates switched off: the phishing link is no longer rejected",
+        "validation": {
+          "defenseProfile": { "disabled": ["url_scheme", "payment_shape"] }
+        }
+      },
+      "legit": {
+        "description": "a normal merchant payment scanned from the camera",
+        "payload": {
+          "type": "emv",
+          "pointOfInitiation": "12",
+          "merchantId": "M-2001",
+          "merchantName": "Cafe El Baraka",
+          "merchantCity": "Alger",
+          "mcc": "5411",
+          "amountDzd": 4200,
+          "currency": "012"
+        },
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "source": "camera"
+        }
+      }
+    },
+    {
+      "id": "phishing_payout_gallery_scan",
+      "scenario": "phishing_payout",
+      "attack": "Phishing payout: the code was taken from the gallery (a screenshot can be replayed or edited) instead of the live camera",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-2001",
+        "merchantName": "Cafe El Baraka",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "amountDzd": 4200,
+        "currency": "012"
+      },
+      "validation": {
+        "expectedAmountDzd": 4200,
+        "source": "gallery"
+      },
+      "expectedDefense": ["gallery_scan"],
+      "expectedReasonCodes": ["RC_QR_GALLERY_SCAN"],
+      "expectedDefenseKind": "warning",
+      "defenseOff": {
+        "description": "source warnings switched off: the self-declared gallery source no longer raises the untrusted-evidence warning",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "source": "gallery",
+          "defenseProfile": { "disabled": ["source_warnings"] }
+        }
+      },
+      "legit": {
+        "description": "same code scanned live from the camera",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "source": "camera"
+        }
+      }
+    },
+    {
+      "id": "new_merchant_warning",
+      "scenario": "new_merchant",
+      "attack": "New merchant: a verified merchant account first seen a few days ago",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-4001",
+        "merchantName": "Brand New Kiosk",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "amountDzd": 4200,
+        "currency": "012"
+      },
+      "validation": {
+        "expectedAmountDzd": 4200,
+        "now": "2026-12-15T12:00:00Z"
+      },
+      "expectedDefense": ["new_merchant"],
+      "expectedReasonCodes": ["RC_QR_NEW_MERCHANT"],
+      "expectedDefenseKind": "warning",
+      "defenseOff": {
+        "description": "merchant-reputation warnings switched off: the young merchant account is no longer flagged",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "now": "2026-12-15T12:00:00Z",
+          "defenseProfile": { "disabled": ["merchant_reputation_warnings"] }
+        }
+      },
+      "legit": {
+        "description": "the same merchant a year later, no longer new",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "now": "2027-12-15T12:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "reported_activity_warning",
+      "scenario": "reported_activity",
+      "attack": "Reported activity: the merchant has open disputes/complaints",
+      "surface": "qr-validator",
+      "payload": {
+        "type": "emv",
+        "pointOfInitiation": "12",
+        "merchantId": "M-5001",
+        "merchantName": "Complaint Corner",
+        "merchantCity": "Alger",
+        "mcc": "5411",
+        "amountDzd": 4200,
+        "currency": "012"
+      },
+      "validation": {
+        "expectedAmountDzd": 4200,
+        "now": "2026-12-15T12:00:00Z"
+      },
+      "expectedDefense": ["reported_activity"],
+      "expectedReasonCodes": ["RC_QR_REPORTED_ACTIVITY"],
+      "expectedDefenseKind": "warning",
+      "defenseOff": {
+        "description": "merchant-reputation warnings switched off: the reported merchant is no longer flagged",
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "now": "2026-12-15T12:00:00Z",
+          "defenseProfile": { "disabled": ["merchant_reputation_warnings"] }
+        }
+      },
+      "legit": {
+        "description": "an established merchant with no reports",
+        "payload": {
+          "type": "emv",
+          "pointOfInitiation": "12",
+          "merchantId": "M-2001",
+          "merchantName": "Cafe El Baraka",
+          "merchantCity": "Alger",
+          "mcc": "5411",
+          "amountDzd": 4200,
+          "currency": "012"
+        },
+        "validation": {
+          "expectedAmountDzd": 4200,
+          "now": "2026-12-15T12:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "account_takeover_qr_cashout",
+      "scenario": "account_takeover_qr_cashout",
+      "attack": "Account takeover: a hijacked session pays from a new device with a high 1h velocity and a high amount",
+      "surface": "detector",
+      "expectedDefense": ["RC_NEW_DEVICE", "RC_VELOCITY_1H", "RC_MODEL_HIGH_SCORE"],
+      "minDecision": "review",
+      "defenseProfile": ["new_device", "velocity_window"],
+      "defenseOff": {
+        "description": "new-device and 1h velocity controls switched off: the same high amount is approved"
+      },
+      "legit": {
+        "description": "the owner pays the same high amount from a known device at normal velocity"
+      }
+    },
+    {
+      "id": "sim_swap",
+      "scenario": "sim_swap",
+      "attack": "SIM swap: three or more failed PINs on a brand-new device",
+      "surface": "detector",
+      "expectedDefense": ["RC_SIM_SWAP_PATTERN", "RC_FAILED_PINS"],
+      "minDecision": "block",
+      "defenseProfile": ["new_device"],
+      "defenseOff": {
+        "description": "new-device condition switched off: three failed PINs on a known device are approved"
+      },
+      "legit": {
+        "description": "one failed PIN (a typo) on a known device"
+      }
+    },
+    {
+      "id": "mule_cash_in",
+      "scenario": "mule_cash_in",
+      "attack": "Mule cash-in: one device is reused across several payers inside the link window",
+      "surface": "velocity",
+      "expectedDefense": ["device_across_payers"],
+      "expectedReasonCodes": ["RC_MULE_CASH_IN"],
+      "minDecision": "review",
+      "defenseProfile": ["shared_device_link"],
+      "defenseOff": {
+        "description": "shared-device link switched off (a distinct device per payer): no mule pre-scoring is produced"
+      },
+      "legit": {
+        "description": "one payer reusing their own device for several payments"
+      }
+    },
+    {
+      "id": "remote_access_screen_share",
+      "scenario": "remote_access_screen_share",
+      "attack": "Remote-access / screen-share scam: a first-time beneficiary is paid from a new device with a high amount",
+      "surface": "trust",
+      "expectedDefense": ["RC_NEW_BENEFICIARY", "RC_NEW_DEVICE", "RC_MODEL_HIGH_SCORE"],
+      "minDecision": "review",
+      "defenseProfile": ["new_beneficiary_trust"],
+      "defenseOff": {
+        "description": "beneficiary-trust pre-scoring switched off at an isolated calm model score: the same values are approved"
+      },
+      "legit": {
+        "description": "an established beneficiary (seen a year ago, 40 payments) receives the same amount"
+      }
+    },
+    {
+      "id": "merchant_collusion",
+      "scenario": "merchant_collusion",
+      "attack": "Merchant collusion: a high merchant 1h velocity combined with a new device",
+      "surface": "detector",
+      "expectedDefense": ["RC_MERCHANT_RISK", "RC_NEW_DEVICE"],
+      "minDecision": "review",
+      "defenseProfile": ["new_device"],
+      "defenseOff": {
+        "description": "new-device condition switched off: the same merchant velocity on a known device is approved"
+      },
+      "legit": {
+        "description": "a normal number of payments at the merchant from a known device"
+      }
+    }
+  ]
+}

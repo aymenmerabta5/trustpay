@@ -23,4 +23,10 @@ export {
   transactionalEmailSubject,
 } from "./locale";
 export type { EmailLocale, TransactionalEmailKind } from "./locale";
-export { EMAIL_FROM, EMAIL_FROM_NAME, EMAIL_FROM_FORMATTED, RESEND_API_KEY } from "./constants";
+export {
+  EMAIL_PROVIDER,
+  EMAIL_FROM,
+  EMAIL_FROM_NAME,
+  EMAIL_FROM_FORMATTED,
+  RESEND_API_KEY,
+} from "./constants";

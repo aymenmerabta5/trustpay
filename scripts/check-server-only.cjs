@@ -28,6 +28,7 @@ const SERVER_PACKAGES = new Set([
   "drizzle-orm",
   "h3",
   "nitro",
+  "nodemailer",
   "pg",
   "posthog-node",
   "react-email",

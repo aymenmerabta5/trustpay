@@ -1,0 +1,71 @@
+{
+  "settingsSafety": {
+    "title": "Safety and privacy",
+    "description": "Protect your account, check a receipt and see what a merchant can see. Actions here are recorded in the audit log.",
+    "dailyLimit": {
+      "title": "Daily payment limit",
+      "remaining": "{remaining} remaining of {limit} today",
+      "spent": "{spent} already paid today",
+      "exhausted": "Your daily limit is used up. It resets at midnight (Algeria time).",
+      "kycHint": "Your limit depends on your KYC level ({level})."
+    },
+    "trusted": {
+      "title": "Trusted merchants",
+      "empty": "No trusted merchants yet. You can trust a merchant from its payment page.",
+      "untrust": "Remove trust",
+      "untrusting": "Removing…"
+    },
+    "freeze": {
+      "title": "Freeze my account",
+      "description": "One tap locks sign-in and stops new payments. Support can help you unfreeze after identity checks.",
+      "action": "Freeze account",
+      "confirmTitle": "Freeze this account now?",
+      "confirmDescription": "You will be signed out everywhere. This cannot be undone from here.",
+      "reasonLabel": "What happened? (optional)",
+      "reasonPlaceholder": "e.g. my phone was stolen",
+      "confirm": "Yes, freeze",
+      "cancel": "Cancel",
+      "frozen": "This account is frozen ({reason}). Contact support to unfreeze it.",
+      "success": "Your account is frozen and your sessions were signed out.",
+      "error": "The account could not be frozen. Try again or contact support."
+    },
+    "receipt": {
+      "title": "Verify a receipt",
+      "description": "Paste the invoice number from a TrustPay receipt to check the merchant and amount.",
+      "label": "Receipt reference",
+      "placeholder": "INV-2026-0001",
+      "action": "Verify",
+      "verifying": "Verifying…",
+      "verified": "Verified receipt",
+      "merchant": "Merchant: {merchant}",
+      "amount": "Amount: {amount}",
+      "status": "Status: {status}",
+      "notFound": "No receipt matches that reference for your account.",
+      "error": "The receipt could not be verified."
+    },
+    "report": {
+      "title": "Report fraud",
+      "description": "Report a suspicious payment or merchant. Your report creates a case in the analyst queue; keep the reference to follow it.",
+      "detailsLabel": "What happened?",
+      "detailsPlaceholder": "Describe the payment, the merchant and any pressure you felt.",
+      "receiptLabel": "Receipt reference (optional)",
+      "action": "Send report",
+      "sending": "Sending…",
+      "success": "Report queued. Reference: {reference}",
+      "error": "The report could not be sent.",
+      "forbidden": "You cannot report this right now."
+    },
+    "reports": {
+      "title": "My reports",
+      "empty": "You have not reported anything yet.",
+      "reference": "Reference {reference}",
+      "status": "Status: {status}",
+      "disposition": "Outcome: {disposition}"
+    },
+    "refundPath": {
+      "title": "Dispute or refund",
+      "description": "If a payment went wrong, open a dispute from the payment or its receipt. The merchant has a deadline to answer and you can add evidence.",
+      "action": "Go to disputes"
+    }
+  }
+}

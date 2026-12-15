@@ -42,6 +42,29 @@ export const metadataValueSchema = z.record(
 
 export const emptyInputSchema = z.object({}).strict();
 
+export const qrPayloadInputSchema = z.string().trim().min(1).max(1024);
+export const qrSourceInputSchema = z.enum(["camera", "gallery", "url"]);
+export const checkoutQrInputShape = {
+  /** Raw EMVCo merchant-presented payload scanned or pasted by the payer. */
+  qrPayload: qrPayloadInputSchema.optional(),
+  qrSource: qrSourceInputSchema.optional(),
+  /** Merchant name printed next to the code. */
+  printedMerchantName: z.string().trim().max(200).optional(),
+  /** The customer explicitly confirmed a printed-name mismatch. */
+  merchantNameConfirmed: z.boolean().optional(),
+};
+
+export const qrVerificationDtoSchema = z.object({
+  merchantName: z.string().nullable(),
+  merchantTrusted: z.boolean(),
+  isDynamic: z.boolean(),
+  boundAmountDzd: z.number().nullable(),
+  currency: z.string().nullable(),
+  hardRejects: z.array(z.string()),
+  warnings: z.array(z.string()),
+  reasonCodes: z.array(z.string()),
+});
+
 export const checkoutSessionDtoSchema = z.object({
   id: z.string(),
   paymentLinkId: z.string().nullable(),
@@ -64,7 +87,10 @@ export const checkoutSessionDtoSchema = z.object({
   guestEmail: z.string().nullable().optional(),
   riskDecision: z.string().nullable().optional(),
   holdId: z.string().nullable().optional(),
+  challengeId: z.string().nullable().optional(),
   challengeRequired: z.boolean().optional(),
+  // Additive: QR integrity/merchant verification snapshot.
+  qrVerification: qrVerificationDtoSchema.nullable().optional(),
 });
 
 export const createCheckoutSessionInputSchema = z.object({
@@ -79,6 +105,7 @@ export const createCheckoutSessionInputSchema = z.object({
   // and the guest payer email captured before account creation.
   paymentLinkToken: idInputSchema.optional(),
   guestEmail: z.string().trim().email().max(255).optional(),
+  ...checkoutQrInputShape,
 });
 export const createCheckoutSessionOutputSchema = checkoutSessionDtoSchema;
 export const getCheckoutSessionInputSchema = z.object({ sessionId: idInputSchema });
@@ -86,9 +113,16 @@ export const getCheckoutSessionOutputSchema = checkoutSessionDtoSchema;
 export const payCheckoutSessionInputSchema = z.object({
   sessionId: idInputSchema,
   idempotencyKey: idempotencyKeyInputSchema,
-  // Additive (A05, A04 challenge pattern): step-up completed / guest email.
-  stepUpCompleted: z.boolean().optional(),
+  // Server-issued challenge id + OTP; a boolean "completed" flag is never
+  // accepted. The OTP is verified and consumed server-side.
+  challengeId: idInputSchema.optional(),
+  otpCode: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/)
+    .optional(),
   guestEmail: z.string().trim().email().max(255).optional(),
+  ...checkoutQrInputShape,
 });
 export const payCheckoutSessionOutputSchema = z.object({
   session: checkoutSessionDtoSchema,
@@ -122,6 +156,8 @@ export const paymentLinkDtoSchema = z.object({
   token: z.string().optional(),
   oneTime: z.boolean().optional(),
   merchantSlug: z.string().nullable().optional(),
+  /** Verified registry business name (not the QR payload name). */
+  merchantName: z.string().nullable().optional(),
 });
 
 export const createPaymentLinkInputSchema = z.object({
@@ -159,3 +195,21 @@ export const updatePaymentLinkInputSchema = z.object({
 export const updatePaymentLinkOutputSchema = paymentLinkDtoSchema;
 export const deactivatePaymentLinkInputSchema = z.object({ linkId: idInputSchema });
 export const deactivatePaymentLinkOutputSchema = paymentLinkDtoSchema;
+
+export const verifyCheckoutQrInputSchema = z.object({
+  paymentLinkId: idInputSchema,
+  amountMinor: amountMinorInputSchema.optional(),
+  ...checkoutQrInputShape,
+});
+export const verifyCheckoutQrOutputSchema = z.object({
+  ok: z.boolean(),
+  merchantName: z.string().nullable(),
+  merchantTrusted: z.boolean(),
+  amountMinor: amountMinorValueSchema,
+  currency: currencyValueSchema,
+  isDynamic: z.boolean(),
+  boundAmountDzd: z.number().nullable(),
+  warnings: z.array(z.string()),
+  hardRejects: z.array(z.string()),
+  reasonCodes: z.array(z.string()),
+});

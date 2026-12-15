@@ -51,6 +51,33 @@
       "notFound": "This payment link was not found.",
       "unavailable": "This payment link could not be loaded."
     },
+    "qr": {
+      "title": "Merchant QR code (optional)",
+      "description": "Scan or paste the merchant's payment QR to verify the merchant and amount before paying.",
+      "placeholder": "EMVCo QR payload…",
+      "verify": "Verify QR",
+      "verifying": "Verifying…",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "verifiedMerchant": "Verified merchant",
+      "unknownMerchant": "Unknown merchant",
+      "merchantLine": "Merchant: {merchant}",
+      "amountLine": "Amount: {amount}",
+      "trustMerchant": "Trust this merchant",
+      "trustedMerchant": "Trusted merchant",
+      "confirmMismatch": "I checked the name and want to continue",
+      "source": {
+        "camera": "Camera",
+        "gallery": "Gallery",
+        "url": "URL"
+      },
+      "warnings": {
+        "galleryScan": "This code came from an image, not the live camera.",
+        "merchantNameMismatch": "The printed name does not match the merchant inside the code.",
+        "staticCode": "Static code: the amount is not bound by the QR.",
+        "generic": "Check this QR code carefully."
+      }
+    },
     "receipt": {
       "amount": "Amount",
       "fee": "Merchant fee",
@@ -75,6 +102,8 @@
     "challenge": {
       "title": "Verification required",
       "description": "For your protection, this payment needs an extra verification step before it can complete.",
+      "codeLabel": "One-time code",
+      "devCode": "Development delivery: your code is {code}.",
       "continue": "Complete verification",
       "cancel": "Cancel"
     },
@@ -85,6 +114,7 @@
       "slugTaken": "That link address is already taken.",
       "forbidden": "This belongs to another merchant or user.",
       "insufficientFunds": "Insufficient available balance.",
+      "dailyLimitExceeded": "This payment goes over your remaining daily limit. It resets at midnight (Algeria time).",
       "riskBlocked": "This payment was blocked by risk policy.",
       "paymentHeld": "This payment is held for review and the funds are frozen.",
       "alreadyPaid": "This checkout was already paid.",
@@ -93,7 +123,11 @@
       "selfPayment": "You cannot pay your own checkout.",
       "accountRequired": "Sign in or create a TrustPay account to pay from your wallet.",
       "invoiceNotFound": "This invoice was not found.",
-      "invoiceForbidden": "This invoice belongs to another user."
+      "invoiceForbidden": "This invoice belongs to another user.",
+      "qrInvalid": "This QR code could not be verified. Ask the merchant for a fresh code.",
+      "qrUnsupportedCurrency": "This QR code uses a currency that QR payments do not support. Only DZD codes can be paid.",
+      "qrMerchantMismatch": "This QR code does not belong to the merchant of this payment. It may have been swapped.",
+      "qrConfirmationRequired": "The printed merchant name does not match the code. Confirm it only if you are sure."
     }
   }
 }

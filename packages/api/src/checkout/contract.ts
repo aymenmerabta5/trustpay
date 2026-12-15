@@ -20,6 +20,8 @@ import {
   updatePaymentLinkOutputSchema,
   deactivatePaymentLinkInputSchema,
   deactivatePaymentLinkOutputSchema,
+  verifyCheckoutQrInputSchema,
+  verifyCheckoutQrOutputSchema,
 } from "./schemas";
 
 const checkoutContractErrors = {
@@ -58,6 +60,11 @@ export const checkoutContract = {
     .errors(checkoutContractErrors)
     .input(listCheckoutSessionsInputSchema)
     .output(listCheckoutSessionsOutputSchema),
+  verifyCheckoutQr: oc
+    .route({ method: "POST", path: "/payments/checkout/qr/verify" })
+    .errors(checkoutContractErrors)
+    .input(verifyCheckoutQrInputSchema)
+    .output(verifyCheckoutQrOutputSchema),
 };
 
 export const linksContract = {
