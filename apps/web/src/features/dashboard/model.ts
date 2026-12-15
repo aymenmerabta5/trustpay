@@ -1,16 +1,17 @@
-const ENTRY_KIND_KEYS = {
-  topup: "recent.kinds.topup",
-  withdrawal: "recent.kinds.withdrawal",
-  transfer: "recent.kinds.transfer",
-  checkout: "recent.kinds.checkout",
-  refund: "recent.kinds.refund",
-  escrow_capture: "recent.kinds.escrow_capture",
-  payout: "recent.kinds.payout",
-  adjustment: "recent.kinds.adjustment",
-} as const;
+import { exponentForCurrency } from "@repo/kernel";
+import type { RecurringItem } from "@/features/lifecycle/models";
+import type { HistoryEntry } from "@/features/wallet/queries";
 
-export const DASHBOARD_RANGES = [7, 30, 90] as const;
-export type DashboardRange = (typeof DASHBOARD_RANGES)[number];
+const ENTRY_KIND_KEYS = {
+  topup: "home.recent.kinds.topup",
+  withdrawal: "home.recent.kinds.withdrawal",
+  transfer: "home.recent.kinds.transfer",
+  checkout: "home.recent.kinds.checkout",
+  refund: "home.recent.kinds.refund",
+  escrow_capture: "home.recent.kinds.escrow_capture",
+  payout: "home.recent.kinds.payout",
+  adjustment: "home.recent.kinds.adjustment",
+} as const;
 
 /** Translation key for a ledger kind, when the feature catalog defines one. */
 export function entryKindKey(kind: string): string | null {
@@ -24,24 +25,64 @@ export function prettyKind(kind: string): string {
     .join(" ");
 }
 
-/** Short UTC date for chart ticks (e.g. "Dec 14"). */
-export function formatShortDay(date: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T12:00:00.000Z`));
+/** Amount without a currency symbol, for the large ticket and its stub. */
+export function formatMoneyNumber(amountMinor: number, currency: string, locale: string): string {
+  const exponent = exponentForCurrency(currency);
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: exponent,
+    maximumFractionDigits: exponent,
+  }).format(amountMinor / 10 ** exponent);
 }
 
-export function formatEntryDate(iso: string, locale: string): string {
+export function formatEntryDay(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
-    month: "short",
+    weekday: "long",
     day: "numeric",
+    month: "long",
+  }).format(new Date(iso));
+}
+
+/** Calendar date (YYYY-MM-DD) rendered without client timezone drift. */
+export function formatCalendarDay(date: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+export function formatEntryTime(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(iso));
 }
 
-export function rangeTranslationKey(range: DashboardRange): string {
-  return `home.activity.range${range}`;
+/** Server-supplied local hour, mapped to the greeting period copy key. */
+export function greetingPeriod(hour: number): "morning" | "afternoon" | "evening" {
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 18) return "afternoon";
+  return "evening";
+}
+
+export function formatUpcomingDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+  }).format(new Date(iso));
+}
+
+/** A short, non-identifying reference for the ledger row. */
+export function entryReference(entry: HistoryEntry): string {
+  const compact = entry.transactionId.replace(/[^a-zA-Z0-9]/g, "");
+  return compact.length > 0 ? compact.slice(-8).toUpperCase() : "—";
+}
+
+/** The nearest scheduled payments, ready for the dashboard rail. */
+export function upcomingRecurring(items: readonly RecurringItem[], limit = 2): RecurringItem[] {
+  return items
+    .filter((item): item is RecurringItem & { nextRunAt: string } => item.nextRunAt !== null)
+    .sort((left, right) => new Date(left.nextRunAt).getTime() - new Date(right.nextRunAt).getTime())
+    .slice(0, limit);
 }

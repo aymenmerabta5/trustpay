@@ -1,44 +1,7 @@
 {
   "dashboard": {
     "home": {
-      "badge": "Simulation — aucun argent réel",
-      "kicker": "Votre argent",
-      "welcome": "Bon retour, {name}",
-      "description": "Déplacez de l’argent, suivez votre activité et protégez votre compte.",
-      "send": "Envoyer",
-      "request": "Demander",
-      "topup": "Alimenter",
-      "wallet": "Ouvrir le portefeuille",
-      "balances": {
-        "title": "Soldes",
-        "description": "Fonds disponibles et réservés sur vos portefeuilles simulés.",
-        "available": "Disponible",
-        "held": "Réservé",
-        "empty": "Aucun portefeuille pour le moment.",
-        "unavailable": "Les soldes sont indisponibles pour le moment.",
-        "open": "Gérer"
-      },
-      "activity": {
-        "title": "Flux financiers",
-        "description": "Entrées et sorties quotidiennes sur la période sélectionnée.",
-        "currency": "Devise",
-        "inflow": "Entrées",
-        "outflow": "Sorties",
-        "range7": "7 jours",
-        "range30": "30 jours",
-        "range90": "90 jours",
-        "empty": "Aucune activité de portefeuille sur cette période.",
-        "unavailable": "L’activité est indisponible pour le moment.",
-        "totalIn": "Total entrées",
-        "totalOut": "Total sorties",
-        "entries": "{count, plural, one {# opération} other {# opérations}}"
-      },
       "recent": {
-        "title": "Activité récente",
-        "description": "Vos dernières écritures comptables.",
-        "viewAll": "Tout voir",
-        "empty": "Aucune activité récente.",
-        "unavailable": "L’activité récente est indisponible.",
         "kinds": {
           "topup": "Alimentation",
           "withdrawal": "Retrait",
@@ -50,34 +13,70 @@
           "adjustment": "Ajustement"
         }
       },
-      "quick": {
-        "title": "Actions rapides",
-        "description": "Accédez directement aux outils que vous utilisez le plus.",
-        "send": "Envoyer de l’argent",
-        "sendDescription": "Payer un utilisateur TrustPay.",
-        "request": "Demander de l’argent",
-        "requestDescription": "Créer une demande de paiement.",
-        "wallet": "Portefeuille",
-        "walletDescription": "Soldes, alimentations et retraits.",
-        "transactions": "Transactions",
-        "transactionsDescription": "Rechercher tout votre historique.",
-        "disputes": "Litiges",
-        "disputesDescription": "Ouvrir ou suivre un litige.",
-        "settings": "Sécurité",
-        "settingsDescription": "Mot de passe et double authentification."
-      },
       "side": {
         "adminTitle": "Opérations bancaires",
         "adminDescription": "Suivez le volume, les frais, la fraude et les litiges sur la plateforme.",
-        "adminCta": "Ouvrir le tableau de bord",
+        "adminCta": "Ouvrir les opérations",
         "fraud": "File anti-fraude",
-        "disputes": "Bureau des litiges",
-        "securityTitle": "Protégez votre compte",
-        "securityDescription": "Vérifiez votre mot de passe, la double authentification et vos sessions actives.",
-        "securityCta": "Ouvrir les paramètres de sécurité"
+        "disputes": "Bureau des litiges"
       },
-      "error": "Certaines données du tableau de bord n’ont pas pu être chargées.",
-      "retry": "Recharger"
+      "daylight": {
+        "kicker": "Votre argent",
+        "greeting": {
+          "morning": "Bonjour, {name}",
+          "afternoon": "Bon après-midi, {name}",
+          "evening": "Bonsoir, {name}"
+        },
+        "walletCount": "{count, plural, one {# portefeuille} other {# portefeuilles}}",
+        "statements": "Relevés",
+        "available": "Solde disponible",
+        "held": "Réservé",
+        "noWallets": "Aucun portefeuille pour le moment.",
+        "noWalletsDescription": "Ouvrez un portefeuille pour voir vos soldes ici.",
+        "balancesUnavailable": "Les soldes sont indisponibles pour le moment.",
+        "wallet": "Ouvrir le portefeuille",
+        "send": "Envoyer de l’argent",
+        "request": "Demander",
+        "topup": "Alimenter",
+        "activityTitle": "Activité récente",
+        "seeAll": "Tout voir",
+        "latestDayEmpty": "Aucune écriture",
+        "noActivity": "Aucune activité pour le moment.",
+        "noActivityDescription": "Votre premier mouvement apparaîtra ici.",
+        "activityUnavailable": "L’activité récente est indisponible pour le moment.",
+        "entryWallet": "Portefeuille {currency}",
+        "referenceLabel": "Réf.",
+        "movement": "Mouvement {currency}",
+        "days": "{days} derniers jours",
+        "in": "{amount} entrés",
+        "out": "{amount} sortis",
+        "walletsTitle": "Vos portefeuilles",
+        "manage": "Gérer",
+        "walletName": "Portefeuille {currency}",
+        "walletMeta": "Réservé {held}",
+        "upcomingTitle": "À venir",
+        "upcomingWindow": "Prochains paiements",
+        "upcomingUnavailable": "Les paiements à venir sont indisponibles.",
+        "upcomingEmpty": "Rien de prévu",
+        "upcomingEmptyDescription": "Les prélèvements et factures apparaîtront ici avant de quitter votre portefeuille.",
+        "upcomingItem": "Paiement en {currency}",
+        "upcomingItemMeta": "Prochain : {date}",
+        "upcomingManage": "Gérer les paiements récurrents",
+        "upcomingSetup": "Configurer un prélèvement",
+        "securityTitle": "Sécurité",
+        "securityReview": "Vérifier",
+        "securityUnavailable": "L’état de sécurité est indisponible.",
+        "twoFactor": "Double authentification",
+        "twoFactorOn": "Activée",
+        "twoFactorOff": "Désactivée",
+        "sessions": "Sessions actives",
+        "sessionsCount": "{count, plural, one {# appareil} other {# appareils}}",
+        "simulated": "Argent simulé — aucun fonds réel ne circule.",
+        "footerSecurity": "Sécurité",
+        "footerActivity": "Activité",
+        "loadError": "Certaines données du tableau de bord n’ont pas pu être chargées.",
+        "retry": "Réessayer"
+      }
     }
   }
 }

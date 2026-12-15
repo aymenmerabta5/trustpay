@@ -1,43 +1,79 @@
 "use client";
 
 import * as React from "react";
-import { useDashboardIdentity } from "./queries";
+import { useMyRecurring } from "@/features/lifecycle/queries";
+import { useSecurityCenterQuery } from "@/features/profiles/queries";
 import { useHistory, useWalletActivity, useWalletSummary } from "@/features/wallet/queries";
+import { upcomingRecurring } from "./model";
+import { useDashboardIdentity } from "./queries";
 import type { DashboardUser } from "./types";
-import type { DashboardRange } from "./model";
 
-/** Dashboard composition model: identity, balances, activity and recent history. */
+const DASHBOARD_ACTIVITY_DAYS = 30;
+const DASHBOARD_HISTORY_SIZE = 6;
+
+/** Dashboard composition model: identity, balances, activity and upcoming money. */
 export function useDashboardHome(initialUser?: DashboardUser) {
   const identity = useDashboardIdentity(initialUser);
-  const [range, setRange] = React.useState<DashboardRange>(30);
   const [selectedCurrency, setSelectedCurrency] = React.useState<string | undefined>(undefined);
   const summary = useWalletSummary();
-  const currencies = summary.data?.wallets.map((wallet) => wallet.currency) ?? [];
-  const activityCurrency = selectedCurrency ?? currencies[0];
-  const activity = useWalletActivity(range, activityCurrency);
-  const history = useHistory({}, 6);
+  const wallets = summary.data?.wallets ?? [];
+  const selectedWallet =
+    wallets.find((wallet) => wallet.currency === selectedCurrency) ?? wallets[0];
+  const activityCurrency = selectedWallet?.currency ?? "DZD";
+  const activity = useWalletActivity(DASHBOARD_ACTIVITY_DAYS, activityCurrency);
+  const history = useHistory({ currency: activityCurrency }, DASHBOARD_HISTORY_SIZE);
+  const recurring = useMyRecurring();
+  const security = useSecurityCenterQuery();
+
   const entries = history.data?.pages.flatMap((page) => page.items).slice(0, 6) ?? [];
   const role = typeof identity.user?.role === "string" ? identity.user.role : "";
   const isAdmin = role === "admin" || role === "superAdmin";
+  const summaryError = summary.isError;
+  const historyError = history.isError;
+  const activityError = activity.isError;
+  const recurringError = recurring.isError;
+  const securityError = security.isError;
+  const loadError =
+    Boolean(identity.error) ||
+    summaryError ||
+    historyError ||
+    activityError ||
+    recurringError ||
+    securityError;
 
   return {
     user: identity.user,
     identityPending: identity.pending,
-    identityError: identity.error,
     isAdmin,
-    range,
-    setRange,
-    summary: summary.data,
+    wallets,
+    selectedCurrency: activityCurrency,
+    setSelectedCurrency,
     summaryPending: summary.isPending,
-    currencies,
-    activity: activity.data,
-    activityPending: activity.isPending,
-    activityCurrency: activity.data?.currency ?? activityCurrency ?? "DZD",
-    setActivityCurrency: setSelectedCurrency,
+    summaryError,
     entries,
     historyPending: history.isPending,
+    historyError,
+    activity: activity.data,
+    activityPending: activity.isPending,
+    activityError,
+    upcoming: upcomingRecurring(recurring.data ?? []),
+    upcomingPending: recurring.isPending,
+    upcomingError: recurringError,
+    security: {
+      twoFactorEnabled: security.data?.twoFactorEnabled === true,
+      activeSessions: security.data?.sessions.length ?? 0,
+      pending: security.isPending,
+      unavailable: securityError,
+    },
+    loadError,
     refresh: async () => {
-      await Promise.all([summary.refetch(), activity.refetch(), history.refetch()]);
+      await Promise.all([
+        summary.refetch(),
+        activity.refetch(),
+        history.refetch(),
+        recurring.refetch(),
+        security.refetch(),
+      ]);
     },
   };
 }

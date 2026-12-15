@@ -14,6 +14,12 @@ const getCachedSession = cache(async () => {
 async function DashboardContent(): Promise<React.JSX.Element> {
   const session = await getCachedSession();
   if (!session?.user) redirect("/auth/sign-in");
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
   return (
     <DashboardView
       user={{
@@ -21,25 +27,27 @@ async function DashboardContent(): Promise<React.JSX.Element> {
         email: session.user.email,
         role: session.user.role,
       }}
+      today={today}
+      hour={now.getHours()}
     />
   );
 }
 
 function DashboardSkeleton(): React.JSX.Element {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-64 w-full" />
-    </div>
+    <main className="min-h-[calc(100dvh-4rem)] bg-background text-foreground">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    </main>
   );
 }
 
 export default function DashboardPage(): React.JSX.Element {
   return (
-    <main className="min-h-[calc(100dvh-4rem)] bg-background text-foreground">
-      <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardContent />
-      </Suspense>
-    </main>
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent />
+    </Suspense>
   );
 }

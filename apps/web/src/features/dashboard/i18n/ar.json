@@ -1,44 +1,7 @@
 {
   "dashboard": {
     "home": {
-      "badge": "محاكاة — لا أموال حقيقية",
-      "kicker": "أموالك",
-      "welcome": "مرحباً بعودتك، {name}",
-      "description": "حرّك أموالك، تابع نشاطك، وحافظ على أمان حسابك.",
-      "send": "إرسال",
-      "request": "طلب",
-      "topup": "تعبئة",
-      "wallet": "فتح المحفظة",
-      "balances": {
-        "title": "الأرصدة",
-        "description": "الأموال المتاحة والمحجوزة في محافظك التجريبية.",
-        "available": "متاح",
-        "held": "محجوز",
-        "empty": "لا توجد محافظ بعد.",
-        "unavailable": "الأرصدة غير متاحة حالياً.",
-        "open": "إدارة"
-      },
-      "activity": {
-        "title": "حركة الأموال",
-        "description": "الداخل والخارج اليومي خلال الفترة المحددة.",
-        "currency": "العملة",
-        "inflow": "داخل",
-        "outflow": "خارج",
-        "range7": "7 أيام",
-        "range30": "30 يوماً",
-        "range90": "90 يوماً",
-        "empty": "لا يوجد نشاط للمحفظة في هذه الفترة.",
-        "unavailable": "النشاط غير متاح حالياً.",
-        "totalIn": "إجمالي الداخل",
-        "totalOut": "إجمالي الخارج",
-        "entries": "{count, plural, zero {لا عمليات} one {عملية واحدة} two {عمليتان} few {# عمليات} many {# عملية} other {# عملية}}"
-      },
       "recent": {
-        "title": "النشاط الأخير",
-        "description": "أحدث القيود في دفتر الحسابات.",
-        "viewAll": "عرض الكل",
-        "empty": "لا يوجد نشاط حديث.",
-        "unavailable": "النشاط الأخير غير متاح.",
         "kinds": {
           "topup": "تعبئة",
           "withdrawal": "سحب",
@@ -50,34 +13,70 @@
           "adjustment": "تسوية"
         }
       },
-      "quick": {
-        "title": "إجراءات سريعة",
-        "description": "انتقل مباشرة إلى الأدوات الأكثر استخداماً.",
-        "send": "إرسال أموال",
-        "sendDescription": "ادفع لمستخدم TrustPay.",
-        "request": "طلب أموال",
-        "requestDescription": "أنشئ طلب دفع.",
-        "wallet": "المحفظة",
-        "walletDescription": "الأرصدة والتعبئة والسحب.",
-        "transactions": "المعاملات",
-        "transactionsDescription": "ابحث في سجلك الكامل.",
-        "disputes": "النزاعات",
-        "disputesDescription": "افتح نزاعاً أو تتبعه.",
-        "settings": "الأمان",
-        "settingsDescription": "كلمة المرور والتحقق بخطوتين."
-      },
       "side": {
         "adminTitle": "العمليات المصرفية",
         "adminDescription": "راقب الحجم والرسوم والاحتيال والنزاعات عبر المنصة.",
-        "adminCta": "فتح لوحة العمليات",
+        "adminCta": "فتح العمليات",
         "fraud": "قائمة الاحتيال",
-        "disputes": "مكتب النزاعات",
-        "securityTitle": "حافظ على أمان حسابك",
-        "securityDescription": "راجع كلمة المرور والتحقق بخطوتين وجلساتك النشطة.",
-        "securityCta": "فتح إعدادات الأمان"
+        "disputes": "مكتب النزاعات"
       },
-      "error": "تعذّر تحميل بعض بيانات لوحة التحكم.",
-      "retry": "إعادة التحميل"
+      "daylight": {
+        "kicker": "أموالك",
+        "greeting": {
+          "morning": "صباح الخير، {name}",
+          "afternoon": "مساء الخير، {name}",
+          "evening": "مساء الخير، {name}"
+        },
+        "walletCount": "{count, plural, zero {لا محافظ} one {محفظة واحدة} two {محفظتان} few {# محافظ} many {# محفظة} other {# محفظة}}",
+        "statements": "كشوف الحساب",
+        "available": "الرصيد المتاح",
+        "held": "محجوز",
+        "noWallets": "لا توجد محافظ بعد.",
+        "noWalletsDescription": "افتح محفظة لعرض الأرصدة هنا.",
+        "balancesUnavailable": "الأرصدة غير متاحة حالياً.",
+        "wallet": "فتح المحفظة",
+        "send": "إرسال أموال",
+        "request": "طلب",
+        "topup": "تعبئة",
+        "activityTitle": "النشاط الأخير",
+        "seeAll": "عرض الكل",
+        "latestDayEmpty": "لا قيود بعد",
+        "noActivity": "لا يوجد نشاط بعد.",
+        "noActivityDescription": "ستظهر أول حركة هنا.",
+        "activityUnavailable": "النشاط الأخير غير متاح حالياً.",
+        "entryWallet": "محفظة {currency}",
+        "referenceLabel": "مرجع",
+        "movement": "حركة {currency}",
+        "days": "آخر {days} يوماً",
+        "in": "{amount} داخل",
+        "out": "{amount} خارج",
+        "walletsTitle": "محافظك",
+        "manage": "إدارة",
+        "walletName": "محفظة {currency}",
+        "walletMeta": "محجوز {held}",
+        "upcomingTitle": "القادم",
+        "upcomingWindow": "المدفوعات القادمة",
+        "upcomingUnavailable": "المدفوعات القادمة غير متاحة.",
+        "upcomingEmpty": "لا يوجد ما هو مجدول",
+        "upcomingEmptyDescription": "ستظهر أوامر الدفع والفواتير هنا قبل أن تغادر محفظتك.",
+        "upcomingItem": "دفعة بـ{currency}",
+        "upcomingItemMeta": "التالي: {date}",
+        "upcomingManage": "إدارة المدفوعات المتكررة",
+        "upcomingSetup": "إعداد أمر دفع",
+        "securityTitle": "الأمان",
+        "securityReview": "مراجعة",
+        "securityUnavailable": "حالة الأمان غير متاحة.",
+        "twoFactor": "التحقق بخطوتين",
+        "twoFactorOn": "مفعّل",
+        "twoFactorOff": "غير مفعّل",
+        "sessions": "الجلسات النشطة",
+        "sessionsCount": "{count, plural, zero {لا أجهزة} one {جهاز واحد} two {جهازان} few {# أجهزة} many {# جهازاً} other {# جهاز}}",
+        "simulated": "أموال محاكاة — لا تتحرك أموال حقيقية.",
+        "footerSecurity": "الأمان",
+        "footerActivity": "النشاط",
+        "loadError": "تعذّر تحميل بعض بيانات لوحة التحكم.",
+        "retry": "إعادة المحاولة"
+      }
     }
   }
 }

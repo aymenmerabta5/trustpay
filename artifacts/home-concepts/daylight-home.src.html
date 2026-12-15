@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrustPay — Daylight home</title>
+    <style>
+      /*__FONTS__*/
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Archivo", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      .opt {
+        display: block;
+        width: 100%;
+        max-width: 728px;
+        margin: 0 auto;
+        padding-top: 6px;
+        font-family: "Archivo", system-ui, sans-serif;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 2px 12px;
+        color: var(--foreground, #10201c);
+      }
+      .meta .num {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 10px;
+        line-height: 1;
+        padding: 5px 6px;
+        border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+        border-radius: 5px;
+        opacity: 0.75;
+      }
+      .meta h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        font-stretch: 108%;
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+      }
+      .meta p {
+        margin: 3px 0 0;
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: inherit;
+        opacity: 0.6;
+        max-width: 500px;
+      }
+      .meta .sw {
+        margin-inline-start: auto;
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+      .meta .sw i {
+        display: block;
+        width: 11px;
+        height: 11px;
+        border-radius: 4px;
+        border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+      }
+
+      /* ============ SITE ============ */
+      .site {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        border: 1px solid #cbd9d4;
+        background: #f5f9f7;
+        color: #10201c;
+        font-family: "Archivo", system-ui, sans-serif;
+        box-shadow: 0 22px 50px -30px rgba(13, 53, 46, 0.45);
+      }
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        height: 58px;
+        padding: 0 22px;
+        background: #ffffff;
+        border-bottom: 1px solid #dce7e2;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+      }
+      .logo {
+        width: 27px;
+        height: 27px;
+        border-radius: 8px;
+        background: #0d4a42;
+        display: grid;
+        place-items: center;
+        color: #f4b57c;
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1;
+      }
+      .brand b {
+        font-size: 14px;
+        font-weight: 700;
+        font-stretch: 108%;
+        letter-spacing: -0.01em;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-inline-start: 6px;
+        font-size: 10.5px;
+        font-weight: 500;
+        color: #51635b;
+      }
+      .nav-right {
+        margin-inline-start: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nav-signin {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #2d433b;
+        padding: 0 9px;
+        height: 31px;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 8px;
+      }
+      .nav-open {
+        display: inline-flex;
+        align-items: center;
+        height: 31px;
+        padding: 0 12px;
+        border-radius: 8px;
+        background: #0d4a42;
+        color: #f7f4ee;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.005em;
+      }
+      .nav-lang {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 9px;
+        color: #708078;
+        padding: 0 2px;
+      }
+
+      /* hero */
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 22px;
+        margin: 14px 14px 0;
+        padding: 28px 26px 26px;
+        border-radius: 15px;
+        background: #0d4a42;
+        color: #f5f3ec;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset-inline-end: -76px;
+        top: -96px;
+        width: 290px;
+        height: 290px;
+        border: 1px solid rgba(244, 181, 124, 0.23);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: 44px;
+        top: -8px;
+        width: 124px;
+        height: 124px;
+        border: 1px solid rgba(245, 243, 236, 0.1);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .hero-copy {
+        position: relative;
+        z-index: 1;
+        padding-top: 2px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 23px;
+        padding: 0 8px;
+        border: 1px solid rgba(245, 243, 236, 0.2);
+        border-radius: 6px;
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: #ede9de;
+        background: rgba(245, 243, 236, 0.06);
+      }
+      .pill i {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #f4b57c;
+        display: block;
+      }
+      .hero h1 {
+        margin: 13px 0 0;
+        font-size: 39px;
+        font-weight: 700;
+        font-stretch: 104%;
+        line-height: 0.98;
+        letter-spacing: -0.035em;
+        color: #fbf8f0;
+        max-width: 330px;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: #f4b57c;
+      }
+      .hero-copy > p {
+        margin: 13px 0 0;
+        max-width: 315px;
+        font-size: 11.5px;
+        line-height: 1.65;
+        color: rgba(245, 243, 236, 0.72);
+      }
+      .hero-cta {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .btn-hero {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 10px;
+        background: #f4a55e;
+        color: #241608;
+        font-size: 11.5px;
+        font-weight: 680;
+        letter-spacing: -0.005em;
+        border: 0;
+      }
+      .btn-hero svg {
+        width: 13px;
+        height: 13px;
+      }
+      .link-hero {
+        font-size: 10.5px;
+        font-weight: 550;
+        color: #efebe0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: rgba(244, 181, 124, 0.55);
+      }
+      .hero-facts {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-top: 17px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8.5px;
+        letter-spacing: 0.01em;
+        color: rgba(245, 243, 236, 0.55);
+      }
+      .hero-facts b {
+        font-weight: 400;
+        color: rgba(245, 243, 236, 0.78);
+      }
+      .hero-facts i {
+        width: 2px;
+        height: 2px;
+        border-radius: 50%;
+        background: rgba(245, 243, 236, 0.35);
+        display: block;
+      }
+
+      /* product preview */
+      .preview {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        padding-top: 4px;
+      }
+      .pv-card {
+        background: #ffffff;
+        color: #10201c;
+        border-radius: 13px;
+        overflow: hidden;
+        box-shadow: 0 18px 36px -22px rgba(2, 19, 15, 0.65);
+      }
+      .pv-main {
+        padding: 13px 14px 12px;
+      }
+      .pv-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .pv-top span {
+        font-size: 9px;
+        font-weight: 550;
+        color: #65756e;
+      }
+      .pv-top b {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: #0d4a42;
+        border: 1px solid #cfe0d9;
+        background: #f3f8f5;
+        border-radius: 5px;
+        padding: 2px 5px;
+        line-height: 1.1;
+      }
+      .pv-amount {
+        margin-top: 8px;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-size: 32px;
+        font-weight: 700;
+        font-stretch: 108%;
+        letter-spacing: -0.035em;
+        line-height: 0.95;
+        font-variant-numeric: tabular-nums;
+        color: #0d2b24;
+      }
+      .pv-amount small {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        color: #0d4a42;
+        font-stretch: 100%;
+      }
+      .pv-sub {
+        margin-top: 7px;
+        font-size: 8.5px;
+        color: #74837c;
+      }
+      .pv-sub b {
+        font-weight: 600;
+        color: #3e534b;
+      }
+      .pv-stub {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+        padding: 8px 11px;
+        border-top: 1px dashed #c8dad2;
+        background: #f3f8f5;
+      }
+      .pv-stub::before,
+      .pv-stub::after {
+        content: "";
+        position: absolute;
+        top: -5px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #0d4a42;
+      }
+      .pv-stub::before {
+        left: -5px;
+      }
+      .pv-stub::after {
+        right: -5px;
+      }
+      .pv-stub span {
+        display: block;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 7px;
+        letter-spacing: 0.03em;
+        color: #7c8a83;
+        line-height: 1.2;
+      }
+      .pv-stub b {
+        display: block;
+        margin-top: 2px;
+        font-size: 8.5px;
+        font-weight: 600;
+        color: #31463f;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .pv-stub .active b {
+        color: #0d4a42;
+      }
+      .pv-activity {
+        width: 91%;
+        margin: -4px 0 0 auto;
+        background: #ffffff;
+        border: 1px solid #dde9e3;
+        border-radius: 12px;
+        padding: 9px 11px 7px;
+        box-shadow: 0 14px 26px -20px rgba(2, 19, 15, 0.5);
+        position: relative;
+        z-index: 2;
+      }
+      .pv-a-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding-bottom: 5px;
+        font-size: 9px;
+        font-weight: 620;
+        color: #263d35;
+      }
+      .pv-a-head span {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 7px;
+        font-weight: 400;
+        color: #819089;
+      }
+      .pv-row {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 6px;
+        align-items: center;
+        padding: 5px 0;
+        border-top: 1px solid #eef4f0;
+      }
+      .pv-ico {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+      }
+      .pv-ico svg {
+        width: 9px;
+        height: 9px;
+      }
+      .pv-ico.out {
+        background: #fff0e4;
+        color: #b45318;
+      }
+      .pv-ico.in {
+        background: #e2f2ea;
+        color: #117354;
+      }
+      .pv-row .what {
+        min-width: 0;
+      }
+      .pv-row b {
+        display: block;
+        font-size: 8.5px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #1c3029;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pv-row small {
+        display: block;
+        font-size: 7px;
+        color: #84918b;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pv-row .amt {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 7.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        color: #21372f;
+        font-variant-numeric: tabular-nums;
+      }
+      .pv-row .amt.pos {
+        color: #117354;
+      }
+      .pv-float {
+        position: absolute;
+        inset-inline-start: -8px;
+        bottom: 19px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        background: #0d4a42;
+        border: 1px solid rgba(245, 243, 236, 0.2);
+        border-radius: 7px;
+        padding: 5px 7px;
+        font-size: 8px;
+        color: #f4f0e4;
+        box-shadow: 0 8px 18px -12px rgba(2, 19, 15, 0.8);
+        z-index: 3;
+      }
+      .pv-float svg {
+        width: 10px;
+        height: 10px;
+        color: #f4b57c;
+      }
+
+      /* proof strip */
+      .proof {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        margin: 12px 14px 0;
+        background: #ffffff;
+        border: 1px solid #d9e5df;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .proof-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 12px 12px 11px;
+        border-inline-start: 1px solid #e7efea;
+      }
+      .proof-item:first-child {
+        border-inline-start: 0;
+      }
+      .proof-ico {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        border-radius: 6px;
+        background: #eef5f1;
+        color: #0d4a42;
+        display: grid;
+        place-items: center;
+      }
+      .proof-ico svg {
+        width: 11px;
+        height: 11px;
+      }
+      .proof-item b {
+        display: block;
+        font-size: 9.5px;
+        font-weight: 650;
+        line-height: 1.25;
+        color: #1d332c;
+      }
+      .proof-item small {
+        display: block;
+        margin-top: 2px;
+        font-size: 8px;
+        line-height: 1.35;
+        color: #7b8a83;
+      }
+
+      /* sections */
+      .section {
+        padding: 28px 26px 0;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        gap: 26px;
+        align-items: center;
+      }
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8px;
+        letter-spacing: 0.02em;
+        color: #0d4a42;
+      }
+      .kicker i {
+        width: 12px;
+        height: 1px;
+        background: #f4a55e;
+        display: block;
+      }
+      .section h2 {
+        margin: 8px 0 0;
+        font-size: 25px;
+        font-weight: 680;
+        font-stretch: 104%;
+        line-height: 1.06;
+        letter-spacing: -0.03em;
+        color: #10261f;
+      }
+      .section .lead {
+        margin: 10px 0 0;
+        font-size: 11px;
+        line-height: 1.7;
+        color: #5d7068;
+        max-width: 290px;
+      }
+      .checks {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .checks li {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        font-size: 9.5px;
+        line-height: 1.45;
+        color: #3a5048;
+      }
+      .checks svg {
+        width: 11px;
+        height: 11px;
+        flex: none;
+        margin-top: 1px;
+        color: #117354;
+      }
+      .text-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 15px;
+        font-size: 10px;
+        font-weight: 650;
+        color: #0d4a42;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: #a8c7ba;
+      }
+      .text-link svg {
+        width: 10px;
+        height: 10px;
+      }
+
+      /* statement mock */
+      .statement {
+        background: #ffffff;
+        border: 1px solid #d6e3dd;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 18px 34px -30px rgba(13, 53, 46, 0.35);
+      }
+      .st-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 13px 8px;
+      }
+      .st-head b {
+        font-size: 11.5px;
+        font-weight: 660;
+        color: #1a3028;
+      }
+      .st-head span {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 7.5px;
+        color: #7f8e87;
+      }
+      .st-day {
+        padding: 1px 13px 5px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 7.5px;
+        letter-spacing: 0.02em;
+        color: #8b9892;
+      }
+      .st-row {
+        display: grid;
+        grid-template-columns: 25px minmax(0, 1fr) auto;
+        gap: 7px;
+        align-items: center;
+        padding: 7px 13px;
+        border-top: 1px solid #edf3f0;
+      }
+      .st-glyph {
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+      }
+      .st-glyph svg {
+        width: 10px;
+        height: 10px;
+      }
+      .st-glyph.out {
+        background: #fff0e4;
+        color: #b45318;
+      }
+      .st-glyph.in {
+        background: #e2f2ea;
+        color: #117354;
+      }
+      .st-what b {
+        display: block;
+        font-size: 9px;
+        font-weight: 620;
+        color: #1c3029;
+        line-height: 1.3;
+      }
+      .st-what small {
+        display: block;
+        margin-top: 1px;
+        font-size: 7.5px;
+        color: #819089;
+        line-height: 1.3;
+      }
+      .st-amt {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8.5px;
+        font-weight: 500;
+        color: #21372f;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .st-amt.pos {
+        color: #117354;
+      }
+      .st-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 13px;
+        border-top: 1px solid #e4eee9;
+        background: #f6faf8;
+        font-size: 8px;
+        color: #667a71;
+      }
+      .st-foot b {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-weight: 600;
+        color: #24463b;
+      }
+      .st-foot svg {
+        width: 10px;
+        height: 10px;
+        color: #0d4a42;
+      }
+
+      /* lower cards */
+      .duo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 26px;
+        padding: 0 26px;
+      }
+      .panel {
+        border-radius: 14px;
+        padding: 18px;
+        border: 1px solid #d6e3dd;
+        background: #ffffff;
+        min-width: 0;
+      }
+      .panel h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 660;
+        font-stretch: 103%;
+        letter-spacing: -0.02em;
+        color: #10261f;
+        line-height: 1.15;
+      }
+      .panel .p-copy {
+        margin: 7px 0 0;
+        font-size: 9.5px;
+        line-height: 1.55;
+        color: #667a71;
+        max-width: 260px;
+      }
+      .bill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        border-top: 1px solid #ebf2ee;
+        margin-top: 8px;
+      }
+      .bill:first-of-type {
+        margin-top: 11px;
+      }
+      .bill-date {
+        width: 30px;
+        height: 30px;
+        flex: none;
+        border-radius: 8px;
+        background: #f4f8f5;
+        border: 1px solid #dde9e3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        color: #41564d;
+        line-height: 1;
+      }
+      .bill-date b {
+        font-size: 9px;
+        font-weight: 500;
+      }
+      .bill-date span {
+        font-size: 6.5px;
+        color: #87958e;
+        margin-top: 2px;
+      }
+      .bill-info {
+        min-width: 0;
+        flex: 1;
+      }
+      .bill-info b {
+        display: block;
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #1d332c;
+        line-height: 1.3;
+      }
+      .bill-info small {
+        display: block;
+        margin-top: 1px;
+        font-size: 7.5px;
+        color: #819089;
+      }
+      .bill-amt {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8px;
+        color: #2a4037;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .panel .p-link {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 9px;
+        font-weight: 650;
+        color: #0d4a42;
+        text-decoration: underline;
+        text-underline-offset: 2.5px;
+        text-decoration-color: #a8c7ba;
+      }
+      .panel.dark {
+        background: #0d4a42;
+        border-color: #0d4a42;
+        color: #f4f1e8;
+      }
+      .panel.dark h3 {
+        color: #f7f3e9;
+      }
+      .panel.dark .p-copy {
+        color: rgba(244, 241, 232, 0.66);
+      }
+      .sec-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 0;
+        border-top: 1px solid rgba(245, 243, 236, 0.12);
+        margin-top: 9px;
+      }
+      .sec-row:first-of-type {
+        margin-top: 12px;
+      }
+      .sec-row .lbl {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 9px;
+        color: rgba(244, 241, 232, 0.86);
+      }
+      .sec-row .lbl svg {
+        width: 11px;
+        height: 11px;
+        color: #f4b57c;
+      }
+      .sec-row .state {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 8px;
+        color: #f4b57c;
+      }
+      .sec-row .state.neutral {
+        color: rgba(244, 241, 232, 0.65);
+      }
+      .panel.dark .p-link {
+        color: #f4c08e;
+        text-decoration-color: rgba(244, 181, 124, 0.45);
+      }
+      .toggle {
+        width: 22px;
+        height: 12px;
+        border-radius: 999px;
+        background: #f4a55e;
+        position: relative;
+        display: block;
+      }
+      .toggle::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        inset-inline-end: 2px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #1b2a22;
+      }
+
+      /* closing */
+      .closing {
+        margin: 26px 26px 0;
+        background: #f4a55e;
+        border-radius: 14px;
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+      }
+      .closing::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: 120px;
+        top: -46px;
+        width: 150px;
+        height: 150px;
+        border: 1px solid rgba(36, 22, 8, 0.16);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .closing h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        font-stretch: 104%;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        color: #251708;
+      }
+      .closing p {
+        margin: 5px 0 0;
+        font-size: 9.5px;
+        line-height: 1.5;
+        color: rgba(37, 23, 8, 0.7);
+        max-width: 330px;
+      }
+      .closing .cta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: none;
+        position: relative;
+        z-index: 1;
+      }
+      .btn-dark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 9px;
+        background: #0d4a42;
+        color: #f7f3e9;
+        font-size: 10px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .btn-dark svg {
+        width: 11px;
+        height: 11px;
+      }
+      .closing .sign {
+        font-size: 9.5px;
+        font-weight: 650;
+        color: #2a1908;
+        text-decoration: underline;
+        text-underline-offset: 2.5px;
+        text-decoration-color: rgba(42, 25, 8, 0.35);
+        white-space: nowrap;
+      }
+
+      /* footer */
+      .footer {
+        padding: 22px 26px 18px;
+        margin-top: 26px;
+        border-top: 1px solid #d9e5df;
+        background: #ffffff;
+      }
+      .f-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .f-brand {
+        max-width: 250px;
+      }
+      .f-brand .brand b {
+        font-size: 13px;
+      }
+      .f-brand p {
+        margin: 8px 0 0;
+        font-size: 8.5px;
+        line-height: 1.55;
+        color: #7a8a82;
+      }
+      .f-cols {
+        display: flex;
+        gap: 34px;
+      }
+      .f-col b {
+        display: block;
+        font-size: 8.5px;
+        font-weight: 650;
+        color: #2a4138;
+        margin-bottom: 6px;
+      }
+      .f-col a {
+        display: block;
+        font-size: 8px;
+        color: #788981;
+        line-height: 1.9;
+        text-decoration: none;
+      }
+      .f-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 1px solid #edf3f0;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 7px;
+        letter-spacing: 0.02em;
+        color: #8a9892;
+      }
+      .f-bottom .sim {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .f-bottom svg {
+        width: 8px;
+        height: 8px;
+        color: #8a9892;
+      }
+
+      @media (max-width: 640px) {
+        .nav-links,
+        .nav-signin {
+          display: none;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          padding: 22px 18px 20px;
+          gap: 18px;
+        }
+        .hero h1 {
+          font-size: 33px;
+        }
+        .hero-copy > p {
+          max-width: none;
+        }
+        .preview {
+          max-width: 330px;
+        }
+        .proof {
+          grid-template-columns: 1fr 1fr;
+        }
+        .proof-item:nth-child(3) {
+          border-inline-start: 0;
+        }
+        .proof-item:nth-child(3),
+        .proof-item:nth-child(4) {
+          border-top: 1px solid #e7efea;
+        }
+        .section {
+          padding: 22px 16px 0;
+        }
+        .split {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .duo {
+          grid-template-columns: 1fr;
+          padding: 0 16px;
+          margin-top: 20px;
+        }
+        .closing {
+          margin: 20px 16px 0;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .footer {
+          padding: 18px 16px 14px;
+        }
+        .f-cols {
+          display: none;
+        }
+        .f-bottom {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="opt">
+      <div class="meta">
+        <span class="num">01</span>
+        <div>
+          <h2>Daylight — Home</h2>
+          <p>
+            Public front door: the product's balance ticket and ledger clarity, before the sign-up.
+          </p>
+        </div>
+        <div class="sw" aria-hidden="true">
+          <i style="background: #ecf2ef"></i><i style="background: #0d4a42"></i
+          ><i style="background: #f4a55e"></i><i style="background: #ffffff"></i>
+        </div>
+      </div>
+
+      <div class="site">
+        <header class="site-nav">
+          <span class="brand"><span class="logo">T</span><b>TrustPay</b></span>
+          <nav class="nav-links" aria-label="Product">
+            <span>Accounts</span>
+            <span>Transfers</span>
+            <span>Security</span>
+            <span>Help</span>
+          </nav>
+          <div class="nav-right">
+            <span class="nav-lang">EN</span>
+            <span class="nav-signin">Sign in</span>
+            <span class="nav-open">Open account</span>
+          </div>
+        </header>
+
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="pill"><i></i> Personal · Multi-currency</span>
+            <h1>Every account.<br /><em>One calm place.</em></h1>
+            <p>
+              Hold DZD, USD, EUR and MAD side by side. Send, request and follow every movement with
+              the clarity of a bank statement.
+            </p>
+            <div class="hero-cta">
+              <span class="btn-hero"
+                >Open your wallet
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+                </svg>
+              </span>
+              <span class="link-hero">See the dashboard</span>
+            </div>
+            <div class="hero-facts">
+              <b>DZD</b><i></i><b>USD</b><i></i><b>EUR</b><i></i><b>MAD</b><i></i
+              ><span>statement-ready history</span>
+            </div>
+          </div>
+
+          <div class="preview" aria-hidden="true">
+            <div class="pv-card">
+              <div class="pv-main">
+                <div class="pv-top"><span>Available balance</span><b>DZD</b></div>
+                <div class="pv-amount">1,500.00 <small>DZD</small></div>
+                <div class="pv-sub"><b>Held 0.00</b> · Main account •••• 4821</div>
+              </div>
+              <div class="pv-stub">
+                <span class="active"><span>DZD</span><b>1,500.00</b></span>
+                <span><span>USD</span><b>215.00</b></span>
+                <span><span>EUR</span><b>0.00</b></span>
+                <span><span>MAD</span><b>0.00</b></span>
+              </div>
+            </div>
+            <div class="pv-activity">
+              <div class="pv-a-head">Today, 15 December <span>LIVE</span></div>
+              <div class="pv-row">
+                <span class="pv-ico out"
+                  ><svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" /></svg
+                ></span>
+                <div class="what">
+                  <b>Transfer to Yassine B.</b><small>USD wallet · Completed</small>
+                </div>
+                <span class="amt">−$10.00</span>
+              </div>
+              <div class="pv-row">
+                <span class="pv-ico in"
+                  ><svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M11.5 4.5 4.5 11.5M10 11.5H4.5V6" /></svg
+                ></span>
+                <div class="what">
+                  <b>Top up from bank account</b><small>DZD wallet · Completed</small>
+                </div>
+                <span class="amt pos">+DZD 1,500.00</span>
+              </div>
+            </div>
+            <span class="pv-float">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M8 1.8 13 3.8v3.9c0 3-2 5-5 6.5-3-1.5-5-3.5-5-6.5V3.8z" />
+                <path d="m5.8 8 1.5 1.5 2.9-3" />
+              </svg>
+              2FA ready
+            </span>
+          </div>
+        </section>
+
+        <div class="proof">
+          <div class="proof-item">
+            <span class="proof-ico"
+              ><svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="4.5" width="12" height="8" rx="2" />
+                <path d="M2 7h12M5 10h2" /></svg
+            ></span>
+            <div><b>Four wallets</b><small>DZD, USD, EUR and MAD</small></div>
+          </div>
+          <div class="proof-item">
+            <span class="proof-ico"
+              ><svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2.5 5.5h10.5M10 2.5l3 3-3 3M13.5 10.5H3M6 7.5l-3 3 3 3" /></svg
+            ></span>
+            <div><b>Instant transfers</b><small>Between TrustPay users</small></div>
+          </div>
+          <div class="proof-item">
+            <span class="proof-ico"
+              ><svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3" /></svg
+            ></span>
+            <div><b>Clear records</b><small>References and timestamps</small></div>
+          </div>
+          <div class="proof-item">
+            <span class="proof-ico"
+              ><svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12.4 6.3A4.7 4.7 0 0 0 4 4.5M3.6 9.7A4.7 4.7 0 0 0 12 11.5" />
+                <path d="M4 2.2v2.6h2.6M12 13.8v-2.6H9.4" /></svg
+            ></span>
+            <div><b>Recurring control</b><small>Pause or cancel any time</small></div>
+          </div>
+        </div>
+
+        <section class="section split">
+          <div>
+            <span class="kicker"><i></i> The ledger</span>
+            <h2>Every movement, written down properly.</h2>
+            <p class="lead">
+              No vague labels or missing details. Each entry tells you who, which wallet, when, and
+              where it stands.
+            </p>
+            <ul class="checks">
+              <li>
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m3.5 8.2 3 3 6-6.4" /></svg
+                >Counterparty, status and reference on every line
+              </li>
+              <li>
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m3.5 8.2 3 3 6-6.4" /></svg
+                >Filter by wallet, period and movement type
+              </li>
+              <li>
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m3.5 8.2 3 3 6-6.4" /></svg
+                >Open a clean statement whenever you need one
+              </li>
+            </ul>
+            <span class="text-link"
+              >Explore activity
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+              </svg>
+            </span>
+          </div>
+          <div class="statement" aria-hidden="true">
+            <div class="st-head"><b>Recent activity</b><span>15 DEC</span></div>
+            <div class="st-day">TODAY, 15 DECEMBER</div>
+            <div class="st-row">
+              <span class="st-glyph out"
+                ><svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" /></svg
+              ></span>
+              <div class="st-what">
+                <b>Transfer to Yassine B.</b><small>USD wallet · Completed · 10:58</small>
+              </div>
+              <span class="st-amt">−$10.00</span>
+            </div>
+            <div class="st-row">
+              <span class="st-glyph out"
+                ><svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" /></svg
+              ></span>
+              <div class="st-what">
+                <b>Online checkout</b><small>USD wallet · Completed · 10:57</small>
+              </div>
+              <span class="st-amt">−$25.00</span>
+            </div>
+            <div class="st-row">
+              <span class="st-glyph in"
+                ><svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M11.5 4.5 4.5 11.5M10 11.5H4.5V6" /></svg
+              ></span>
+              <div class="st-what">
+                <b>Top up from bank account</b><small>DZD wallet · Completed · 10:55</small>
+              </div>
+              <span class="st-amt pos">+DZD 1,500.00</span>
+            </div>
+            <div class="st-foot">
+              <span>Every entry has a reference</span
+              ><b
+                ><svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M8 2.5v7.5M5 7l3 3 3-3M2.5 13h11" /></svg
+                >December statement</b
+              >
+            </div>
+          </div>
+        </section>
+
+        <div class="duo">
+          <section class="panel">
+            <h3>Bills, on your terms.</h3>
+            <p class="p-copy">
+              See what's coming, pause a plan, or cancel before it leaves your wallet.
+            </p>
+            <div class="bill">
+              <span class="bill-date"><b>18</b><span>DEC</span></span>
+              <div class="bill-info"><b>Mobile plan</b><small>Standing order</small></div>
+              <span class="bill-amt">1,200.00 DZD</span>
+            </div>
+            <div class="bill">
+              <span class="bill-date"><b>21</b><span>DEC</span></span>
+              <div class="bill-info"><b>Cloud storage</b><small>Recurring payment</small></div>
+              <span class="bill-amt">$4.99</span>
+            </div>
+            <span class="p-link">Manage recurring</span>
+          </section>
+
+          <section class="panel dark">
+            <h3>Security you can see.</h3>
+            <p class="p-copy">
+              Two-factor authentication and active sessions sit beside your money — not buried in
+              settings.
+            </p>
+            <div class="sec-row">
+              <span class="lbl"
+                ><svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3.2" y="7" width="9.6" height="6.5" rx="1.8" />
+                  <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" /></svg
+                >Two-factor authentication</span
+              >
+              <span class="toggle" aria-hidden="true"></span>
+            </div>
+            <div class="sec-row">
+              <span class="lbl"
+                ><svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2.5" y="3.5" width="11" height="8" rx="1.6" />
+                  <path d="M5.5 13.5h5M8 11.5v2" /></svg
+                >Active sessions</span
+              >
+              <span class="state neutral">1 device</span>
+            </div>
+            <span class="p-link">Review security</span>
+          </section>
+        </div>
+
+        <section class="closing">
+          <div>
+            <h2>Start with a clearer view.</h2>
+            <p>
+              Open a simulated wallet and move your first amount in under a minute. No real money
+              involved.
+            </p>
+          </div>
+          <div class="cta">
+            <span class="btn-dark"
+              >Open your wallet
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+              </svg>
+            </span>
+            <span class="sign">Sign in</span>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <div class="f-top">
+            <div class="f-brand">
+              <span class="brand"><span class="logo">T</span><b>TrustPay</b></span>
+              <p>A simulated multi-currency wallet built for clear money movement.</p>
+            </div>
+            <div class="f-cols">
+              <div class="f-col">
+                <b>Product</b><a>Overview</a><a>Transfers</a><a>Statements</a>
+              </div>
+              <div class="f-col"><b>Support</b><a>Security</a><a>Help</a><a>Contact</a></div>
+              <div class="f-col"><b>Legal</b><a>Privacy</a><a>Terms</a></div>
+            </div>
+          </div>
+          <div class="f-bottom">
+            <span>© 2026 TrustPay</span>
+            <span class="sim"
+              ><svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3.2" y="7" width="9.6" height="6.5" rx="1.8" />
+                <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" /></svg
+              >Simulated environment · no real funds move</span
+            >
+          </div>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

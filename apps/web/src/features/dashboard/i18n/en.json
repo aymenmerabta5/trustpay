@@ -1,44 +1,7 @@
 {
   "dashboard": {
     "home": {
-      "badge": "Simulated — no real money",
-      "kicker": "Your money",
-      "welcome": "Welcome back, {name}",
-      "description": "Move money, track activity, and keep your account secure.",
-      "send": "Send money",
-      "request": "Request",
-      "topup": "Top up",
-      "wallet": "Open wallet",
-      "balances": {
-        "title": "Balances",
-        "description": "Available and held funds across your simulated wallets.",
-        "available": "Available",
-        "held": "Held",
-        "empty": "No wallets yet.",
-        "unavailable": "Balances are unavailable right now.",
-        "open": "Manage"
-      },
-      "activity": {
-        "title": "Money movement",
-        "description": "Daily inflow and outflow over the selected period.",
-        "currency": "Currency",
-        "inflow": "In",
-        "outflow": "Out",
-        "range7": "7 days",
-        "range30": "30 days",
-        "range90": "90 days",
-        "empty": "No wallet activity in this period.",
-        "unavailable": "Activity is unavailable right now.",
-        "totalIn": "Total in",
-        "totalOut": "Total out",
-        "entries": "{count, plural, one {# entry} other {# entries}}"
-      },
       "recent": {
-        "title": "Recent activity",
-        "description": "Your latest ledger entries.",
-        "viewAll": "View all",
-        "empty": "No recent activity yet.",
-        "unavailable": "Recent activity is unavailable.",
         "kinds": {
           "topup": "Top-up",
           "withdrawal": "Withdrawal",
@@ -50,34 +13,70 @@
           "adjustment": "Adjustment"
         }
       },
-      "quick": {
-        "title": "Quick actions",
-        "description": "Jump straight to the tools you use most.",
-        "send": "Send money",
-        "sendDescription": "Pay a TrustPay user.",
-        "request": "Request money",
-        "requestDescription": "Create a payment request.",
-        "wallet": "Wallet",
-        "walletDescription": "Balances, top-ups and withdrawals.",
-        "transactions": "Transactions",
-        "transactionsDescription": "Search your full history.",
-        "disputes": "Disputes",
-        "disputesDescription": "Open or track a dispute.",
-        "settings": "Security",
-        "settingsDescription": "Password and two-factor settings."
-      },
       "side": {
         "adminTitle": "Bank operations",
         "adminDescription": "Monitor volume, fees, fraud and disputes across the platform.",
-        "adminCta": "Open operations dashboard",
+        "adminCta": "Open operations",
         "fraud": "Fraud queue",
-        "disputes": "Dispute desk",
-        "securityTitle": "Keep your account safe",
-        "securityDescription": "Review your password, two-factor authentication and active sessions.",
-        "securityCta": "Open security settings"
+        "disputes": "Dispute desk"
       },
-      "error": "Some dashboard data could not be loaded.",
-      "retry": "Reload"
+      "daylight": {
+        "kicker": "Your money",
+        "greeting": {
+          "morning": "Good morning, {name}",
+          "afternoon": "Good afternoon, {name}",
+          "evening": "Good evening, {name}"
+        },
+        "walletCount": "{count, plural, one {# wallet} other {# wallets}}",
+        "statements": "Statements",
+        "available": "Available balance",
+        "held": "Held",
+        "noWallets": "No wallets yet.",
+        "noWalletsDescription": "Open a wallet to see balances here.",
+        "balancesUnavailable": "Balances are unavailable right now.",
+        "wallet": "Open wallet",
+        "send": "Send money",
+        "request": "Request",
+        "topup": "Top up",
+        "activityTitle": "Recent activity",
+        "seeAll": "See all",
+        "latestDayEmpty": "No entries yet",
+        "noActivity": "No activity yet.",
+        "noActivityDescription": "Your first movement will appear here.",
+        "activityUnavailable": "Recent activity is unavailable right now.",
+        "entryWallet": "{currency} wallet",
+        "referenceLabel": "Ref",
+        "movement": "{currency} movement",
+        "days": "last {days} days",
+        "in": "{amount} in",
+        "out": "{amount} out",
+        "walletsTitle": "Your wallets",
+        "manage": "Manage",
+        "walletName": "{currency} wallet",
+        "walletMeta": "Held {held}",
+        "upcomingTitle": "Upcoming",
+        "upcomingWindow": "Next payments",
+        "upcomingUnavailable": "Upcoming payments are unavailable.",
+        "upcomingEmpty": "Nothing scheduled",
+        "upcomingEmptyDescription": "Standing orders and bills will show up here before they leave your wallet.",
+        "upcomingItem": "{currency} payment",
+        "upcomingItemMeta": "Next {date}",
+        "upcomingManage": "Manage recurring",
+        "upcomingSetup": "Set up a standing order",
+        "securityTitle": "Security",
+        "securityReview": "Review",
+        "securityUnavailable": "Security status is unavailable.",
+        "twoFactor": "Two-factor authentication",
+        "twoFactorOn": "On",
+        "twoFactorOff": "Off",
+        "sessions": "Active sessions",
+        "sessionsCount": "{count, plural, one {# device} other {# devices}}",
+        "simulated": "Simulated money — no real funds move.",
+        "footerSecurity": "Security",
+        "footerActivity": "Activity",
+        "loadError": "Some dashboard data could not be loaded.",
+        "retry": "Retry"
+      }
     }
   }
 }
