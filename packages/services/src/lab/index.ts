@@ -2,7 +2,7 @@ import "server-only";
 
 export { createLabService, type LabService, type LabServiceDependencies } from "./service";
 export { createLabRunner, type LabRunner } from "./runner";
-export { createLabDisputeAdapter, createLabRefundAdapter } from "./adapters";
+export { createLabDisputeAdapter, createLabRefundAdapter, createLabTierNotifier } from "./adapters";
 export { LabError, LAB_ERROR_CODES, isLabError, type LabErrorCode } from "./errors";
 export {
   LAB_DEFENSE_LAYERS,
@@ -58,6 +58,52 @@ export type {
   LabLedgerPort,
   LabRefundsPort,
   LabRiskPort,
+  LabTierNotifierPort,
   LabTransfersPort,
   LabWalletPort,
 } from "./ports";
+export {
+  TIER_SHOWCASE_LIMITATION_CODES,
+  TIER_SHOWCASE_VERSION,
+  assessLabCase,
+  buildTier0Example,
+  buildTier1Example,
+  buildTier2Example,
+  buildTier3Example,
+  buildTier3ReportNotificationDraft,
+  buildTier4Example,
+  buildTier4NotificationDrafts,
+  showcaseHash,
+  type TierShowcaseActionDecision,
+  type TierShowcaseActor,
+  type TierShowcaseAudience,
+  type TierShowcaseCaseAssessment,
+  type TierShowcaseControlSnapshot,
+  type TierShowcaseDisposition,
+  type TierShowcaseEvidenceKind,
+  type TierShowcaseEvidenceRef,
+  type TierShowcaseLayerFinding,
+  type TierShowcaseLayerGap,
+  type TierShowcaseLayerVerdict,
+  type TierShowcaseNotificationDraft,
+  type TierShowcaseNotificationRecord,
+  type TierShowcasePersona,
+  type TierShowcasePortfolioCase,
+  type TierShowcasePortfolioCluster,
+  type TierShowcaseProposedAction,
+  type TierShowcaseRecommendedCase,
+  type TierShowcaseRecord,
+  type TierShowcaseReport,
+  type TierShowcaseReversibility,
+  type TierShowcaseRiskLevel,
+  type TierShowcaseRunEvidence,
+  type TierShowcaseSlaRisk,
+  type TierShowcaseStepDecision,
+  type TierShowcaseStepEvidence,
+  type TierShowcaseTier0,
+  type TierShowcaseTier1,
+  type TierShowcaseTier2,
+  type TierShowcaseTier3,
+  type TierShowcaseTier4,
+  type TierShowcaseTier4Decision,
+} from "./tier-showcase";

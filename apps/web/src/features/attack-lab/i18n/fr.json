@@ -151,6 +151,199 @@
         "title": "Bibliothèque QR adversariale",
         "description": "Les formes d'attaque QR exécutées par le vrai validateur, avec chaque défense nommée activée puis désactivée."
       }
+    },
+    "tiers": {
+      "title": "Échelle de défense Tier 0 → Tier 4",
+      "description": "Une histoire simulée par palier, des garde-fous déterministes au contrôle humain. Les Tier 0 et Tier 1 proviennent d'exécutions réelles du laboratoire contre les vrais services ; les Tier 2 et Tier 3 rejouent les contrats d'agents de production ; le Tier 4 rejoue une décision d'analyste face à l'instantané réel du contrôle des risques.",
+      "simulatedNote": "La sortie du showcase est simulée et repose sur des preuves de laboratoire synthétiques sur des personnages dédiés — elle ne prétend pas couvrir la production. Le répartiteur d'agents d'exécution Tier 2/Tier 3 est fail-closed dans ce build ; aucune exécution d'agent en direct n'a lieu.",
+      "runButton": "Lancer le showcase 5 tiers",
+      "running": "Showcase en cours…",
+      "missionControl": "Ouvrir Mission Control",
+      "updatedAt": "Dernière exécution {date}",
+      "loading": "Chargement du dernier showcase…",
+      "notRunTitle": "Showcase pas encore exécuté",
+      "notRunDescription": "Lancez le showcase pour exécuter l'exercice QR, l'attaque de détournement de compte et la référence légitime en une fois, construire le rapport de chaque palier et envoyer les notifications Tier 3/4.",
+      "notRunCard": "Lancez le showcase pour alimenter ce palier avec des preuves fraîches.",
+      "loadErrorTitle": "Showcase des tiers indisponible",
+      "loadErrorDescription": "Le dernier rapport de showcase n'a pas pu être chargé.",
+      "dismiss": "Fermer",
+      "modeLive": "Exécution réelle du labo",
+      "modeSimulated": "Rejeu simulé",
+      "none": "—",
+      "notificationsTitle": "Reçus de notification",
+      "notificationDelivered": "Envoyée",
+      "notificationFailed": "Échec de l'envoi",
+      "noNotifications": "Aucune notification envoyée pour ce palier pour le moment.",
+      "verdicts": {
+        "stopped": "Attaque arrêtée",
+        "succeeded": "Attaque réussie",
+        "baseline_passed": "Référence légitime autorisée",
+        "unknown": "Verdict inconnu"
+      },
+      "dispositions": {
+        "confirmed_fraud": "Fraude confirmée",
+        "legitimate": "Faux positif — légitime",
+        "escalated": "Revue humaine requise"
+      },
+      "dispositionDescriptions": {
+        "confirmed_fraud": "Les preuves confirment l'intention malveillante ; escalader le dossier vers un analyste humain.",
+        "legitimate": "Passé par le même pipeline et blanchi — un faux positif, pas de fraude.",
+        "escalated": "Les signaux sont peu concluants ; orienter vers un analyste humain avant toute mesure."
+      },
+      "layerVerdicts": {
+        "catch": "intercepté",
+        "warning": "alerte",
+        "clear": "clair"
+      },
+      "evidenceKinds": {
+        "assessment": "Évaluation",
+        "queue": "File",
+        "case": "Dossier",
+        "rule": "Règle",
+        "audit": "Audit"
+      },
+      "actions": {
+        "escalate_case": "Escalader le dossier",
+        "close_case": "Clôturer le dossier",
+        "request_human": "Demander une revue humaine"
+      },
+      "rationales": {
+        "confirmed_fraud_escalate": "Les preuves de fraude confirmée justifient une escalade humaine.",
+        "legitimate_close": "L'exécution via le même pipeline est passée proprement ; clôturer comme faux positif.",
+        "escalated_review": "Les signaux sont peu concluants ; demander une décision humaine."
+      },
+      "humanReasons": {
+        "human_confirmed_fraud": "L'analyste a examiné les preuves et confirmé la fraude.",
+        "human_confirmed_legitimate": "L'analyste a examiné les preuves et confirmé un paiement légitime.",
+        "human_requested_review": "L'analyste a demandé une revue complémentaire."
+      },
+      "roles": {
+        "analyst": "analyste",
+        "admin": "administrateur"
+      },
+      "riskLevels": {
+        "low": "Faible",
+        "medium": "Moyen",
+        "high": "Élevé"
+      },
+      "reversibilities": {
+        "reversible": "Réversible",
+        "compensable": "Compensable",
+        "irreversible": "Irréversible"
+      },
+      "caseKinds": {
+        "case": "Dossier de fraude",
+        "control": "Témoin légitime"
+      },
+      "entityTypes": {
+        "device": "Appareil partagé"
+      },
+      "slaBuckets": {
+        "near": "Proche SLA",
+        "overdue": "En retard",
+        "aged": "Ancien"
+      },
+      "gapNotes": {
+        "detector_not_engaged": "La couche détecteur ne s'est pas déclenchée — la règle déterministe a arrêté l'attaque en premier."
+      },
+      "recommendedActions": {
+        "escalate": "Escalader",
+        "assign": "Assigner",
+        "new_case": "Ouvrir un nouveau dossier"
+      },
+      "recommendedReasons": {
+        "confirmed_fraud_review": "Une fraude confirmée exige une escalade analyste.",
+        "needs_human_review": "Un dossier peu concluant a besoin d'un responsable humain."
+      },
+      "limitations": {
+        "simulated_replay": "Rejeu simulé du contrat d'agent de production ; le répartiteur Eve d'exécution est fail-closed dans ce build.",
+        "runtime_agent_disabled": "Aucun agent d'exécution réel : les interrupteurs d'agents Tier 2/3 sont désactivés par défaut.",
+        "synthetic_lab_evidence": "Les preuves sont des données de laboratoire synthétiques sur des personnages dédiés — aucun argent réel n'a bougé."
+      },
+      "audiences": {
+        "staff": "Équipe",
+        "customer": "Client"
+      },
+      "tier0": {
+        "name": "Garde-fous déterministes",
+        "role": "Tier 0 · règles sans latence",
+        "description": "Intégrité QR, appareil, vélocité, limites et listes noires rejettent l'abus évident avant tout modèle ou agent.",
+        "drillLabel": "Exercice QR adversarial réel",
+        "blocked": "Bloquées",
+        "allowed": "Autorisées",
+        "total": "Étapes totales",
+        "codes": "Codes de rejet"
+      },
+      "tier1": {
+        "name": "Moteur de risque adaptatif",
+        "role": "Tier 1 · modèle + politique coût-sensible",
+        "description": "Notation de type CatBoost avec calibration et décision coût-sensible autoriser / contester / retenir / bloquer.",
+        "exposure": "Exposition attaquée",
+        "riskScore": "Score de risque observé",
+        "steps": "Étapes enregistrées",
+        "stoppedBy": "Arrêtée par"
+      },
+      "tier2": {
+        "name": "Agent d'investigation de dossier",
+        "role": "Tier 2 · enquête sur un dossier",
+        "description": "Propose une évaluation et un verdict à partir des preuves d'exécution — il n'applique jamais de sanction seul ; un humain doit approuver.",
+        "caseLabel": "Dossier",
+        "sourceRun": "Exécution source",
+        "confidence": "Confiance {value}",
+        "reasons": "Codes de raison",
+        "layerFindings": "Constats par couche",
+        "evidence": "Preuves",
+        "proposedAction": "Action proposée",
+        "requiresApproval": "Requiert l'approbation : {role}",
+        "riskAndReversibility": "Risque {risk} · {reversibility}",
+        "payloadHash": "Empreinte de charge utile"
+      },
+      "tier3": {
+        "name": "Agent de balayage de portefeuille",
+        "role": "Tier 3 · revue de portefeuille",
+        "description": "Examine le portefeuille de dossiers sur une fenêtre : verdicts fraude vs faux positif, grappes d'entités, risque SLA, lacunes de couches et suites recommandées, puis notifie l'équipe.",
+        "windowLabel": "Fenêtre",
+        "windowValue": "{start} → {end}",
+        "cases": "Dossiers",
+        "confirmedFraud": "Fraudes confirmées",
+        "legitimate": "Légitimes",
+        "escalated": "Escaladés",
+        "portfolioAmount": "Exposition suivie",
+        "caseList": "Dossiers du portefeuille",
+        "clusters": "Grappes d'entités",
+        "noClusters": "Aucune grappe signalée",
+        "slaRisks": "Risques SLA",
+        "noSlaRisks": "Aucun risque SLA",
+        "layerGaps": "Lacunes de couches",
+        "noLayerGaps": "Aucune lacune de couche",
+        "recommended": "Suites recommandées",
+        "unassigned": "Non assigné"
+      },
+      "tier4": {
+        "name": "Plan de contrôle humain",
+        "role": "Tier 4 · approbation humaine et contrôles",
+        "description": "Un analyste humain approuve ou rejette chaque action proposée face aux vrais interrupteurs de contrôle des risques ; un rapport et le verdict final (fraude vs faux positif) sont ensuite remis à l'équipe et au client concerné.",
+        "controlsTitle": "Instantané du contrôle des risques · v{version}",
+        "controlsReason": "Raison : {reason}",
+        "decisionsTitle": "Décisions humaines",
+        "decidedBy": "Décidé par {name}",
+        "approved": "Approuvée",
+        "denied": "Refusée",
+        "revoked": "Révoquée",
+        "singleApprover": "Approbateur unique",
+        "fourEyes": "Approbation à quatre yeux",
+        "executed": "Exécutée (rejeu simulé)",
+        "notExecuted": "Non exécutée",
+        "on": "ON",
+        "off": "OFF",
+        "controls": {
+          "agents": "Agents",
+          "tier2": "Tier 2",
+          "tier3": "Tier 3",
+          "actions": "Actions",
+          "autoDispatch": "Répartition auto"
+        }
+      }
     }
   }
 }

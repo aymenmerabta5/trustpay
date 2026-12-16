@@ -151,6 +151,199 @@
         "title": "مكتبة QR الهجومية",
         "description": "أشكال هجوم QR تعمل عبر المدقق الحقيقي، مع تفعيل كل دفاع مسمّى ثم تعطيله."
       }
+    },
+    "tiers": {
+      "title": "سلّم الدفاع من Tier 0 إلى Tier 4",
+      "description": "قصة محاكاة واحدة لكل طبقة، من الضوابط الحتمية إلى التحكم البشري. تأتي Tier 0 وTier 1 من تشغيلات مختبر حقيقية ضد الخدمات الفعلية؛ وتعيد Tier 2 وTier 3 تمثيل عقود الوكلاء الإنتاجية؛ وتعيد Tier 4 تمثيل قرار محلل مقابل اللقطة الفعلية لمركز التحكم بالمخاطر.",
+      "simulatedNote": "مخرجات العرض محاكاة وتستخدم أدلة مختبرية اصطناعية على شخصيات مخصصة — ولا تدّعي تغطية الإنتاج. مرسل وكلاء التشغيل Tier 2/Tier 3 في وضع fail-closed في هذا البناء؛ لا يحدث أي تنفيذ لوكلاء مباشر.",
+      "runButton": "تشغيل عرض الطبقات الخمس",
+      "running": "جارٍ تشغيل العرض…",
+      "missionControl": "فتح Mission Control",
+      "updatedAt": "آخر تشغيل {date}",
+      "loading": "جارٍ تحميل أحدث عرض…",
+      "notRunTitle": "لم يُشغّل العرض بعد",
+      "notRunDescription": "شغّل العرض لتنفيذ تمرين QR وهجوم الاستيلاء على الحساب وخط الأساس المشروع دفعة واحدة، وبناء تقرير كل طبقة، وإرسال إشعارات Tier 3/4.",
+      "notRunCard": "شغّل العرض لتعبئة هذه الطبقة بأدلة جديدة.",
+      "loadErrorTitle": "عرض الطبقات غير متاح",
+      "loadErrorDescription": "تعذّر تحميل أحدث تقرير عرض.",
+      "dismiss": "إغلاق",
+      "modeLive": "تشغيل مختبر حقيقي",
+      "modeSimulated": "إعادة تمثيل محاكاة",
+      "none": "—",
+      "notificationsTitle": "إيصالات الإشعارات",
+      "notificationDelivered": "تم التسليم",
+      "notificationFailed": "فشل التسليم",
+      "noNotifications": "لم تُسلَّم إشعارات لهذه الطبقة بعد.",
+      "verdicts": {
+        "stopped": "أُوقف الهجوم",
+        "succeeded": "نجح الهجوم",
+        "baseline_passed": "نجح خط الأساس المشروع",
+        "unknown": "حكم غير معروف"
+      },
+      "dispositions": {
+        "confirmed_fraud": "احتيال مؤكد",
+        "legitimate": "إنذار خاطئ — مشروع",
+        "escalated": "يتطلب مراجعة بشرية"
+      },
+      "dispositionDescriptions": {
+        "confirmed_fraud": "تؤكد الأدلة القصد الخبيث؛ صعّد الحالة إلى محلل بشري.",
+        "legitimate": "مرّ عبر المسار نفسه وتم تخليصه — إنذار خاطئ، لا احتيال.",
+        "escalated": "الإشارات غير حاسمة؛ وجّه الحالة إلى محلل بشري قبل أي إجراء."
+      },
+      "layerVerdicts": {
+        "catch": "اعتراض",
+        "warning": "تحذير",
+        "clear": "سليم"
+      },
+      "evidenceKinds": {
+        "assessment": "تقييم",
+        "queue": "قائمة الانتظار",
+        "case": "حالة",
+        "rule": "قاعدة",
+        "audit": "تدقيق"
+      },
+      "actions": {
+        "escalate_case": "تصعيد الحالة",
+        "close_case": "إغلاق الحالة",
+        "request_human": "طلب مراجعة بشرية"
+      },
+      "rationales": {
+        "confirmed_fraud_escalate": "أدلة الاحتيال المؤكد تستدعي التصعيد البشري.",
+        "legitimate_close": "نجح التشغيل عبر المسار نفسه؛ أُغلق كإنذار خاطئ.",
+        "escalated_review": "الإشارات غير حاسمة؛ اطلب قرارًا بشريًا."
+      },
+      "humanReasons": {
+        "human_confirmed_fraud": "راجع المحلل الأدلة وأكّد الاحتيال.",
+        "human_confirmed_legitimate": "راجع المحلل الأدلة وأكّد أن الدفعة مشروعة.",
+        "human_requested_review": "طلب المحلل مزيدًا من المراجعة."
+      },
+      "roles": {
+        "analyst": "محلل",
+        "admin": "مشرف"
+      },
+      "riskLevels": {
+        "low": "منخفض",
+        "medium": "متوسط",
+        "high": "مرتفع"
+      },
+      "reversibilities": {
+        "reversible": "قابل للعكس",
+        "compensable": "قابل للتعويض",
+        "irreversible": "غير قابل للعكس"
+      },
+      "caseKinds": {
+        "case": "حالة احتيال",
+        "control": "ضابط مشروع"
+      },
+      "entityTypes": {
+        "device": "جهاز مشترك"
+      },
+      "slaBuckets": {
+        "near": "قريب من SLA",
+        "overdue": "متأخر",
+        "aged": "قديم"
+      },
+      "gapNotes": {
+        "detector_not_engaged": "لم تنطلق طبقة الكاشف — أوقفت القاعدة الحتمية الهجوم أولًا."
+      },
+      "recommendedActions": {
+        "escalate": "تصعيد",
+        "assign": "تعيين",
+        "new_case": "فتح حالة جديدة"
+      },
+      "recommendedReasons": {
+        "confirmed_fraud_review": "الاحتيال المؤكد يتطلب تصعيدًا من محلل.",
+        "needs_human_review": "الحالة غير الحاسمة تحتاج مسؤولًا بشريًا."
+      },
+      "limitations": {
+        "simulated_replay": "إعادة تمثيل محاكاة لعقد الوكيل الإنتاجي؛ مرسل Eve أثناء التشغيل في وضع fail-closed في هذا البناء.",
+        "runtime_agent_disabled": "لم يُنفَّذ أي وكيل تشغيل مباشر: مفاتيح وكلاء Tier 2/3 معطلة افتراضيًا.",
+        "synthetic_lab_evidence": "الأدلة بيانات مختبرية اصطناعية على شخصيات مخصصة — لم تتحرك أموال حقيقية."
+      },
+      "audiences": {
+        "staff": "الطاقم",
+        "customer": "العميل"
+      },
+      "tier0": {
+        "name": "الضوابط الحتمية",
+        "role": "Tier 0 · قواعد بلا زمن استجابة",
+        "description": "سلامة QR والجهاز والسرعة والحدود والقوائم السوداء ترفض الإساءة الواضحة قبل أي نموذج أو وكيل.",
+        "drillLabel": "تمرين QR الهجومي الحي",
+        "blocked": "محظورة",
+        "allowed": "مسموحة",
+        "total": "إجمالي الخطوات",
+        "codes": "رموز الرفض"
+      },
+      "tier1": {
+        "name": "محرك المخاطر التكيّفي",
+        "role": "Tier 1 · نموذج + سياسة حساسة للتكلفة",
+        "description": "تقييم بأسلوب CatBoost مع معايرة وقرار حساس للتكلفة: سماح / تحدٍّ / احتجاز / حظر.",
+        "exposure": "التعرض للهجوم",
+        "riskScore": "درجة المخاطر المرصودة",
+        "steps": "الخطوات المسجلة",
+        "stoppedBy": "أوقفته"
+      },
+      "tier2": {
+        "name": "وكيل التحقيق في الحالة",
+        "role": "Tier 2 · تحقيق في حالة واحدة",
+        "description": "يقترح تقييمًا وحكمًا من أدلة التشغيل — لا ينفّذ أي إنفاذ بمفرده؛ يجب أن يوافق إنسان.",
+        "caseLabel": "الحالة",
+        "sourceRun": "التشغيل المصدر",
+        "confidence": "الثقة {value}",
+        "reasons": "رموز الأسباب",
+        "layerFindings": "نتائج الطبقات",
+        "evidence": "الأدلة",
+        "proposedAction": "الإجراء المقترح",
+        "requiresApproval": "يتطلب موافقة {role}",
+        "riskAndReversibility": "مخاطر {risk} · {reversibility}",
+        "payloadHash": "بصمة الحمولة"
+      },
+      "tier3": {
+        "name": "وكيل مسح المحفظة",
+        "role": "Tier 3 · مراجعة على مستوى المحفظة",
+        "description": "يراجع محفظة الحالات خلال نافذة زمنية: أحكام الاحتيال مقابل الإنذار الخاطئ، وعناقيد الكيانات، ومخاطر SLA، وفجوات الطبقات، والتوصيات، ثم يُشعر الطاقم.",
+        "windowLabel": "النافذة",
+        "windowValue": "{start} → {end}",
+        "cases": "الحالات",
+        "confirmedFraud": "احتيال مؤكد",
+        "legitimate": "مشروعة",
+        "escalated": "مصعّدة",
+        "portfolioAmount": "التعرض المتتبع",
+        "caseList": "حالات المحفظة",
+        "clusters": "عناقيد الكيانات",
+        "noClusters": "لم تُرصد عناقيد",
+        "slaRisks": "مخاطر SLA",
+        "noSlaRisks": "لا مخاطر SLA",
+        "layerGaps": "فجوات الطبقات",
+        "noLayerGaps": "لا فجوات طبقات",
+        "recommended": "متابعات موصى بها",
+        "unassigned": "غير معيّن"
+      },
+      "tier4": {
+        "name": "مستوى التحكم البشري",
+        "role": "Tier 4 · الموافقة البشرية والضوابط",
+        "description": "يوافق محلل بشري أو يرفض كل إجراء مقترح مقابل مفاتيح التحكم الفعلية بالمخاطر، ثم يُسلَّم تقرير والحكم النهائي (احتيال أم إنذار خاطئ) إلى الطاقم والعميل المتأثر.",
+        "controlsTitle": "لقطة التحكم بالمخاطر · v{version}",
+        "controlsReason": "السبب: {reason}",
+        "decisionsTitle": "القرارات البشرية",
+        "decidedBy": "قرّره {name}",
+        "approved": "موافق عليه",
+        "denied": "مرفوض",
+        "revoked": "ملغى",
+        "singleApprover": "موافق واحد",
+        "fourEyes": "موافقة أربع أعين",
+        "executed": "نُفّذ (إعادة تمثيل محاكاة)",
+        "notExecuted": "لم يُنفّذ",
+        "on": "ON",
+        "off": "OFF",
+        "controls": {
+          "agents": "الوكلاء",
+          "tier2": "Tier 2",
+          "tier3": "Tier 3",
+          "actions": "الإجراءات",
+          "autoDispatch": "الإرسال التلقائي"
+        }
+      }
     }
   }
 }

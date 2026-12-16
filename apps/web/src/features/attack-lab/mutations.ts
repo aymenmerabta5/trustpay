@@ -1,5 +1,6 @@
 import { orpcClient } from "@/lib/orpc";
 import type { LabRun, LabScenarioCode } from "./model";
+import type { TierShowcase } from "./tier-model";
 
 export function resetLabSandbox(): Promise<{ reset: boolean; walletsReset: number }> {
   return orpcClient.lab.resetLab({});
@@ -19,6 +20,10 @@ export function runQrAdversarialLibrary(input: { defenseEnabled?: boolean } = {}
   return orpcClient.lab.runQrAdversarial(
     input.defenseEnabled !== undefined ? { defenseEnabled: input.defenseEnabled } : {},
   );
+}
+
+export function runTierShowcase(): Promise<TierShowcase> {
+  return orpcClient.lab.runTierShowcase({});
 }
 
 export function updateLabDefense(input: {

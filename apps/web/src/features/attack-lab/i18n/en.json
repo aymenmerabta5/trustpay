@@ -151,6 +151,199 @@
         "title": "QR adversarial library",
         "description": "The QR attack shapes run through the real validator, with each named defense on and off."
       }
+    },
+    "tiers": {
+      "title": "Tier 0 → Tier 4 defense ladder",
+      "description": "One simulated story per tier, from deterministic guardrails to human control. Tier 0 and Tier 1 come from live lab runs against the real services; Tier 2 and Tier 3 replay the production agent contracts; Tier 4 replays an analyst decision against the real risk-control snapshot.",
+      "simulatedNote": "Showcase output is simulated and uses synthetic lab evidence on dedicated personas — it does not claim production coverage. The Tier 2/Tier 3 runtime agent dispatcher is fail-closed in this build; no live agent execution occurs.",
+      "runButton": "Run 5-tier showcase",
+      "running": "Running showcase…",
+      "missionControl": "Open Mission Control",
+      "updatedAt": "Last run {date}",
+      "loading": "Loading latest showcase…",
+      "notRunTitle": "Showcase not run yet",
+      "notRunDescription": "Run the showcase to execute the QR drill, the account-takeover attack and the legitimate baseline in one go, build every tier report, and deliver the Tier 3/4 notifications.",
+      "notRunCard": "Run the showcase to populate this tier with fresh evidence.",
+      "loadErrorTitle": "Tier showcase unavailable",
+      "loadErrorDescription": "The latest showcase report could not be loaded.",
+      "dismiss": "Dismiss",
+      "modeLive": "Live lab run",
+      "modeSimulated": "Simulated replay",
+      "none": "—",
+      "notificationsTitle": "Notification receipts",
+      "notificationDelivered": "Delivered",
+      "notificationFailed": "Delivery failed",
+      "noNotifications": "No notifications delivered for this tier yet.",
+      "verdicts": {
+        "stopped": "Attack stopped",
+        "succeeded": "Attack succeeded",
+        "baseline_passed": "Legitimate baseline passed",
+        "unknown": "Unknown verdict"
+      },
+      "dispositions": {
+        "confirmed_fraud": "Confirmed fraud",
+        "legitimate": "False positive — legitimate",
+        "escalated": "Needs human review"
+      },
+      "dispositionDescriptions": {
+        "confirmed_fraud": "Evidence confirms malicious intent; escalate the case to a human analyst.",
+        "legitimate": "Ran through the same pipeline and cleared — a false positive, no fraud.",
+        "escalated": "Signals are inconclusive; route to a human analyst before any enforcement."
+      },
+      "layerVerdicts": {
+        "catch": "catch",
+        "warning": "warning",
+        "clear": "clear"
+      },
+      "evidenceKinds": {
+        "assessment": "Assessment",
+        "queue": "Queue",
+        "case": "Case",
+        "rule": "Rule",
+        "audit": "Audit"
+      },
+      "actions": {
+        "escalate_case": "Escalate case",
+        "close_case": "Close case",
+        "request_human": "Request human review"
+      },
+      "rationales": {
+        "confirmed_fraud_escalate": "Confirmed fraud evidence warrants human escalation.",
+        "legitimate_close": "Same-pipeline run passed cleanly; close as a false positive.",
+        "escalated_review": "Signals are inconclusive; request a human decision."
+      },
+      "humanReasons": {
+        "human_confirmed_fraud": "Analyst reviewed the evidence and confirmed fraud.",
+        "human_confirmed_legitimate": "Analyst reviewed the evidence and confirmed a legitimate payment.",
+        "human_requested_review": "Analyst requested further review."
+      },
+      "roles": {
+        "analyst": "analyst",
+        "admin": "admin"
+      },
+      "riskLevels": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "reversibilities": {
+        "reversible": "Reversible",
+        "compensable": "Compensable",
+        "irreversible": "Irreversible"
+      },
+      "caseKinds": {
+        "case": "Fraud case",
+        "control": "Legitimate control"
+      },
+      "entityTypes": {
+        "device": "Shared device"
+      },
+      "slaBuckets": {
+        "near": "Near SLA",
+        "overdue": "Overdue",
+        "aged": "Aged"
+      },
+      "gapNotes": {
+        "detector_not_engaged": "Detector layer did not fire — the deterministic rule stopped the attack first."
+      },
+      "recommendedActions": {
+        "escalate": "Escalate",
+        "assign": "Assign",
+        "new_case": "Open new case"
+      },
+      "recommendedReasons": {
+        "confirmed_fraud_review": "Confirmed fraud requires analyst escalation.",
+        "needs_human_review": "Inconclusive case needs a human owner."
+      },
+      "limitations": {
+        "simulated_replay": "Simulated replay of the production agent contract; the runtime Eve dispatcher is fail-closed in this build.",
+        "runtime_agent_disabled": "No live runtime agent executed: the Tier 2/3 agent switches are off by default.",
+        "synthetic_lab_evidence": "Evidence is synthetic lab data on dedicated personas — no real money moved."
+      },
+      "audiences": {
+        "staff": "Staff",
+        "customer": "Customer"
+      },
+      "tier0": {
+        "name": "Deterministic guardrails",
+        "role": "Tier 0 · zero-latency rules",
+        "description": "QR integrity, device, velocity, limits and blocklists reject obvious abuse before any model or agent is involved.",
+        "drillLabel": "Live QR adversarial drill",
+        "blocked": "Blocked",
+        "allowed": "Allowed",
+        "total": "Total steps",
+        "codes": "Reject codes"
+      },
+      "tier1": {
+        "name": "Adaptive risk engine",
+        "role": "Tier 1 · model + cost-sensitive policy",
+        "description": "CatBoost-style scoring with calibration and a cost-sensitive allow / challenge / hold / block decision.",
+        "exposure": "Attack exposure",
+        "riskScore": "Observed risk score",
+        "steps": "Recorded steps",
+        "stoppedBy": "Stopped by"
+      },
+      "tier2": {
+        "name": "Case investigation agent",
+        "role": "Tier 2 · single-case investigation",
+        "description": "Proposes a case assessment and verdict from the run evidence — it never executes enforcement on its own; a human must approve.",
+        "caseLabel": "Case",
+        "sourceRun": "Source run",
+        "confidence": "Confidence {value}",
+        "reasons": "Reason codes",
+        "layerFindings": "Layer findings",
+        "evidence": "Evidence",
+        "proposedAction": "Proposed action",
+        "requiresApproval": "Requires {role} approval",
+        "riskAndReversibility": "{risk} risk · {reversibility}",
+        "payloadHash": "Payload hash"
+      },
+      "tier3": {
+        "name": "Portfolio sweep agent",
+        "role": "Tier 3 · portfolio-level review",
+        "description": "Reviews the case portfolio over a time window: fraud vs false-positive verdicts, entity clusters, SLA risk, layer gaps and recommended follow-ups, then notifies staff.",
+        "windowLabel": "Window",
+        "windowValue": "{start} → {end}",
+        "cases": "Cases",
+        "confirmedFraud": "Confirmed fraud",
+        "legitimate": "Legitimate",
+        "escalated": "Escalated",
+        "portfolioAmount": "Tracked exposure",
+        "caseList": "Portfolio cases",
+        "clusters": "Entity clusters",
+        "noClusters": "No clusters flagged",
+        "slaRisks": "SLA risks",
+        "noSlaRisks": "No SLA risks",
+        "layerGaps": "Layer gaps",
+        "noLayerGaps": "No layer gaps",
+        "recommended": "Recommended follow-ups",
+        "unassigned": "Unassigned"
+      },
+      "tier4": {
+        "name": "Human control plane",
+        "role": "Tier 4 · human approval and controls",
+        "description": "A human analyst approves or rejects each proposed action against the real risk-control switches, then a report and the final verdict (fraud vs false positive) are delivered to staff and the affected customer.",
+        "controlsTitle": "Risk control snapshot · v{version}",
+        "controlsReason": "Reason: {reason}",
+        "decisionsTitle": "Human decisions",
+        "decidedBy": "Decided by {name}",
+        "approved": "Approved",
+        "denied": "Denied",
+        "revoked": "Revoked",
+        "singleApprover": "Single approver",
+        "fourEyes": "Four-eyes approval",
+        "executed": "Executed (simulated replay)",
+        "notExecuted": "Not executed",
+        "on": "ON",
+        "off": "OFF",
+        "controls": {
+          "agents": "Agents",
+          "tier2": "Tier 2",
+          "tier3": "Tier 3",
+          "actions": "Actions",
+          "autoDispatch": "Auto-dispatch"
+        }
+      }
     }
   }
 }

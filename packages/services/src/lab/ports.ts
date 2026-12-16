@@ -3,6 +3,7 @@ import "server-only";
 import type { AuditPort, LedgerPort, RiskPort, WalletBalance } from "../ledger/index";
 import type { CreateTopupInput, TopupRecord, WalletActor } from "../wallet/index";
 import type { SendTransferInput, SendTransferResult, TransferActor } from "../transfers/index";
+import type { TierShowcaseNotificationDraft } from "./tier-showcase";
 
 /** Ledger surface the lab needs (core port + service extras + audit). */
 export interface LabLedgerPort extends LedgerPort, AuditPort {
@@ -78,4 +79,9 @@ export interface LabDisputesPort {
     currency: string;
     idempotencyKey: string;
   }): Promise<{ posted: boolean; ledgerTransactionId: string | null }>;
+}
+
+/** Delivers showcase notifications through the real notifications service. */
+export interface LabTierNotifierPort {
+  publish(draft: TierShowcaseNotificationDraft): Promise<{ id: string }>;
 }

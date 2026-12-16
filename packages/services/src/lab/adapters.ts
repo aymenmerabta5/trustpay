@@ -3,8 +3,9 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db as defaultDb, disputeEvents, disputes, refunds, wallets } from "@repo/database";
 import { isLedgerError, type LedgerPort } from "../ledger/index";
+import { createNotificationServiceForRequest } from "../application/composition/notifications";
 import { LabError } from "./errors";
-import type { LabDisputesPort, LabRefundsPort } from "./ports";
+import type { LabDisputesPort, LabRefundsPort, LabTierNotifierPort } from "./ports";
 
 type Database = typeof defaultDb;
 
@@ -251,6 +252,30 @@ export function createLabDisputeAdapter(deps: {
         });
         return { posted: true, ledgerTransactionId: posted.id };
       });
+    },
+  };
+}
+
+/**
+ * Tier 3/4 showcase notifications go through the real per-user notifications
+ * service (stored in `notifications`), so the staff inbox and the affected lab
+ * persona's inbox receive a durable receipt.
+ */
+export function createLabTierNotifier(): LabTierNotifierPort {
+  return {
+    async publish(draft) {
+      const notifications = createNotificationServiceForRequest();
+      const record = await notifications.publish(
+        { userId: draft.recipientUserId },
+        {
+          kind: draft.kind,
+          title: draft.title,
+          body: draft.body,
+          ...(draft.href ? { href: draft.href } : {}),
+          data: draft.data,
+        },
+      );
+      return { id: record.id };
     },
   };
 }

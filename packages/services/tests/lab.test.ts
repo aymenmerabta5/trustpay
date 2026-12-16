@@ -310,6 +310,71 @@ describe("lab scenarios (DB-gated, lab personas only)", () => {
   });
 
   it(
+    "tier showcase builds live + simulated tiers and delivers Tier 3/4 notifications",
+    { timeout: 240_000 },
+    async () => {
+      if (!ready()) return;
+      const published: Array<{ kind: string; recipient: string }> = [];
+      const service = labModule!.createLabService({
+        notifier: {
+          async publish(draft) {
+            published.push({ kind: draft.kind, recipient: draft.recipientUserId });
+            return { id: `fake-notification-${published.length}` };
+          },
+        },
+      });
+
+      const record = await service.runTierShowcase(ADMIN);
+      expect(record.status).toBe("completed");
+      const report = record.result;
+      expect(report.mode).toBe("simulated");
+      expect(report.tier0.mode).toBe("live");
+      expect(report.tier0.verdict).toBe("stopped");
+      expect(report.tier0.blockedCount).toBeGreaterThan(0);
+      expect(report.tier1.mode).toBe("live");
+      expect(report.tier1.verdict).toBe("stopped");
+      expect(report.tier1.stoppedBy).toBeTruthy();
+      expect(report.tier2.mode).toBe("simulated");
+      expect(report.tier2.recommendedDisposition).toBe("confirmed_fraud");
+      expect(report.tier2.proposedActions[0]?.actionType).toBe("escalate_case");
+      expect(report.tier3.counts).toMatchObject({
+        cases: 2,
+        confirmedFraud: 1,
+        legitimate: 1,
+      });
+      expect(report.tier3.notifications).toHaveLength(1);
+      expect(report.tier3.notifications[0]).toMatchObject({
+        kind: "lab.tier3_report",
+        audience: "staff",
+        delivered: true,
+      });
+      expect(report.tier4.decisions).toHaveLength(2);
+      expect(report.tier4.notifications).toHaveLength(2);
+      expect(report.tier4.notifications.map((item) => item.kind)).toEqual([
+        "lab.tier4_report",
+        "lab.tier4_decision",
+      ]);
+      expect(report.tier4.notifications[1]).toMatchObject({
+        audience: "customer",
+        recipientUserId: LAB_PERSONAS.victim,
+        delivered: true,
+      });
+      expect(published.map((item) => item.kind)).toEqual([
+        "lab.tier3_report",
+        "lab.tier4_report",
+        "lab.tier4_decision",
+      ]);
+
+      const latest = await service.getLatestTierShowcase(ADMIN);
+      expect(latest?.id).toBe(record.id);
+      expect(latest?.result.tier3.notifications[0]?.notificationId).toBe("fake-notification-1");
+      await expect(
+        service.getLatestTierShowcase({ userId: LAB_PERSONAS.victim, role: "user" }),
+      ).rejects.toMatchObject({ code: "LAB_FORBIDDEN" });
+    },
+  );
+
+  it(
     "reset restores lab balances and the ledger still reconciles",
     { timeout: 180_000 },
     async () => {

@@ -130,3 +130,232 @@ export const updateDefensesInputSchema = z.object({
   config: metadataInputSchema.optional(),
 });
 export const updateDefensesOutputSchema = labDefenseDtoSchema;
+
+// --- Tier 0 -> Tier 4 showcase DTOs ---------------------------------------
+
+export const tierShowcaseDispositionSchema = z.enum(["confirmed_fraud", "legitimate", "escalated"]);
+export const tierShowcaseStepDecisionSchema = z.enum(["allowed", "challenged", "held", "blocked"]);
+export const tierShowcaseLayerVerdictSchema = z.enum(["catch", "warning", "clear"]);
+export const tierShowcaseEvidenceKindSchema = z.enum([
+  "assessment",
+  "queue",
+  "case",
+  "rule",
+  "audit",
+]);
+export const tierShowcaseRiskLevelSchema = z.enum(["low", "medium", "high"]);
+export const tierShowcaseReversibilitySchema = z.enum([
+  "reversible",
+  "compensable",
+  "irreversible",
+]);
+export const tierShowcaseActionDecisionSchema = z.enum(["approved", "denied", "revoked"]);
+export const tierShowcaseAudienceSchema = z.enum(["staff", "customer"]);
+
+const tierShowcaseStringListSchema = z.array(z.string());
+
+export const tierShowcaseLayerFindingSchema = z.object({
+  layerId: z.string(),
+  verdict: tierShowcaseLayerVerdictSchema,
+  evidenceId: z.string(),
+});
+
+export const tierShowcaseEvidenceRefSchema = z.object({
+  id: z.string(),
+  kind: tierShowcaseEvidenceKindSchema,
+  reference: z.string(),
+});
+
+export const tierShowcaseProposedActionSchema = z.object({
+  actionType: z.string(),
+  targetType: z.string(),
+  targetId: z.string(),
+  rationaleCode: z.string(),
+  payloadHash: z.string(),
+  riskLevel: tierShowcaseRiskLevelSchema,
+  reversibility: tierShowcaseReversibilitySchema,
+  approvalRole: z.enum(["analyst", "admin"]),
+  requiresHumanApproval: z.literal(true),
+  requiresFourEyes: z.boolean(),
+});
+
+export const tierShowcaseTier0Schema = z.object({
+  tier: z.literal(0),
+  mode: z.literal("live"),
+  runId: z.string(),
+  verdict: z.string(),
+  defenseEnabled: z.boolean(),
+  blockedCount: z.number().int(),
+  allowedCount: z.number().int(),
+  totalCount: z.number().int(),
+  layersFired: tierShowcaseStringListSchema,
+  codes: tierShowcaseStringListSchema,
+});
+
+export const tierShowcaseTier1Schema = z.object({
+  tier: z.literal(1),
+  mode: z.literal("live"),
+  runId: z.string(),
+  scenario: z.literal("account_takeover"),
+  verdict: z.string(),
+  defenseEnabled: z.boolean(),
+  decision: tierShowcaseStepDecisionSchema.nullable(),
+  stoppedBy: z.string().nullable(),
+  stoppedByLayer: z.string().nullable(),
+  layersFired: tierShowcaseStringListSchema,
+  riskScore: z.number().nullable(),
+  amountMinor: z.number().int(),
+  currency: z.string(),
+  targetUserId: z.string().nullable(),
+  stepCount: z.number().int(),
+  counts: z.object({
+    allowed: z.number().int(),
+    challenged: z.number().int(),
+    held: z.number().int(),
+    blocked: z.number().int(),
+  }),
+});
+
+export const tierShowcaseTier2Schema = z.object({
+  tier: z.literal(2),
+  mode: z.literal("simulated"),
+  caseId: z.string(),
+  sourceRunId: z.string(),
+  recommendedDisposition: tierShowcaseDispositionSchema,
+  confidence: z.number(),
+  reasonCodes: tierShowcaseStringListSchema,
+  layerFindings: z.array(tierShowcaseLayerFindingSchema),
+  evidence: z.array(tierShowcaseEvidenceRefSchema),
+  proposedActions: z.array(tierShowcaseProposedActionSchema),
+  limitationCodes: tierShowcaseStringListSchema,
+});
+
+export const tierShowcasePortfolioCaseSchema = z.object({
+  caseId: z.string(),
+  sourceRunId: z.string(),
+  kind: z.enum(["case", "control"]),
+  disposition: tierShowcaseDispositionSchema,
+  confidence: z.number(),
+  amountMinor: z.number().int(),
+  currency: z.string(),
+  reasonCodes: tierShowcaseStringListSchema,
+});
+
+export const tierShowcaseNotificationSchema = z.object({
+  audience: tierShowcaseAudienceSchema,
+  recipientUserId: z.string(),
+  recipientName: z.string().nullable(),
+  kind: z.string(),
+  title: z.string(),
+  body: z.string(),
+  href: z.string().nullable(),
+  data: metadataValueSchema,
+  notificationId: z.string().nullable(),
+  delivered: z.boolean(),
+  failureCode: z.string().nullable(),
+});
+
+export const tierShowcaseTier3Schema = z.object({
+  tier: z.literal(3),
+  mode: z.literal("simulated"),
+  windowStart: z.iso.datetime(),
+  windowEnd: z.iso.datetime(),
+  counts: z.object({
+    cases: z.number().int(),
+    confirmedFraud: z.number().int(),
+    legitimate: z.number().int(),
+    escalated: z.number().int(),
+    amountMinor: z.number().int(),
+  }),
+  cases: z.array(tierShowcasePortfolioCaseSchema),
+  clusters: z.array(
+    z.object({
+      entityType: z.string(),
+      entityHash: z.string(),
+      caseIds: tierShowcaseStringListSchema,
+      risk: tierShowcaseRiskLevelSchema,
+    }),
+  ),
+  slaRisks: z.array(
+    z.object({
+      caseId: z.string(),
+      bucket: z.enum(["near", "overdue", "aged"]),
+      owner: z.string(),
+    }),
+  ),
+  layerGaps: z.array(
+    z.object({
+      layerId: z.string(),
+      count: z.number().int(),
+      noteCode: z.string(),
+    }),
+  ),
+  recommendedCases: z.array(
+    z.object({
+      caseId: z.string(),
+      reasonCode: z.string(),
+      proposedAction: z.enum(["escalate", "assign", "new_case"]),
+    }),
+  ),
+  limitationCodes: tierShowcaseStringListSchema,
+  notifications: z.array(tierShowcaseNotificationSchema),
+});
+
+export const tierShowcaseTier4DecisionSchema = z.object({
+  actionId: z.string(),
+  caseId: z.string(),
+  actionType: z.string(),
+  decision: tierShowcaseActionDecisionSchema,
+  decidedByUserId: z.string(),
+  decidedByName: z.string().nullable(),
+  reasonCode: z.string(),
+  payloadHash: z.string(),
+  requiresFourEyes: z.boolean(),
+  executed: z.boolean(),
+  mode: z.literal("simulated"),
+  finalDisposition: tierShowcaseDispositionSchema,
+});
+
+export const tierShowcaseTier4Schema = z.object({
+  tier: z.literal(4),
+  mode: z.literal("simulated"),
+  decisions: z.array(tierShowcaseTier4DecisionSchema),
+  controls: z.object({
+    agentsEnabled: z.boolean(),
+    tier2Enabled: z.boolean(),
+    tier3Enabled: z.boolean(),
+    actionsEnabled: z.boolean(),
+    autoDispatchEnabled: z.boolean(),
+    version: z.number().int(),
+    reason: z.string().nullable(),
+    updatedAt: z.iso.datetime().nullable(),
+  }),
+  notifications: z.array(tierShowcaseNotificationSchema),
+});
+
+export const labTierShowcaseDtoSchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  createdAt: z.iso.datetime(),
+  result: z.object({
+    version: z.literal(1),
+    mode: z.literal("simulated"),
+    runs: z.object({
+      tier0RunId: z.string(),
+      tier1RunId: z.string(),
+      controlRunId: z.string(),
+    }),
+    tier0: tierShowcaseTier0Schema,
+    tier1: tierShowcaseTier1Schema,
+    tier2: tierShowcaseTier2Schema,
+    tier3: tierShowcaseTier3Schema,
+    tier4: tierShowcaseTier4Schema,
+  }),
+});
+
+export const runTierShowcaseInputSchema = emptyInputSchema;
+export const runTierShowcaseOutputSchema = labTierShowcaseDtoSchema;
+export const getLatestTierShowcaseInputSchema = emptyInputSchema;
+export const getLatestTierShowcaseOutputSchema = z.object({
+  showcase: labTierShowcaseDtoSchema.nullable(),
+});

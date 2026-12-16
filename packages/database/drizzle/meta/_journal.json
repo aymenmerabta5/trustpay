@@ -78,6 +78,13 @@
       "when": 1797367332534,
       "tag": "0010_add_user_finances",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797380597455,
+      "tag": "0011_strong_colonel_america",
+      "breakpoints": true
     }
   ]
 }

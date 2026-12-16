@@ -16,6 +16,8 @@ export function createLabProcedures<TContext extends LabTransportContext>() {
     listRunEvents: implementer.listRunEvents.handler(actions.listRunEvents),
     getDefenses: implementer.getDefenses.handler(actions.getDefenses),
     updateDefenses: implementer.updateDefenses.handler(actions.updateDefenses),
+    runTierShowcase: implementer.runTierShowcase.handler(actions.runTierShowcase),
+    getLatestTierShowcase: implementer.getLatestTierShowcase.handler(actions.getLatestTierShowcase),
   };
 }
 

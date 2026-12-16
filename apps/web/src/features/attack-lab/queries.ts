@@ -9,6 +9,7 @@ import {
   type QueryAuthScope,
 } from "@/lib/query-client";
 import type { LabDefense, LabRun, LabRunEvent, LabScenario } from "./model";
+import type { TierShowcase } from "./tier-model";
 
 export type LabScope = QueryAuthScope;
 
@@ -101,6 +102,33 @@ export function useInvalidateLabQueries(): () => Promise<void> {
   const queryClient = useQueryClient();
   return async () => {
     await invalidateLabQueries(queryClient);
+  };
+}
+
+export async function fetchLatestTierShowcase(): Promise<TierShowcase | null> {
+  const result = await orpcClient.lab.getLatestTierShowcase({});
+  return (result.showcase as TierShowcase | null) ?? null;
+}
+
+export function useLatestTierShowcase() {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: scopedKey(queryClient, ["tier-showcase"]),
+    queryFn: fetchLatestTierShowcase,
+    enabled: enabledFor(queryClient),
+  });
+}
+
+/** Writes a fresh showcase report and refreshes the notification bell. */
+export function useTierShowcaseCacheSync() {
+  const queryClient = useQueryClient();
+  return async (showcase: TierShowcase): Promise<void> => {
+    queryClient.setQueryData(scopedKey(queryClient, ["tier-showcase"]), showcase);
+    const scope = currentQueryAuthScope(queryClient);
+    if (!scope) return;
+    await queryClient.invalidateQueries({
+      queryKey: authScopedQueryKey(scope, ["notifications", "inbox"]),
+    });
   };
 }
 

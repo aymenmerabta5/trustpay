@@ -18,6 +18,10 @@ import {
   getDefensesOutputSchema,
   updateDefensesInputSchema,
   updateDefensesOutputSchema,
+  runTierShowcaseInputSchema,
+  runTierShowcaseOutputSchema,
+  getLatestTierShowcaseInputSchema,
+  getLatestTierShowcaseOutputSchema,
 } from "./schemas";
 
 const labContractErrors = {
@@ -76,4 +80,14 @@ export const labContract = {
     .errors(labContractErrors)
     .input(updateDefensesInputSchema)
     .output(updateDefensesOutputSchema),
+  runTierShowcase: oc
+    .route({ method: "POST", path: "/lab/tier-showcase" })
+    .errors(labContractErrors)
+    .input(runTierShowcaseInputSchema)
+    .output(runTierShowcaseOutputSchema),
+  getLatestTierShowcase: oc
+    .route({ method: "GET", path: "/lab/tier-showcase" })
+    .errors(labContractErrors)
+    .input(getLatestTierShowcaseInputSchema)
+    .output(getLatestTierShowcaseOutputSchema),
 };

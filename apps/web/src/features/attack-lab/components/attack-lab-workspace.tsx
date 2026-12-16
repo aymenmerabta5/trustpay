@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { AttackLabModel } from "../use-attack-lab";
+import type { TierShowcaseModel } from "../use-tier-showcase";
 import { LAB_SCENARIO_CODES, riskFeedEvents, type LabScenario } from "../model";
 import { ComparisonPanel } from "./comparison-panel";
 import { DefenseLayers } from "./defense-layers";
@@ -12,11 +13,14 @@ import { RecentRuns } from "./recent-runs";
 import { RiskFeed } from "./risk-feed";
 import { ScenarioGrid } from "./scenario-grid";
 import { StepTimeline } from "./step-timeline";
+import { TierShowcase } from "./tier-showcase";
 import { VerdictPanel } from "./verdict-panel";
 
-export function AttackLabWorkspace(model: AttackLabModel): React.JSX.Element {
+export function AttackLabWorkspace(
+  model: AttackLabModel & { tierShowcase: TierShowcaseModel },
+): React.JSX.Element {
   const t = useTranslations("lab");
-  const { data, state, actions } = model;
+  const { data, state, actions, tierShowcase } = model;
   const scenarios: LabScenario[] =
     data.scenarios.length > 0
       ? data.scenarios
@@ -73,6 +77,17 @@ export function AttackLabWorkspace(model: AttackLabModel): React.JSX.Element {
           </Button>
         </div>
       </header>
+
+      <TierShowcase
+        showcase={tierShowcase.data.showcase}
+        loading={tierShowcase.data.loading}
+        pending={tierShowcase.state.pending}
+        loadError={tierShowcase.data.loadError}
+        error={tierShowcase.state.error}
+        onRun={tierShowcase.actions.run}
+        onRefresh={tierShowcase.actions.refresh}
+        onDismissError={tierShowcase.actions.dismissError}
+      />
 
       {data.loadError ? (
         <Alert variant="destructive">

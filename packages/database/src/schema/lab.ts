@@ -71,3 +71,29 @@ export const labDefenseSettings = pgTable(
   },
   (table) => [uniqueIndex("lab_defense_user_scenario_uidx").on(table.userId, table.scenario)],
 );
+
+/**
+ * Persisted Tier 0 -> Tier 4 showcase reports produced by `/admin/lab`.
+ * `result` stores the structured report (live lab evidence for Tier 0/1,
+ * simulated contract replays for Tier 2/3/4, notification receipts). The
+ * payload is validated by the API output schema, so no free-form metadata
+ * escapes the lab boundary.
+ */
+export const labTierShowcases = pgTable(
+  "lab_tier_showcases",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    targetUserId: text("target_user_id").references(() => users.id, { onDelete: "set null" }),
+    status: text("status").default("running").notNull(),
+    result: jsonb("result").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("lab_tier_showcases_created_idx").on(table.createdAt, table.id),
+    index("lab_tier_showcases_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);

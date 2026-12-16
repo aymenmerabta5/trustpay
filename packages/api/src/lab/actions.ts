@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { createLabServiceForRequest } from "@repo/services/application";
-import type { LabActor } from "@repo/services/lab";
+import type { LabActor, TierShowcaseRecord } from "@repo/services/lab";
 import { createServiceORPCError } from "../utils/service-error";
 import type { LabTransportContext } from "./context";
 
@@ -62,6 +62,15 @@ function runDto(run: LabRunLike) {
     startedAt: iso(run.startedAt),
     completedAt: iso(run.completedAt),
     createdAt: run.createdAt.toISOString(),
+  };
+}
+
+function tierShowcaseDto(record: TierShowcaseRecord) {
+  return {
+    id: record.id,
+    status: record.status,
+    createdAt: record.createdAt.toISOString(),
+    result: record.result,
   };
 }
 
@@ -231,6 +240,22 @@ export function createLabActions<TContext extends LabTransportContext>() {
           ...(input.holdThreshold !== undefined ? { holdThreshold: input.holdThreshold } : {}),
           ...(input.config ? { config: input.config } : {}),
         });
+      }),
+
+    runTierShowcase: async ({ context }: Call<TContext, Record<string, never>>) =>
+      await invokeLab(async () => {
+        const actor = requireLabActor(context);
+        const service = createLabServiceForRequest();
+        const record = await service.runTierShowcase(actor);
+        return tierShowcaseDto(record);
+      }),
+
+    getLatestTierShowcase: async ({ context }: Call<TContext, Record<string, never>>) =>
+      await invokeLab(async () => {
+        const actor = requireLabActor(context);
+        const service = createLabServiceForRequest();
+        const record = await service.getLatestTierShowcase(actor);
+        return { showcase: record ? tierShowcaseDto(record) : null };
       }),
   };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import {
   db as defaultDb,
@@ -7,9 +8,12 @@ import {
   labDefenseSettings,
   labRunEvents,
   labRuns,
+  labTierShowcases,
   refunds,
+  riskControlState,
   riskRules,
   transfers,
+  users,
   walletHolds,
   wallets,
 } from "@repo/database";
@@ -19,7 +23,7 @@ import { isLedgerError } from "../ledger/errors";
 import { createWalletService } from "../wallet/index";
 import { createTransfersServiceForRequest } from "../transfers/index";
 import { createRiskPort } from "../risk/index";
-import { createLabDisputeAdapter, createLabRefundAdapter } from "./adapters";
+import { createLabDisputeAdapter, createLabRefundAdapter, createLabTierNotifier } from "./adapters";
 import { QR_ADVERSARIAL_LAB, QR_ADVERSARIAL_LAB_SCENARIO } from "../risk/qr/qr-adversarial";
 import type {
   GetDefensesInput,
@@ -41,11 +45,13 @@ import type {
   LabLedgerPort,
   LabRefundsPort,
   LabRiskPort,
+  LabTierNotifierPort,
   LabTransfersPort,
   LabWalletPort,
 } from "./ports";
 import {
   LAB_CURRENCY,
+  LAB_PERSONAS,
   LAB_SCENARIOS,
   LAB_TARGET_BALANCES_MINOR,
   LAB_USER_IDS,
@@ -55,6 +61,25 @@ import {
   scenarioByCode,
 } from "./pure";
 import { createLabRunner } from "./runner";
+import {
+  TIER_SHOWCASE_VERSION,
+  assessLabCase,
+  buildTier0Example,
+  buildTier1Example,
+  buildTier2Example,
+  buildTier3Example,
+  buildTier3ReportNotificationDraft,
+  buildTier4Example,
+  buildTier4NotificationDrafts,
+  type TierShowcaseControlSnapshot,
+  type TierShowcaseNotificationDraft,
+  type TierShowcaseNotificationRecord,
+  type TierShowcaseRecord,
+  type TierShowcaseReport,
+  type TierShowcaseRunEvidence,
+  type TierShowcaseStepDecision,
+  type TierShowcaseStepEvidence,
+} from "./tier-showcase";
 
 type Database = typeof defaultDb;
 
@@ -67,6 +92,7 @@ export interface LabServiceDependencies {
   transfers?: LabTransfersPort;
   refunds?: LabRefundsPort;
   disputes?: LabDisputesPort;
+  notifier?: LabTierNotifierPort;
   now?: () => Date;
 }
 
@@ -159,6 +185,101 @@ function decodeCursor(cursor: string | undefined): { createdAt: Date; id: string
   }
 }
 
+const STEP_DECISIONS: readonly TierShowcaseStepDecision[] = [
+  "allowed",
+  "challenged",
+  "held",
+  "blocked",
+];
+
+function metaRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function metaString(meta: Record<string, unknown>, key: string): string | null {
+  const value = meta[key];
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function metaNumber(meta: Record<string, unknown>, key: string): number | null {
+  const value = meta[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function metaList(meta: Record<string, unknown>, key: string): string[] {
+  const value = meta[key];
+  if (typeof value === "string") {
+    return value
+      .split(",")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+  }
+  return [];
+}
+
+function stepDecisionFrom(value: unknown): TierShowcaseStepDecision | null {
+  return STEP_DECISIONS.find((decision) => decision === value) ?? null;
+}
+
+function stepEvidenceFromRow(row: typeof labRunEvents.$inferSelect): TierShowcaseStepEvidence {
+  const meta = metaRecord(row.meta);
+  const layers = metaList(meta, "defenseLayers");
+  const primaryLayer = metaString(meta, "defenseLayer");
+  if (layers.length === 0 && primaryLayer) layers.push(primaryLayer);
+  return {
+    index: metaNumber(meta, "stepIndex"),
+    kind: metaString(meta, "stepKind"),
+    decision: stepDecisionFrom(meta.decision),
+    ruleCode: metaString(meta, "ruleCode"),
+    score: metaNumber(meta, "score"),
+    amountMinor: metaNumber(meta, "amountMinor"),
+    layers,
+    warnings: metaList(meta, "defenseWarnings"),
+    codes: metaList(meta, "defenseCodes"),
+  };
+}
+
+function countFrom(outcome: Record<string, unknown>, key: string): number {
+  const value = outcome[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function runEvidenceFrom(
+  run: LabRunRecord,
+  rows: readonly (typeof labRunEvents.$inferSelect)[],
+): TierShowcaseRunEvidence {
+  const outcome = metaRecord(run.outcome);
+  const layersFired = metaList(outcome, "layersFired");
+  const stoppedByLayer = metaString(outcome, "stoppedByLayer");
+  if (stoppedByLayer && !layersFired.includes(stoppedByLayer)) layersFired.push(stoppedByLayer);
+  return {
+    id: run.id,
+    scenario: run.scenario,
+    targetUserId: run.targetUserId,
+    verdict: metaString(outcome, "verdict"),
+    stoppedBy: metaString(outcome, "stoppedBy"),
+    stoppedByLayer,
+    layersFired,
+    allowedCount: countFrom(outcome, "allowedCount"),
+    heldCount: countFrom(outcome, "heldCount"),
+    blockedCount: countFrom(outcome, "blockedCount"),
+    challengedCount: countFrom(outcome, "challengedCount"),
+    defenseEnabled: outcome.defenseEnabled === true,
+    events: rows.map(stepEvidenceFromRow),
+  };
+}
+
+function toTierShowcaseRecord(row: typeof labTierShowcases.$inferSelect): TierShowcaseRecord {
+  return {
+    id: row.id,
+    status: row.status,
+    createdAt: row.createdAt,
+    result: row.result as unknown as TierShowcaseReport,
+  };
+}
+
 export function createLabService(deps: LabServiceDependencies = {}) {
   const database = deps.database ?? defaultDb;
   const now = deps.now ?? (() => new Date());
@@ -174,6 +295,7 @@ export function createLabService(deps: LabServiceDependencies = {}) {
   const refundsPort: LabRefundsPort = deps.refunds ?? createLabRefundAdapter({ database, ledger });
   const disputesPort: LabDisputesPort =
     deps.disputes ?? createLabDisputeAdapter({ database, ledger });
+  const notifier: LabTierNotifierPort = deps.notifier ?? createLabTierNotifier();
   const runner = createLabRunner({
     database,
     wallet,
@@ -386,6 +508,72 @@ export function createLabService(deps: LabServiceDependencies = {}) {
       message: input.message,
       meta: input.meta,
     });
+  }
+
+  async function loadStepRows(runId: string): Promise<(typeof labRunEvents.$inferSelect)[]> {
+    return await database
+      .select()
+      .from(labRunEvents)
+      .where(and(eq(labRunEvents.labRunId, runId), eq(labRunEvents.kind, "step")))
+      .orderBy(asc(labRunEvents.createdAt), asc(labRunEvents.id));
+  }
+
+  async function loadControlSnapshot(): Promise<TierShowcaseControlSnapshot> {
+    const [row] = await database
+      .select()
+      .from(riskControlState)
+      .where(eq(riskControlState.id, "default"))
+      .limit(1);
+    if (!row) {
+      return {
+        agentsEnabled: false,
+        tier2Enabled: false,
+        tier3Enabled: false,
+        actionsEnabled: false,
+        autoDispatchEnabled: false,
+        version: 0,
+        reason: null,
+        updatedAt: null,
+      };
+    }
+    return {
+      agentsEnabled: row.agentsEnabled,
+      tier2Enabled: row.tier2Enabled,
+      tier3Enabled: row.tier3Enabled,
+      actionsEnabled: row.actionsEnabled,
+      autoDispatchEnabled: row.autoDispatchEnabled,
+      version: row.version,
+      reason: row.reason,
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  }
+
+  async function loadUserNames(ids: readonly string[]): Promise<Map<string, string | null>> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return new Map();
+    const rows = await database
+      .select({ id: users.id, name: users.name })
+      .from(users)
+      .where(inArray(users.id, unique));
+    return new Map(rows.map((row) => [row.id, row.name ?? null]));
+  }
+
+  async function deliverNotification(
+    draft: TierShowcaseNotificationDraft,
+  ): Promise<TierShowcaseNotificationRecord> {
+    try {
+      const { id } = await notifier.publish(draft);
+      return { ...draft, notificationId: id, delivered: true, failureCode: null };
+    } catch {
+      // A failed notification must not discard the report; the showcase
+      // records the failure receipt so the operator sees delivery status.
+      return {
+        ...draft,
+        notificationId: null,
+        delivered: false,
+        failureCode: "notification_delivery_failed",
+      };
+    }
   }
 
   const service = {
@@ -897,6 +1085,158 @@ export function createLabService(deps: LabServiceDependencies = {}) {
           challengeThreshold: row.challengeThreshold,
           holdThreshold: row.holdThreshold,
         };
+      });
+    },
+
+    /**
+     * Tier 0 -> Tier 4 showcase: runs one coherent lab story (QR drill,
+     * account-takeover attack, legitimate control), builds the live and
+     * simulated tier reports, stores the result, and publishes the Tier 3/4
+     * notifications through the real notifications service.
+     */
+    async runTierShowcase(actor: LabActor): Promise<TierShowcaseRecord> {
+      const admin = requireAdmin(actor);
+      const showcaseId = randomUUID();
+      const startedAt = now();
+      const qrRun = await this.runQrAdversarial(admin, { defenseEnabled: true });
+      const fraudRun = await this.runScenario(admin, {
+        scenario: "account_takeover",
+        defenseEnabled: true,
+      });
+      const controlRun = await this.runScenario(admin, {
+        scenario: "baseline",
+        defenseEnabled: true,
+      });
+      return await persistLab(async () => {
+        const [qrRows, fraudRows, controlRows, controls, names] = await Promise.all([
+          loadStepRows(qrRun.id),
+          loadStepRows(fraudRun.id),
+          loadStepRows(controlRun.id),
+          loadControlSnapshot(),
+          loadUserNames([admin.userId, LAB_PERSONAS.victim]),
+        ]);
+        const qrEvidence = runEvidenceFrom(qrRun, qrRows);
+        const fraudEvidence = runEvidenceFrom(fraudRun, fraudRows);
+        const controlEvidence = runEvidenceFrom(controlRun, controlRows);
+        const actorInfo = { userId: admin.userId, name: names.get(admin.userId) ?? null };
+        const customerInfo = {
+          userId: LAB_PERSONAS.victim,
+          name: names.get(LAB_PERSONAS.victim) ?? null,
+        };
+        const fraudCaseId = `case:lab:${fraudRun.id}`;
+        const controlCaseId = `case:lab:${controlRun.id}`;
+        const fraudAssessment = assessLabCase(fraudEvidence, {
+          caseId: fraudCaseId,
+          kind: "case",
+        });
+        const controlAssessment = assessLabCase(controlEvidence, {
+          caseId: controlCaseId,
+          kind: "control",
+        });
+        const tier0 = buildTier0Example(qrEvidence);
+        const tier1 = buildTier1Example(fraudEvidence);
+        const tier2 = buildTier2Example(fraudEvidence, fraudAssessment);
+        const tier3Base = buildTier3Example({
+          fraud: fraudAssessment,
+          control: controlAssessment,
+          fraudRun: fraudEvidence,
+          windowEnd: startedAt.toISOString(),
+        });
+        const tier4Base = buildTier4Example({
+          fraud: fraudAssessment,
+          control: controlAssessment,
+          controls,
+          actor: actorInfo,
+        });
+        const baseReport: TierShowcaseReport = {
+          version: TIER_SHOWCASE_VERSION,
+          mode: "simulated",
+          runs: {
+            tier0RunId: qrRun.id,
+            tier1RunId: fraudRun.id,
+            controlRunId: controlRun.id,
+          },
+          tier0,
+          tier1,
+          tier2,
+          tier3: tier3Base,
+          tier4: tier4Base,
+        };
+        await database.insert(labTierShowcases).values({
+          id: showcaseId,
+          userId: admin.userId,
+          targetUserId: LAB_PERSONAS.victim,
+          status: "running",
+          result: baseReport as unknown as Record<string, unknown>,
+          createdAt: startedAt,
+          updatedAt: startedAt,
+        });
+        try {
+          const tier3Draft = buildTier3ReportNotificationDraft({
+            showcaseId,
+            report: tier3Base,
+            actor: actorInfo,
+          });
+          const tier3Notifications = [await deliverNotification(tier3Draft)];
+          const tier4Drafts = buildTier4NotificationDrafts({
+            showcaseId,
+            counts: tier3Base.counts,
+            tier4: tier4Base,
+            actor: actorInfo,
+            customer: customerInfo,
+          });
+          const tier4Notifications: TierShowcaseNotificationRecord[] = [];
+          for (const draft of tier4Drafts) {
+            tier4Notifications.push(await deliverNotification(draft));
+          }
+          const report: TierShowcaseReport = {
+            ...baseReport,
+            tier3: { ...tier3Base, notifications: tier3Notifications },
+            tier4: { ...tier4Base, notifications: tier4Notifications },
+          };
+          const [updated] = await database
+            .update(labTierShowcases)
+            .set({
+              status: "completed",
+              result: report as unknown as Record<string, unknown>,
+              updatedAt: now(),
+            })
+            .where(eq(labTierShowcases.id, showcaseId))
+            .returning();
+          await safeAudit({
+            actorUserId: admin.userId,
+            action: "lab.tier_showcase_completed",
+            entityType: "lab_tier_showcase",
+            entityId: showcaseId,
+            meta: {
+              tier0RunId: qrRun.id,
+              tier1RunId: fraudRun.id,
+              controlRunId: controlRun.id,
+              tier3Notifications: tier3Notifications.filter((item) => item.delivered).length,
+              tier4Notifications: tier4Notifications.filter((item) => item.delivered).length,
+            },
+          });
+          return toTierShowcaseRecord(updated!);
+        } catch (error) {
+          await database
+            .update(labTierShowcases)
+            .set({ status: "failed", updatedAt: now() })
+            .where(eq(labTierShowcases.id, showcaseId));
+          throw error;
+        }
+      });
+    },
+
+    async getLatestTierShowcase(actor: LabActor): Promise<TierShowcaseRecord | null> {
+      requireAdmin(actor);
+      return await persistLab(async () => {
+        const [row] = await database
+          .select()
+          .from(labTierShowcases)
+          .where(eq(labTierShowcases.status, "completed"))
+          .orderBy(desc(labTierShowcases.createdAt), desc(labTierShowcases.id))
+          .limit(1);
+        return row ? toTierShowcaseRecord(row) : null;
       });
     },
   };
