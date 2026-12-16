@@ -636,3 +636,129 @@ export function triggerLabelKey(trigger: RiskAgentRunTrigger): RiskControlMessag
       return "runs.trigger.manual";
   }
 }
+
+// --- Analyst cases -------------------------------------------------------
+
+/** Status chip for one queue item; unknown server values stay explicit. */
+export function queueStatusLabelKey(status: string): RiskControlMessageKey {
+  switch (status) {
+    case "pending":
+      return "queueStatus.pending";
+    case "in_review":
+      return "queueStatus.in_review";
+    case "decided":
+      return "queueStatus.decided";
+    case "escalated":
+      return "queueStatus.escalated";
+    case "expired":
+      return "queueStatus.expired";
+    default:
+      return "queueStatus.unknown";
+  }
+}
+
+export function queueStatusTone(status: string): RiskControlTone {
+  switch (status) {
+    case "pending":
+      return "warning";
+    case "in_review":
+      return "info";
+    case "decided":
+      return "success";
+    case "escalated":
+      return "danger";
+    case "expired":
+      return "muted";
+    default:
+      return "neutral";
+  }
+}
+
+/** Tier 1 decision attached to a queue item. */
+export function queueDecisionLabelKey(decision: string): RiskControlMessageKey {
+  switch (decision) {
+    case "approve":
+      return "queueDecision.approve";
+    case "review":
+      return "queueDecision.review";
+    case "block":
+      return "queueDecision.block";
+    default:
+      return "queueDecision.unknown";
+  }
+}
+
+/** Cost-sensitive action the model recommended (`fraud_assessments.action`). */
+export function recommendedActionLabelKey(action: string | null): RiskControlMessageKey {
+  switch (action) {
+    case "approve":
+      return "recommendedAction.approve";
+    case "review":
+      return "recommendedAction.review";
+    case "challenge":
+      return "recommendedAction.challenge";
+    case "hold":
+      return "recommendedAction.hold";
+    case "block":
+      return "recommendedAction.block";
+    default:
+      return "recommendedAction.unknown";
+  }
+}
+
+/** Human disposition recorded on the item, or null while none exists. */
+export function dispositionLabelKey(disposition: string | null): RiskControlMessageKey | null {
+  switch (disposition) {
+    case "confirmed_fraud":
+      return "disposition.confirmed_fraud";
+    case "legitimate":
+      return "disposition.legitimate";
+    case "escalated":
+      return "disposition.escalated";
+    default:
+      return null;
+  }
+}
+
+/** Terminal label: 1 confirmed fraud, 0 legitimate, null still open. */
+export function finalLabelKey(finalLabel: number | null): RiskControlMessageKey {
+  if (finalLabel === 1) return "finalLabel.confirmed";
+  if (finalLabel === 0) return "finalLabel.legitimate";
+  return "finalLabel.open";
+}
+
+export interface CaseCapabilities {
+  /** Claim, release, escalate, reopen and record a disposition (`queue:decide`). */
+  canDecide: boolean;
+  /** Override an existing disposition (`queue:override`). */
+  canOverride: boolean;
+  /** Read the append-only decision log (the procedure is admin-only). */
+  canReadDecisionLog: boolean;
+  /** Request a Tier 2 investigation (`agent:run`). */
+  canRequestTier2: boolean;
+}
+
+/**
+ * Client-side projection of `packages/services/src/safety/rbac.ts` for the
+ * queue permissions. A `null` role means the session is still unknown: offer
+ * the action and let the server reject it. The server is always authoritative.
+ */
+export function caseCapabilities(role: string | null): CaseCapabilities {
+  const staff = role === null || role === "analyst" || role === "admin" || role === "superAdmin";
+  const elevated = role === null || role === "admin" || role === "superAdmin";
+  return {
+    canDecide: staff,
+    canOverride: elevated,
+    canReadDecisionLog: elevated,
+    canRequestTier2: staff,
+  };
+}
+
+/** Comma-separated reason codes -> the transport's trimmed list (or none). */
+export function parseReasonCodes(raw: string): string[] | undefined {
+  const codes = raw
+    .split(",")
+    .map((code) => code.trim())
+    .filter(Boolean);
+  return codes.length > 0 ? codes : undefined;
+}

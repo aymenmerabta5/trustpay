@@ -1,7 +1,14 @@
 "use client";
 
 import type * as React from "react";
-import { LayoutDashboard, UserRound, Bell, Settings2, ShieldCheck } from "lucide-react";
+import {
+  LayoutDashboard,
+  UserRound,
+  Bell,
+  Settings2,
+  ShieldCheck,
+  ShieldAlert,
+} from "lucide-react";
 import { useSurfaceTranslations } from "@/lib/translations";
 import type { WorkspaceIdentity } from "./workspace-identity";
 import { WorkspaceIdentityStatus } from "./workspace-identity-status";
@@ -14,6 +21,7 @@ const ICONS = {
   dashboard: LayoutDashboard,
   profile: UserRound,
   notifications: Bell,
+  risk: ShieldAlert,
   settings: Settings2,
   admin: ShieldCheck,
 } as const;
@@ -30,7 +38,12 @@ export function WorkspaceNavigation({
   const t = useSurfaceTranslations("header");
   if (identity.status !== "authenticated") return <WorkspaceIdentityStatus identity={identity} />;
   const isAdmin = identity.user.role === "admin" || identity.user.role === "superAdmin";
-  const visibleItems = WORKSPACE_NAVIGATION.filter((item) => item.label !== "admin" || isAdmin);
+  // `/risk` mirrors the route guard's `agent:read` grant (safety RBAC).
+  const isRiskStaff =
+    identity.user.role === "analyst" || identity.user.role === "auditor" || isAdmin;
+  const visibleItems = WORKSPACE_NAVIGATION.filter(
+    (item) => (item.label !== "admin" || isAdmin) && (item.label !== "risk" || isRiskStaff),
+  );
   const workspaceItems = visibleItems.filter((item) => item.label !== "admin");
   const adminItem = visibleItems.find((item) => item.label === "admin");
 

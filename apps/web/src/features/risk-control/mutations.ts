@@ -3,6 +3,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { orpcClient } from "@/lib/orpc";
 import {
+  analystDecisionsQueryKey,
+  analystQueueQueryKey,
   approvalsQueryKey,
   controlStateQueryKey,
   eventsQueryKey,
@@ -14,7 +16,13 @@ import {
 import type {
   ApproveActionInput,
   CancelRunInput,
+  ClaimQueueItemInput,
   DenyActionInput,
+  DispositionQueueItemInput,
+  EscalateQueueItemInput,
+  OverrideQueueItemInput,
+  ReleaseQueueItemInput,
+  ReopenQueueItemInput,
   RequestTier2Input,
   RevokeActionInput,
   StartTier3SweepInput,
@@ -206,5 +214,83 @@ export function useRevokeActionMutation() {
     pending: revoke.isPending,
     error: revoke.error,
     resetError: () => revoke.reset(),
+  };
+}
+
+// --- Analyst cases -------------------------------------------------------
+
+/**
+ * Queue lifecycle for one case. Every write invalidates the case list, the
+ * selected case's decision log, the control feed and the next-action panel;
+ * the server remains authoritative (no optimistic writes).
+ */
+function useCaseActionMutations() {
+  const queryClient = useQueryClient();
+  const invalidateCaseViews = async (): Promise<void> => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: analystQueueQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: analystDecisionsQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: eventsQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: nextActionsQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: runsQueryKey() }),
+    ]);
+  };
+
+  const claim = useMutation({
+    retry: false,
+    mutationFn: (input: ClaimQueueItemInput) =>
+      orpcClient.payments.risk.claimAnalystQueueItem(input),
+    onSuccess: invalidateCaseViews,
+  });
+  const release = useMutation({
+    retry: false,
+    mutationFn: (input: ReleaseQueueItemInput) =>
+      orpcClient.payments.risk.releaseAnalystQueueItem(input),
+    onSuccess: invalidateCaseViews,
+  });
+  const dispose = useMutation({
+    retry: false,
+    mutationFn: (input: DispositionQueueItemInput) =>
+      orpcClient.payments.risk.setAnalystDisposition(input),
+    onSuccess: invalidateCaseViews,
+  });
+  const escalate = useMutation({
+    retry: false,
+    mutationFn: (input: EscalateQueueItemInput) =>
+      orpcClient.payments.risk.escalateAnalystQueueItem(input),
+    onSuccess: invalidateCaseViews,
+  });
+  const reopen = useMutation({
+    retry: false,
+    mutationFn: (input: ReopenQueueItemInput) =>
+      orpcClient.payments.risk.reopenAnalystQueueItem(input),
+    onSuccess: invalidateCaseViews,
+  });
+  const override = useMutation({
+    retry: false,
+    mutationFn: (input: OverrideQueueItemInput) =>
+      orpcClient.payments.risk.overrideAnalystDisposition(input),
+    onSuccess: invalidateCaseViews,
+  });
+
+  return { claim, release, dispose, escalate, reopen, override };
+}
+
+export function useAnalystQueueActions() {
+  const { claim, release, dispose, escalate, reopen, override } = useCaseActionMutations();
+  const all = [claim, release, dispose, escalate, reopen, override];
+  const error = all.find((mutation) => mutation.error)?.error ?? null;
+  return {
+    claim: (input: ClaimQueueItemInput) => attempt(claim, input),
+    release: (input: ReleaseQueueItemInput) => attempt(release, input),
+    dispose: (input: DispositionQueueItemInput) => attempt(dispose, input),
+    escalate: (input: EscalateQueueItemInput) => attempt(escalate, input),
+    reopen: (input: ReopenQueueItemInput) => attempt(reopen, input),
+    override: (input: OverrideQueueItemInput) => attempt(override, input),
+    pending: all.some((mutation) => mutation.isPending),
+    error,
+    resetError: () => {
+      for (const mutation of all) mutation.reset();
+    },
   };
 }

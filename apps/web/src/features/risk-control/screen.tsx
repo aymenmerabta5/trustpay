@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { approverRoleOf, tabMessageKey } from "./model";
-import type { RiskControlTab, RiskNextAction } from "./types";
+import type { RiskControlTab } from "./types";
 import type { AgentRunViewProps } from "./use-agent-run";
 import { useAgentRunCommands } from "./use-agent-run-commands";
 import { useAgentRuns } from "./use-agent-runs";
@@ -11,12 +11,15 @@ import { useApprovals } from "./use-approvals";
 import { useControls } from "./use-controls";
 import { useLiveFeed } from "./use-live-feed";
 import { useMissionControl } from "./use-mission-control";
+import { useNextActionNavigation } from "./use-next-action-navigation";
 import { useNextActions } from "./use-next-actions";
 import { AgentsPanel } from "./components/agents-panel";
 import { ApprovalInbox } from "./components/approval-inbox";
 import { AuditPanel } from "./components/audit-panel";
+import { CasesWorkspace } from "./cases-workspace";
 import { ControlsPanel } from "./components/controls-panel";
 import { LiveFeed } from "./components/live-feed";
+import { MissionControlHeader } from "./components/mission-control-header";
 import { OverviewPanel } from "./components/overview-panel";
 import { RunDetailDrawer } from "./components/run-detail-drawer";
 
@@ -33,6 +36,7 @@ export interface RiskControlScreenProps {
 const VISIBLE_TABS: readonly RiskControlTab[] = [
   "overview",
   "live",
+  "cases",
   "approvals",
   "agents",
   "controls",
@@ -56,40 +60,16 @@ export function RiskControlScreen({ role }: RiskControlScreenProps): React.JSX.E
   const approvals = useApprovals({ role: approverRoleOf(role) });
   const controls = useControls();
   const nextActions = useNextActions();
+  const openNextAction = useNextActionNavigation({
+    mission,
+    approvals,
+    selectRun: agents.selectRun,
+  });
   const t = mission.translate;
-
-  function openNextAction(item: RiskNextAction): void {
-    switch (item.kind) {
-      case "approval":
-        if (item.actionId) approvals.select(item.actionId);
-        mission.setActiveTab("approvals");
-        break;
-      case "failed_run":
-      case "high_risk_case":
-        if (item.runId) agents.selectRun(item.runId);
-        mission.setActiveTab("agents");
-        break;
-      case "stale_control":
-        mission.setActiveTab("controls");
-        break;
-      default:
-        // SLA and drift rows link out through their href; without one, the
-        // overview is the only honest destination in this phase.
-        mission.setActiveTab("overview");
-        break;
-    }
-  }
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
-          {t("overview.title")}
-        </h1>
-        <p className="max-w-[65ch] text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-          {t("overview.description")}
-        </p>
-      </header>
+      <MissionControlHeader translate={t} />
 
       <Tabs
         value={VISIBLE_TABS.includes(mission.activeTab) ? mission.activeTab : "overview"}
@@ -116,6 +96,18 @@ export function RiskControlScreen({ role }: RiskControlScreenProps): React.JSX.E
 
         <TabsContent value="live">
           <LiveFeed {...feed} translate={t} locale={mission.locale} onOpenRun={agents.selectRun} />
+        </TabsContent>
+
+        <TabsContent value="cases">
+          <CasesWorkspace
+            role={role}
+            translate={t}
+            locale={mission.locale}
+            onOpenRun={(runId) => {
+              agents.selectRun(runId);
+              mission.setActiveTab("agents");
+            }}
+          />
         </TabsContent>
 
         <TabsContent value="approvals">

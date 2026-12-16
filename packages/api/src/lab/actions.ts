@@ -1,7 +1,6 @@
-import { ORPCError } from "@orpc/server";
 import { createLabServiceForRequest } from "@repo/services/application";
 import type { LabActor, TierShowcaseRecord } from "@repo/services/lab";
-import { createServiceORPCError } from "../utils/service-error";
+import { createServiceORPCError, throwCodedORPCError } from "../utils/service-error";
 import type { LabTransportContext } from "./context";
 
 const labErrorCodeMap = {
@@ -30,7 +29,11 @@ async function invokeLab<T>(work: () => Promise<T>): Promise<T> {
 function requireLabActor(context: LabTransportContext): LabActor {
   const actor = context.paymentsActor ?? context.riskActor ?? null;
   if (!actor?.userId) {
-    throw new ORPCError("UNAUTHORIZED", { message: "Authentication is required" });
+    // Keep the application code the client maps to its "unauthorized"
+    // message instead of a bare transport UNAUTHORIZED.
+    throwCodedORPCError("UNAUTHORIZED", "LAB_UNAUTHENTICATED", {
+      message: "Authentication is required",
+    });
   }
   return { userId: actor.userId, role: actor.role ?? null };
 }

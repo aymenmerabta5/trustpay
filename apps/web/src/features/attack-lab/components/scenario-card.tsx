@@ -12,6 +12,7 @@ export interface ScenarioCardProps {
   code: LabScenarioCode;
   expectedDefense: string;
   defenseEnabled: boolean;
+  defensesReady: boolean;
   selected: boolean;
   pending: boolean;
   onSelect: () => void;
@@ -56,13 +57,13 @@ export function ScenarioCard(props: ScenarioCardProps): React.JSX.Element {
             size="sm"
             variant="secondary"
             aria-pressed={props.defenseEnabled}
-            disabled={props.pending}
+            disabled={props.pending || !props.defensesReady}
             onClick={() => props.onToggleDefense(!props.defenseEnabled)}
           >
             {props.defenseEnabled ? t("turnDefenseOff") : t("turnDefenseOn")}
           </Button>
           <Button type="button" size="sm" disabled={props.pending} onClick={props.onRun}>
-            {t("runAttack")}
+            {props.code === "baseline" ? t("runControl") : t("runAttack")}
           </Button>
         </div>
       </CardContent>

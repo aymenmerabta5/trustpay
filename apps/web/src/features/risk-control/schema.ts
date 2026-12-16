@@ -103,3 +103,19 @@ export function actionDecisionFormSchema(translate: RiskControlTranslate) {
 }
 
 export type ActionDecisionFormValues = z.infer<ReturnType<typeof actionDecisionFormSchema>>;
+
+export const ANALYST_DISPOSITIONS = ["confirmed_fraud", "legitimate", "escalated"] as const;
+
+/**
+ * Analyst disposition for one case: the outcome plus optional comma-separated
+ * reason codes and a note. The transport re-validates every field.
+ */
+export function caseDispositionFormSchema() {
+  return z.object({
+    disposition: z.enum(ANALYST_DISPOSITIONS),
+    reasonCodes: z.string().trim().max(400),
+    notes: z.string().trim().max(2000),
+  });
+}
+
+export type CaseDispositionFormValues = z.infer<ReturnType<typeof caseDispositionFormSchema>>;

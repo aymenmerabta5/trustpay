@@ -10,6 +10,7 @@ export interface ScenarioGridProps {
   loading: boolean;
   selectedScenario: string;
   pending: boolean;
+  defensesReady: boolean;
   defenseEnabledByScenario: ReadonlyMap<string, boolean>;
   onSelect: (code: LabScenarioCode) => void;
   onToggleDefense: (code: LabScenarioCode, next: boolean) => void;
@@ -37,6 +38,7 @@ export function ScenarioGrid(props: ScenarioGridProps): React.JSX.Element {
                 code={scenario.code}
                 expectedDefense={scenario.expectedDefense}
                 defenseEnabled={defenseEnabled}
+                defensesReady={props.defensesReady}
                 selected={props.selectedScenario === scenario.code}
                 pending={props.pending}
                 onSelect={() => props.onSelect(scenario.code)}

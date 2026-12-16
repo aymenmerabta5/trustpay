@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuthOwnedMutation } from "@/hooks/use-auth-owned-mutation";
 import {
   resetLabSandbox,
@@ -11,6 +12,7 @@ import {
 import { LAB_SCENARIO_CODES, layerCoverage, type LabRun, type LabScenarioCode } from "./model";
 import {
   labErrorCode,
+  setLabDefenseCache,
   useInvalidateLabQueries,
   useLabDefenses,
   useLabRunEvents,
@@ -43,6 +45,7 @@ export interface LabComparison {
 
 export function useAttackLab() {
   const t = useTranslations("lab");
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateLabQueries();
   const scenariosQuery = useLabScenarios();
   const defensesQuery = useLabDefenses();
@@ -50,6 +53,9 @@ export function useAttackLab() {
 
   const [selectedScenario, setSelectedScenario] = React.useState<LabScenarioCode>("structuring");
   const [activeRunId, setActiveRunId] = React.useState<string | null>(null);
+  // Last run returned by a mutation: the runs query may lag one tick (or be
+  // unavailable), and the verdict/defense panels should still resolve.
+  const [lastRun, setLastRun] = React.useState<LabRun | null>(null);
   const [comparison, setComparison] = React.useState<LabComparison | null>(null);
   const [formError, setFormError] = React.useState<string | null>(null);
 
@@ -77,8 +83,17 @@ export function useAttackLab() {
         case "defense":
           return await updateLabDefense(action);
         case "compare": {
-          const off = await runLabScenario({ scenario: action.scenario, defenseEnabled: false });
-          const on = await runLabScenario({ scenario: action.scenario, defenseEnabled: true });
+          // Defenses are toggled only for this scenario's rules: the engine's
+          // fail-safe holds everything if the whole rule set is disabled, so
+          // a full-stack "all off" leg cannot show an unprotected attack.
+          const off = await runLabScenario({
+            scenario: action.scenario,
+            defenseEnabled: false,
+          });
+          const on = await runLabScenario({
+            scenario: action.scenario,
+            defenseEnabled: true,
+          });
           return { off, on };
         }
       }
@@ -89,15 +104,27 @@ export function useAttackLab() {
         if (!isCurrent()) return;
         setFormError(null);
         if (action.kind === "run" || action.kind === "qr") {
-          setActiveRunId((result as LabRun).id);
+          const run = result as LabRun;
+          setLastRun(run);
+          setActiveRunId(run.id);
           setComparison(null);
         } else if (action.kind === "compare") {
           const { off, on } = result as { off: LabRun; on: LabRun };
+          setLastRun(on);
           setComparison({ scenario: action.scenario, offRunId: off.id, onRunId: on.id });
           setActiveRunId(on.id);
+        } else if (action.kind === "reset") {
+          // The sandbox is back to its initial state: drop every stale
+          // selection so the verdict/timeline/layers panels stop showing
+          // the pre-reset run as if it were current.
+          setLastRun(null);
+          setActiveRunId(null);
+          setComparison(null);
         }
       },
       onError: (error) => {
+        // Reconcile an optimistic defense flip with the server state.
+        void invalidate();
         const key = ERROR_KEYS[labErrorCode(error)];
         setFormError(key ? t(key as never) : t("errors.generic"));
       },
@@ -105,13 +132,11 @@ export function useAttackLab() {
   );
 
   const runs = runsQuery.data?.items ?? [];
-  const activeRun = React.useMemo(
-    () => runs.find((run) => run.id === activeRunId) ?? null,
-    [runs, activeRunId],
-  );
-  // After a mutation the runs query may lag one tick; fall back to the
-  // mutation payload id so the timeline can load immediately.
-  const effectiveRunId = activeRunId;
+  const activeRun = React.useMemo(() => {
+    const fromRuns = runs.find((run) => run.id === activeRunId);
+    if (fromRuns) return fromRuns;
+    return lastRun !== null && lastRun.id === activeRunId ? lastRun : null;
+  }, [runs, activeRunId, lastRun]);
   const comparisonRuns = React.useMemo(() => {
     if (!comparison) return null;
     return {
@@ -146,7 +171,13 @@ export function useAttackLab() {
 
   function toggleDefense(code: LabScenarioCode, next: boolean) {
     setFormError(null);
-    void mutation.run({ kind: "defense", scenario: code, defenseEnabled: next });
+    // Flip the cached flag immediately; the mutation invalidation reconciles
+    // with the server. Ignored (superseded) calls never reach onError, so
+    // they reconcile explicitly here.
+    setLabDefenseCache(queryClient, code, next);
+    void mutation.run({ kind: "defense", scenario: code, defenseEnabled: next }).then((outcome) => {
+      if (outcome.status !== "success") void invalidate();
+    });
   }
 
   function runComparison() {
@@ -184,14 +215,20 @@ export function useAttackLab() {
   const events = React.useMemo(() => eventsQuery.data ?? [], [eventsQuery.data]);
   const layerCoverageForRun = React.useMemo(() => layerCoverage(events), [events]);
 
+  function retryEvents() {
+    void eventsQuery.refetch();
+  }
+
   return {
     data: {
       scenarios: scenariosQuery.data?.items ?? [],
       defenseEnabledByScenario,
+      defensesReady: defensesQuery.isSuccess,
       runs,
       activeRun,
       events,
       eventsLoading: activeRunId !== null && eventsQuery.isPending,
+      eventsError: Boolean(eventsQuery.error),
       layerCoverage: layerCoverageForRun,
       comparisonRuns,
       loading: scenariosQuery.isPending || defensesQuery.isPending || runsQuery.isPending,
@@ -199,7 +236,7 @@ export function useAttackLab() {
     },
     state: {
       selectedScenario,
-      activeRunId: effectiveRunId,
+      activeRunId,
       comparison,
       formError,
       pending: mutation.isPending,
@@ -215,6 +252,7 @@ export function useAttackLab() {
       resetSandbox,
       openRun,
       refresh,
+      retryEvents,
     },
   };
 }

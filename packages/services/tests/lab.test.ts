@@ -396,6 +396,32 @@ describe("lab scenarios (DB-gated, lab personas only)", () => {
         .limit(1);
       expect(victimWallet?.balanceMinor).toBe(LAB_TARGET_BALANCES_MINOR[LAB_PERSONAS.victim]);
 
+      // The explicit reset is a clean slate: runs, their events, showcase
+      // reports and per-scenario defense overrides are gone, and the
+      // lab-managed rules are enabled again.
+      const [runsLeft] = await dbModule!.db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(dbModule!.labRuns);
+      expect(Number(runsLeft?.n ?? 0)).toBe(0);
+      const [eventsLeft] = await dbModule!.db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(dbModule!.labRunEvents);
+      expect(Number(eventsLeft?.n ?? 0)).toBe(0);
+      const [showcasesLeft] = await dbModule!.db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(dbModule!.labTierShowcases);
+      expect(Number(showcasesLeft?.n ?? 0)).toBe(0);
+      const [settingsLeft] = await dbModule!.db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(dbModule!.labDefenseSettings);
+      expect(Number(settingsLeft?.n ?? 0)).toBe(0);
+      const [velocityRule] = await dbModule!.db
+        .select({ enabled: dbModule!.riskRules.enabled })
+        .from(dbModule!.riskRules)
+        .where(eq(dbModule!.riskRules.code, "velocity_hold"))
+        .limit(1);
+      expect(velocityRule?.enabled).toBe(true);
+
       // Lab-scoped reconcile: every lab wallet's balance must equal the sum
       // of its ledger entries. (A global DZD reconcile can transiently flag
       // the shared clearing wallet while other Wave-2 suites clean up their

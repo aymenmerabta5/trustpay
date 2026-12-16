@@ -596,6 +596,20 @@ export function createLabService(deps: LabServiceDependencies = {}) {
       }
       return await persistLab(async () => {
         const { walletsReset } = await resetSandboxInternal(admin.userId);
+        // The explicit reset is a clean slate for this operator: recorded
+        // runs (their events cascade), tier showcase reports and per-scenario
+        // defense overrides are dropped so /admin/lab no longer replays stale
+        // results, and the lab-managed risk rules return to their default
+        // enabled state.
+        await database.delete(labTierShowcases).where(eq(labTierShowcases.userId, admin.userId));
+        await database.delete(labRuns).where(eq(labRuns.userId, admin.userId));
+        await database
+          .delete(labDefenseSettings)
+          .where(eq(labDefenseSettings.userId, admin.userId));
+        await setRulesEnabled(
+          LAB_SCENARIOS.flatMap((scenario) => scenario.ruleCodes),
+          true,
+        );
         await safeAudit({
           actorUserId: admin.userId,
           action: "lab.sandbox_reset",

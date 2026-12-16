@@ -27,17 +27,16 @@ export type WorkspaceDestination =
   | "/admin/metrics"
   | "/admin/audit";
 
-// `/risk` is a WorkspaceDestination but deliberately has no navigation entry:
-// Mission Control is limited to staff roles holding `agent:read` and this model
-// has no role filtering, so a sidebar link would be shown to customers who are
-// then redirected away. The route guard in `app/risk/page.tsx` owns access; the
-// page is reached by deep link (and from the admin hub) until role-aware
-// navigation exists.
+// `/risk` is a WorkspaceDestination and is listed below. The sidebar filters
+// it by role (`workspace-navigation.tsx`): only staff roles holding
+// `agent:read` see the link, so customers are never shown a destination that
+// would redirect them. The route guard in `app/risk/page.tsx` still owns access.
 
 export const WORKSPACE_NAVIGATION = [
   { path: "/dashboard", label: "dashboard", match: "subtree" },
   { path: "/profile", label: "profile", match: "subtree" },
   { path: "/notifications", label: "notifications", match: "subtree" },
+  { path: "/risk", label: "risk", match: "subtree" },
   { path: "/settings", label: "settings", match: "subtree" },
   { path: "/admin", label: "admin", match: "subtree" },
 ] as const;

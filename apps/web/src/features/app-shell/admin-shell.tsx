@@ -11,10 +11,11 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { TRUSTPAY_ADMIN_NAVIGATION } from "@/features/trustpay-shell/routes";
+import { TRUSTPAY_ADMIN_NAVIGATION, RISK_CONTROL_ROUTE } from "@/features/trustpay-shell/routes";
 
 const ADMIN_ICONS = {
   users: Users,
+  risk: ShieldAlert,
   adminFraud: ShieldAlert,
   adminRiskRules: ShieldCheck,
   adminDisputes: Scale,
@@ -33,8 +34,15 @@ export async function AdminShell(): Promise<React.JSX.Element> {
   const tTrustpay = await getTranslations("trustpay");
   const tHeader = await getTranslations("header");
   const tAdminUsers = await getTranslations("adminUsers");
+  const tRisk = await getTranslations("riskControl");
 
   const destinations = [
+    {
+      id: "risk",
+      href: RISK_CONTROL_ROUTE,
+      title: tRisk("overview.title"),
+      description: tRisk("overview.description"),
+    },
     {
       id: "users",
       href: "/admin/users",

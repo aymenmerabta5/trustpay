@@ -47,6 +47,35 @@ export type ApproveActionInput = Parameters<ControlClient["approveAction"]>[0];
 export type DenyActionInput = Parameters<ControlClient["denyAction"]>[0];
 export type RevokeActionInput = Parameters<ControlClient["revokeAction"]>[0];
 
+// --- Analyst cases (`payments.risk.*` queue) -----------------------------
+
+type PaymentsRiskClient = ApiClient["payments"]["risk"];
+
+/** One flagged transaction in the analyst queue: the model report + lifecycle. */
+export type AnalystQueueItem = Awaited<
+  ReturnType<PaymentsRiskClient["listAnalystQueue"]>
+>["items"][number];
+/** One append-only decision-log entry for a queue item. */
+export type AnalystDecision = Awaited<
+  ReturnType<PaymentsRiskClient["listAnalystDecisions"]>
+>["items"][number];
+export type AnalystQueueStatus = "pending" | "in_review" | "decided" | "escalated" | "expired";
+export type AnalystDisposition = "confirmed_fraud" | "legitimate" | "escalated";
+
+/** Server filters accepted by `listAnalystQueue`; the UI exposes the status. */
+export interface AnalystQueueFilters {
+  status?: AnalystQueueStatus;
+}
+
+export type ClaimQueueItemInput = Parameters<PaymentsRiskClient["claimAnalystQueueItem"]>[0];
+export type ReleaseQueueItemInput = Parameters<PaymentsRiskClient["releaseAnalystQueueItem"]>[0];
+export type DispositionQueueItemInput = Parameters<PaymentsRiskClient["setAnalystDisposition"]>[0];
+export type EscalateQueueItemInput = Parameters<PaymentsRiskClient["escalateAnalystQueueItem"]>[0];
+export type ReopenQueueItemInput = Parameters<PaymentsRiskClient["reopenAnalystQueueItem"]>[0];
+export type OverrideQueueItemInput = Parameters<
+  PaymentsRiskClient["overrideAnalystDisposition"]
+>[0];
+
 // --- Mission Control navigation -----------------------------------------
 
 /** `/risk` tab vocabulary (plan §4.3). */

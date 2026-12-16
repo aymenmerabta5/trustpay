@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "@/lib/orpc";
 import { resolveRpcError } from "@/lib/query-client";
 import { parseRiskControlEvent } from "./model";
-import type { RiskControlEvent } from "./types";
+import type { AnalystQueueFilters, RiskControlEvent } from "./types";
 import type {
   RiskActionStatus,
   RiskAgentRunStatus,
@@ -160,6 +160,50 @@ export function nextActionsQueryKey() {
 
 export function useRiskNextActionsQuery() {
   return useQuery(nextActionsQueryOptions());
+}
+
+// --- Analyst cases -------------------------------------------------------
+
+/** Page size for the Mission Control case list. */
+export const RISK_CASES_LIMIT = 50;
+/** Page size for one case's decision log. */
+export const RISK_CASE_DECISIONS_LIMIT = 20;
+
+export function analystQueueQueryOptions(filters: AnalystQueueFilters = {}) {
+  return orpc.payments.risk.listAnalystQueue.queryOptions({
+    input: { limit: RISK_CASES_LIMIT, ...filters },
+  });
+}
+
+export function analystQueueQueryKey() {
+  return orpc.payments.risk.listAnalystQueue.key({ type: "query" });
+}
+
+export function useAnalystQueueQuery(filters: AnalystQueueFilters = {}) {
+  return useQuery({ ...analystQueueQueryOptions(filters), placeholderData: (prev) => prev });
+}
+
+export function analystDecisionsQueryOptions(queueId: string) {
+  return orpc.payments.risk.listAnalystDecisions.queryOptions({
+    input: { queueId, limit: RISK_CASE_DECISIONS_LIMIT },
+  });
+}
+
+/** Prefix key when `queueId` is omitted, so every decision list invalidates. */
+export function analystDecisionsQueryKey(queueId?: string) {
+  return queueId === undefined
+    ? orpc.payments.risk.listAnalystDecisions.key({ type: "query" })
+    : orpc.payments.risk.listAnalystDecisions.key({
+        type: "query",
+        input: { queueId, limit: RISK_CASE_DECISIONS_LIMIT },
+      });
+}
+
+export function useAnalystDecisionsQuery(queueId: string | null, enabled = true) {
+  return useQuery({
+    ...analystDecisionsQueryOptions(queueId ?? ""),
+    enabled: enabled && queueId !== null,
+  });
 }
 
 // --- Live stream ---------------------------------------------------------

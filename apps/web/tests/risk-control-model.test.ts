@@ -2,17 +2,25 @@ import { afterAll, describe, expect, mock, test } from "bun:test";
 import {
   canApprove,
   canRevoke,
+  caseCapabilities,
   compareEventsBySeverity,
   controlStatePatchFromForm,
+  dispositionLabelKey,
   EMPTY_CONTROL_STATE_FORM,
   eventSubject,
   eventSubjectKey,
+  finalLabelKey,
   formatMinorAmount,
   groupEventsBySubject,
   initialRiskFeedState,
   normalizeIsoInstant,
+  parseReasonCodes,
   parseRiskControlEvent,
   parseWholeNumber,
+  queueDecisionLabelKey,
+  queueStatusLabelKey,
+  queueStatusTone,
+  recommendedActionLabelKey,
   relativeTimeCount,
   relativeTimeLabelKey,
   RISK_FEED_MAX_EVENTS,
@@ -267,6 +275,55 @@ describe("risk-control formatting and form mapping", () => {
     expect(relativeTimeCount(twoDays, NOW)).toBe(2);
     expect(tabMessageKey("approvals")).toBe("tabs.approvals");
     expect(tabMessageKey("cases")).toBe("tabs.cases");
+  });
+});
+
+describe("risk-control analyst cases", () => {
+  test("case capabilities mirror the queue RBAC projection", () => {
+    expect(caseCapabilities("analyst")).toEqual({
+      canDecide: true,
+      canOverride: false,
+      canReadDecisionLog: false,
+      canRequestTier2: true,
+    });
+    expect(caseCapabilities("admin")).toEqual({
+      canDecide: true,
+      canOverride: true,
+      canReadDecisionLog: true,
+      canRequestTier2: true,
+    });
+    // Readers cannot act; an unknown session defers to the server.
+    expect(caseCapabilities("auditor").canDecide).toBe(false);
+    expect(caseCapabilities("auditor").canOverride).toBe(false);
+    expect(caseCapabilities("viewer").canRequestTier2).toBe(false);
+    expect(caseCapabilities(null).canOverride).toBe(true);
+  });
+
+  test("reason codes are trimmed, split and dropped when empty", () => {
+    expect(parseReasonCodes(" structuring , velocity ")).toEqual(["structuring", "velocity"]);
+    expect(parseReasonCodes("")).toBeUndefined();
+    expect(parseReasonCodes(" , ")).toBeUndefined();
+  });
+
+  test("queue vocabulary maps to stable message keys with honest fallbacks", () => {
+    expect(queueStatusLabelKey("pending")).toBe("queueStatus.pending");
+    expect(queueStatusLabelKey("in_review")).toBe("queueStatus.in_review");
+    expect(queueStatusLabelKey("decided")).toBe("queueStatus.decided");
+    expect(queueStatusLabelKey("escalated")).toBe("queueStatus.escalated");
+    expect(queueStatusLabelKey("expired")).toBe("queueStatus.expired");
+    expect(queueStatusLabelKey("mystery")).toBe("queueStatus.unknown");
+    expect(queueStatusTone("pending")).toBe("warning");
+    expect(queueStatusTone("decided")).toBe("success");
+    expect(queueStatusTone("escalated")).toBe("danger");
+    expect(queueDecisionLabelKey("block")).toBe("queueDecision.block");
+    expect(queueDecisionLabelKey("mystery")).toBe("queueDecision.unknown");
+    expect(recommendedActionLabelKey("hold")).toBe("recommendedAction.hold");
+    expect(recommendedActionLabelKey(null)).toBe("recommendedAction.unknown");
+    expect(dispositionLabelKey("confirmed_fraud")).toBe("disposition.confirmed_fraud");
+    expect(dispositionLabelKey(null)).toBeNull();
+    expect(finalLabelKey(1)).toBe("finalLabel.confirmed");
+    expect(finalLabelKey(0)).toBe("finalLabel.legitimate");
+    expect(finalLabelKey(null)).toBe("finalLabel.open");
   });
 });
 

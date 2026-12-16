@@ -86,7 +86,7 @@ export function useLabRunEvents(runId: string | null) {
 }
 
 export async function invalidateLabQueries(queryClient: QueryClient): Promise<void> {
-  const keys = [["scenarios"], ["defenses"], ["runs"], ["events"]] as const;
+  const keys = [["scenarios"], ["defenses"], ["runs"], ["events"], ["tier-showcase"]] as const;
   await Promise.all(
     keys.map((parts) =>
       queryClient.invalidateQueries({ queryKey: scopedKey(queryClient, [...parts]) }),
@@ -123,13 +123,38 @@ export function useLatestTierShowcase() {
 export function useTierShowcaseCacheSync() {
   const queryClient = useQueryClient();
   return async (showcase: TierShowcase): Promise<void> => {
-    queryClient.setQueryData(scopedKey(queryClient, ["tier-showcase"]), showcase);
+    const key = scopedKey(queryClient, ["tier-showcase"]);
+    // An in-flight refetch would resolve with the older report and overwrite
+    // the run we just completed, so cancel it before writing the cache.
+    await queryClient.cancelQueries({ queryKey: key });
+    queryClient.setQueryData(key, showcase);
     const scope = currentQueryAuthScope(queryClient);
     if (!scope) return;
     await queryClient.invalidateQueries({
       queryKey: authScopedQueryKey(scope, ["notifications", "inbox"]),
     });
   };
+}
+
+/**
+ * Optimistically flips one scenario's defense flag in the cached defenses
+ * page so the card reacts immediately; the mutation's invalidation reconciles
+ * with the server (and rolls this back on failure).
+ */
+export function setLabDefenseCache(
+  queryClient: QueryClient,
+  scenario: string,
+  defenseEnabled: boolean,
+): void {
+  const key = scopedKey(queryClient, ["defenses"]);
+  queryClient.setQueryData<{ items: LabDefense[] }>(key, (current) => {
+    if (!current) return current;
+    return {
+      items: current.items.map((item) =>
+        item.scenario === scenario ? { ...item, defenseEnabled } : item,
+      ),
+    };
+  });
 }
 
 /** Machine error code from an RPC failure (for i18n mapping in hooks). */

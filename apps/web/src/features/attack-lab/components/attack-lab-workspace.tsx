@@ -119,6 +119,7 @@ export function AttackLabWorkspace(
         loading={data.loading}
         selectedScenario={state.selectedScenario}
         pending={state.pending}
+        defensesReady={data.defensesReady}
         defenseEnabledByScenario={data.defenseEnabledByScenario}
         onSelect={actions.selectScenario}
         onToggleDefense={actions.toggleDefense}
@@ -134,7 +135,19 @@ export function AttackLabWorkspace(
         <ComparisonPanel offRun={data.comparisonRuns.off} onRun={data.comparisonRuns.on} />
       ) : null}
 
-      <StepTimeline events={data.events} pending={state.pending} />
+      {data.eventsError ? (
+        <Alert variant="destructive">
+          <AlertTitle>{t("eventsErrorTitle")}</AlertTitle>
+          <AlertDescription className="flex flex-col items-start gap-3">
+            <span>{t("eventsErrorDescription")}</span>
+            <Button type="button" size="sm" variant="outline" onClick={actions.retryEvents}>
+              {t("retry")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <StepTimeline events={data.events} pending={data.eventsLoading} />
       <RiskFeed events={riskFeedEvents(data.events)} />
       <RecentRuns runs={data.runs} activeRunId={state.activeRunId} onOpenRun={actions.openRun} />
     </main>

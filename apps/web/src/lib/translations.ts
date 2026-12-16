@@ -73,6 +73,7 @@ export interface SurfaceMessageKeys {
     | "productName"
     | "profile"
     | "retryAccount"
+    | "risk"
     | "settings"
     | "signIn"
     | "signOut"
