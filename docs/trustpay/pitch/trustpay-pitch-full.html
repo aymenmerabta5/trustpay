@@ -1,0 +1,2264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrustPay — Trust is the product</title>
+    <style>
+      :root {
+        --mist: #ecf2ef;
+        --paper: #f7f3e9;
+        --night: #081613;
+        --pine: #0f241f;
+        --ink: #10201c;
+        --petrol: #0d4a42;
+        --apricot: #f4a55e;
+        --sage: #d6e3dd;
+        --slate: #51635b;
+        --red: #b42318;
+        --mint: #8fd9c4;
+        --display: Georgia, "Times New Roman", serif;
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+        --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+        --s: 1;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #071310;
+        overflow: hidden;
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      #viewport {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #071310;
+      }
+      #stage {
+        width: 1600px;
+        height: 900px;
+        position: relative;
+        transform: scale(var(--s));
+        transform-origin: center center;
+        flex: none;
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        background: var(--mist);
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.32s ease,
+          transform 0.32s ease;
+        transform: scale(0.997);
+      }
+      .slide.active {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+      }
+      .slide.paper {
+        background: var(--paper);
+      }
+      .slide.dark {
+        background: radial-gradient(1100px 720px at 78% 8%, #14403a 0%, #0a1d19 48%, #071310 100%);
+        color: var(--paper);
+      }
+
+      .pad {
+        height: 100%;
+        padding: 58px 88px 54px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        z-index: 2;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 600 11px/1 var(--mono);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--slate);
+      }
+      .eyebrow::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        background: var(--apricot);
+        display: block;
+        flex: none;
+      }
+      .dark .eyebrow {
+        color: #93b8ac;
+      }
+
+      h1.h1 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 68px;
+        line-height: 1.03;
+        letter-spacing: -0.03em;
+        margin: 18px 0 0;
+        color: var(--ink);
+      }
+      .dark h1.h1 {
+        color: var(--paper);
+      }
+      h1.h1 em {
+        font-style: italic;
+        color: var(--petrol);
+      }
+      .dark h1.h1 em {
+        color: var(--apricot);
+      }
+
+      .lead {
+        font-size: 20px;
+        line-height: 1.5;
+        color: #33443d;
+        max-width: 78ch;
+        margin: 18px 0 0;
+      }
+      .dark .lead {
+        color: #c6d8d1;
+      }
+
+      .foot {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(16, 32, 28, 0.13);
+        font: 500 10px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #6b7f77;
+      }
+      .dark .foot {
+        border-top-color: rgba(236, 242, 239, 0.14);
+        color: #7fa398;
+      }
+      .foot .pg {
+        color: #8a9c94;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font: 500 10.5px/1 var(--mono);
+        letter-spacing: 0.06em;
+        border: 1px solid var(--sage);
+        border-radius: 999px;
+        padding: 7px 11px;
+        background: rgba(255, 255, 255, 0.62);
+        color: #2b3d36;
+        white-space: nowrap;
+      }
+      .dark .chip {
+        border-color: rgba(236, 242, 239, 0.22);
+        background: rgba(236, 242, 239, 0.06);
+        color: #d6e6df;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip.solid {
+        background: var(--petrol);
+        border-color: var(--petrol);
+        color: var(--paper);
+      }
+      .chip.warm {
+        background: #fbebd9;
+        border-color: #e9c6a0;
+        color: #6b3d16;
+      }
+
+      .kicker {
+        font: 600 10px/1 var(--mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--slate);
+        margin-bottom: 10px;
+      }
+      .dark .kicker {
+        color: #93b8ac;
+      }
+
+      .rule {
+        height: 1px;
+        background: rgba(16, 32, 28, 0.13);
+        border: 0;
+        margin: 0;
+      }
+      .dark .rule {
+        background: rgba(236, 242, 239, 0.14);
+      }
+
+      /* cover */
+      .cover .pad {
+        padding: 78px 88px 58px;
+      }
+      .cover h1.h1 {
+        font-size: 112px;
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+        margin: 26px 0 0;
+        max-width: 12ch;
+      }
+      .cover .lead {
+        font-size: 22px;
+        max-width: 56ch;
+        margin-top: 26px;
+        color: #c9dad3;
+      }
+      .cover .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 34px;
+      }
+      .cover .spacer {
+        flex: 1;
+      }
+      .cover .stamp {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 40px;
+      }
+      .cover .big-mark {
+        font-family: var(--display);
+        font-size: 160px;
+        line-height: 0.8;
+        color: rgba(244, 165, 94, 0.14);
+        letter-spacing: -0.05em;
+        user-select: none;
+      }
+      .cover .grid {
+        position: absolute;
+        right: -140px;
+        top: -140px;
+        width: 760px;
+        height: 760px;
+        z-index: 1;
+        opacity: 0.5;
+        background-image:
+          linear-gradient(rgba(236, 242, 239, 0.1) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(236, 242, 239, 0.1) 1px, transparent 1px);
+        background-size: 56px 56px;
+        -webkit-mask-image: radial-gradient(circle at 55% 45%, #000 0%, transparent 68%);
+        mask-image: radial-gradient(circle at 55% 45%, #000 0%, transparent 68%);
+      }
+      .cover .glow {
+        position: absolute;
+        right: 80px;
+        bottom: -180px;
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(244, 165, 94, 0.18), transparent 62%);
+        z-index: 1;
+        filter: blur(10px);
+      }
+
+      /* problem stats */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        margin-top: 34px;
+        border-top: 1px solid rgba(16, 32, 28, 0.13);
+      }
+      .stat {
+        padding: 26px 30px 24px 0;
+        border-right: 1px solid rgba(16, 32, 28, 0.13);
+      }
+      .stat:last-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+      .stat .n {
+        font: 700 62px/1 var(--sans);
+        letter-spacing: -0.045em;
+        color: var(--petrol);
+        font-variant-numeric: tabular-nums;
+      }
+      .stat .n small {
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #3c5a51;
+      }
+      .stat .l {
+        font: 600 10px/1.3 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--slate);
+        margin-top: 12px;
+      }
+      .stat .d {
+        font-size: 13px;
+        line-height: 1.45;
+        color: #57695f;
+        margin-top: 5px;
+        max-width: 34ch;
+      }
+
+      .pull {
+        font-family: var(--display);
+        font-size: 30px;
+        line-height: 1.24;
+        letter-spacing: -0.022em;
+        color: #20443a;
+        margin: 34px 0 0;
+        max-width: 70ch;
+      }
+      .pull em {
+        font-style: italic;
+        color: var(--petrol);
+      }
+
+      .attack-row {
+        margin-top: auto;
+        padding-top: 24px;
+        border-top: 1px solid rgba(16, 32, 28, 0.13);
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+      }
+      .attack-row .k {
+        font: 600 10px/1.4 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--slate);
+        flex: none;
+        padding-top: 6px;
+        width: 170px;
+      }
+
+      /* product slide */
+      .split {
+        display: grid;
+        grid-template-columns: 552px 1fr;
+        gap: 54px;
+        flex: 1;
+        min-height: 0;
+        margin-top: 26px;
+      }
+      .group {
+        padding: 14px 0;
+        border-top: 1px solid rgba(16, 32, 28, 0.12);
+      }
+      .group:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .group ul {
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .group li {
+        font-size: 14.5px;
+        line-height: 1.42;
+        color: #3b4d45;
+      }
+      .group li b {
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .shot-wrap {
+        position: relative;
+        min-height: 0;
+      }
+      .shot {
+        border: 1px solid var(--sage);
+        border-radius: 14px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 40px 90px -55px rgba(8, 22, 19, 0.55);
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+      }
+      .shot.main {
+        height: 470px;
+      }
+      .shot.main img {
+        width: 100%;
+        height: auto;
+        margin-top: -1px;
+      }
+      .inset {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        width: 318px;
+        border: 1px solid rgba(236, 242, 239, 0.35);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 30px 60px -30px rgba(8, 22, 19, 0.7);
+      }
+      .inset .crop {
+        height: 196px;
+        overflow: hidden;
+        background: #0a1b17;
+      }
+      .inset img {
+        display: block;
+        width: 560px;
+        max-width: none;
+        transform: translate(-96px, -10px);
+      }
+      .inset .cap {
+        background: #081613;
+        color: #c9dad3;
+        font: 500 9.5px/1 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 8px 10px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .cap {
+        font: 500 9.5px/1.4 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #7c8f86;
+        margin-top: 10px;
+      }
+
+      /* tiers */
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 392px;
+        gap: 54px;
+        flex: 1;
+        min-height: 0;
+        margin-top: 18px;
+      }
+      .tiers {
+        border-top: 1px solid rgba(16, 32, 28, 0.14);
+      }
+      .tier {
+        display: grid;
+        grid-template-columns: 52px 1fr;
+        gap: 14px;
+        padding: 11px 0;
+        border-bottom: 1px solid rgba(16, 32, 28, 0.12);
+      }
+      .tier .n {
+        font-family: var(--display);
+        font-size: 34px;
+        line-height: 0.9;
+        color: rgba(13, 74, 66, 0.3);
+        letter-spacing: -0.03em;
+      }
+      .tier h3 {
+        margin: 0;
+        font-size: 17.5px;
+        letter-spacing: -0.012em;
+        font-weight: 650;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .tier h3 span {
+        font: 500 9px/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #7d9188;
+      }
+      .tier p {
+        margin: 4px 0 0;
+        font-size: 12.7px;
+        line-height: 1.42;
+        color: #54665d;
+        max-width: 62ch;
+      }
+      .human {
+        margin-top: 12px;
+        background: var(--petrol);
+        color: var(--paper);
+        border-radius: 12px;
+        padding: 13px 16px 12px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .human .k {
+        font: 600 9.5px/1 var(--mono);
+        letter-spacing: 0.2em;
+        color: var(--apricot);
+      }
+      .human h3 {
+        margin: 0;
+        font-size: 16.5px;
+        letter-spacing: -0.01em;
+        color: #fff;
+      }
+      .human p {
+        margin: 0;
+        font-size: 12.2px;
+        line-height: 1.42;
+        color: #cfe0d9;
+      }
+      .human .chips {
+        margin-top: 2px;
+      }
+      .human .chip {
+        border-color: rgba(236, 242, 239, 0.24);
+        background: rgba(236, 242, 239, 0.07);
+        color: #e5f1eb;
+        font-size: 9.5px;
+        padding: 5px 8px;
+      }
+      .layer-note {
+        margin-top: 12px;
+        font: 500 10px/1.5 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6d8279;
+      }
+      .proof {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+      }
+      .proof .shot img {
+        display: block;
+        width: 100%;
+      }
+      .proof .shot.crop {
+        height: 218px;
+        overflow: hidden;
+      }
+      .proof .shot.crop img {
+        width: 100%;
+        height: auto;
+      }
+      .proof .cap {
+        margin-top: 0;
+      }
+      .proof-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .proof-head .t {
+        font: 600 10px/1 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--slate);
+      }
+
+      /* evidence */
+      .stat4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid rgba(16, 32, 28, 0.13);
+        margin-top: 26px;
+      }
+      .stat4 .stat {
+        border-right: 1px solid rgba(16, 32, 28, 0.13);
+        padding: 20px 22px 18px 0;
+      }
+      .stat4 .stat:last-child {
+        border-right: 0;
+      }
+      .stat4 .n {
+        font-size: 52px;
+      }
+      .stat4 .n small {
+        font-size: 22px;
+      }
+      .ev-grid {
+        display: grid;
+        grid-template-columns: 1fr 470px;
+        gap: 44px;
+        margin-top: 26px;
+        flex: 1;
+        min-height: 0;
+      }
+      .rigor {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .rigor .row {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 18px;
+        padding: 11px 0;
+        border-top: 1px solid rgba(16, 32, 28, 0.12);
+      }
+      .rigor .row:first-child {
+        border-top: 0;
+      }
+      .rigor .k {
+        font: 600 9.5px/1.5 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #6d8279;
+        padding-top: 2px;
+      }
+      .rigor .v {
+        font-size: 13.4px;
+        line-height: 1.45;
+        color: #3f5148;
+      }
+      .honest {
+        background: #fbebd9;
+        border: 1px solid #e9c6a0;
+        border-radius: 14px;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+      }
+      .honest .k {
+        font: 600 9.5px/1 var(--mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #8a4a12;
+        margin-bottom: 10px;
+      }
+      .honest h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 25px;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        margin: 0 0 10px;
+        color: #4a2a0e;
+      }
+      .honest p {
+        margin: 0 0 9px;
+        font-size: 12.6px;
+        line-height: 1.5;
+        color: #6b4520;
+      }
+      .honest .big {
+        font: 700 40px/1 var(--sans);
+        letter-spacing: -0.04em;
+        color: #8a4a12;
+        margin: 4px 0 2px;
+      }
+      .honest .fine {
+        font: 500 9px/1.4 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #9a6231;
+        margin-top: auto;
+        padding-top: 6px;
+      }
+
+      /* integrity */
+      .grid6 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 24px;
+      }
+      .ctl {
+        background: #fff;
+        border: 1px solid var(--sage);
+        border-radius: 12px;
+        padding: 16px 17px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .ctl .k {
+        font: 600 9px/1 var(--mono);
+        letter-spacing: 0.16em;
+        color: #8a9c93;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .ctl .k b {
+        color: var(--petrol);
+        font-weight: 600;
+      }
+      .ctl h3 {
+        margin: 0;
+        font-size: 15.5px;
+        letter-spacing: -0.01em;
+        font-weight: 650;
+      }
+      .ctl p {
+        margin: 0;
+        font-size: 12.4px;
+        line-height: 1.44;
+        color: #57695f;
+      }
+      .band {
+        margin-top: 16px;
+        border: 1px solid var(--sage);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+        position: relative;
+      }
+      .band img {
+        display: block;
+        width: 100%;
+      }
+      .band .tag {
+        position: absolute;
+        left: 14px;
+        bottom: 12px;
+        background: rgba(8, 22, 19, 0.82);
+        color: #e8f3ee;
+        font: 500 9px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 7px 9px;
+        border-radius: 6px;
+      }
+
+      .actionbar {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr) 230px;
+        border: 1px solid var(--sage);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+        margin-top: 18px;
+      }
+      .actionbar .act {
+        padding: 13px 15px;
+        border-right: 1px solid var(--sage);
+      }
+      .actionbar .act .k {
+        font: 600 8.5px/1 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #8a9c93;
+      }
+      .actionbar .act b {
+        display: block;
+        font: 600 14px/1 var(--mono);
+        color: var(--petrol);
+        margin: 5px 0 3px;
+      }
+      .actionbar .act span {
+        font-size: 11.4px;
+        color: #6d8279;
+      }
+      .actionbar .deny {
+        background: var(--petrol);
+        padding: 13px 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .actionbar .deny b {
+        font: 600 9.5px/1 var(--mono);
+        letter-spacing: 0.16em;
+        color: var(--apricot);
+      }
+      .actionbar .deny span {
+        font-size: 11px;
+        color: #cfe0d9;
+        margin-top: 5px;
+      }
+
+      .gates {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        border: 1px solid var(--sage);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+        margin-top: 10px;
+      }
+      .gates div {
+        padding: 12px 14px;
+        border-right: 1px solid var(--sage);
+        font: 600 10px/1.3 var(--mono);
+        letter-spacing: 0.04em;
+        color: #2c443b;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .gates div:last-child {
+        border-right: 0;
+      }
+      .gates i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #117354;
+        flex: none;
+      }
+
+      .verdicts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 22px;
+      }
+      .verdicts .v {
+        border: 1px solid var(--sage);
+        border-top: 3px solid var(--petrol);
+        border-radius: 10px;
+        background: #fff;
+        padding: 14px 15px;
+      }
+      .verdicts .v.bad {
+        border-top-color: var(--red);
+      }
+      .verdicts .v.mid {
+        border-top-color: var(--apricot);
+      }
+      .verdicts .v .k {
+        font: 600 8.5px/1 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #8a9c93;
+      }
+      .verdicts .v b {
+        display: block;
+        font-size: 15px;
+        margin: 6px 0 3px;
+        letter-spacing: -0.01em;
+      }
+      .verdicts .v p {
+        margin: 0;
+        font-size: 11.8px;
+        line-height: 1.4;
+        color: #6d8279;
+      }
+
+      /* closing */
+      .close .pad {
+        padding: 70px 88px 54px;
+      }
+      .close h1.h1 {
+        font-size: 78px;
+        max-width: 16ch;
+      }
+      .close .lead {
+        max-width: 62ch;
+      }
+      .close-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 54px;
+        margin-top: 34px;
+      }
+      .close-col .k {
+        font: 600 9.5px/1 var(--mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--apricot);
+        margin-bottom: 12px;
+      }
+      .close-col ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .close-col li {
+        position: relative;
+        padding-left: 20px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #c9dad3;
+      }
+      .close-col li b {
+        color: #fff;
+        font-weight: 600;
+      }
+      .close-col li::before {
+        content: "—";
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: rgba(244, 165, 94, 0.7);
+        font-family: var(--mono);
+      }
+      .whynow {
+        margin-top: 26px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(236, 242, 239, 0.14);
+      }
+      .quote {
+        margin-top: auto;
+        padding-top: 22px;
+        border-top: 1px solid rgba(236, 242, 239, 0.14);
+      }
+      .quote p {
+        font-family: var(--display);
+        font-size: 27px;
+        line-height: 1.22;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: var(--paper);
+        max-width: 44ch;
+      }
+      .quote p em {
+        color: var(--apricot);
+        font-style: italic;
+      }
+
+      /* appendix */
+      .arch {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-top: 30px;
+      }
+      .arch .box {
+        border: 1px solid var(--sage);
+        background: #fff;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .arch .box .k {
+        font: 600 9px/1 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #8a9c93;
+        margin-bottom: 9px;
+      }
+      .arch .box ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .arch .box li {
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: #3f5148;
+      }
+      .arch .box li b {
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .arch-facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .catalog {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-top: 24px;
+      }
+      .cat h3 {
+        font: 600 10px/1 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--petrol);
+        margin: 0 0 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(16, 32, 28, 0.14);
+        display: flex;
+        justify-content: space-between;
+      }
+      .cat h3 span {
+        color: #8a9c93;
+      }
+      .cat ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .cat li {
+        position: relative;
+        padding: 8px 0 8px 26px;
+        border-bottom: 1px solid rgba(16, 32, 28, 0.07);
+        font-size: 12.2px;
+        line-height: 1.4;
+      }
+      .cat li i {
+        position: absolute;
+        left: 0;
+        top: 7px;
+        font: 600 9px/1.5 var(--mono);
+        color: #9aaba2;
+        font-style: normal;
+      }
+      .cat li b {
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .cat li span {
+        color: #6d8279;
+      }
+
+      .flow {
+        display: flex;
+        align-items: stretch;
+        margin-top: 24px;
+        border: 1px solid var(--sage);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+      }
+      .flow .step {
+        flex: 1;
+        padding: 12px 13px;
+        border-right: 1px solid var(--sage);
+        font-size: 11.6px;
+        line-height: 1.35;
+        color: #3f5148;
+      }
+      .flow .step:last-child {
+        border-right: 0;
+      }
+      .flow .step b {
+        display: block;
+        font: 600 8.5px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #8a9c93;
+        margin-bottom: 6px;
+      }
+
+      /* HUD */
+      #hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+        transition: opacity 0.5s ease;
+      }
+      #hud.idle {
+        opacity: 0;
+      }
+      #hud .hint {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 13px;
+        font: 500 9.5px/1 var(--mono);
+        letter-spacing: 0.1em;
+        color: #9fb8ad;
+        background: rgba(7, 19, 16, 0.5);
+        padding: 7px 10px;
+        border-radius: 6px;
+        backdrop-filter: blur(4px);
+      }
+      #timer {
+        position: fixed;
+        top: 14px;
+        right: 18px;
+        z-index: 51;
+        font: 600 12px/1 var(--mono);
+        letter-spacing: 0.1em;
+        color: #cfe0d9;
+        background: rgba(7, 19, 16, 0.62);
+        border: 1px solid rgba(236, 242, 239, 0.16);
+        padding: 8px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      #timer.warn {
+        color: #f4a55e;
+        border-color: rgba(244, 165, 94, 0.5);
+      }
+      #timer.crit {
+        color: #ff9c8f;
+        border-color: rgba(255, 120, 100, 0.6);
+      }
+      #bar {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--apricot);
+        width: 0;
+        z-index: 60;
+        transition: width 0.3s ease;
+      }
+
+      /* notes */
+      #notes {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 70;
+        background: rgba(7, 19, 16, 0.97);
+        color: #e6f0eb;
+        border-top: 1px solid rgba(244, 165, 94, 0.35);
+        padding: 20px 26px 22px;
+        max-height: 36vh;
+        overflow: auto;
+        transform: translateY(101%);
+        transition: transform 0.28s ease;
+        box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.4);
+      }
+      #notes.open {
+        transform: none;
+      }
+      #notes .nk {
+        font: 600 9px/1 var(--mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--apricot);
+        margin-bottom: 8px;
+      }
+      #notes .nc {
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #cfe0d9;
+        max-width: 110ch;
+      }
+      #notes .nc p {
+        margin: 0 0 6px;
+      }
+      #notes .nc strong {
+        color: #fff;
+      }
+      #notes .nc .say {
+        color: #f4d3ad;
+      }
+      #notes .hintline {
+        margin-top: 8px;
+        font: 500 9px/1 var(--mono);
+        letter-spacing: 0.12em;
+        color: #6f8d81;
+        text-transform: uppercase;
+      }
+
+      @media print {
+        @page {
+          size: 1600px 900px;
+          margin: 0;
+        }
+        html,
+        body {
+          overflow: visible;
+          background: #fff;
+          height: auto;
+        }
+        #viewport {
+          position: static;
+          display: block;
+          background: #fff;
+        }
+        #stage {
+          transform: none;
+          width: 1600px;
+          height: auto;
+        }
+        .slide {
+          position: relative;
+          inset: auto;
+          opacity: 1 !important;
+          visibility: visible !important;
+          transform: none !important;
+          width: 1600px;
+          height: 900px;
+          break-after: page;
+          page-break-after: always;
+        }
+        .slide:last-child {
+          break-after: auto;
+          page-break-after: auto;
+        }
+        #hud,
+        #notes,
+        #timer,
+        #bar {
+          display: none !important;
+        }
+        * {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="stage">
+        <!-- 01 COVER -->
+        <section class="slide dark cover" aria-label="Cover">
+          <div class="grid"></div>
+          <div class="glow"></div>
+          <div class="pad">
+            <div class="eyebrow">TrustPay · Hackathon 2026</div>
+            <h1 class="h1">Trust is<br />the product.</h1>
+            <p class="lead">
+              A DZD-first QR payments platform for Algeria — with a fraud engine that decides in
+              milliseconds, explains itself, and keeps a human in charge of every irreversible move.
+            </p>
+            <div class="meta">
+              <span class="chip">Web + Mobile</span>
+              <span class="chip">EN / FR / AR</span>
+              <span class="chip">4 tiers · 26 layers</span>
+              <span class="chip warm">Simulated money</span>
+            </div>
+            <div class="spacer"></div>
+            <div class="stamp">
+              <div>
+                <div class="kicker" style="margin-bottom: 8px">
+                  Simulated money. Real engineering.
+                </div>
+                <div style="font: 500 11px/1.6 var(--mono); letter-spacing: 0.08em; color: #8fb3a8">
+                  ledger · risk · model · audit · control plane
+                </div>
+              </div>
+              <div class="big-mark">TP</div>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>0:00–0:15 · Hook.</strong>
+              <span class="say"
+                >“Every QR payment is instant. In Algeria, the checkout is becoming a sticker on a
+                wall. TrustPay is the platform that makes that sticker trustworthy — and this is how
+                we secure the money.”</span
+              >
+            </p>
+            <p>
+              Do not read the slide. Let the title land, then move. One line about the simulation:
+              “The money is simulated. The ledger, the model and the audit trail are real.”
+            </p>
+          </div>
+        </section>
+
+        <!-- 02 PROBLEM -->
+        <section class="slide" aria-label="The problem">
+          <div class="pad">
+            <div class="eyebrow">01 · The problem</div>
+            <h1 class="h1">A QR code is a checkout.<br />It is also a sticker.</h1>
+            <p class="lead">
+              Instant payments have no undo button. Fraud has to be stopped before the money moves —
+              without blocking the customers you want to keep.
+            </p>
+
+            <div class="stats">
+              <div class="stat">
+                <div class="n">&lt; 1<small> s</small></div>
+                <div class="l">is all the time you get</div>
+                <div class="d">
+                  Authorization is synchronous. By the time a human looks, the money is gone.
+                </div>
+              </div>
+              <div class="stat">
+                <div class="n">0</div>
+                <div class="l">undo buttons in instant payments</div>
+                <div class="d">
+                  Disputes take days, recover part of the loss, and never restore trust.
+                </div>
+              </div>
+              <div class="stat">
+                <div class="n">1 in 330</div>
+                <div class="l">payments is fraud at 0.30% prevalence</div>
+                <div class="d">Rare enough to drown a naive model. Expensive enough to matter.</div>
+              </div>
+            </div>
+
+            <p class="pull" style="font-size: 27px; margin-top: 26px">
+              “Stop too little and you lose money.<br />Stop too much and you lose the customer.<br /><em
+                >The product is the middle.</em
+              >”
+            </p>
+
+            <div class="attack-row">
+              <div class="k">The attacks we actually run</div>
+              <div class="chips">
+                <span class="chip">Sticker swap</span>
+                <span class="chip">Amount tampering</span>
+                <span class="chip">Fake merchant</span>
+                <span class="chip">SIM swap</span>
+                <span class="chip">Mule cash-in</span>
+                <span class="chip">Merchant collusion</span>
+                <span class="chip">Phishing payout</span>
+                <span class="chip">Account takeover</span>
+                <span class="chip">Card testing</span>
+                <span class="chip">Structuring</span>
+              </div>
+            </div>
+
+            <div class="foot">
+              <span>Threat model: physical + digital, not theoretical</span>
+              <span class="pg">02 / 09</span>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>0:15–0:55 · Problem.</strong>
+              <span class="say"
+                >“Our threat model is physical. A sticker pasted over a merchant’s QR. A 4,200 DZD
+                code charged as 3,800. A new device draining a wallet at 2 a.m. The money leaves in
+                under a second. You cannot review after the fact — you have to decide before.”</span
+              >
+            </p>
+            <p>
+              Then the tension:
+              <span class="say"
+                >“Block everything and you kill good customers. Approve everything and you kill
+                trust. The product is the middle.”</span
+              >
+              Point at the chips only once; do not read them all.
+            </p>
+          </div>
+        </section>
+
+        <!-- 03 PRODUCT -->
+        <section class="slide paper" aria-label="The product">
+          <div class="pad">
+            <div class="eyebrow">02 · The product</div>
+            <h1 class="h1" style="font-size: 60px">A payments platform,<br />end to end.</h1>
+            <p class="lead" style="margin-top: 12px; font-size: 17.5px; max-width: 52ch">
+              Not a checkout mockup. Wallets, links, invoices, payouts, refunds, disputes — every
+              flow a fraud engine actually has to protect.
+            </p>
+
+            <div class="split">
+              <div>
+                <div class="group">
+                  <div class="kicker">Move money</div>
+                  <ul>
+                    <li><b>Wallets</b> in DZD, EUR, USD and MAD — available and held</li>
+                    <li><b>Send, request</b>, payment links and QR checkout</li>
+                    <li><b>Recurring</b> payments and refunds</li>
+                  </ul>
+                </div>
+                <div class="group">
+                  <div class="kicker">Merchant toolkit</div>
+                  <ul>
+                    <li><b>Products</b> and invoices</li>
+                    <li><b>Payouts</b> and statements</li>
+                    <li><b>API keys</b> and webhooks</li>
+                  </ul>
+                </div>
+                <div class="group">
+                  <div class="kicker">Trust &amp; operations</div>
+                  <ul>
+                    <li><b>Disputes</b> with evidence workflow</li>
+                    <li><b>Analyst queue</b>, cases and dispositions</li>
+                    <li><b>Mission Control</b> and the audit log</li>
+                  </ul>
+                </div>
+                <div
+                  style="
+                    margin-top: 18px;
+                    padding-top: 14px;
+                    border-top: 1px solid rgba(16, 32, 28, 0.14);
+                    font: 500 10px/1.6 var(--mono);
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: #6d8279;
+                  "
+                >
+                  Integer minor units · double-entry ledger<br />every currency reconciles to zero
+                </div>
+              </div>
+
+              <div class="shot-wrap">
+                <div class="shot main">
+                  <img
+                    src="img/dashboard-en.png"
+                    alt="TrustPay dashboard in English: DZD balance, wallets, recent activity"
+                  />
+                </div>
+                <div class="inset">
+                  <div class="crop">
+                    <img
+                      src="img/dashboard-ar.png"
+                      alt="The same dashboard in Arabic with right-to-left layout"
+                    />
+                  </div>
+                  <div class="cap"><span>Arabic · RTL</span><span>same screen</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="foot" style="margin-top: 16px">
+              <span>Simulated balances — no real money, by design</span>
+              <span class="pg">03 / 09</span>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>0:55–1:35 · Product.</strong>
+              <span class="say"
+                >“Fraud only exists inside a payment flow, so we built the flow: wallets, links,
+                checkout, invoices, payouts, refunds, disputes. It runs on web and mobile, in
+                English, French and Arabic with real RTL. The fraud engine is not a notebook — it
+                sits in the authorization path of a working product.”</span
+              >
+            </p>
+            <p>
+              If the jury asks “why build all this?” —
+              <span class="say"
+                >“Because a fraud decision without a ledger, a payer, a merchant and a dispute is a
+                toy.”</span
+              >
+            </p>
+          </div>
+        </section>
+
+        <!-- 04 DEFENSE -->
+        <section class="slide" aria-label="Four tiers">
+          <div class="pad">
+            <div class="eyebrow">03 · The defense</div>
+            <h1 class="h1" style="font-size: 56px">Four tiers.<br />One human authority.</h1>
+            <p class="lead" style="font-size: 16.5px; margin-top: 10px; max-width: 78ch">
+              Deterministic checks first, the model only when needed, agents that propose but never
+              execute, and a human who owns every irreversible action.
+            </p>
+
+            <div class="two-col">
+              <div>
+                <div class="tiers">
+                  <div class="tier">
+                    <div class="n">0</div>
+                    <div>
+                      <h3>Deterministic guardrails <span>zero latency</span></h3>
+                      <p>
+                        QR integrity, registry, amount binding, velocity, limits and blocklists.
+                        Stops obvious abuse before any model runs — and can stop a payment alone.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="tier">
+                    <div class="n">1</div>
+                    <div>
+                      <h3>Adaptive risk engine <span>model + policy</span></h3>
+                      <p>
+                        CatBoost score, calibration and a cost-sensitive policy: allow, challenge,
+                        hold or block — with reason codes and expected loss in DZD.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="tier">
+                    <div class="n">2</div>
+                    <div>
+                      <h3>Case investigation agent <span>propose only</span></h3>
+                      <p>
+                        Reads the evidence, proposes a verdict and an action with a confidence and
+                        payload hash. It cannot enforce.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="tier">
+                    <div class="n">3</div>
+                    <div>
+                      <h3>Portfolio sweep agent <span>propose only</span></h3>
+                      <p>
+                        Clusters shared devices across cases, flags SLA risk and layer gaps,
+                        recommends follow-ups. It cannot enforce.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="human">
+                  <div class="k">Human control plane</div>
+                  <h3>Approve · deny · revoke · kill switch</h3>
+                  <p>
+                    Four-eyes, hash-bound, expiring. The only layer allowed to make an irreversible
+                    call — and every change leaves a versioned event.
+                  </p>
+                  <div class="chips">
+                    <span class="chip">hash-bound approval</span>
+                    <span class="chip">four-eyes</span>
+                    <span class="chip">expiry</span>
+                    <span class="chip">versioned controls</span>
+                  </div>
+                </div>
+                <div class="layer-note">
+                  26 layers — 7 QR · 10 risk · 5 detector · 4 workflow &nbsp;·&nbsp; 10 QR attacks ·
+                  9 money-movement attacks
+                </div>
+              </div>
+
+              <div class="proof">
+                <div class="proof-head">
+                  <span class="t">Live lab runs · real services</span>
+                  <span class="chip warm" style="padding: 5px 8px">defended</span>
+                </div>
+                <div class="shot crop">
+                  <img
+                    src="img/tier0.png"
+                    alt="Tier 0 result: attack stopped, 8 blocked of 11 steps, QR reject codes"
+                  />
+                </div>
+                <div class="shot crop">
+                  <img
+                    src="img/tier1.png"
+                    alt="Tier 1 result: attack held, DZD 2,000 exposure, risk score 130"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="foot">
+              <span>Defense in depth — not one model, one decision</span>
+              <span class="pg">04 / 09</span>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>1:35–2:40 · Defense.</strong>
+              <span class="say"
+                >“Tier 0 is boring and fast: is the sticker the real merchant’s? Does the amount
+                match the server’s, not the QR? Is this device new? It stops most abuse without a
+                model. Tier 1 is CatBoost, exported to JSON and scored in-process TypeScript — no
+                Python sidecar, no network hop. It returns one of four actions, chosen by expected
+                loss in DZD, not by a raw score.”</span
+              >
+            </p>
+            <p>
+              <span class="say"
+                >“Tier 2 and Tier 3 are agents. They read and propose. They cannot enforce. Above
+                them is the only layer allowed to make an irreversible decision: a human.”</span
+              >
+              The two cards are live lab runs: 8 of 11 steps blocked, then a held account takeover
+              at score 130.
+            </p>
+            <p>
+              <strong>Demo cue</strong> (if you have 20 seconds): /admin/lab → an attack with the
+              defense off, then on. Say “undefended, the money moves; defended, it stops.”
+            </p>
+          </div>
+        </section>
+
+        <!-- 05 EVIDENCE -->
+        <section class="slide paper" aria-label="Evidence">
+          <div class="pad">
+            <div class="eyebrow">04 · The evidence</div>
+            <h1 class="h1" style="font-size: 62px">Measured like a bank,<br />not like a demo.</h1>
+            <p class="lead" style="font-size: 17.5px; margin-top: 12px; max-width: 80ch">
+              Time-based held-out split: 138,841 payments, 1,327 frauds. The model, features and
+              thresholds were frozen before the test pass — the test set chose nothing.
+            </p>
+
+            <div class="stat4">
+              <div class="stat">
+                <div class="n">0.966</div>
+                <div class="l">PR-AUC · held-out</div>
+                <div class="d">ROC-AUC 0.997 · 5-seed 0.9655</div>
+              </div>
+              <div class="stat">
+                <div class="n">1,247<small> / 1,327</small></div>
+                <div class="l">frauds flagged · 94%</div>
+                <div class="d">Review or block, before the money moves</div>
+              </div>
+              <div class="stat">
+                <div class="n">136</div>
+                <div class="l">legitimate payments flagged</div>
+                <div class="d">56 blocked, 80 review-only — the friction we pay</div>
+              </div>
+              <div class="stat">
+                <div class="n">80</div>
+                <div class="l">frauds missed · 6.0%</div>
+                <div class="d">The number the cost policy is tuned against</div>
+              </div>
+            </div>
+
+            <div class="ev-grid">
+              <div class="rigor">
+                <div class="row">
+                  <div class="k">Model</div>
+                  <div class="v">
+                    48 features, CatBoost exported to a JSON tree bundle and scored in-process
+                    TypeScript. No Python sidecar, no network hop, deterministic in tests.
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="k">Protocol</div>
+                  <div class="v">
+                    Selection on train/validation only, 5-seed refits, walk-forward folds and
+                    bootstrap confidence intervals. Thresholds: review at F2, block at 95%
+                    validation precision.
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="k">Controls</div>
+                  <div class="v">
+                    Every defense is tested twice — with the control on and off. Undefended: the
+                    money moves and the ledger still reconciles. Defended: the payment stops, a risk
+                    event is written, the decision is hash-chained.
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="k">Coverage</div>
+                  <div class="v">
+                    700+ automated tests, including 10 QR attack scenarios and 9 money-movement
+                    scenarios end to end against the real services.
+                  </div>
+                </div>
+              </div>
+
+              <div class="honest">
+                <div class="k">The honest part</div>
+                <h3>The data is simulated. So is the ceiling.</h3>
+                <p>
+                  0.966 is not a promise. Remove every feature that descends from a scenario
+                  mutation and PR-AUC falls to:
+                </p>
+                <div class="big">0.010</div>
+                <div
+                  style="
+                    font: 500 9px/1.4 var(--mono);
+                    letter-spacing: 0.1em;
+                    text-transform: uppercase;
+                    color: #9a6231;
+                    margin-bottom: 12px;
+                  "
+                >
+                  PR-AUC · near chance
+                </div>
+                <p>
+                  We publish that number. A review flag is a <b>candidate</b>, not confirmed fraud —
+                  only a human disposition or a known label confirms it. The path to a real number
+                  is real labels, not a better slide.
+                </p>
+                <div class="fine">Strict provenance ablation · published in the repo</div>
+              </div>
+            </div>
+
+            <div class="foot">
+              <span>Evidence: docs/trustpay/fraud-evaluation.json</span>
+              <span class="pg">05 / 09</span>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>2:40–3:35 · Evidence.</strong>
+              <span class="say"
+                >“On the later time split: 0.966 PR-AUC, 1,247 of 1,327 frauds flagged, 136
+                legitimate payments flagged. Then the number most teams hide. Strip every
+                scenario-derived feature and the model is at chance — 0.010. That is what our data
+                is. We would rather tell you that than sell you 99%.”</span
+              >
+            </p>
+            <p>
+              <span class="say"
+                >“And every control is tested twice, on and off. Undefended, the money moves and the
+                ledger still balances. Defended, the payment stops and the decision is written to a
+                hash-chained log.”</span
+              >
+            </p>
+            <p>
+              This is the slide that wins trust. Slow down on “0.010”. Pause. Do not apologize — it
+              is a scientific result.
+            </p>
+          </div>
+        </section>
+
+        <!-- 06 INTEGRITY -->
+        <section class="slide" aria-label="Payment integrity">
+          <div class="pad">
+            <div class="eyebrow">05 · The integrity</div>
+            <h1 class="h1" style="font-size: 62px">
+              The agent is never<br />trusted with the money.
+            </h1>
+            <p class="lead" style="font-size: 17.5px; margin-top: 12px; max-width: 80ch">
+              Fraud is one half of trust. The other half is making the money impossible to corrupt —
+              and making the agent incapable of acting alone.
+            </p>
+
+            <div class="grid6">
+              <div class="ctl">
+                <div class="k"><span>LEDGER</span><b>01</b></div>
+                <h3>Double-entry by construction</h3>
+                <p>
+                  Integer minor units, holds, idempotency keys. Every currency reconciles to zero.
+                </p>
+              </div>
+              <div class="ctl">
+                <div class="k"><span>AUDIT</span><b>02</b></div>
+                <h3>Hash-chained decisions</h3>
+                <p>Append-only. Score, rule hits, disposition: evidence, not log lines.</p>
+              </div>
+              <div class="ctl">
+                <div class="k"><span>APPROVAL</span><b>03</b></div>
+                <h3>Bound to the payload</h3>
+                <p>Change one byte and the approval dies. Expiry and four-eyes for high risk.</p>
+              </div>
+              <div class="ctl">
+                <div class="k"><span>AGENT</span><b>04</b></div>
+                <h3>Fail-closed by default</h3>
+                <p>Three allowlisted actions. Dispatcher off means nothing executes — by design.</p>
+              </div>
+              <div class="ctl">
+                <div class="k"><span>PRIVACY</span><b>05</b></div>
+                <h3>Redaction before inference</h3>
+                <p>Card numbers, IBANs, CVVs and credentials never reach the model.</p>
+              </div>
+              <div class="ctl">
+                <div class="k"><span>CONTROL</span><b>06</b></div>
+                <h3>Kill switches with a receipt</h3>
+                <p>
+                  Every change needs a reason, a version, and an audited event on the live feed.
+                </p>
+              </div>
+            </div>
+
+            <p class="pull" style="font-size: 27px; margin-top: 24px">
+              The agent proposes. A human approves. <em>A separate job executes.</em>
+            </p>
+            <div class="actionbar">
+              <div class="act">
+                <div class="k">Action 01</div>
+                <b>request_human</b><span>asks a human to decide</span>
+              </div>
+              <div class="act">
+                <div class="k">Action 02</div>
+                <b>assign_case</b><span>gives a case an owner</span>
+              </div>
+              <div class="act">
+                <div class="k">Action 03</div>
+                <b>close_case</b><span>closes with a receipt</span>
+              </div>
+              <div class="deny"><b>EVERYTHING ELSE</b><span>refused by the executor</span></div>
+            </div>
+
+            <div class="foot">
+              <span>Payments integrity is a property of the system, not a promise</span>
+              <span class="pg">06 / 09</span>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>3:35–4:25 · Integrity.</strong>
+              <span class="say"
+                >“Anyone can score a payment. The hard part is what happens after. Every movement is
+                double-entry and reconciles. Every decision is in a hash-chained log. An approval is
+                bound to the exact payload, expires, and high-risk actions need four eyes.”</span
+              >
+            </p>
+            <p>
+              <span class="say"
+                >“The agent has exactly three allowlisted actions — request a human, assign a case,
+                close a case. If the dispatcher is off, it fails closed. The model never sees raw
+                card numbers or IBANs. And every kill-switch change is versioned with a reason, on a
+                live feed.”</span
+              >
+            </p>
+            <p>
+              If asked “can the AI move money?” —
+              <span class="say"
+                >“No. It proposes; a human approves; a separate one-time job executes. Three
+                actions. Everything else is refused.”</span
+              >
+            </p>
+          </div>
+        </section>
+
+        <!-- 07 CLOSE -->
+        <section class="slide dark close" aria-label="Business and close">
+          <div class="grid"></div>
+          <div class="pad">
+            <div class="eyebrow">06 · Business &amp; next</div>
+            <h1 class="h1" style="font-size: 70px">
+              The model is copyable.<br />The record is not.
+            </h1>
+            <p class="lead" style="font-size: 18px; margin-top: 14px">
+              Merchants pay per payment. PSPs can buy the scoring API. What neither can copy is a
+              labeled, auditable decision history — the thing a regulator and a merchant actually
+              buy.
+            </p>
+
+            <div class="close-grid">
+              <div class="close-col">
+                <div class="k">Revenue</div>
+                <ul>
+                  <li><b>2.9% + 0.30 DZD</b> per payment or invoice — the default merchant fee.</li>
+                  <li><b>Scoring API</b> — per-transaction pricing for PSPs and marketplaces.</li>
+                  <li><b>Managed review</b> — payouts, disputes and analyst operations.</li>
+                </ul>
+              </div>
+              <div class="close-col">
+                <div class="k">Next</div>
+                <ul>
+                  <li><b>PSP pilot</b> on real rails, starting with QR acceptance.</li>
+                  <li><b>Real labels</b>, then calibration on real prevalence — not simulated.</li>
+                  <li><b>Live Tier 2/3 dispatch</b>, still behind human approval.</li>
+                  <li><b>Regulator-ready</b> audit exports and retention.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="whynow">
+              <div
+                class="k"
+                style="
+                  font: 600 9.5px/1 var(--mono);
+                  letter-spacing: 0.18em;
+                  text-transform: uppercase;
+                  color: var(--apricot);
+                  margin-bottom: 8px;
+                "
+              >
+                Why now
+              </div>
+              <p
+                style="
+                  margin: 0;
+                  font-size: 14.5px;
+                  line-height: 1.5;
+                  color: #c9dad3;
+                  max-width: 78ch;
+                "
+              >
+                Algeria is cash-heavy and QR acceptance is just starting. The first platform to make
+                a QR payment trustworthy — in DZD, in Arabic and French — owns the default.
+              </p>
+            </div>
+
+            <div class="quote">
+              <p>
+                Anyone can score a payment. TrustPay can prove
+                <em>what happened, who decided, and why.</em>
+              </p>
+            </div>
+
+            <div class="foot" style="margin-top: 22px">
+              <span>Simulated money. Real engineering. · Thank you</span>
+              <span class="pg">07 / 09</span>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>4:25–5:00 · Close.</strong>
+              <span class="say"
+                >“The model will be copied. The moat is the operating record: labeled decisions,
+                layered policy, human accountability. That is what a regulator, a merchant and a PSP
+                actually buy. Today it is a working simulation — a real ledger, a real model, a real
+                audit trail. Next is a PSP pilot and real labels.”</span
+              >
+            </p>
+            <p>
+              Land the quote, then stop talking.
+              <span class="say"
+                >“Thank you — happy to go deeper on the model, the ledger, or the control
+                plane.”</span
+              >
+            </p>
+          </div>
+        </section>
+
+        <!-- A1 ARCHITECTURE -->
+        <section class="slide paper" aria-label="Appendix: architecture">
+          <div class="pad">
+            <div class="eyebrow">Appendix · A1</div>
+            <h1 class="h1" style="font-size: 54px">Under the hood.</h1>
+            <p class="lead" style="font-size: 16px; margin-top: 10px; max-width: 84ch">
+              A modular monolith with typed boundaries. The model runs inside the service process;
+              the web and mobile clients only speak typed contracts.
+            </p>
+
+            <div class="arch">
+              <div class="box">
+                <div class="k">Clients</div>
+                <ul>
+                  <li><b>Next.js 16</b> web console</li>
+                  <li><b>Expo</b> mobile app</li>
+                  <li><b>Agent harness</b> (Eve)</li>
+                </ul>
+              </div>
+              <div class="box">
+                <div class="k">Transport</div>
+                <ul>
+                  <li><b>oRPC</b> typed contracts</li>
+                  <li><b>Better Auth</b> sessions, roles</li>
+                  <li>Typed error codes, RBAC guards</li>
+                </ul>
+              </div>
+              <div class="box">
+                <div class="k">Core services</div>
+                <ul>
+                  <li><b>Ledger</b>, wallets, transfers</li>
+                  <li><b>Risk</b>, fraud, cases, labels</li>
+                  <li>Disputes, merchant, statements</li>
+                </ul>
+              </div>
+              <div class="box">
+                <div class="k">Data &amp; runtime</div>
+                <ul>
+                  <li><b>PostgreSQL + Drizzle</b></li>
+                  <li>Migrations + idempotent seed</li>
+                  <li>Bun 1.4.5 · worker jobs</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="arch-facts">
+              <span class="chip">CatBoost → JSON → TypeScript runtime</span>
+              <span class="chip">No Python sidecar</span>
+              <span class="chip">719 tests, 0 failures</span>
+              <span class="chip">typecheck · lint · build pass</span>
+              <span class="chip">EN / FR / AR (RTL)</span>
+              <span class="chip">Web + mobile + admin</span>
+            </div>
+
+            <div
+              style="
+                margin-top: 26px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+                font-size: 13.5px;
+                line-height: 1.55;
+                color: #3f5148;
+              "
+            >
+              <div>
+                <b
+                  style="
+                    font-family: var(--mono);
+                    font-size: 10px;
+                    letter-spacing: 0.14em;
+                    text-transform: uppercase;
+                    color: #6d8279;
+                  "
+                  >Why in-process</b
+                ><br />One runtime means no sidecar to deploy, no network hop on the authorization
+                path, and the same fixture scores identically in a unit test and in production.
+              </div>
+              <div>
+                <b
+                  style="
+                    font-family: var(--mono);
+                    font-size: 10px;
+                    letter-spacing: 0.14em;
+                    text-transform: uppercase;
+                    color: #6d8279;
+                  "
+                  >Why a monolith</b
+                ><br />Fraud needs the ledger, the payer, the merchant and the dispute in one
+                transaction boundary. Modules are separated by contracts, not by network calls that
+                can fail mid-payment.
+              </div>
+            </div>
+
+            <div class="kicker" style="margin-top: 24px">One payment, six gates</div>
+            <div class="flow" style="margin-top: 10px">
+              <div class="step"><b>01 · Validate</b>QR registry, amount, payload shape</div>
+              <div class="step"><b>02 · Score</b>48 features · in-process model</div>
+              <div class="step"><b>03 · Decide</b>approve · challenge · hold · block</div>
+              <div class="step"><b>04 · Post</b>double-entry · holds · idempotency</div>
+              <div class="step"><b>05 · Audit</b>hash-chained append</div>
+              <div class="step"><b>06 · Notify</b>staff · customer</div>
+            </div>
+
+            <div class="kicker" style="margin-top: 18px">Quality gates — every commit</div>
+            <div class="gates">
+              <div><i></i>install:verified</div>
+              <div><i></i>typecheck</div>
+              <div><i></i>lint:all</div>
+              <div><i></i>format:check</div>
+              <div><i></i>test · 719</div>
+              <div><i></i>build</div>
+            </div>
+
+            <div class="foot">
+              <span>Appendix — not part of the 5:00 pitch</span>
+              <span class="pg">A1 / A2</span>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>Q&amp;A backup.</strong> Use for “how is it built?” — one process, typed
+              contracts, ledger and risk in the same transaction boundary. The model is a JSON tree
+              bundle scored in TypeScript, so a unit test and production run the same numbers.
+            </p>
+          </div>
+        </section>
+
+        <!-- A2 ATTACKS -->
+        <section class="slide" aria-label="Appendix: attack catalog">
+          <div class="pad">
+            <div class="eyebrow">Appendix · A2</div>
+            <h1 class="h1" style="font-size: 52px">The attack catalog.</h1>
+            <p class="lead" style="font-size: 15.5px; margin-top: 8px">
+              Every scenario runs against the real services. “Defended” means stopped with a risk
+              event; “undefended” means money moved and the ledger still reconciled.
+            </p>
+
+            <div class="catalog">
+              <div class="cat">
+                <h3>QR payments <span>10 scenarios</span></h3>
+                <ol>
+                  <li>
+                    <i>01</i><b>Sticker replacement</b> <span>— printed name vs payload</span>
+                  </li>
+                  <li><i>02</i><b>Fake merchant QR</b> <span>— registry lookup</span></li>
+                  <li><i>03</i><b>Amount tampering</b> <span>— server-side binding</span></li>
+                  <li><i>04</i><b>Collect / refund shape</b> <span>— shape gate</span></li>
+                  <li><i>05</i><b>ATO then cash-out</b> <span>— new device + velocity</span></li>
+                  <li><i>06</i><b>SIM swap</b> <span>— failed PINs + new device</span></li>
+                  <li><i>07</i><b>Mule cash-in</b> <span>— cross-entity link</span></li>
+                  <li><i>08</i><b>Remote access payout</b> <span>— trust signals</span></li>
+                  <li><i>09</i><b>Merchant collusion</b> <span>— velocity + fee audit</span></li>
+                  <li><i>10</i><b>Phishing payout</b> <span>— URL reject, gallery warn</span></li>
+                </ol>
+              </div>
+              <div class="cat">
+                <h3>Money movement <span>9 scenarios</span></h3>
+                <ol>
+                  <li><i>01</i><b>Card testing</b> <span>— velocity + pattern</span></li>
+                  <li><i>02</i><b>Account takeover</b> <span>— auth signals + holds</span></li>
+                  <li><i>03</i><b>Phishing payout</b> <span>— recipient risk</span></li>
+                  <li><i>04</i><b>Structuring</b> <span>— aggregate windows</span></li>
+                  <li><i>05</i><b>Velocity fraud</b> <span>— per-actor windows</span></li>
+                  <li><i>06</i><b>Refund abuse</b> <span>— original-transfer linkage</span></li>
+                  <li><i>07</i><b>Chargeback abuse</b> <span>— evidence + history</span></li>
+                  <li><i>08</i><b>Merchant collusion</b> <span>— shared device / IP</span></li>
+                  <li><i>09</i><b>Credential stuffing</b> <span>— rate limits + lockout</span></li>
+                </ol>
+                <div
+                  style="
+                    margin-top: 14px;
+                    font: 500 9.5px/1.6 var(--mono);
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: #7c8f86;
+                  "
+                >
+                  Each run: steps recorded · rule fired · ledger reconciles
+                </div>
+              </div>
+            </div>
+
+            <div class="verdicts">
+              <div class="v">
+                <div class="k">Defended</div>
+                <b>Attack stopped</b>
+                <p>Risk event written, decision appended to the chain.</p>
+              </div>
+              <div class="v bad">
+                <div class="k">Undefended</div>
+                <b>Attack succeeds</b>
+                <p>Money moves — and the ledger still reconciles to zero.</p>
+              </div>
+              <div class="v mid">
+                <div class="k">Baseline</div>
+                <b>Legitimate passes</b>
+                <p>No rule fires, no false block, no friction.</p>
+              </div>
+            </div>
+
+            <div class="foot">
+              <span>Appendix — not part of the 5:00 pitch</span>
+              <span class="pg">A2 / A2</span>
+            </div>
+          </div>
+          <div class="notes" hidden>
+            <p>
+              <strong>Q&amp;A backup.</strong> For “what did you actually test?” — 19 end-to-end
+              attack scenarios, each with a defended and an undefended run. The QR drill moves no
+              money; the money-movement runs use lab wallets funded from a dedicated lab wallet.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="hud">
+      <div class="hint">← → navigate · N notes · T timer · F fullscreen</div>
+    </div>
+    <div id="timer" title="Click or press T to start / pause. R resets.">5:00</div>
+    <div id="bar"></div>
+    <div id="notes" aria-live="polite">
+      <div class="nk" id="notes-kicker">Speaker notes</div>
+      <div class="nc" id="notes-content"></div>
+      <div class="hintline">N to close · arrows to navigate</div>
+    </div>
+
+    <script>
+      (function () {
+        var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+        var stage = document.getElementById("stage");
+        var bar = document.getElementById("bar");
+        var notes = document.getElementById("notes");
+        var notesKicker = document.getElementById("notes-kicker");
+        var notesContent = document.getElementById("notes-content");
+        var hud = document.getElementById("hud");
+        var timerEl = document.getElementById("timer");
+        var i = 0;
+
+        function pad(n) {
+          return (n < 10 ? "0" : "") + n;
+        }
+
+        function render() {
+          slides.forEach(function (s, idx) {
+            s.classList.toggle("active", idx === i);
+          });
+          bar.style.width = ((i + 1) / slides.length) * 100 + "%";
+          var note = slides[i].querySelector(".notes");
+          notesContent.innerHTML = note ? note.innerHTML : "";
+          var label = slides[i].getAttribute("aria-label") || "Slide";
+          notesKicker.textContent = "Speaker notes · " + label;
+          try {
+            history.replaceState(null, "", "#s" + (i + 1));
+          } catch (e) {}
+          if (notes.classList.contains("open")) notes.scrollTop = 0;
+        }
+
+        function go(n) {
+          i = Math.max(0, Math.min(slides.length - 1, n));
+          render();
+        }
+
+        function fit() {
+          var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+          document.documentElement.style.setProperty("--s", String(s));
+        }
+
+        window.addEventListener("resize", fit);
+        fit();
+
+        var startIndex = 0;
+        var m = /^#s(\d+)$/.exec(location.hash || "");
+        if (m) startIndex = Math.max(0, Math.min(slides.length - 1, parseInt(m[1], 10) - 1));
+        i = startIndex;
+        render();
+
+        window.addEventListener("hashchange", function () {
+          var h = /^#s(\d+)$/.exec(location.hash || "");
+          if (h) go(parseInt(h[1], 10) - 1);
+        });
+
+        document.addEventListener("keydown", function (e) {
+          var k = e.key;
+          if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") {
+            e.preventDefault();
+            go(i + 1);
+          } else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") {
+            e.preventDefault();
+            go(i - 1);
+          } else if (k === "Home") {
+            e.preventDefault();
+            go(0);
+          } else if (k === "End") {
+            e.preventDefault();
+            go(slides.length - 1);
+          } else if (k === "n" || k === "N") {
+            e.preventDefault();
+            notes.classList.toggle("open");
+          } else if (k === "t" || k === "T") {
+            e.preventDefault();
+            toggleTimer();
+          } else if (k === "r" || k === "R") {
+            e.preventDefault();
+            resetTimer();
+          } else if (k === "f" || k === "F") {
+            e.preventDefault();
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen &&
+                document.documentElement.requestFullscreen();
+            } else {
+              document.exitFullscreen && document.exitFullscreen();
+            }
+          }
+        });
+
+        document.getElementById("viewport").addEventListener("click", function (e) {
+          if (notes.classList.contains("open")) return;
+          if (e.clientX > window.innerWidth * 0.55) go(i + 1);
+          else if (e.clientX < window.innerWidth * 0.2) go(i - 1);
+        });
+
+        var idle;
+        function wake() {
+          hud.classList.remove("idle");
+          clearTimeout(idle);
+          idle = setTimeout(function () {
+            hud.classList.add("idle");
+          }, 2600);
+        }
+        window.addEventListener("mousemove", wake);
+        wake();
+
+        // 5:00 pitch timer
+        var TOTAL = 300;
+        var left = TOTAL;
+        var running = false;
+        var tick = null;
+
+        function fmt(s) {
+          var mm = Math.floor(Math.max(0, s) / 60);
+          var ss = Math.max(0, s) % 60;
+          return mm + ":" + pad(ss);
+        }
+        function paintTimer() {
+          timerEl.textContent = fmt(left);
+          timerEl.classList.toggle("warn", left <= 60 && left > 30);
+          timerEl.classList.toggle("crit", left <= 30);
+        }
+        function toggleTimer() {
+          if (left <= 0) resetTimer();
+          running = !running;
+          if (running) {
+            tick = setInterval(function () {
+              left -= 1;
+              paintTimer();
+              if (left <= 0) {
+                clearInterval(tick);
+                running = false;
+              }
+            }, 1000);
+          } else {
+            clearInterval(tick);
+          }
+          paintTimer();
+        }
+        function resetTimer() {
+          clearInterval(tick);
+          running = false;
+          left = TOTAL;
+          paintTimer();
+        }
+        timerEl.addEventListener("click", function (e) {
+          e.stopPropagation();
+          toggleTimer();
+        });
+        paintTimer();
+      })();
+    </script>
+  </body>
+</html>
