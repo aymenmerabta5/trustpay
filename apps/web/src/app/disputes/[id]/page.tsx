@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { Suspense } from "react";
+import { requireRequestUser } from "@/lib/require-user";
 import { DisputeDetailPage } from "@/features/disputes/page";
 
 async function DisputeDetailContent({
@@ -7,6 +8,7 @@ async function DisputeDetailContent({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<React.JSX.Element> {
+  await requireRequestUser();
   const { id } = await params;
   return <DisputeDetailPage disputeId={id} />;
 }

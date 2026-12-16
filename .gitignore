@@ -80,5 +80,6 @@ __pycache__/
 # Playwright authenticated storage state
 /apps/web/e2e/.auth/
 
-# Local QA screenshots (not shipped)
+# Local QA screenshots and generated renders (not shipped)
 /artifacts/qa-payment/
+/artifacts/pitch/

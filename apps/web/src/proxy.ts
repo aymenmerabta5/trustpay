@@ -25,15 +25,28 @@ function matchesPath(path: string, base: string): boolean {
   return nextChar === "/" || nextChar === "?" || nextChar === "#";
 }
 
+// Prefix matches: every route below the base path requires a session.
 export const PROTECTED_PATHS = [
   "/agent",
+  "/billing",
   "/dashboard",
+  "/disputes",
+  "/merchant",
+  "/notifications",
   "/onboarding",
   "/profile",
-  "/admin",
+  "/recurring",
+  "/risk",
+  "/send",
   "/settings",
-  "/billing",
+  "/transactions",
+  "/wallet",
+  "/admin",
 ] as const;
+
+// Exact matches only: their token children (`/pay/[token]`,
+// `/request/[token]`) are public checkout and payment-request links.
+export const PROTECTED_EXACT_PATHS = ["/pay", "/request"] as const;
 export const AUTH_PATHS = [
   "/login",
   "/auth/sign-in",
@@ -43,7 +56,10 @@ export const AUTH_PATHS = [
 ] as const;
 
 export function isProtectedPath(pathname: string): boolean {
-  return PROTECTED_PATHS.some((path) => matchesPath(pathname, path));
+  return (
+    PROTECTED_PATHS.some((path) => matchesPath(pathname, path)) ||
+    PROTECTED_EXACT_PATHS.some((path) => pathname === path || pathname === `${path}/`)
+  );
 }
 
 export function isAuthPath(pathname: string): boolean {
